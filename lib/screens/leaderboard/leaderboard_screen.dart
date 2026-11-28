@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_animate/flutter_animate.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import '../../utils/constants.dart';
 import '../../utils/level_helper.dart';
@@ -17,6 +18,7 @@ import '../../widgets/common/lumad_top_navbar.dart';
 import '../../widgets/gamification/xp_badge.dart';
 import '../../widgets/gamification/streak_indicator.dart';
 import '../../widgets/common/guest_lock_dialog.dart';
+import '../../widgets/common/lumad_background.dart';
 
 class LeaderboardScreen extends ConsumerStatefulWidget {
   const LeaderboardScreen({super.key});
@@ -165,7 +167,8 @@ class _LeaderboardScreenState extends ConsumerState<LeaderboardScreen> {
 
     return Scaffold(
       appBar: LumadTopNavbar(title: RegionalStrings.get(langCode, 'globalLeaderboard')),
-      body: StreamBuilder<QuerySnapshot<Map<String, dynamic>>>(
+      body: LumadBackground(
+        child: StreamBuilder<QuerySnapshot<Map<String, dynamic>>>(
         stream: FirebaseFirestore.instance
             .collection('users')
             .orderBy('totalXp', descending: true)
@@ -369,7 +372,7 @@ class _LeaderboardScreenState extends ConsumerState<LeaderboardScreen> {
                                   const Icon(Icons.chevron_right_rounded, color: AppColors.creamText3),
                                 ],
                               ),
-                            );
+                            ).animate().fadeIn(duration: 300.ms).slideY(begin: 0.2, end: 0, delay: Duration(milliseconds: index * 40));
                           },
                         ),
                       ],
@@ -496,7 +499,8 @@ class _LeaderboardScreenState extends ConsumerState<LeaderboardScreen> {
           );
         },
       ),
-    );
+    ),
+  );
   }
 
   Widget _buildPodiumUser(BuildContext context, UserModel user, int rank, Color badgeColor) {

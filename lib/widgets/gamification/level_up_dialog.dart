@@ -7,14 +7,50 @@ import '../../utils/audio_helper.dart';
 import '../common/brand_button.dart';
 
 void showLevelUpDialog(BuildContext context, {required int newLevel}) {
-  final levelTitle = LevelHelper.getLevelTitle(newLevel);
-  final confettiController = ConfettiController(duration: const Duration(seconds: 3))..play();
-  AudioHelper.playSfx(AudioHelper.sfxSuccess);
-
   showDialog(
     context: context,
     barrierDismissible: false,
-    builder: (dialogContext) => Stack(
+    builder: (dialogContext) => _LevelUpDialogContent(newLevel: newLevel),
+  );
+}
+
+class _LevelUpDialogContent extends StatefulWidget {
+  final int newLevel;
+
+  const _LevelUpDialogContent({required this.newLevel});
+
+  @override
+  State<_LevelUpDialogContent> createState() => _LevelUpDialogContentState();
+}
+
+class _LevelUpDialogContentState extends State<_LevelUpDialogContent> with SingleTickerProviderStateMixin {
+  late ConfettiController _confettiController;
+  late AnimationController _starburstController;
+
+  @override
+  void initState() {
+    super.initState();
+    _confettiController = ConfettiController(duration: const Duration(seconds: 3))..play();
+    _starburstController = AnimationController(
+      vsync: this,
+      duration: const Duration(seconds: 8),
+    )..repeat();
+    AudioHelper.playSfx(AudioHelper.sfxSuccess);
+  }
+
+  @override
+  void dispose() {
+    _confettiController.dispose();
+    _starburstController.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final newLevel = widget.newLevel;
+    final levelTitle = LevelHelper.getLevelTitle(newLevel);
+
+    return Stack(
       alignment: Alignment.center,
       children: [
         AlertDialog(
@@ -22,17 +58,47 @@ void showLevelUpDialog(BuildContext context, {required int newLevel}) {
           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppRadius.modal)),
           title: Column(
             children: [
-              Container(
-                padding: const EdgeInsets.all(20),
-                decoration: BoxDecoration(
-                  color: AppColors.gold500.withValues(alpha: 0.2),
-                  shape: BoxShape.circle,
-                  border: Border.all(color: AppColors.gold500, width: 2.5),
-                ),
-                child: const Icon(Icons.emoji_events, size: 56, color: AppColors.gold500),
-              ).animate(onPlay: (c) => c.repeat(reverse: true))
-               .scale(begin: const Offset(0.95, 0.95), end: const Offset(1.08, 1.08), duration: 800.ms),
-              const SizedBox(height: 12),
+              // Starburst Rotation & Badge Scale-up
+              Stack(
+                alignment: Alignment.center,
+                children: [
+                  RotationTransition(
+                    turns: _starburstController,
+                    child: Container(
+                      width: 110,
+                      height: 110,
+                      decoration: BoxDecoration(
+                        shape: BoxShape.circle,
+                        gradient: SweepGradient(
+                          colors: [
+                            AppColors.gold500.withValues(alpha: 0.0),
+                            AppColors.gold500.withValues(alpha: 0.7),
+                            AppColors.gold500.withValues(alpha: 0.0),
+                            AppColors.gold500.withValues(alpha: 0.7),
+                            AppColors.gold500.withValues(alpha: 0.0),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ),
+                  Container(
+                    padding: const EdgeInsets.all(20),
+                    decoration: BoxDecoration(
+                      color: AppColors.gold500.withValues(alpha: 0.2),
+                      shape: BoxShape.circle,
+                      border: Border.all(color: AppColors.gold500, width: 2.5),
+                      boxShadow: const [
+                        BoxShadow(color: AppColors.gold700, blurRadius: 14, spreadRadius: 2),
+                      ],
+                    ),
+                    child: const Icon(Icons.emoji_events, size: 56, color: AppColors.gold500),
+                  ).animate().scale(duration: 600.ms, curve: Curves.elasticOut)
+                   .then()
+                   .animate(onPlay: (c) => c.repeat(reverse: true))
+                   .scale(begin: const Offset(1.0, 1.0), end: const Offset(1.08, 1.08), duration: 800.ms),
+                ],
+              ),
+              const SizedBox(height: 16),
               Text(
                 'LEVEL UP! 🎉',
                 style: AppTypography.h1ExtraBold.copyWith(color: AppColors.gold400, fontSize: 26, letterSpacing: 1.2),
@@ -81,14 +147,14 @@ void showLevelUpDialog(BuildContext context, {required int newLevel}) {
               text: 'Claim & Continue 🚀',
               type: BrandButtonType.gold,
               onPressed: () {
-                confettiController.dispose();
-                Navigator.of(dialogContext).pop();
+                _confettiController.dispose();
+                Navigator.of(context).pop();
               },
             ),
           ],
         ),
         ConfettiWidget(
-          confettiController: confettiController,
+          confettiController: _confettiController,
           blastDirectionality: BlastDirectionality.explosive,
           shouldLoop: false,
           colors: const [
@@ -100,6 +166,7 @@ void showLevelUpDialog(BuildContext context, {required int newLevel}) {
           ],
         ),
       ],
-    ),
-  );
+    );
+  }
 }
+

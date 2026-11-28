@@ -63,6 +63,10 @@ class _DailyQuestsWidgetState extends ConsumerState<DailyQuestsWidget> {
                     separatorBuilder: (context, index) => const SizedBox(height: AppSpacing.sm),
                     itemBuilder: (context, index) {
                       final quest = quests[index];
+                      final target = quest.targetCount > 0 ? quest.targetCount : 1;
+                      final current = quest.currentCount.clamp(0, target);
+                      final questProgress = quest.isClaimed ? 1.0 : (current / target).clamp(0.0, 1.0);
+
                       return Container(
                         padding: const EdgeInsets.all(12),
                         decoration: BoxDecoration(
@@ -107,13 +111,20 @@ class _DailyQuestsWidgetState extends ConsumerState<DailyQuestsWidget> {
                                 Expanded(
                                   child: ClipRRect(
                                     borderRadius: BorderRadius.circular(4),
-                                    child: LinearProgressIndicator(
-                                      value: quest.isClaimed ? 1.0 : quest.progress,
-                                      backgroundColor: isDark ? AppColors.forest700 : AppColors.creamBorder,
-                                      color: quest.isClaimed
-                                          ? (isDark ? Colors.grey : AppColors.creamText3)
-                                          : (quest.isCompleted ? AppColors.semanticGreen : AppColors.gold500),
-                                      minHeight: 8,
+                                    child: TweenAnimationBuilder<double>(
+                                      tween: Tween<double>(begin: 0.0, end: questProgress),
+                                      duration: const Duration(milliseconds: 600),
+                                      curve: Curves.easeOutCubic,
+                                      builder: (context, value, child) {
+                                        return LinearProgressIndicator(
+                                          value: value,
+                                          backgroundColor: isDark ? AppColors.forest700 : AppColors.creamBorder,
+                                          color: quest.isClaimed
+                                              ? (isDark ? Colors.grey : AppColors.creamText3)
+                                              : (quest.isCompleted ? AppColors.semanticGreen : AppColors.gold500),
+                                          minHeight: 8,
+                                        );
+                                      },
                                     ),
                                   ),
                                 ),
@@ -178,7 +189,7 @@ class _DailyQuestsWidgetState extends ConsumerState<DailyQuestsWidget> {
           gradient: LinearGradient(
             colors: isCustomActive
                 ? [const Color(0xFF7A1429), const Color(0xFFA91D3A), const Color(0xFF380912)]
-                : [const Color(0xFF2E5A36), AppColors.forest500, Color(0xFF142917)],
+                : [const Color(0xFF2E5A36), AppColors.forest500, const Color(0xFF142917)],
             begin: Alignment.topLeft,
             end: Alignment.bottomRight,
           ),
@@ -197,13 +208,37 @@ class _DailyQuestsWidgetState extends ConsumerState<DailyQuestsWidget> {
         ),
         child: Row(
           children: [
-            Container(
-              padding: const EdgeInsets.all(10),
-              decoration: BoxDecoration(
-                color: AppColors.gold500,
-                borderRadius: BorderRadius.circular(AppRadius.chip),
-              ),
-              child: const Icon(Icons.task_alt, color: AppColors.forest900, size: 28),
+            // Smooth Radial Progress Indicator (Circular Progress Gauge with animated fill)
+            Stack(
+              alignment: Alignment.center,
+              children: [
+                SizedBox(
+                  width: 50,
+                  height: 50,
+                  child: TweenAnimationBuilder<double>(
+                    tween: Tween<double>(begin: 0.0, end: progress),
+                    duration: const Duration(milliseconds: 800),
+                    curve: Curves.easeOutCubic,
+                    builder: (context, value, child) {
+                      return CircularProgressIndicator(
+                        value: value,
+                        backgroundColor: isCustomActive ? const Color(0xFF5C0E1E) : AppColors.forest700,
+                        color: AppColors.gold500,
+                        strokeWidth: 5,
+                        strokeCap: StrokeCap.round,
+                      );
+                    },
+                  ),
+                ),
+                Container(
+                  padding: const EdgeInsets.all(8),
+                  decoration: const BoxDecoration(
+                    color: AppColors.gold500,
+                    shape: BoxShape.circle,
+                  ),
+                  child: const Icon(Icons.task_alt, color: AppColors.forest900, size: 22),
+                ),
+              ],
             ),
             const SizedBox(width: AppSpacing.md),
             Expanded(
@@ -231,11 +266,18 @@ class _DailyQuestsWidgetState extends ConsumerState<DailyQuestsWidget> {
                   const SizedBox(height: 6),
                   ClipRRect(
                     borderRadius: BorderRadius.circular(4),
-                    child: LinearProgressIndicator(
-                      value: progress,
-                      backgroundColor: isCustomActive ? const Color(0xFF5C0E1E) : AppColors.forest700,
-                      color: AppColors.gold500,
-                      minHeight: 6,
+                    child: TweenAnimationBuilder<double>(
+                      tween: Tween<double>(begin: 0.0, end: progress),
+                      duration: const Duration(milliseconds: 800),
+                      curve: Curves.easeOutCubic,
+                      builder: (context, value, child) {
+                        return LinearProgressIndicator(
+                          value: value,
+                          backgroundColor: isCustomActive ? const Color(0xFF5C0E1E) : AppColors.forest700,
+                          color: AppColors.gold500,
+                          minHeight: 6,
+                        );
+                      },
                     ),
                   ),
                 ],
@@ -249,3 +291,4 @@ class _DailyQuestsWidgetState extends ConsumerState<DailyQuestsWidget> {
     );
   }
 }
+

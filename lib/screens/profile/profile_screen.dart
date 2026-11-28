@@ -365,31 +365,110 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                 child: Column(
                   children: [
                     if (user?.equippedBanner != null) ...[
-                      Container(
-                        width: double.infinity,
-                        margin: const EdgeInsets.only(bottom: AppSpacing.md),
-                        padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 16),
-                        decoration: BoxDecoration(
-                          gradient: const LinearGradient(
-                            colors: [Color(0xFFFFD54F), AppColors.gold500, Color(0xFFFFA000)],
-                            begin: Alignment.topLeft,
-                            end: Alignment.bottomRight,
-                          ),
-                          borderRadius: BorderRadius.circular(AppRadius.card),
-                          border: Border.all(color: AppColors.gold700, width: 2.0),
-                        ),
-                        child: Row(
-                          mainAxisAlignment: MainAxisAlignment.center,
-                          children: [
-                            const Icon(Icons.stars, color: AppColors.forest900, size: 20),
-                            const SizedBox(width: 8),
-                            Text(
-                              'EQUIPPED PROFILE BANNER',
-                              style: AppTypography.labelBold.copyWith(color: AppColors.forest900, letterSpacing: 1.1),
+                      (() {
+                        final bannerId = user!.equippedBanner!;
+                        String title = 'EQUIPPED PROFILE BANNER';
+                        List<Color> gradientColors = [const Color(0xFFFFD54F), AppColors.gold500, const Color(0xFFFFA000)];
+                        Color textColor = AppColors.forest900;
+                        IconData iconData = Icons.stars;
+
+                        if (bannerId == 'banner_crimson_festival') {
+                          title = 'Crimson Festival Sun Banner';
+                          gradientColors = [const Color(0xFFE53935), const Color(0xFFC62828), const Color(0xFF8E0000)];
+                          textColor = Colors.white;
+                          iconData = Icons.wb_sunny;
+                        } else if (bannerId == 'banner_forest_weave') {
+                          title = 'Mindanao Forest Weave Banner';
+                          gradientColors = [AppColors.forest700, AppColors.forest800, AppColors.forest900];
+                          textColor = AppColors.gold400;
+                          iconData = Icons.nature;
+                        } else if (bannerId == 'banner_ancestral_gold') {
+                          title = 'Ancestral Gold Harvest Banner';
+                          gradientColors = [const Color(0xFFFFD54F), AppColors.gold500, const Color(0xFFFFA000)];
+                          textColor = AppColors.forest900;
+                          iconData = Icons.emoji_events;
+                        }
+
+                        return GestureDetector(
+                          onTap: () {
+                            showModalBottomSheet(
+                              context: context,
+                              backgroundColor: AppColors.forest900,
+                              shape: const RoundedRectangleBorder(
+                                borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+                              ),
+                              builder: (sheetContext) => Padding(
+                                padding: const EdgeInsets.all(AppSpacing.lg),
+                                child: Column(
+                                  mainAxisSize: MainAxisSize.min,
+                                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                                  children: [
+                                    Text(
+                                      'Profile Banner Settings',
+                                      style: AppTypography.h3.copyWith(color: Colors.white),
+                                      textAlign: TextAlign.center,
+                                    ),
+                                    const SizedBox(height: AppSpacing.sm),
+                                    Text(
+                                      title,
+                                      style: AppTypography.body.copyWith(color: AppColors.creamBorder),
+                                      textAlign: TextAlign.center,
+                                    ),
+                                    const SizedBox(height: AppSpacing.md),
+                                    BrandButton(
+                                      text: 'Change Banner in Shop 🎨',
+                                      type: BrandButtonType.gold,
+                                      onPressed: () {
+                                        Navigator.pop(sheetContext);
+                                        context.push('/shop');
+                                      },
+                                    ),
+                                    const SizedBox(height: AppSpacing.sm),
+                                    BrandButton(
+                                      text: 'Unequip Banner',
+                                      type: BrandButtonType.secondary,
+                                      onPressed: () {
+                                        Navigator.pop(sheetContext);
+                                        ref.read(authStateProvider.notifier).equipBanner(null);
+                                      },
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            );
+                          },
+                          child: Container(
+                            width: double.infinity,
+                            margin: const EdgeInsets.only(bottom: AppSpacing.md),
+                            padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 16),
+                            decoration: BoxDecoration(
+                              gradient: LinearGradient(
+                                colors: gradientColors,
+                                begin: Alignment.topLeft,
+                                end: Alignment.bottomRight,
+                              ),
+                              borderRadius: BorderRadius.circular(AppRadius.card),
+                              border: Border.all(color: AppColors.gold700, width: 2.0),
                             ),
-                          ],
-                        ),
-                      ),
+                            child: Row(
+                              mainAxisAlignment: MainAxisAlignment.center,
+                              children: [
+                                Icon(iconData, color: textColor, size: 20),
+                                const SizedBox(width: 8),
+                                Expanded(
+                                  child: Text(
+                                    title.toUpperCase(),
+                                    style: AppTypography.labelBold.copyWith(color: textColor, letterSpacing: 1.1),
+                                    textAlign: TextAlign.center,
+                                    overflow: TextOverflow.ellipsis,
+                                  ),
+                                ),
+                                Icon(Icons.edit, color: textColor.withValues(alpha: 0.7), size: 16),
+                              ],
+                            ),
+                          ),
+                        );
+                      }()),
                     ],
                     Center(
                       child: Container(

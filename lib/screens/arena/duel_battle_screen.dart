@@ -353,12 +353,19 @@ class _DuelBattleScreenState extends ConsumerState<DuelBattleScreen> {
                                 children: [
                                   Text(myName, style: AppTypography.labelBold.copyWith(fontSize: 13)),
                                   const SizedBox(height: 4),
-                                  LinearProgressIndicator(
-                                    value: myHp / 100,
-                                    backgroundColor: AppColors.progressTrack,
-                                    color: AppColors.semanticGreen,
-                                    minHeight: 8,
-                                    borderRadius: BorderRadius.circular(4),
+                                  TweenAnimationBuilder<double>(
+                                    tween: Tween<double>(begin: 0.0, end: myHp / 100),
+                                    duration: const Duration(milliseconds: 500),
+                                    curve: Curves.easeOutCubic,
+                                    builder: (context, value, child) {
+                                      return LinearProgressIndicator(
+                                        value: value,
+                                        backgroundColor: AppColors.progressTrack,
+                                        color: AppColors.semanticGreen,
+                                        minHeight: 8,
+                                        borderRadius: BorderRadius.circular(4),
+                                      );
+                                    },
                                   ),
                                   const SizedBox(height: 4),
                                   Text('$myScore pts', style: AppTypography.caption.copyWith(fontWeight: FontWeight.bold, color: AppColors.gold500)),
@@ -378,12 +385,19 @@ class _DuelBattleScreenState extends ConsumerState<DuelBattleScreen> {
                                 children: [
                                   Text(rivalName, style: AppTypography.labelBold.copyWith(fontSize: 13)),
                                   const SizedBox(height: 4),
-                                  LinearProgressIndicator(
-                                    value: rivalHp / 100,
-                                    backgroundColor: AppColors.progressTrack,
-                                    color: AppColors.coralRed,
-                                    minHeight: 8,
-                                    borderRadius: BorderRadius.circular(4),
+                                  TweenAnimationBuilder<double>(
+                                    tween: Tween<double>(begin: 0.0, end: rivalHp / 100),
+                                    duration: const Duration(milliseconds: 500),
+                                    curve: Curves.easeOutCubic,
+                                    builder: (context, value, child) {
+                                      return LinearProgressIndicator(
+                                        value: value,
+                                        backgroundColor: AppColors.progressTrack,
+                                        color: AppColors.coralRed,
+                                        minHeight: 8,
+                                        borderRadius: BorderRadius.circular(4),
+                                      );
+                                    },
                                   ),
                                   const SizedBox(height: 4),
                                   Text('$rivalScore pts', style: AppTypography.caption.copyWith(fontWeight: FontWeight.bold, color: AppColors.gold500)),

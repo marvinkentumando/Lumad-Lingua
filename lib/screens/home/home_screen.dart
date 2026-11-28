@@ -223,7 +223,7 @@ class HomeScreen extends ConsumerWidget {
                                 ),
                                 const SizedBox(height: 2),
                                 Text(
-                                  'Compete in rapid-fire trivia duels & win +150 XP +25 Crystals!',
+                                  'Compete in rapid-fire trivia duels',
                                   style: AppTypography.body.copyWith(color: AppColors.forest800),
                                 ),
                               ],
@@ -243,38 +243,42 @@ class HomeScreen extends ConsumerWidget {
                   child: Container(
                     padding: const EdgeInsets.all(AppSpacing.md),
                     decoration: BoxDecoration(
-                      color: AppColors.forest800,
+                      gradient: const LinearGradient(
+                        colors: [Color(0xFFFFD54F), AppColors.gold500, Color(0xFFFFA000)],
+                        begin: Alignment.topLeft,
+                        end: Alignment.bottomRight,
+                      ),
                       borderRadius: BorderRadius.circular(AppRadius.card),
-                      border: Border.all(color: AppColors.gold500, width: 1.5),
+                      border: Border.all(color: AppColors.gold700, width: 2.0),
                       boxShadow: const [
                         BoxShadow(
-                          color: Colors.black26,
+                          color: Color(0xFFC78C00),
                           offset: Offset(0, 4),
-                          blurRadius: 8,
+                          blurRadius: 0,
                         ),
                       ],
                     ),
                     child: Row(
                       children: [
-                        const Icon(Icons.style, size: 40, color: AppColors.gold500),
+                        const Icon(Icons.style, size: 40, color: AppColors.forest900),
                         const SizedBox(width: AppSpacing.md),
                         Expanded(
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
                               Text(
-                                'Daily 10 Flashcards 🃏',
-                                style: AppTypography.h3.copyWith(color: Colors.white),
+                                'Daily 10 Flashcards',
+                                style: AppTypography.h3.copyWith(color: AppColors.forest900),
                               ),
                               const SizedBox(height: 2),
                               Text(
-                                'Review 10 random dictionary words & earn +50 XP +10 Crystals!',
-                                style: AppTypography.body.copyWith(color: AppColors.creamBorder),
+                                'Quick 10-word daily vocabulary review',
+                                style: AppTypography.body.copyWith(color: AppColors.forest900),
                               ),
                             ],
                           ),
                         ),
-                        const Icon(Icons.chevron_right, color: AppColors.gold500),
+                        const Icon(Icons.chevron_right, color: AppColors.forest900),
                       ],
                     ),
                   ),

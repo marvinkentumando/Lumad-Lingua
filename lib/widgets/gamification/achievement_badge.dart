@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_animate/flutter_animate.dart';
 import '../../models/achievement_model.dart';
 import '../../providers/auth_provider.dart';
 import '../../providers/progress_provider.dart';
@@ -168,15 +169,15 @@ class AchievementBadgeWidget extends ConsumerWidget {
     final lockedBg = isDark ? const Color(0xFF1E293B) : const Color(0xFFE2E8F0);
     final lockedBorderColor = isDark ? const Color(0xFF334155) : const Color(0xFFCBD5E1);
 
-    return Opacity(
-      opacity: isUnlocked ? 1.0 : 0.85,
-      child: BrandCard(
-        onTap: () => _showBadgeDetailsDialog(context, isUnlocked, progress, xpNeeded),
-        backgroundColor: isUnlocked ? AppColors.gold500 : lockedBg,
-        border: Border.all(
-          color: isUnlocked ? AppColors.gold700 : lockedBorderColor,
-          width: isUnlocked ? 1.5 : 1.0,
-        ),
+    return BrandCard(
+      onTap: () => _showBadgeDetailsDialog(context, isUnlocked, progress, xpNeeded),
+      backgroundColor: isUnlocked ? AppColors.gold500 : lockedBg,
+      border: Border.all(
+        color: isUnlocked ? AppColors.gold700 : lockedBorderColor,
+        width: isUnlocked ? 1.5 : 1.0,
+      ),
+      child: Opacity(
+        opacity: isUnlocked ? 1.0 : 0.85,
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           crossAxisAlignment: CrossAxisAlignment.center,
@@ -272,6 +273,9 @@ class AchievementBadgeWidget extends ConsumerWidget {
           ],
         ),
       ),
-    );
+    ).animate().scale(duration: 600.ms, curve: Curves.elasticOut)
+     .then(delay: 800.ms)
+     .shimmer(duration: isUnlocked ? 2500.ms : 0.ms, color: Colors.white.withValues(alpha: 0.6));
   }
 }
+

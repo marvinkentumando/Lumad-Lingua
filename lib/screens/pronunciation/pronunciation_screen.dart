@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_animate/flutter_animate.dart';
 import 'package:just_audio/just_audio.dart';
 import 'package:record/record.dart';
 import 'package:permission_handler/permission_handler.dart';
@@ -229,16 +230,63 @@ class _PronunciationScreenState extends ConsumerState<PronunciationScreen> {
       showDialog(
         context: context,
         builder: (context) => AlertDialog(
-          title: Text('Pronunciation Reward! 🎉', style: AppTypography.h3),
+          title: Text('Pronunciation Assessment 🎙️', style: AppTypography.h3),
           content: Column(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.center,
             children: [
+              // Circular Score Gauge with animated fill
+              SizedBox(
+                width: 90,
+                height: 90,
+                child: Stack(
+                  alignment: Alignment.center,
+                  children: [
+                    TweenAnimationBuilder<double>(
+                      tween: Tween<double>(begin: 0.0, end: finalScore / 100.0),
+                      duration: const Duration(milliseconds: 1200),
+                      curve: Curves.easeOutCubic,
+                      builder: (context, value, child) {
+                        return CircularProgressIndicator(
+                          value: value,
+                          backgroundColor: AppColors.forest700,
+                          color: finalScore >= 75 ? AppColors.semanticGreen : AppColors.terracotta,
+                          strokeWidth: 8,
+                          strokeCap: StrokeCap.round,
+                        );
+                      },
+                    ),
+                    Text(
+                      '${finalScore.toStringAsFixed(0)}%',
+                      style: AppTypography.h2.copyWith(color: AppColors.textColor(context), fontSize: 18),
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(height: AppSpacing.sm),
+              // Popping Badge Label ("Excellent", "Good Try") with elastic bounce
+              Container(
+                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
+                decoration: BoxDecoration(
+                  color: (finalScore >= 85 ? AppColors.semanticGreen : AppColors.gold500).withValues(alpha: 0.2),
+                  borderRadius: BorderRadius.circular(AppRadius.chip),
+                  border: Border.all(color: finalScore >= 85 ? AppColors.semanticGreen : AppColors.gold500),
+                ),
+                child: Text(
+                  finalScore >= 85 ? '🌟 Excellent Pronunciation' : (finalScore >= 70 ? '👍 Good Try' : '💡 Needs Practice'),
+                  style: AppTypography.labelBold.copyWith(
+                    color: finalScore >= 85 ? AppColors.semanticGreen : AppColors.gold700,
+                    fontSize: 12,
+                  ),
+                ),
+              ).animate().scale(duration: 500.ms, curve: Curves.elasticOut),
+              const SizedBox(height: AppSpacing.md),
               Row(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: List.generate(
                   finalScore >= 85 ? 3 : (finalScore >= 65 ? 2 : 1),
-                  (index) => const Icon(Icons.star, color: AppColors.gold500, size: 36),
+                  (index) => const Icon(Icons.star, color: AppColors.gold500, size: 36)
+                      .animate().scale(delay: Duration(milliseconds: index * 200), duration: 400.ms, curve: Curves.elasticOut),
                 ),
               ),
               const SizedBox(height: AppSpacing.md),

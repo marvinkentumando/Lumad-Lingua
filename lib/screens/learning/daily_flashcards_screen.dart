@@ -4,6 +4,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:confetti/confetti.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import '../../utils/constants.dart';
 import '../../models/vocabulary_model.dart';
 import '../../data/mock_vocabulary.dart';
@@ -22,17 +23,29 @@ class DailyFlashcardsScreen extends ConsumerStatefulWidget {
   ConsumerState<DailyFlashcardsScreen> createState() => _DailyFlashcardsScreenState();
 }
 
-class _DailyFlashcardsScreenState extends ConsumerState<DailyFlashcardsScreen> {
+class _DailyFlashcardsScreenState extends ConsumerState<DailyFlashcardsScreen>
+    with SingleTickerProviderStateMixin {
   late List<VocabularyModel> _dailyWords;
   int _currentIndex = 0;
   bool _isFlipped = false;
   bool _isCompleted = false;
+  bool _isThrowing = false;
+  bool _rewardGrantedThisSession = false;
   late ConfettiController _confettiController;
+  late AnimationController _flipController;
+  late Animation<double> _flipAnimation;
 
   @override
   void initState() {
     super.initState();
     _confettiController = ConfettiController(duration: const Duration(seconds: 3));
+    _flipController = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 400),
+    );
+    _flipAnimation = Tween<double>(begin: 0.0, end: 1.0).animate(
+      CurvedAnimation(parent: _flipController, curve: Curves.easeInOut),
+    );
     _loadDailyWords();
   }
 
@@ -46,22 +59,40 @@ class _DailyFlashcardsScreenState extends ConsumerState<DailyFlashcardsScreen> {
   @override
   void dispose() {
     _confettiController.dispose();
+    _flipController.dispose();
     super.dispose();
   }
 
   void _flipCard() {
     HapticFeedback.lightImpact();
-    setState(() {
-      _isFlipped = !_isFlipped;
-    });
+    if (_flipController.isAnimating) return;
+    if (_isFlipped) {
+      _flipController.reverse().then((_) {
+        if (mounted) setState(() => _isFlipped = false);
+      });
+    } else {
+      _flipController.forward().then((_) {
+        if (mounted) setState(() => _isFlipped = true);
+      });
+    }
   }
 
-  void _nextCard() {
+  void _nextCard() async {
+    if (_isThrowing) return;
     if (_currentIndex < _dailyWords.length - 1) {
+      HapticFeedback.mediumImpact();
       setState(() {
-        _currentIndex++;
-        _isFlipped = false;
+        _isThrowing = true;
       });
+      await Future.delayed(const Duration(milliseconds: 250));
+      if (mounted) {
+        _flipController.value = 0.0;
+        setState(() {
+          _currentIndex++;
+          _isFlipped = false;
+          _isThrowing = false;
+        });
+      }
     } else {
       setState(() {
         _isCompleted = true;
@@ -69,14 +100,112 @@ class _DailyFlashcardsScreenState extends ConsumerState<DailyFlashcardsScreen> {
       _confettiController.play();
       AudioHelper.playSfx(AudioHelper.sfxSuccess);
 
-      // Reward user with +50 XP and +10 Crystals
-      final authNotifier = ref.read(authStateProvider.notifier);
-      final user = ref.read(authStateProvider).value;
-      if (user != null) {
-        authNotifier.addXp(50);
-        authNotifier.updateCrystals(user.crystals + 10);
-      }
+      // Check if already completed today to prevent XP / crystal farming
+      try {
+        final user = ref.read(authStateProvider).value;
+        final userId = user?.id ?? 'guest';
+        final now = DateTime.now();
+        final key = 'lumad_daily_flashcards_${userId}_${now.year}-${now.month.toString().padLeft(2, '0')}-${now.day.toString().padLeft(2, '0')}';
+        final prefs = await SharedPreferences.getInstance();
+        final alreadyCompleted = prefs.getBool(key) ?? false;
+
+        if (!alreadyCompleted) {
+          await prefs.setBool(key, true);
+          if (mounted) {
+            setState(() {
+              _rewardGrantedThisSession = true;
+            });
+          }
+          // Reward user with +50 XP and +10 Crystals once per day
+          final authNotifier = ref.read(authStateProvider.notifier);
+          if (user != null) {
+            authNotifier.addXp(50);
+            authNotifier.updateCrystals(user.crystals + 10);
+          }
+        }
+      } catch (_) {}
     }
+  }
+
+  Widget _buildCardContent(VocabularyModel word, {required bool isBack}) {
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(AppSpacing.xl),
+      decoration: BoxDecoration(
+        gradient: LinearGradient(
+          colors: isBack
+              ? [AppColors.forest700, AppColors.forest800, AppColors.forest900]
+              : [const Color(0xFFFFD54F), AppColors.gold500, const Color(0xFFFFA000)],
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+        ),
+        borderRadius: BorderRadius.circular(AppRadius.modal),
+        border: Border.all(
+          color: isBack ? AppColors.gold500 : AppColors.gold700,
+          width: 2,
+        ),
+        boxShadow: [
+          BoxShadow(
+            color: isBack ? Colors.black45 : const Color(0xFFC78C00),
+            offset: const Offset(0, 4),
+            blurRadius: isBack ? 8 : 0,
+          ),
+        ],
+      ),
+      child: Column(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+            decoration: BoxDecoration(
+              color: isBack ? AppColors.gold500.withValues(alpha: 0.2) : AppColors.forest900.withValues(alpha: 0.15),
+              borderRadius: BorderRadius.circular(20),
+            ),
+            child: Text(
+              isBack ? 'ENGLISH DEFINITION' : 'MANSAKA HEADWORD',
+              style: AppTypography.labelBold.copyWith(
+                color: isBack ? AppColors.gold400 : AppColors.forest900,
+                fontSize: 12,
+              ),
+            ),
+          ),
+          const SizedBox(height: AppSpacing.xl),
+          Text(
+            isBack ? word.translation : word.headword,
+            style: AppTypography.h1ExtraBold.copyWith(
+              color: isBack ? Colors.white : AppColors.forest900,
+              fontSize: isBack ? 26 : 36,
+            ),
+            textAlign: TextAlign.center,
+          ),
+          if (!isBack && word.partOfSpeech.isNotEmpty) ...[
+            const SizedBox(height: AppSpacing.sm),
+            Text(
+              '(${word.partOfSpeech})',
+              style: AppTypography.body.copyWith(color: AppColors.forest900),
+            ),
+          ],
+          const SizedBox(height: AppSpacing.xl),
+          Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Icon(
+                Icons.touch_app,
+                color: isBack ? AppColors.gold400 : AppColors.forest900,
+                size: 18,
+              ),
+              const SizedBox(width: 6),
+              Text(
+                'Tap anywhere to flip card',
+                style: AppTypography.caption.copyWith(
+                  color: isBack ? AppColors.gold400 : AppColors.forest900,
+                ),
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
   }
 
   @override
@@ -123,16 +252,30 @@ class _DailyFlashcardsScreenState extends ConsumerState<DailyFlashcardsScreen> {
                         Container(
                           padding: const EdgeInsets.all(12),
                           decoration: BoxDecoration(
-                            color: AppColors.gold500.withValues(alpha: 0.2),
+                            color: _rewardGrantedThisSession
+                                ? AppColors.gold500.withValues(alpha: 0.2)
+                                : Colors.white.withValues(alpha: 0.1),
                             borderRadius: BorderRadius.circular(AppRadius.card),
-                            border: Border.all(color: AppColors.gold500),
+                            border: Border.all(
+                              color: _rewardGrantedThisSession ? AppColors.gold500 : AppColors.creamBorder,
+                            ),
                           ),
                           child: Row(
                             mainAxisAlignment: MainAxisAlignment.center,
                             children: [
-                              const Icon(Icons.flash_on, color: AppColors.gold400),
+                              Icon(
+                                _rewardGrantedThisSession ? Icons.flash_on : Icons.repeat,
+                                color: _rewardGrantedThisSession ? AppColors.gold400 : Colors.white70,
+                              ),
                               const SizedBox(width: 8),
-                              Text('+50 XP • +10 Crystals Earned! 💎', style: AppTypography.labelBold.copyWith(color: AppColors.gold400)),
+                              Text(
+                                _rewardGrantedThisSession
+                                    ? '+50 XP • +10 Crystals Earned! 💎'
+                                    : 'Practice Complete (Daily Reward Already Claimed)',
+                                style: AppTypography.labelBold.copyWith(
+                                  color: _rewardGrantedThisSession ? AppColors.gold400 : Colors.white70,
+                                ),
+                              ),
                             ],
                           ),
                         ),
@@ -175,92 +318,66 @@ class _DailyFlashcardsScreenState extends ConsumerState<DailyFlashcardsScreen> {
                 ),
                 const SizedBox(height: AppSpacing.lg),
 
-                // Flashcard Flip View
+                // Flashcard Flip View with Stacked Feel & 3D Flip Animation
                 Expanded(
-                  child: GestureDetector(
-                    onTap: _flipCard,
-                    child: AnimatedContainer(
-                      duration: const Duration(milliseconds: 300),
-                      width: double.infinity,
-                      padding: const EdgeInsets.all(AppSpacing.xl),
-                      decoration: BoxDecoration(
-                        color: _isFlipped ? AppColors.forest800 : AppColors.cardColor(context),
-                        borderRadius: BorderRadius.circular(AppRadius.modal),
-                        border: Border.all(
-                          color: _isFlipped ? AppColors.gold500 : AppColors.forest700,
-                          width: 2,
+                  child: Stack(
+                    alignment: Alignment.center,
+                    children: [
+                      // Background stacked card showing the next card statically (no animation)
+                      if (_currentIndex < _dailyWords.length - 1)
+                        Positioned(
+                          top: 10,
+                          left: 10,
+                          right: 10,
+                          bottom: -10,
+                          child: IgnorePointer(
+                            child: Opacity(
+                              opacity: 1.0,
+                              child: _buildCardContent(_dailyWords[_currentIndex + 1], isBack: false),
+                            ),
+                          ),
                         ),
-                        boxShadow: const [
-                          BoxShadow(
-                            color: Colors.black26,
-                            offset: Offset(0, 8),
-                            blurRadius: 16,
+                      // Active card with throw to the left animation and 3D flip
+                      AnimatedSlide(
+                        duration: const Duration(milliseconds: 250),
+                        offset: _isThrowing ? const Offset(-2.2, 0.4) : Offset.zero,
+                        curve: Curves.easeIn,
+                        child: AnimatedRotation(
+                          duration: const Duration(milliseconds: 250),
+                          turns: _isThrowing ? -0.22 : 0.0,
+                          curve: Curves.easeIn,
+                          child: AnimatedOpacity(
+                            duration: const Duration(milliseconds: 250),
+                            opacity: _isThrowing ? 0.0 : 1.0,
+                            child: GestureDetector(
+                              onTap: _flipCard,
+                              child: AnimatedBuilder(
+                                animation: _flipAnimation,
+                                builder: (context, child) {
+                                  final angle = _flipAnimation.value * pi;
+                                  final showBack = angle >= pi / 2;
+                                  final transform = Matrix4.identity()
+                                    ..setEntry(3, 2, 0.001)
+                                    ..rotateY(angle);
+
+                                  return Transform(
+                                    transform: transform,
+                                    alignment: Alignment.center,
+                                    child: showBack
+                                        ? Transform(
+                                            transform: Matrix4.identity()..rotateY(pi),
+                                            alignment: Alignment.center,
+                                            child: _buildCardContent(word, isBack: true),
+                                          )
+                                        : _buildCardContent(word, isBack: false),
+                                  );
+                                },
+                              ),
+                            ),
                           ),
-                        ],
+                        ),
                       ),
-                      child: Column(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
-                          Container(
-                            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-                            decoration: BoxDecoration(
-                              color: AppColors.gold500.withValues(alpha: 0.2),
-                              borderRadius: BorderRadius.circular(20),
-                            ),
-                            child: Text(
-                              _isFlipped ? 'ENGLISH DEFINITION' : 'MANSAKA HEADWORD',
-                              style: AppTypography.labelBold.copyWith(color: AppColors.gold400, fontSize: 12),
-                            ),
-                          ),
-                          const SizedBox(height: AppSpacing.xl),
-                          Text(
-                            _isFlipped ? word.translation : word.headword,
-                            style: AppTypography.h1ExtraBold.copyWith(
-                              color: Colors.white,
-                              fontSize: _isFlipped ? 26 : 36,
-                            ),
-                            textAlign: TextAlign.center,
-                          ),
-                          if (!_isFlipped && word.partOfSpeech.isNotEmpty) ...[
-                            const SizedBox(height: AppSpacing.sm),
-                            Text(
-                              '(${word.partOfSpeech})',
-                              style: AppTypography.body.copyWith(color: AppColors.gold400),
-                            ),
-                          ],
-                          if (_isFlipped && word.examples.isNotEmpty) ...[
-                            const SizedBox(height: AppSpacing.lg),
-                            const Divider(color: AppColors.forest700),
-                            const SizedBox(height: AppSpacing.sm),
-                            Text(
-                              'Example:',
-                              style: AppTypography.labelBold.copyWith(color: AppColors.gold400),
-                            ),
-                            const SizedBox(height: 4),
-                            Text(
-                              '"${word.examples.first.mansaka}"',
-                              style: AppTypography.bodyLarge.copyWith(color: Colors.white, fontStyle: FontStyle.italic),
-                              textAlign: TextAlign.center,
-                            ),
-                            const SizedBox(height: 2),
-                            Text(
-                              word.examples.first.english,
-                              style: AppTypography.body.copyWith(color: AppColors.creamBorder),
-                              textAlign: TextAlign.center,
-                            ),
-                          ],
-                          const SizedBox(height: AppSpacing.xl),
-                          Row(
-                            mainAxisAlignment: MainAxisAlignment.center,
-                            children: [
-                              const Icon(Icons.touch_app, color: AppColors.creamBorder, size: 18),
-                              const SizedBox(width: 6),
-                              Text('Tap anywhere to flip card', style: AppTypography.caption.copyWith(color: AppColors.creamBorder)),
-                            ],
-                          ),
-                        ],
-                      ),
-                    ),
+                    ],
                   ),
                 ),
                 const SizedBox(height: AppSpacing.lg),

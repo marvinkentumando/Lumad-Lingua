@@ -6,6 +6,7 @@ class UserModel {
   final int weeklyXp;
   final int level;
   final int streakDays;
+  final int longestStreak;
   final int crystals;
   final String currentUnitId;
   final String currentLessonId;
@@ -27,6 +28,7 @@ class UserModel {
     this.weeklyXp = 0,
     this.level = 1,
     this.streakDays = 0,
+    this.longestStreak = 0,
     this.crystals = 150,
     this.currentUnitId = 'unit_1',
     this.currentLessonId = 'lesson_1_2',
@@ -61,6 +63,7 @@ class UserModel {
     int? weeklyXp,
     int? level,
     int? streakDays,
+    int? longestStreak,
     int? crystals,
     String? currentUnitId,
     String? currentLessonId,
@@ -76,6 +79,9 @@ class UserModel {
     bool clearEquippedFrame = false,
     bool clearEquippedBanner = false,
   }) {
+    final updatedStreak = streakDays ?? this.streakDays;
+    final updatedLongest = longestStreak ?? (updatedStreak > this.longestStreak ? updatedStreak : this.longestStreak);
+
     return UserModel(
       id: id ?? this.id,
       name: name ?? this.name,
@@ -83,7 +89,8 @@ class UserModel {
       totalXp: totalXp ?? this.totalXp,
       weeklyXp: weeklyXp ?? this.weeklyXp,
       level: level ?? this.level,
-      streakDays: streakDays ?? this.streakDays,
+      streakDays: updatedStreak,
+      longestStreak: updatedLongest,
       crystals: crystals ?? this.crystals,
       currentUnitId: currentUnitId ?? this.currentUnitId,
       currentLessonId: currentLessonId ?? this.currentLessonId,
@@ -100,6 +107,8 @@ class UserModel {
   }
 
   factory UserModel.fromJson(Map<String, dynamic> json) {
+    final streak = json['streakDays'] as int? ?? 0;
+    final longest = json['longestStreak'] as int? ?? streak;
     return UserModel(
       id: json['id'] as String? ?? '',
       name: json['name'] as String? ?? '',
@@ -107,7 +116,8 @@ class UserModel {
       totalXp: json['totalXp'] as int? ?? 0,
       weeklyXp: json['weeklyXp'] as int? ?? 0,
       level: json['level'] as int? ?? 1,
-      streakDays: json['streakDays'] as int? ?? 0,
+      streakDays: streak,
+      longestStreak: longest > streak ? longest : streak,
       crystals: json['crystals'] as int? ?? 150,
       currentUnitId: json['currentUnitId'] as String? ?? 'unit_1',
       currentLessonId: json['currentLessonId'] as String? ?? 'lesson_1_1',
@@ -138,6 +148,7 @@ class UserModel {
       'weeklyXp': weeklyXp,
       'level': level,
       'streakDays': streakDays,
+      'longestStreak': longestStreak,
       'crystals': crystals,
       'currentUnitId': currentUnitId,
       'currentLessonId': currentLessonId,

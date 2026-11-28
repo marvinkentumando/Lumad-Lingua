@@ -3,6 +3,7 @@ import 'package:go_router/go_router.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../../utils/constants.dart';
 import '../../widgets/common/lumad_logo_emblem.dart';
+import '../../widgets/common/lumad_background.dart';
 
 class SplashScreen extends StatefulWidget {
   const SplashScreen({super.key});
@@ -48,8 +49,8 @@ class _SplashScreenState extends State<SplashScreen> with SingleTickerProviderSt
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: AppColors.forest700,
-      body: FadeTransition(
+      body: LumadBackground(
+        child: FadeTransition(
         opacity: _fadeAnimation,
         child: Center(
           child: Column(
@@ -79,6 +80,7 @@ class _SplashScreenState extends State<SplashScreen> with SingleTickerProviderSt
           ),
         ),
       ),
-    );
+    ),
+  );
   }
 }

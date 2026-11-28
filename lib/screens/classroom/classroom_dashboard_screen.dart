@@ -13,6 +13,7 @@ import '../../widgets/common/brand_card.dart';
 import '../../widgets/gamification/xp_badge.dart';
 import '../../widgets/gamification/streak_indicator.dart';
 import '../../models/route_args.dart';
+import '../../widgets/common/lumad_background.dart';
 
 class ClassroomDashboardScreen extends ConsumerWidget {
   final String classId;
@@ -210,7 +211,8 @@ class ClassroomDashboardScreen extends ConsumerWidget {
           ),
         ],
       ),
-      body: SafeArea(
+      body: LumadBackground(
+        child: SafeArea(
         child: SingleChildScrollView(
           padding: const EdgeInsets.all(AppSpacing.md),
           child: Column(
@@ -644,7 +646,8 @@ class ClassroomDashboardScreen extends ConsumerWidget {
           ),
         ),
       ),
-    );
+    ),
+  );
   }
 
   Widget _buildPodiumUser(BuildContext context, Map<String, dynamic> student, int rank, Color badgeColor) {

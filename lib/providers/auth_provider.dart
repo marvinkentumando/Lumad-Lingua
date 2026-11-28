@@ -1,4 +1,5 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../config/app_config.dart';
 import '../models/user_model.dart';
 import '../models/shop_item_model.dart';
 import '../repositories/auth_repository.dart';
@@ -16,6 +17,9 @@ const UserModel defaultGuestUser = UserModel(
 );
 
 final authRepositoryProvider = Provider<AuthRepository>((ref) {
+  if (AppConfig.isMockBackend) {
+    return MockAuthRepository();
+  }
   return FirebaseAuthRepository();
 });
 

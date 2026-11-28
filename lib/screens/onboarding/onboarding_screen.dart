@@ -5,6 +5,7 @@ import '../../utils/constants.dart';
 import '../../utils/audio_helper.dart';
 import '../../widgets/common/app_button.dart';
 import '../../widgets/common/brand_card.dart';
+import '../../widgets/common/lumad_background.dart';
 
 class OnboardingScreen extends StatefulWidget {
   const OnboardingScreen({super.key});
@@ -84,7 +85,8 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
     final isLastPage = _currentPage == _pages.length - 1;
 
     return Scaffold(
-      body: SafeArea(
+      body: LumadBackground(
+        child: SafeArea(
         child: Padding(
           padding: const EdgeInsets.all(AppSpacing.lg),
           child: Column(
@@ -274,7 +276,8 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
           ),
         ),
       ),
-    );
+    ),
+  );
   }
 
   IconData _getIcon(String name) {

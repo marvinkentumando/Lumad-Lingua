@@ -20,6 +20,7 @@ import '../../widgets/audio/audio_player_widget.dart';
 import '../../widgets/audio/recording_button.dart';
 import '../../widgets/audio/pitch_contour_widget.dart';
 import '../../services/local_ml_service.dart';
+import '../../widgets/common/lumad_background.dart';
 
 class LessonScreen extends ConsumerStatefulWidget {
   final String lessonId;
@@ -210,8 +211,9 @@ class _LessonScreenState extends ConsumerState<LessonScreen> {
           ),
         ],
       ),
-      body: sessionAsync.when(
-        data: (session) {
+      body: LumadBackground(
+        child: sessionAsync.when(
+          data: (session) {
           if (session.hearts == 0) {
             if (!_isOutOfHeartsDialogShown) {
               _isOutOfHeartsDialogShown = true;
@@ -555,6 +557,8 @@ class _LessonScreenState extends ConsumerState<LessonScreen> {
           onRetry: () => ref.read(lessonSessionProvider.notifier).startLesson(widget.lessonId),
         ),
       ),
-    );
+    ),
+  );
   }
 }
+

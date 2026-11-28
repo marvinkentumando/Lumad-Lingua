@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_animate/flutter_animate.dart';
 import 'package:go_router/go_router.dart';
 import '../../utils/constants.dart';
 import '../../providers/dictionary_provider.dart';
@@ -95,7 +96,8 @@ class WordOfTheDayCard extends ConsumerWidget {
                                       color: AppColors.forest900,
                                       size: 18,
                                     ),
-                                  ),
+                                  ).animate(target: isSaved ? 1 : 0)
+                                   .scale(begin: const Offset(1.0, 1.0), end: const Offset(1.25, 1.25), duration: 250.ms, curve: Curves.elasticOut),
                                 ),
                               ],
                             ),

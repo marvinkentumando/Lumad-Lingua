@@ -6,6 +6,7 @@ import '../../utils/level_helper.dart';
 import '../../providers/auth_provider.dart';
 import '../../widgets/common/app_card.dart';
 import '../../widgets/common/brand_button.dart';
+import '../../widgets/common/lumad_background.dart';
 import '../../widgets/gamification/xp_badge.dart';
 
 class StreaksXpDashboardScreen extends ConsumerWidget {
@@ -60,7 +61,8 @@ class StreaksXpDashboardScreen extends ConsumerWidget {
           ),
         ],
       ),
-      body: SafeArea(
+      body: LumadBackground(
+        child: SafeArea(
         child: SingleChildScrollView(
           padding: const EdgeInsets.all(AppSpacing.md),
           child: Column(
@@ -208,6 +210,7 @@ class StreaksXpDashboardScreen extends ConsumerWidget {
           ),
         ),
       ),
-    );
+    ),
+  );
   }
 }

@@ -417,7 +417,7 @@ class _DuelLobbyScreenState extends ConsumerState<DuelLobbyScreen> {
                       ),
                     ],
                   ),
-                ),
+                ).animate().slideX(begin: -0.4, end: 0).fadeIn(duration: 500.ms),
                 const SizedBox(height: AppSpacing.xl),
 
                 if (_isSearching) ...[

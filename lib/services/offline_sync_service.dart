@@ -107,10 +107,12 @@ class OfflineSyncService {
   Future<void> queueAction(String actionType, Map<String, dynamic> payload) async {
     try {
       final db = await database;
-      await db.insert('offline_actions', {
-        'action_type': actionType,
-        'payload': jsonEncode(payload),
-        'timestamp': DateTime.now().millisecondsSinceEpoch,
+      await db.transaction((txn) async {
+        await txn.insert('offline_actions', {
+          'action_type': actionType,
+          'payload': jsonEncode(payload),
+          'timestamp': DateTime.now().millisecondsSinceEpoch,
+        });
       });
       debugPrint('📦 Queued offline action [$actionType] successfully.');
     } catch (e) {
@@ -134,30 +136,30 @@ class OfflineSyncService {
   Future<void> cacheVocabulary(List<Map<String, dynamic>> words) async {
     try {
       final db = await database;
-      final batch = db.batch();
       final List<String> audioUrls = [];
 
-      for (var word in words) {
-        final audioUrl = word['audioUrl'] as String?;
-        if (audioUrl != null && audioUrl.trim().isNotEmpty) {
-          audioUrls.add(audioUrl);
-        }
+      await db.transaction((txn) async {
+        for (var word in words) {
+          final audioUrl = word['audioUrl'] as String?;
+          if (audioUrl != null && audioUrl.trim().isNotEmpty) {
+            audioUrls.add(audioUrl);
+          }
 
-        batch.insert(
-          'cached_vocabulary',
-          {
-            'id': word['id'] ?? word['mansaka'],
-            'mansaka': word['mansaka'],
-            'english': word['english'],
-            'category': word['category'] ?? 'General',
-            'audio_url': audioUrl,
-            'example_mansaka': word['exampleMansaka'],
-            'example_english': word['exampleEnglish'],
-          },
-          conflictAlgorithm: ConflictAlgorithm.replace,
-        );
-      }
-      await batch.commit(noResult: true);
+          await txn.insert(
+            'cached_vocabulary',
+            {
+              'id': word['id'] ?? word['mansaka'],
+              'mansaka': word['mansaka'],
+              'english': word['english'],
+              'category': word['category'] ?? 'General',
+              'audio_url': audioUrl,
+              'example_mansaka': word['exampleMansaka'],
+              'example_english': word['exampleEnglish'],
+            },
+            conflictAlgorithm: ConflictAlgorithm.replace,
+          );
+        }
+      });
       debugPrint('📚 Successfully cached ${words.length} vocabulary words locally.');
 
       // Pre-cache audio assets in the background
@@ -204,16 +206,18 @@ class OfflineSyncService {
   Future<void> cacheLessonProgress(String lessonId, int stars) async {
     try {
       final db = await database;
-      await db.insert(
-        'local_lesson_progress',
-        {
-          'lesson_id': lessonId,
-          'stars': stars,
-          'is_completed': 1,
-          'timestamp': DateTime.now().millisecondsSinceEpoch,
-        },
-        conflictAlgorithm: ConflictAlgorithm.replace,
-      );
+      await db.transaction((txn) async {
+        await txn.insert(
+          'local_lesson_progress',
+          {
+            'lesson_id': lessonId,
+            'stars': stars,
+            'is_completed': 1,
+            'timestamp': DateTime.now().millisecondsSinceEpoch,
+          },
+          conflictAlgorithm: ConflictAlgorithm.replace,
+        );
+      });
       debugPrint('⭐ Cached lesson progress locally for $lessonId ($stars stars).');
     } catch (e) {
       debugPrint('❌ Failed to cache lesson progress: $e');
@@ -287,8 +291,10 @@ class OfflineSyncService {
               debugPrint('⚠️ Unknown offline action type: $actionType');
           }
 
-          // Delete action upon successful sync
-          await db.delete('offline_actions', where: 'id = ?', whereArgs: [id]);
+          // Delete action upon successful sync inside transaction for atomicity
+          await db.transaction((txn) async {
+            await txn.delete('offline_actions', where: 'id = ?', whereArgs: [id]);
+          });
           debugPrint('✅ Successfully synced and removed offline action ID: $id');
         } catch (e) {
           debugPrint('⚠️ Failed to sync action ID $id ($actionType): $e');

@@ -124,7 +124,14 @@ class _LessonResultScreenState extends ConsumerState<LessonResultScreen> {
                             children: [
                               const Icon(Icons.bolt, color: AppColors.forest900, size: 28),
                               const SizedBox(height: 4),
-                              Text('+$earnedXp', style: AppTypography.displayNumber.copyWith(color: AppColors.forest900, fontSize: 22)),
+                              TweenAnimationBuilder<int>(
+                                tween: IntTween(begin: 0, end: earnedXp),
+                                duration: const Duration(milliseconds: 1000),
+                                curve: Curves.easeOutCubic,
+                                builder: (context, value, child) {
+                                  return Text('+$value', style: AppTypography.displayNumber.copyWith(color: AppColors.forest900, fontSize: 22));
+                                },
+                              ),
                               Text('XP Earned', style: AppTypography.caption.copyWith(color: AppColors.forest800, fontWeight: FontWeight.bold)),
                             ],
                           ),
@@ -133,7 +140,14 @@ class _LessonResultScreenState extends ConsumerState<LessonResultScreen> {
                             children: [
                               const Icon(Icons.diamond, color: AppColors.forest900, size: 28),
                               const SizedBox(height: 4),
-                              Text('+$crystalsEarned', style: AppTypography.displayNumber.copyWith(color: AppColors.forest900, fontSize: 22)),
+                              TweenAnimationBuilder<int>(
+                                tween: IntTween(begin: 0, end: crystalsEarned),
+                                duration: const Duration(milliseconds: 1200),
+                                curve: Curves.easeOutCubic,
+                                builder: (context, value, child) {
+                                  return Text('+$value', style: AppTypography.displayNumber.copyWith(color: AppColors.forest900, fontSize: 22));
+                                },
+                              ),
                               Text('Crystals', style: AppTypography.caption.copyWith(color: AppColors.forest800, fontWeight: FontWeight.bold)),
                             ],
                           ),

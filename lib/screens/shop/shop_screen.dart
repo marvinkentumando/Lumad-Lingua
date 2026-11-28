@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:confetti/confetti.dart';
+import 'package:flutter_animate/flutter_animate.dart';
 import '../../utils/constants.dart';
 import '../../providers/auth_provider.dart';
 import '../../providers/localization_provider.dart';
@@ -216,6 +217,7 @@ class _ShopScreenState extends ConsumerState<ShopScreen> {
                 if (success) {
                   _confettiController.play();
                   HapticFeedback.heavyImpact();
+                  _showPurchaseAnimation(item);
                   ScaffoldMessenger.of(context).showSnackBar(
                     SnackBar(content: Text('Successfully acquired "${item.name}"! 🎉')),
                   );
@@ -337,9 +339,12 @@ class _ShopScreenState extends ConsumerState<ShopScreen> {
                   delegate: SliverChildBuilderDelegate(
                     (context, index) {
                       final item = filteredItems[index];
-                      final isOwned = inventory.contains(item.id);
-                      final isEquipped = (item.type == ShopItemType.avatarFrame && equippedFrame == item.id) ||
-                          (item.type == ShopItemType.profileBanner && equippedBanner == item.id);
+                      final isConsumable = item.type == ShopItemType.streakFreeze || item.id == 'xp_booster';
+                      final isOwned = !isConsumable && inventory.contains(item.id);
+                      final isEquipped = !isConsumable && (
+                          (item.type == ShopItemType.avatarFrame && equippedFrame == item.id) ||
+                          (item.type == ShopItemType.profileBanner && equippedBanner == item.id)
+                      );
                       final canAfford = crystals >= item.priceCrystals;
 
                       return BrandCard(
@@ -459,7 +464,7 @@ class _ShopScreenState extends ConsumerState<ShopScreen> {
                                     );
                                   } else {
                                     return BrandButton(
-                                      text: 'Buy',
+                                      text: isConsumable ? 'Buy More' : 'Buy',
                                       type: canAfford ? BrandButtonType.gold : BrandButtonType.secondary,
                                       onPressed: () => _confirmPurchase(item, crystals),
                                     );
@@ -492,4 +497,179 @@ class _ShopScreenState extends ConsumerState<ShopScreen> {
       ),
     );
   }
+
+  void _showPurchaseAnimation(ShopItemModel item) {
+    late OverlayEntry overlayEntry;
+
+    overlayEntry = OverlayEntry(
+      builder: (context) => _PurchaseAnimationOverlay(
+        itemName: item.name,
+        itemPrice: item.priceCrystals,
+        onComplete: () {
+          overlayEntry.remove();
+        },
+      ),
+    );
+
+    Overlay.of(context).insert(overlayEntry);
+  }
 }
+
+class _PurchaseAnimationOverlay extends StatefulWidget {
+  final String itemName;
+  final int itemPrice;
+  final VoidCallback onComplete;
+
+  const _PurchaseAnimationOverlay({
+    required this.itemName,
+    required this.itemPrice,
+    required this.onComplete,
+  });
+
+  @override
+  State<_PurchaseAnimationOverlay> createState() => _PurchaseAnimationOverlayState();
+}
+
+class _PurchaseAnimationOverlayState extends State<_PurchaseAnimationOverlay> with SingleTickerProviderStateMixin {
+  late AnimationController _controller;
+
+  @override
+  void initState() {
+    super.initState();
+    _controller = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 1800),
+    )..forward().then((_) {
+        widget.onComplete();
+      });
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Material(
+      color: Colors.black.withValues(alpha: 0.4),
+      child: Stack(
+        children: [
+          // Center success pop-up banner
+          Center(
+            child: Container(
+              margin: const EdgeInsets.symmetric(horizontal: 32),
+              padding: const EdgeInsets.all(24),
+              decoration: BoxDecoration(
+                gradient: const LinearGradient(
+                  colors: [AppColors.forest700, AppColors.forest900],
+                  begin: Alignment.topLeft,
+                  end: Alignment.bottomRight,
+                ),
+                borderRadius: BorderRadius.circular(AppRadius.modal),
+                border: Border.all(color: AppColors.gold500, width: 2),
+                boxShadow: const [
+                  BoxShadow(
+                    color: Color(0xFFC78C00),
+                    offset: Offset(0, 6),
+                    blurRadius: 12,
+                  ),
+                ],
+              ),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  const Icon(Icons.verified, color: AppColors.gold500, size: 56)
+                      .animate(controller: _controller)
+                      .scale(begin: const Offset(0.2, 0.2), end: const Offset(1, 1), curve: Curves.elasticOut, duration: 600.ms)
+                      .shimmer(duration: 1000.ms),
+                  const SizedBox(height: 16),
+                  Text(
+                    'Purchase Successful!',
+                    style: AppTypography.h2.copyWith(color: AppColors.gold400),
+                    textAlign: TextAlign.center,
+                  ).animate(controller: _controller).fadeIn(delay: 200.ms, duration: 300.ms),
+                  const SizedBox(height: 8),
+                  Text(
+                    widget.itemName,
+                    style: AppTypography.bodyLarge.copyWith(color: Colors.white, fontWeight: FontWeight.bold),
+                    textAlign: TextAlign.center,
+                  ).animate(controller: _controller).fadeIn(delay: 300.ms, duration: 300.ms),
+                  const SizedBox(height: 12),
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      const Icon(Icons.diamond, color: AppColors.gold500, size: 18),
+                      const SizedBox(width: 6),
+                      Text(
+                        '-${widget.itemPrice} Crystals',
+                        style: AppTypography.body.copyWith(color: AppColors.gold300, fontWeight: FontWeight.bold),
+                      ),
+                    ],
+                  ).animate(controller: _controller).fadeIn(delay: 400.ms, duration: 300.ms),
+                ],
+              ),
+            ),
+          ),
+
+          // Rolling coin counter from top-right
+          Positioned(
+            top: 60,
+            right: 24,
+            child: Container(
+              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+              decoration: BoxDecoration(
+                color: AppColors.gold500,
+                borderRadius: BorderRadius.circular(AppRadius.chip),
+                boxShadow: const [
+                  BoxShadow(color: Colors.black26, blurRadius: 8, offset: Offset(0, 4)),
+                ],
+              ),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  const Icon(Icons.diamond, color: AppColors.forest900, size: 20),
+                  const SizedBox(width: 6),
+                  Text(
+                    '-${widget.itemPrice}',
+                    style: AppTypography.labelBold.copyWith(color: AppColors.forest900, fontSize: 14),
+                  ),
+                ],
+              ),
+            )
+                .animate(controller: _controller)
+                .slideY(begin: -3.0, end: 0, curve: Curves.elasticOut, duration: 800.ms)
+                .rotate(begin: 0.2, end: 0, duration: 800.ms),
+          ),
+
+          // Gold coin particle effect flowing towards center
+          ...List.generate(6, (index) {
+            final randomXOffset = (index - 3) * 40.0;
+            final randomYOffset = (index % 2 == 0 ? -1.0 : 1.0) * 30.0;
+            return Positioned(
+              top: 80 + index * 10.0,
+              right: 60 + index * 15.0,
+              child: const Icon(Icons.diamond, color: AppColors.gold400, size: 24)
+                  .animate(controller: _controller)
+                  .fadeIn(duration: 200.ms)
+                  .move(
+                    begin: Offset.zero,
+                    end: Offset(-150.0 + randomXOffset, 250.0 + randomYOffset),
+                    duration: 1200.ms,
+                    curve: Curves.easeOutCubic,
+                  )
+                  .scale(
+                    begin: const Offset(1.2, 1.2),
+                    end: const Offset(0.5, 0.5),
+                    duration: 1200.ms,
+                  )
+                  .fadeOut(delay: 800.ms, duration: 400.ms),
+            );
+          }),
+        ],
+      ),
+    );
+  }
+}
+

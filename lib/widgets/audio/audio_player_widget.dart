@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_animate/flutter_animate.dart';
 import 'package:just_audio/just_audio.dart';
 import '../../utils/constants.dart';
 import '../../utils/audio_helper.dart';
@@ -127,6 +128,30 @@ class _AudioPlayerWidgetState extends State<AudioPlayerWidget> {
               ),
             ),
           ),
+          if (_isPlaying) ...[
+            const SizedBox(width: 8),
+            Row(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.end,
+              children: List.generate(3, (index) {
+                return Container(
+                  width: 3.5,
+                  height: 18,
+                  margin: const EdgeInsets.symmetric(horizontal: 1.5),
+                  decoration: BoxDecoration(
+                    color: AppColors.gold500,
+                    borderRadius: BorderRadius.circular(2),
+                  ),
+                ).animate(onPlay: (c) => c.repeat(reverse: true))
+                 .scaleY(
+                   begin: 0.3,
+                   end: 1.2,
+                   duration: Duration(milliseconds: 250 + (index * 120)),
+                   curve: Curves.easeInOut,
+                 );
+              }),
+            ),
+          ],
           const SizedBox(width: AppSpacing.md),
           Expanded(
             child: Column(

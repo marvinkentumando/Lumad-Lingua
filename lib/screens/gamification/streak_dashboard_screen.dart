@@ -49,7 +49,7 @@ class _StreakDashboardScreenState extends ConsumerState<StreakDashboardScreen> w
   Widget build(BuildContext context) {
     final user = ref.watch(authStateProvider).value;
     final streak = user?.streakDays ?? 0;
-    final longestStreak = user?.streakDays ?? 0;
+    final longestStreak = user?.longestStreak ?? streak;
     final inventory = user?.inventory ?? [];
     final streakFreezesCount = inventory.where((i) => i.contains('freeze')).length;
 
@@ -506,7 +506,8 @@ class _StreakDashboardScreenState extends ConsumerState<StreakDashboardScreen> w
                           }
                           final dayNum = index - (firstDayOfWeek - 2);
                           final isPastOrToday = dayNum <= now.day;
-                          final isActive = isPastOrToday && (dayNum > (now.day - streak));
+                          final startActiveDay = now.day - streak + 1;
+                          final isActive = isPastOrToday && dayNum >= startActiveDay && dayNum <= now.day;
 
                           return GestureDetector(
                             onTap: () {

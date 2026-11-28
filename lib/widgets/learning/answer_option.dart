@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_animate/flutter_animate.dart';
 import '../../utils/constants.dart';
 
-class AnswerOptionCard extends StatelessWidget {
+class AnswerOptionCard extends StatefulWidget {
   final String text;
   final bool isSelected;
   final bool? isCorrect;
@@ -16,15 +18,34 @@ class AnswerOptionCard extends StatelessWidget {
   });
 
   @override
+  State<AnswerOptionCard> createState() => _AnswerOptionCardState();
+}
+
+class _AnswerOptionCardState extends State<AnswerOptionCard> {
+  @override
+  void didUpdateWidget(covariant AnswerOptionCard oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (!oldWidget.isSelected && widget.isSelected) {
+      if (widget.isCorrect == true) {
+        HapticFeedback.mediumImpact();
+      } else if (widget.isCorrect == false) {
+        HapticFeedback.heavyImpact();
+      } else {
+        HapticFeedback.selectionClick();
+      }
+    }
+  }
+
+  @override
   Widget build(BuildContext context) {
     Color borderColor = AppColors.creamBorder;
     Color bgColor = AppColors.creamSurface;
 
-    if (isSelected) {
-      if (isCorrect == null) {
+    if (widget.isSelected) {
+      if (widget.isCorrect == null) {
         borderColor = AppColors.forest500;
         bgColor = AppColors.forest50;
-      } else if (isCorrect == true) {
+      } else if (widget.isCorrect == true) {
         borderColor = AppColors.semanticGreen;
         bgColor = AppColors.forest50;
       } else {
@@ -33,8 +54,8 @@ class AnswerOptionCard extends StatelessWidget {
       }
     }
 
-    return AnimatedScale(
-      scale: isSelected ? 1.02 : 1.0,
+    Widget cardWidget = AnimatedScale(
+      scale: widget.isSelected ? 1.02 : 1.0,
       duration: const Duration(milliseconds: 200),
       curve: Curves.easeOut,
       child: Container(
@@ -43,7 +64,7 @@ class AnswerOptionCard extends StatelessWidget {
           color: bgColor,
           borderRadius: BorderRadius.circular(AppRadius.button),
           child: InkWell(
-            onTap: onTap,
+            onTap: widget.onTap,
             borderRadius: BorderRadius.circular(AppRadius.button),
             child: AnimatedContainer(
               duration: const Duration(milliseconds: 250),
@@ -55,8 +76,8 @@ class AnswerOptionCard extends StatelessWidget {
                   BoxShadow(
                     color: borderColor.withValues(alpha: 0.5),
                     offset: const Offset(0, 2),
-                    blurRadius: isSelected ? 6 : 0,
-                    spreadRadius: isSelected ? 1 : 0,
+                    blurRadius: widget.isSelected ? 6 : 0,
+                    spreadRadius: widget.isSelected ? 1 : 0,
                   ),
                 ],
               ),
@@ -64,14 +85,14 @@ class AnswerOptionCard extends StatelessWidget {
                 children: [
                   Expanded(
                     child: Text(
-                      text,
+                      widget.text,
                       style: AppTypography.bodyLarge.copyWith(
-                        fontWeight: isSelected ? FontWeight.w800 : FontWeight.w500,
+                        fontWeight: widget.isSelected ? FontWeight.w800 : FontWeight.w500,
                         color: AppColors.creamText,
                       ),
                     ),
                   ),
-                  if (isSelected && isCorrect != null)
+                  if (widget.isSelected && widget.isCorrect != null)
                     TweenAnimationBuilder<double>(
                       tween: Tween<double>(begin: 0.0, end: 1.0),
                       duration: const Duration(milliseconds: 300),
@@ -80,8 +101,8 @@ class AnswerOptionCard extends StatelessWidget {
                         return Transform.scale(
                           scale: scale,
                           child: Icon(
-                            isCorrect! ? Icons.check_circle : Icons.cancel,
-                            color: isCorrect! ? AppColors.semanticGreen : AppColors.semanticRed,
+                            widget.isCorrect! ? Icons.check_circle : Icons.cancel,
+                            color: widget.isCorrect! ? AppColors.semanticGreen : AppColors.semanticRed,
                           ),
                         );
                       },
@@ -93,6 +114,16 @@ class AnswerOptionCard extends StatelessWidget {
         ),
       ),
     );
+
+    // Apply shake/wiggle animation for incorrect answer or shimmer for correct answer
+    if (widget.isSelected && widget.isCorrect == false) {
+      return cardWidget.animate().shake(duration: 400.ms, hz: 4);
+    } else if (widget.isSelected && widget.isCorrect == true) {
+      return cardWidget.animate().shimmer(duration: 600.ms, color: AppColors.semanticGreen.withValues(alpha: 0.3));
+    }
+
+    return cardWidget;
   }
 }
+
 
