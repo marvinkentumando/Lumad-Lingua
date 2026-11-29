@@ -99,14 +99,15 @@ final appRouter = GoRouter(
       builder: (context, state) {
         final args = state.extra is LessonResultArgs
             ? state.extra as LessonResultArgs
-            : LessonResultArgs.fromMap(state.extra as Map<String, dynamic>?);
+            : LessonResultArgs.fromMap(
+                state.extra is Map<String, dynamic> ? state.extra as Map<String, dynamic> : null);
         return LessonResultScreen(args: args);
       },
     ),
     GoRoute(
       path: '/dictionary/details',
       builder: (context, state) {
-        final vocab = state.extra as VocabularyModel?;
+        final vocab = state.extra is VocabularyModel ? state.extra as VocabularyModel : null;
         if (vocab == null) {
           return const DictionaryScreen();
         }
@@ -130,7 +131,8 @@ final appRouter = GoRouter(
       builder: (context, state) {
         final args = state.extra is ClassroomDashboardArgs
             ? state.extra as ClassroomDashboardArgs
-            : ClassroomDashboardArgs.fromMap(state.extra as Map<String, dynamic>?);
+            : ClassroomDashboardArgs.fromMap(
+                state.extra is Map<String, dynamic> ? state.extra as Map<String, dynamic> : null);
         return ClassroomDashboardScreen(
           classId: args.classId,
           classroomData: args.classroomData,
@@ -163,7 +165,8 @@ final appRouter = GoRouter(
       builder: (context, state) {
         final args = state.extra is DuelBattleArgs
             ? state.extra as DuelBattleArgs
-            : DuelBattleArgs.fromMap(state.extra as Map<String, dynamic>?);
+            : DuelBattleArgs.fromMap(
+                state.extra is Map<String, dynamic> ? state.extra as Map<String, dynamic> : null);
         return DuelBattleScreen(
           sessionId: args.sessionId,
           args: args,

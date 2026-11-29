@@ -55,10 +55,26 @@ class _LoginScreenState extends ConsumerState<LoginScreen> with SingleTickerProv
       if (success && mounted) {
         context.go('/home');
       } else if (mounted) {
+        final error = ref.read(authStateProvider).error;
+        String errorMessage = 'Login failed. Please check your credentials.';
+        if (error != null) {
+          final errStr = error.toString();
+          if (errStr.contains('user-not-found')) {
+            errorMessage = 'No account found with this email.';
+          } else if (errStr.contains('wrong-password') || errStr.contains('invalid-credential')) {
+            errorMessage = 'Incorrect email or password.';
+          } else if (errStr.contains('invalid-email')) {
+            errorMessage = 'Invalid email address format.';
+          } else if (errStr.contains('network-request-failed')) {
+            errorMessage = 'Network error. Please check your internet connection.';
+          } else if (errStr.contains('user-disabled')) {
+            errorMessage = 'This user account has been disabled.';
+          }
+        }
         ScaffoldMessenger.of(context).clearSnackBars();
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text('Login failed. Please check your credentials.'),
+          SnackBar(
+            content: Text(errorMessage),
             backgroundColor: AppColors.semanticRed,
           ),
         );

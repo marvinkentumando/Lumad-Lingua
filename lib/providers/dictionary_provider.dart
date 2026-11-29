@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../models/vocabulary_model.dart';
 import '../repositories/dictionary_repository.dart';
 import '../repositories/firestore_dictionary_repository.dart';
+import 'bookmarks_provider.dart';
 
 final dictionaryRepositoryProvider = Provider<DictionaryRepository>((ref) {
   return FirestoreDictionaryRepository();
@@ -103,7 +104,13 @@ class DictionaryPaginationNotifier extends AsyncNotifier<DictionaryPaginationSta
     final offset = reset ? 0 : current.offset;
 
     if (filter.selectedCategory == 'Saved') {
-      return const DictionaryPaginationState(words: [], hasMore: false, offset: 0);
+      final savedMap = ref.watch(bookmarksProvider);
+      var savedWords = savedMap.values.toList();
+      if (filter.searchQuery.isNotEmpty) {
+        final q = filter.searchQuery.toLowerCase();
+        savedWords = savedWords.where((w) => w.headword.toLowerCase().contains(q) || w.translation.toLowerCase().contains(q)).toList();
+      }
+      return DictionaryPaginationState(words: savedWords, hasMore: false, offset: savedWords.length);
     }
 
     final newWords = await repo.getVocabularyPaged(

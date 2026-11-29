@@ -9,7 +9,7 @@ final mockCurrentUser = UserModel(
   streakDays: 0,
   crystals: 0,
   currentUnitId: 'unit_1',
-  currentLessonId: 'lesson_1_2',
+  currentLessonId: 'lesson_1_1',
 );
 
 final List<UserModel> mockGlobalLeaderboard = [

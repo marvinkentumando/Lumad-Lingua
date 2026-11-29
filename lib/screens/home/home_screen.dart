@@ -12,6 +12,7 @@ import '../../widgets/common/lumad_top_navbar.dart';
 import '../../widgets/common/lumad_background.dart';
 import '../../widgets/gamification/daily_quests_widget.dart';
 import '../../widgets/dictionary/word_of_the_day_card.dart';
+import '../../widgets/common/guest_lock_dialog.dart';
 import '../../providers/lesson_provider.dart';
 import '../../models/lesson_model.dart';
 
@@ -99,14 +100,14 @@ class HomeScreen extends ConsumerWidget {
                                 ),
                                 const SizedBox(height: 4),
                                 Text(
-                                  '${user?.firstName ?? 'Learner'}!',
+                                  user != null ? '${user.firstName}!' : 'Learner!',
                                   style: AppTypography.h1ExtraBold.copyWith(color: Colors.white, fontSize: 24),
                                   maxLines: 1,
                                   overflow: TextOverflow.ellipsis,
                                 ),
                                 const SizedBox(height: 6),
                                 Text(
-                                  'Level ${user?.level ?? 1} Learner',
+                                  user != null ? 'Level ${user.level} Learner' : 'Exploring as Guest',
                                   style: AppTypography.caption.copyWith(color: AppColors.creamBorder),
                                 ),
                               ],
@@ -188,7 +189,17 @@ class HomeScreen extends ConsumerWidget {
 
                 // Lingua Duels Arena Card (With Dual-Tone Gold Gradient & 3D Shadow Lip)
                 GestureDetector(
-                  onTap: () => context.push('/arena'),
+                  onTap: () {
+                    if (user == null) {
+                      showGuestLockDialog(
+                        context,
+                        title: 'Arena Locked ⚔️',
+                        message: 'Join the Arena and duel learners live! Sign in to enter multiplayer battles.',
+                      );
+                    } else {
+                      context.push('/arena');
+                    }
+                  },
                   child: Container(
                     padding: const EdgeInsets.all(AppSpacing.md),
                     decoration: BoxDecoration(

@@ -329,47 +329,54 @@ class DuelService {
   }) async {
     try {
       final docRef = _firestore.collection('duel_sessions').doc(sessionId);
-      final doc = await docRef.get();
-
       final speedBonus = isCorrect ? ((10000 - responseTimeMs).clamp(0, 10000) ~/ 100) : 0;
       final pointsEarned = isCorrect ? (100 + speedBonus) : 0;
       final hpDamage = isCorrect ? 0 : 20;
 
-      if (!doc.exists || doc.data() == null) {
-        return;
-      }
+      await _firestore.runTransaction((transaction) async {
+        final snapshot = await transaction.get(docRef);
+        if (!snapshot.exists || snapshot.data() == null) return;
 
-      final data = doc.data()!;
-      final isBotMatch = data['player2Id'] == 'bot_ai';
+        final data = snapshot.data()!;
+        final isBotMatch = data['player2Id'] == 'bot_ai' || data['player1Id'] == 'bot_ai';
 
-      int p1Score = data['player1Score'] as int? ?? 0;
-      int p1Hp = data['player1Hp'] as int? ?? 100;
-      int p2Score = data['player2Score'] as int? ?? 0;
-      int p2Hp = data['player2Hp'] as int? ?? 100;
+        int p1Score = (data['player1Score'] as num?)?.toInt() ?? 0;
+        int p1Hp = (data['player1Hp'] as num?)?.toInt() ?? 100;
+        int p2Score = (data['player2Score'] as num?)?.toInt() ?? 0;
+        int p2Hp = (data['player2Hp'] as num?)?.toInt() ?? 100;
 
-      if (isPlayer1) {
-        p1Score += pointsEarned;
-        p1Hp = (p1Hp - hpDamage).clamp(0, 100);
+        if (isPlayer1) {
+          p1Score += pointsEarned;
+          p1Hp = (p1Hp - hpDamage).clamp(0, 100);
 
-        if (isBotMatch) {
-          // Simulate dynamic AI bot response (70% accuracy)
-          final botCorrect = (DateTime.now().millisecondsSinceEpoch % 10) < 7;
-          final botPoints = botCorrect ? 175 : 0;
-          final botDamage = botCorrect ? 0 : 20;
-          p2Score += botPoints;
-          p2Hp = (p2Hp - botDamage).clamp(0, 100);
+          if (isBotMatch) {
+            // Simulate dynamic AI bot response (70% accuracy)
+            final botCorrect = (DateTime.now().millisecondsSinceEpoch % 10) < 7;
+            final botPoints = botCorrect ? 175 : 0;
+            final botDamage = botCorrect ? 0 : 20;
+            p2Score += botPoints;
+            p2Hp = (p2Hp - botDamage).clamp(0, 100);
+          }
+        } else {
+          p2Score += pointsEarned;
+          p2Hp = (p2Hp - hpDamage).clamp(0, 100);
+
+          if (isBotMatch) {
+            final botCorrect = (DateTime.now().millisecondsSinceEpoch % 10) < 7;
+            final botPoints = botCorrect ? 175 : 0;
+            final botDamage = botCorrect ? 0 : 20;
+            p1Score += botPoints;
+            p1Hp = (p1Hp - botDamage).clamp(0, 100);
+          }
         }
-      } else {
-        p2Score += pointsEarned;
-        p2Hp = (p2Hp - hpDamage).clamp(0, 100);
-      }
 
-      await docRef.update({
-        'player1Score': p1Score,
-        'player1Hp': p1Hp,
-        'player2Score': p2Score,
-        'player2Hp': p2Hp,
-        'currentRound': currentRound + 1,
+        transaction.update(docRef, {
+          'player1Score': p1Score,
+          'player1Hp': p1Hp,
+          'player2Score': p2Score,
+          'player2Hp': p2Hp,
+          'currentRound': currentRound + 1,
+        });
       });
     } catch (_) {}
   }

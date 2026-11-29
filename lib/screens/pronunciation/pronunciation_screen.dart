@@ -202,7 +202,11 @@ class _PronunciationScreenState extends ConsumerState<PronunciationScreen> {
     final config = await adminConfig.getActiveAlgorithmConfig();
     final algoMode = config['pronunciation_algorithm'] as String? ?? 'dtw_hmm';
 
-    final finalScore = await LocalMlService.evaluatePronunciationFromFileWithConfig(state.audioPath, algoMode);
+    final finalScore = await LocalMlService.evaluatePronunciationFromFileWithConfig(
+      state.audioPath,
+      algoMode,
+      phrase: phraseObj.mansaka,
+    );
     ref.read(pronunciationProvider.notifier).addAttempt(phraseObj.mansaka, finalScore, state.audioPath);
 
     int earnedXp = 15;

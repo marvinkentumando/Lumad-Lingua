@@ -44,7 +44,7 @@ class AuthNotifier extends AsyncNotifier<UserModel?> {
       }
       return verifiedUser;
     }
-    return defaultGuestUser;
+    return null;
   }
 
   UserModel _verifyAndProcessStreakProtection(UserModel user) {
@@ -67,22 +67,21 @@ class AuthNotifier extends AsyncNotifier<UserModel?> {
       // Streak intact or practiced today/yesterday
       return user;
     } else {
-      // Missed 1 or more days! Check Streak Freeze protection
-      if (user.streakFreezes > 0) {
-        // Auto-consume 1 Streak Freeze to preserve streak
+      // Missed days!
+      final missedDays = daysDifference - 1;
+      if (user.streakFreezes >= missedDays) {
+        // Auto-consume 1 Streak Freeze per missed day to preserve streak
         return user.copyWith(
-          streakFreezes: user.streakFreezes - 1,
+          streakFreezes: user.streakFreezes - missedDays,
           lastActiveDate: today,
+          lastStreakFreezeUsed: today,
         );
       } else {
-        // Reset streak if inactive for more than 2 days
-        if (daysDifference > 2) {
-          return user.copyWith(
-            streakDays: 0,
-            lastActiveDate: today,
-          );
-        }
-        return user;
+        // Reset streak if inactive without enough freeze protection
+        return user.copyWith(
+          streakDays: 0,
+          lastActiveDate: today,
+        );
       }
     }
   }
@@ -126,7 +125,7 @@ class AuthNotifier extends AsyncNotifier<UserModel?> {
 
   Future<void> logout() async {
     await _repository.logout();
-    state = const AsyncValue.data(defaultGuestUser);
+    state = const AsyncValue.data(null);
   }
 
   Future<void> updateUser(UserModel updatedUser) async {
@@ -139,41 +138,51 @@ class AuthNotifier extends AsyncNotifier<UserModel?> {
   }
 
   Future<void> updateCrystals(int crystals) async {
-    final current = state.value ?? defaultGuestUser;
+    final current = state.value;
+    if (current == null) return;
     final updated = current.copyWith(crystals: crystals);
     await updateUser(updated);
   }
 
-  void addXp(int baseXp, {bool isRepeatedDrill = false}) {
-    final current = state.value ?? defaultGuestUser;
-    final effectiveBase = isRepeatedDrill ? (baseXp * 0.5).round() : baseXp;
+  /// Grants XP and Crystals atomically to prevent race conditions and overwrites
+  Future<void> grantRewards({int xp = 0, int crystals = 0, bool isRepeatedDrill = false}) async {
+    final current = state.value;
+    if (current == null) return;
+
+    final effectiveBase = isRepeatedDrill ? (xp * 0.5).round() : xp;
     final bool isBoosterActive = current.isXpBoosterActive;
     final actualXp = isBoosterActive ? (effectiveBase * 2) : effectiveBase;
     final newXp = current.totalXp + actualXp;
     final newWeeklyXp = current.weeklyXp + actualXp;
     final oldLevel = current.level;
     final newLevel = LevelHelper.calculateLevel(newXp);
+    final newCrystals = current.crystals + crystals;
 
     if (newLevel > oldLevel) {
       _pendingLevelUp = newLevel;
-      updateUser(current.copyWith(
+      await updateUser(current.copyWith(
         totalXp: newXp,
         weeklyXp: newWeeklyXp,
         level: newLevel,
-        crystals: current.crystals + 50,
+        crystals: newCrystals + 50,
       ));
     } else {
-      updateUser(current.copyWith(
+      await updateUser(current.copyWith(
         totalXp: newXp,
         weeklyXp: newWeeklyXp,
         level: newLevel,
+        crystals: newCrystals,
       ));
     }
   }
 
+  void addXp(int baseXp, {bool isRepeatedDrill = false}) {
+    grantRewards(xp: baseXp, crystals: 0, isRepeatedDrill: isRepeatedDrill);
+  }
+
   Future<bool> buyShopItem(ShopItemModel item) async {
-    final user = state.value ?? defaultGuestUser;
-    if (user.crystals < item.priceCrystals) {
+    final user = state.value;
+    if (user == null || user.crystals < item.priceCrystals) {
       return false;
     }
 
@@ -214,7 +223,8 @@ class AuthNotifier extends AsyncNotifier<UserModel?> {
   }
 
   Future<void> equipFrame(String? frameId) async {
-    final user = state.value ?? defaultGuestUser;
+    final user = state.value;
+    if (user == null) return;
 
     final updated = frameId == null
         ? user.copyWith(clearEquippedFrame: true)
@@ -224,7 +234,8 @@ class AuthNotifier extends AsyncNotifier<UserModel?> {
   }
 
   Future<void> equipBanner(String? bannerId) async {
-    final user = state.value ?? defaultGuestUser;
+    final user = state.value;
+    if (user == null) return;
 
     final updated = bannerId == null
         ? user.copyWith(clearEquippedBanner: true)
@@ -234,8 +245,8 @@ class AuthNotifier extends AsyncNotifier<UserModel?> {
   }
 
   Future<bool> useStreakFreeze() async {
-    final user = state.value ?? defaultGuestUser;
-    if (user.streakFreezes <= 0) return false;
+    final user = state.value;
+    if (user == null || user.streakFreezes <= 0) return false;
 
     final updated = user.copyWith(streakFreezes: user.streakFreezes - 1);
     await updateUser(updated);

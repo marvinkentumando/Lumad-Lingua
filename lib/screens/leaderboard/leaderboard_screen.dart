@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
+import '../../config/app_config.dart';
 import '../../utils/constants.dart';
 import '../../utils/level_helper.dart';
 import '../../models/user_model.dart';
@@ -202,7 +203,7 @@ class _LeaderboardScreenState extends ConsumerState<LeaderboardScreen> {
               return UserModel.fromJson(data);
             }).toList();
           } else {
-            learners = List.from(mockGlobalLeaderboard);
+            learners = AppConfig.isMockBackend ? List.from(mockGlobalLeaderboard) : [];
           }
 
           learners.sort((a, b) => _getPeriodXp(b).compareTo(_getPeriodXp(a)));

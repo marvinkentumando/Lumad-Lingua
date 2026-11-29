@@ -161,6 +161,42 @@ class AchievementBadgeWidget extends ConsumerWidget {
     }
 
     final xpNeeded = (achievement.xpRequirement - totalXp).clamp(0, achievement.xpRequirement);
+    String remainingText = '$xpNeeded XP needed';
+    if (!isUnlocked) {
+      switch (achievement.id) {
+        case 'ach_first_lesson':
+          final needed = (30 - totalXp).clamp(0, 30);
+          remainingText = '$needed XP needed';
+          break;
+        case 'ach_streak_3':
+          final streak = user?.streakDays ?? 0;
+          final needed = (3 - streak).clamp(0, 3);
+          remainingText = '$needed ${needed == 1 ? 'Day' : 'Days'} needed';
+          break;
+        case 'ach_streak_7':
+          final streak = user?.streakDays ?? 0;
+          final needed = (7 - streak).clamp(0, 7);
+          remainingText = '$needed ${needed == 1 ? 'Day' : 'Days'} needed';
+          break;
+        case 'ach_xp_500':
+          final needed = (500 - totalXp).clamp(0, 500);
+          remainingText = '$needed XP needed';
+          break;
+        case 'ach_crystal_collector':
+          final crystals = user?.crystals ?? 0;
+          final needed = (100 - crystals).clamp(0, 100);
+          remainingText = '$needed Crystals needed';
+          break;
+        case 'ach_unit_1':
+          final lvl = user?.level ?? 1;
+          final needed = (2 - lvl).clamp(0, 2);
+          remainingText = '$needed Level needed';
+          break;
+        default:
+          remainingText = '$xpNeeded XP needed';
+      }
+    }
+
     final progress = achievement.progressRatio > 0
         ? achievement.progressRatio
         : (totalXp / (achievement.xpRequirement > 0 ? achievement.xpRequirement : 1)).clamp(0.0, 1.0);
@@ -255,7 +291,7 @@ class AchievementBadgeWidget extends ConsumerWidget {
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  Text('$xpNeeded XP needed', style: AppTypography.xpValue.copyWith(fontSize: 10, color: AppColors.gold800)),
+                  Text(remainingText, style: AppTypography.xpValue.copyWith(fontSize: 10, color: AppColors.gold800)),
                   Text('${(progress * 100).toInt()}%', style: AppTypography.caption.copyWith(fontSize: 10)),
                 ],
               ),

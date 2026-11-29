@@ -5,7 +5,9 @@ import 'package:go_router/go_router.dart';
 import '../../utils/constants.dart';
 import '../../providers/theme_provider.dart';
 import '../../providers/daily_quests_provider.dart';
+import '../../providers/auth_provider.dart';
 import '../common/brand_button.dart';
+import '../common/guest_lock_dialog.dart';
 
 class DailyQuestsWidget extends ConsumerStatefulWidget {
   const DailyQuestsWidget({super.key});
@@ -17,6 +19,16 @@ class DailyQuestsWidget extends ConsumerStatefulWidget {
 class _DailyQuestsWidgetState extends ConsumerState<DailyQuestsWidget> {
   void _showQuestsModal(BuildContext context) {
     HapticFeedback.lightImpact();
+    final user = ref.read(authStateProvider).value;
+    if (user == null) {
+      showGuestLockDialog(
+        context,
+        title: 'Daily Quests Locked 🎯',
+        message: 'Sign in to complete daily quests, track your challenge goals, and collect crystal rewards!',
+      );
+      return;
+    }
+
     showModalBottomSheet(
       context: context,
       isScrollControlled: true,

@@ -11,7 +11,7 @@ abstract class AuthRepository {
 }
 
 class MockAuthRepository implements AuthRepository {
-  UserModel? _currentUser = mockCurrentUser;
+  UserModel? _currentUser;
 
   @override
   Future<UserModel?> getCurrentUser() async {
@@ -34,8 +34,13 @@ class MockAuthRepository implements AuthRepository {
       name: name,
       email: email,
       totalXp: 0,
+      weeklyXp: 0,
       level: 1,
-      streakDays: 1,
+      streakDays: 0,
+      longestStreak: 0,
+      crystals: 0,
+      currentUnitId: 'unit_1',
+      currentLessonId: 'lesson_1_1',
     );
     return _currentUser!;
   }

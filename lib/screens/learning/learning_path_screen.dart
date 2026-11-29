@@ -155,13 +155,12 @@ class _UnitPathSectionState extends ConsumerState<_UnitPathSection> {
                 : () {
                     if (allCompleted && user != null) {
                       final notifier = ref.read(authStateProvider.notifier);
-                      notifier.addXp(100);
-                      notifier.updateCrystals(user.crystals + 50);
                       final newInventory = List<String>.from(user.inventory);
                       if (!newInventory.contains(chestKey)) {
                         newInventory.add(chestKey);
-                        notifier.updateUser(user.copyWith(inventory: newInventory));
                       }
+                      notifier.grantRewards(xp: 100, crystals: 50);
+                      notifier.updateUser(user.copyWith(inventory: newInventory));
 
                       ScaffoldMessenger.of(context).showSnackBar(
                         const SnackBar(content: Text('Claimed Unit Reward Chest! +100 XP & +50 Crystals 🎉')),

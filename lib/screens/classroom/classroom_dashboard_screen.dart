@@ -14,6 +14,7 @@ import '../../widgets/gamification/xp_badge.dart';
 import '../../widgets/gamification/streak_indicator.dart';
 import '../../models/route_args.dart';
 import '../../widgets/common/lumad_background.dart';
+import '../../providers/auth_provider.dart';
 
 class ClassroomDashboardScreen extends ConsumerWidget {
   final String classId;
@@ -177,6 +178,48 @@ class ClassroomDashboardScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final user = ref.watch(authStateProvider).value;
+    if (user == null) {
+      return Scaffold(
+        appBar: AppBar(
+          title: Text('Classroom Dashboard', style: AppTypography.h2.copyWith(color: Colors.white)),
+          backgroundColor: AppColors.forest700,
+          iconTheme: const IconThemeData(color: Colors.white),
+        ),
+        body: LumadBackground(
+          child: SafeArea(
+            child: Center(
+              child: Padding(
+                padding: const EdgeInsets.all(AppSpacing.lg),
+                child: BrandCard(
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      const Icon(Icons.school_outlined, size: 64, color: AppColors.gold500),
+                      const SizedBox(height: 16),
+                      Text('Classroom Access Locked 🏫', style: AppTypography.h2, textAlign: TextAlign.center),
+                      const SizedBox(height: 8),
+                      Text(
+                        'Sign in or register to join educator classrooms, track assignments, and view classroom leaderboards!',
+                        style: AppTypography.body.copyWith(color: AppColors.creamBorder),
+                        textAlign: TextAlign.center,
+                      ),
+                      const SizedBox(height: 20),
+                      BrandButton(
+                        text: 'Sign In / Register',
+                        type: BrandButtonType.gold,
+                        onPressed: () => context.push('/login'),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+    }
+
     final className = classroomData['name'] ?? 'Classroom Dashboard';
     final school = classroomData['schoolOrCenter'] ?? 'School / Center';
     final joinCode = classroomData['joinCode'] ?? 'CODE';

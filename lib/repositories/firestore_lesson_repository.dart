@@ -27,13 +27,13 @@ class FirestoreLessonRepository implements LessonRepository {
   }
 
   @override
-  Future<void> updateLessonProgress(String lessonId, int starsEarned, {String? userId}) async {
+  Future<void> updateLessonProgress(String lessonId, int starsEarned, {int xpEarned = 50, String? userId}) async {
     final uid = (userId != null && userId.isNotEmpty)
         ? userId
         : FirebaseAuth.instance.currentUser?.uid;
 
     if (uid != null && uid.isNotEmpty) {
-      await _firestoreService.updateLessonProgress(uid, lessonId, starsEarned);
+      await _firestoreService.updateLessonProgress(uid, lessonId, starsEarned, xpEarned: xpEarned);
     }
   }
 

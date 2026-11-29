@@ -1,3 +1,4 @@
+import '../config/app_config.dart';
 import '../models/progress_model.dart';
 import '../models/achievement_model.dart';
 import '../services/firestore_service.dart';
@@ -33,7 +34,10 @@ class FirestoreProgressRepository implements ProgressRepository {
       } catch (_) {}
     }
 
-    return mockUserProgress.copyWith(userId: userId);
+    if (AppConfig.isMockBackend) {
+      return mockUserProgress.copyWith(userId: userId);
+    }
+    return UserProgressModel(userId: userId);
   }
 
   @override
@@ -59,6 +63,9 @@ class FirestoreProgressRepository implements ProgressRepository {
       } catch (_) {}
     }
 
-    return mockAchievementsList;
+    if (AppConfig.isMockBackend) {
+      return mockAchievementsList;
+    }
+    return [];
   }
 }

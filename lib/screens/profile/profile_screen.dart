@@ -13,7 +13,6 @@ import '../../utils/app_localizations.dart';
 import '../../widgets/common/app_card.dart';
 import '../../widgets/common/brand_button.dart';
 import '../../widgets/common/brand_card.dart';
-import '../../widgets/common/lumad_logo_emblem.dart';
 import '../../widgets/common/lumad_top_navbar.dart';
 import '../../widgets/common/lumad_background.dart';
 import '../../widgets/common/guest_lock_dialog.dart';
@@ -318,6 +317,44 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
     final authState = ref.watch(authStateProvider);
     final user = authState.value;
     final isGuest = user == null;
+
+    if (isGuest) {
+      return Scaffold(
+        appBar: const LumadTopNavbar(),
+        body: LumadBackground(
+          child: SafeArea(
+            child: Center(
+              child: Padding(
+                padding: const EdgeInsets.all(AppSpacing.lg),
+                child: BrandCard(
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      const Icon(Icons.person_off_rounded, size: 64, color: AppColors.gold500),
+                      const SizedBox(height: 16),
+                      Text('Profile Locked 👤', style: AppTypography.h2, textAlign: TextAlign.center),
+                      const SizedBox(height: 8),
+                      Text(
+                        'Sign in or create a free account to view your profile, track stats, equip custom banners, and customize your avatar!',
+                        style: AppTypography.body.copyWith(color: AppColors.creamBorder),
+                        textAlign: TextAlign.center,
+                      ),
+                      const SizedBox(height: 24),
+                      BrandButton(
+                        text: 'Sign In / Register',
+                        type: BrandButtonType.gold,
+                        onPressed: () => context.push('/login'),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+    }
+
     final achievementsAsync = ref.watch(achievementsProvider);
     final classroomsAsync = ref.watch(myClassroomsStreamProvider);
 
@@ -330,43 +367,14 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              if (isGuest) ...[
-                BrandCard(
-                  backgroundColor: AppColors.gold100,
-                  border: Border.all(color: AppColors.gold500, width: 1.5),
-                  child: Row(
-                    children: [
-                      const LumadLogoEmblem(size: 44, borderRadius: 12),
-                      const SizedBox(width: AppSpacing.md),
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text('Exploring as Guest', style: AppTypography.labelBold.copyWith(fontSize: 15, color: AppColors.creamText)),
-                            const SizedBox(height: 2),
-                            Text('Sign in to sync your XP, streak & progress', style: AppTypography.caption.copyWith(color: AppColors.creamText2)),
-                          ],
-                        ),
-                      ),
-                      BrandButton(
-                        text: 'Sign In',
-                        type: BrandButtonType.small,
-                        onPressed: () => context.push('/login'),
-                      ),
-                    ],
-                  ),
-                ),
-                const SizedBox(height: AppSpacing.md),
-              ],
-
               // Flush User Header (Larger Avatar Circle, Equipped Banner & Frame, Clean Stats Readout)
               Padding(
                 padding: const EdgeInsets.symmetric(vertical: AppSpacing.md),
                 child: Column(
                   children: [
-                    if (user?.equippedBanner != null) ...[
+                    if (user.equippedBanner != null) ...[
                       (() {
-                        final bannerId = user!.equippedBanner!;
+                        final bannerId = user.equippedBanner!;
                         String title = 'EQUIPPED PROFILE BANNER';
                         List<Color> gradientColors = [const Color(0xFFFFD54F), AppColors.gold500, const Color(0xFFFFA000)];
                         Color textColor = AppColors.forest900;
@@ -472,28 +480,28 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                     ],
                     Center(
                       child: Container(
-                        padding: (user?.equippedFrame != null) ? const EdgeInsets.all(4) : EdgeInsets.zero,
+                        padding: (user.equippedFrame != null) ? const EdgeInsets.all(4) : EdgeInsets.zero,
                         decoration: BoxDecoration(
                           shape: BoxShape.circle,
                           border: Border.all(
-                            color: (user?.equippedFrame != null) ? AppColors.gold500 : AppColors.gold500,
-                            width: (user?.equippedFrame != null) ? 5.0 : 3.5,
+                            color: AppColors.gold500,
+                            width: (user.equippedFrame != null) ? 5.0 : 3.5,
                           ),
                           boxShadow: [
                             BoxShadow(
-                              color: (user?.equippedFrame != null) ? AppColors.gold700 : const Color(0xFFB88500),
+                              color: (user.equippedFrame != null) ? AppColors.gold700 : const Color(0xFFB88500),
                               offset: const Offset(0, 4),
-                              blurRadius: (user?.equippedFrame != null) ? 8 : 0,
+                              blurRadius: (user.equippedFrame != null) ? 8 : 0,
                             ),
                           ],
                         ),
                         child: CircleAvatar(
                           radius: 72,
                           backgroundColor: AppColors.forest500,
-                          backgroundImage: getAvatarImage(user?.avatarUrl),
-                          child: (user == null || user.avatarUrl == null || user.avatarUrl!.isEmpty)
+                          backgroundImage: getAvatarImage(user.avatarUrl),
+                          child: (user.avatarUrl == null || user.avatarUrl!.isEmpty)
                               ? Text(
-                                  user != null ? user.name.substring(0, 1).toUpperCase() : 'L',
+                                  user.name.isNotEmpty ? user.name.substring(0, 1).toUpperCase() : 'L',
                                   style: AppTypography.displayBold.copyWith(color: Colors.white, fontSize: 52),
                                 )
                               : null,
@@ -502,13 +510,13 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                     ),
                     const SizedBox(height: AppSpacing.sm),
                     Text(
-                      user?.name ?? 'Lumad Learner',
+                      user.name,
                       style: AppTypography.h2.copyWith(color: AppColors.textColor(context)),
                       textAlign: TextAlign.center,
                     ),
                     const SizedBox(height: 2),
                     Text(
-                      user?.email ?? 'learner@lumadlingua.com',
+                      user.email,
                       style: AppTypography.mono.copyWith(color: AppColors.subtitleColor(context)),
                     ),
                     const SizedBox(height: AppSpacing.md),
@@ -529,7 +537,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                                     crossAxisAlignment: CrossAxisAlignment.start,
                                     children: [
                                       Text(
-                                        '${user?.streakDays ?? 0} ${(user?.streakDays ?? 0) == 1 ? 'Day' : 'Days'}',
+                                        '${user.streakDays} ${user.streakDays == 1 ? 'Day' : 'Days'}',
                                         style: AppTypography.mono.copyWith(color: isDark ? Colors.white : AppColors.forest900, fontWeight: FontWeight.bold, fontSize: 14),
                                         overflow: TextOverflow.ellipsis,
                                       ),
@@ -560,7 +568,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                                     crossAxisAlignment: CrossAxisAlignment.start,
                                     children: [
                                       Text(
-                                        '${user?.totalXp ?? 250} XP',
+                                        '${user.totalXp} XP',
                                         style: AppTypography.mono.copyWith(color: isDark ? Colors.white : AppColors.forest900, fontWeight: FontWeight.bold, fontSize: 14),
                                         overflow: TextOverflow.ellipsis,
                                       ),
@@ -591,7 +599,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                                     crossAxisAlignment: CrossAxisAlignment.start,
                                     children: [
                                       Text(
-                                        '${user?.crystals ?? 150}',
+                                        '${user.crystals}',
                                         style: AppTypography.mono.copyWith(color: isDark ? Colors.white : AppColors.forest900, fontWeight: FontWeight.bold, fontSize: 14),
                                         overflow: TextOverflow.ellipsis,
                                       ),
@@ -624,8 +632,33 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
               const SizedBox(height: AppSpacing.xs),
               achievementsAsync.when(
                 data: (achievements) {
-                  final previewList = achievements.take(3).toList();
-                  if (previewList.isEmpty) return const SizedBox.shrink();
+                  final unlockedList = achievements.where((a) => a.isUnlocked).toList();
+                  if (unlockedList.isEmpty) {
+                    return BrandCard(
+                      onTap: () => context.push('/achievements'),
+                      child: Row(
+                        children: [
+                          const CircleAvatar(
+                            backgroundColor: AppColors.forest700,
+                            child: Icon(Icons.emoji_events, color: AppColors.gold500, size: 24),
+                          ),
+                          const SizedBox(width: AppSpacing.md),
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text('No Trophies Unlocked Yet 🏆', style: AppTypography.h3.copyWith(color: Colors.white, fontSize: 14)),
+                                Text('Complete lessons & build streaks to earn your first badge!', style: AppTypography.caption.copyWith(color: AppColors.creamBorder, fontSize: 11)),
+                              ],
+                            ),
+                          ),
+                          const Icon(Icons.chevron_right, color: AppColors.gold500),
+                        ],
+                      ),
+                    );
+                  }
+
+                  final previewList = unlockedList.take(3).toList();
 
                   return Row(
                     children: previewList.map((ach) {

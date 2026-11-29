@@ -172,8 +172,7 @@ class _DuelBattleScreenState extends ConsumerState<DuelBattleScreen> {
 
     if (isWinner && user != null) {
       final authNotifier = ref.read(authStateProvider.notifier);
-      authNotifier.addXp(150);
-      authNotifier.updateCrystals(user.crystals + 25);
+      authNotifier.grantRewards(xp: 150, crystals: 25);
     }
 
     ref.read(dailyQuestsProvider.notifier).incrementProgress(QuestType.duel);
@@ -250,7 +249,7 @@ class _DuelBattleScreenState extends ConsumerState<DuelBattleScreen> {
                     Navigator.of(context).pop();
                     final service = ref.read(duelServiceProvider);
                     final user = ref.read(authStateProvider).value;
-                    final userName = user?.name ?? 'Lumad Learner';
+                    final userName = user?.name ?? 'Learner';
                     final newSessionId = await service.requestRematch(
                       previousSessionId: widget.sessionId,
                       userName: userName,

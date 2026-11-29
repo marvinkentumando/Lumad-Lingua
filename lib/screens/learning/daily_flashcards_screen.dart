@@ -5,10 +5,12 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:confetti/confetti.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import '../../config/app_config.dart';
 import '../../utils/constants.dart';
 import '../../models/vocabulary_model.dart';
 import '../../data/mock_vocabulary.dart';
 import '../../providers/auth_provider.dart';
+import '../../providers/dictionary_provider.dart';
 import '../../utils/audio_helper.dart';
 import '../../widgets/common/brand_button.dart';
 import '../../widgets/common/brand_card.dart';
@@ -49,11 +51,29 @@ class _DailyFlashcardsScreenState extends ConsumerState<DailyFlashcardsScreen>
     _loadDailyWords();
   }
 
-  void _loadDailyWords() {
-    final random = Random();
-    final shuffled = List<VocabularyModel>.from(mockVocabularyList)..shuffle(random);
-    // Take up to 10 words
-    _dailyWords = shuffled.take(10).toList();
+  Future<void> _loadDailyWords() async {
+    try {
+      final repo = ref.read(dictionaryRepositoryProvider);
+      final words = await repo.getVocabulary();
+      final random = Random();
+      final listToShuffle = words.isNotEmpty
+          ? words
+          : (AppConfig.isMockBackend ? mockVocabularyList : <VocabularyModel>[]);
+      if (listToShuffle.isNotEmpty && mounted) {
+        final shuffled = List<VocabularyModel>.from(listToShuffle)..shuffle(random);
+        setState(() {
+          _dailyWords = shuffled.take(10).toList();
+        });
+      }
+    } catch (_) {
+      if (AppConfig.isMockBackend && mounted) {
+        final random = Random();
+        final shuffled = List<VocabularyModel>.from(mockVocabularyList)..shuffle(random);
+        setState(() {
+          _dailyWords = shuffled.take(10).toList();
+        });
+      }
+    }
   }
 
   @override

@@ -88,10 +88,24 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> with SingleTick
       if (success && mounted) {
         context.go('/home');
       } else if (mounted) {
+        final error = ref.read(authStateProvider).error;
+        String errorMessage = 'Registration failed. Email may already be in use.';
+        if (error != null) {
+          final errStr = error.toString();
+          if (errStr.contains('email-already-in-use')) {
+            errorMessage = 'An account with this email already exists.';
+          } else if (errStr.contains('weak-password')) {
+            errorMessage = 'Password is too weak. Please use a stronger password.';
+          } else if (errStr.contains('invalid-email')) {
+            errorMessage = 'Invalid email address format.';
+          } else if (errStr.contains('network-request-failed')) {
+            errorMessage = 'Network error. Please check your internet connection.';
+          }
+        }
         ScaffoldMessenger.of(context).clearSnackBars();
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text('Registration failed. Email may already be in use.'),
+          SnackBar(
+            content: Text(errorMessage),
             backgroundColor: AppColors.semanticRed,
           ),
         );

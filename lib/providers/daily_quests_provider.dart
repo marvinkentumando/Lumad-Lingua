@@ -166,12 +166,11 @@ class DailyQuestsNotifier extends Notifier<List<DailyQuestModel>> {
     final quest = state[index];
     if (quest.isClaimed || !quest.isCompleted) return false;
 
-    // Grant XP and Crystals
+    // Grant XP and Crystals atomically
     final user = ref.read(authStateProvider).value;
     if (user != null) {
       final authNotifier = ref.read(authStateProvider.notifier);
-      authNotifier.addXp(quest.xpReward);
-      authNotifier.updateCrystals(user.crystals + quest.crystalReward);
+      authNotifier.grantRewards(xp: quest.xpReward, crystals: quest.crystalReward);
     }
 
     final updated = List<DailyQuestModel>.from(state);

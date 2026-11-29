@@ -7,7 +7,7 @@ abstract class LessonRepository {
   Future<List<LearningUnitModel>> getUnits({String? userId});
   Future<List<LessonModel>> getLessonsForUnit(String unitId, {String? userId});
   Future<List<ActivityModel>> getActivitiesForLesson(String lessonId);
-  Future<void> updateLessonProgress(String lessonId, int starsEarned, {String? userId});
+  Future<void> updateLessonProgress(String lessonId, int starsEarned, {int xpEarned = 50, String? userId});
 
   Stream<List<LearningUnitModel>> watchUnits({String? userId});
   Stream<List<LessonModel>> watchLessonsForUnit(String unitId, {String? userId});
@@ -36,7 +36,7 @@ class MockLessonRepository implements LessonRepository {
   }
 
   @override
-  Future<void> updateLessonProgress(String lessonId, int starsEarned, {String? userId}) async {
+  Future<void> updateLessonProgress(String lessonId, int starsEarned, {int xpEarned = 50, String? userId}) async {
     await Future.delayed(const Duration(milliseconds: 200));
     final index = _lessons.indexWhere((l) => l.id == lessonId);
     if (index != -1) {

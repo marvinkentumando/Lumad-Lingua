@@ -1,5 +1,6 @@
 import 'package:flutter/foundation.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
+import '../config/app_config.dart';
 import '../models/user_model.dart';
 import '../models/learning_unit_model.dart';
 import '../models/lesson_model.dart';
@@ -181,7 +182,7 @@ class FirestoreService {
         }
         final prevUnit = units[i - 1];
         final prevLessons = await getLessonsForUnitInternal(prevUnit.id, userId: userId);
-        final unlocked = prevLessons.isNotEmpty && prevLessons.every((l) => l.status == LessonStatus.completed);
+        final unlocked = prevLessons.isEmpty || prevLessons.every((l) => l.status == LessonStatus.completed);
         return unit.copyWith(isUnlocked: unlocked);
       }));
 
@@ -206,7 +207,7 @@ class FirestoreService {
   }
 
   /// Updates learner progress in `user_progress/{userId}` and XP in `users/{userId}` atomically via Firestore transaction
-  Future<void> updateLessonProgress(String userId, String lessonId, int starsEarned, {int totalLessonsCount = 12}) async {
+  Future<void> updateLessonProgress(String userId, String lessonId, int starsEarned, {int xpEarned = 50, int totalLessonsCount = 12}) async {
     final validStars = starsEarned.clamp(1, 3);
     try {
       await _firestore.runTransaction((transaction) async {
@@ -246,7 +247,7 @@ class FirestoreService {
 
         if (userSnapshot.exists && userSnapshot.data() != null) {
           final currentXp = (userSnapshot.data()!['totalXp'] as num?)?.toInt() ?? 0;
-          transaction.update(userDocRef, {'totalXp': currentXp + 50});
+          transaction.update(userDocRef, {'totalXp': currentXp + xpEarned});
         }
       });
     } catch (e) {
@@ -255,7 +256,7 @@ class FirestoreService {
         'userId': userId,
         'lessonId': lessonId,
         'starsEarned': validStars,
-        'xpEarned': 50,
+        'xpEarned': xpEarned,
       });
     }
   }
@@ -264,8 +265,8 @@ class FirestoreService {
     try {
       final userDoc = await _usersCol.doc(userId).get();
       if (userDoc.exists && userDoc.data() != null) {
-        final currentXp = (userDoc.data()!['xp'] as num?)?.toInt() ?? 0;
-        await _usersCol.doc(userId).update({'xp': currentXp + xp});
+        final currentXp = (userDoc.data()!['totalXp'] as num?)?.toInt() ?? 0;
+        await _usersCol.doc(userId).update({'totalXp': currentXp + xp});
       }
     } catch (e) {
       await OfflineSyncService().queueAction('update_xp', {
@@ -312,25 +313,25 @@ class FirestoreService {
   Future<List<AchievementModel>> getAchievements([String? userId]) async {
     try {
       final snapshot = await _achievementsCol.get();
-      if (snapshot.docs.isEmpty) {
-        return mockAchievementsList;
+      if (snapshot.docs.isNotEmpty) {
+        return snapshot.docs.map((d) => AchievementModel.fromJson(d.data())).toList();
       }
-      return snapshot.docs.map((d) => AchievementModel.fromJson(d.data())).toList();
+      return AppConfig.isMockBackend ? mockAchievementsList : [];
     } catch (e) {
-      return mockAchievementsList;
+      return AppConfig.isMockBackend ? mockAchievementsList : [];
     }
   }
 
   Stream<List<AchievementModel>> watchAchievements() {
     try {
       return _achievementsCol.snapshots().map((snapshot) {
-        if (snapshot.docs.isEmpty) {
-          return mockAchievementsList;
+        if (snapshot.docs.isNotEmpty) {
+          return snapshot.docs.map((d) => AchievementModel.fromJson(d.data())).toList();
         }
-        return snapshot.docs.map((d) => AchievementModel.fromJson(d.data())).toList();
+        return AppConfig.isMockBackend ? mockAchievementsList : [];
       });
     } catch (_) {
-      return Stream.value(mockAchievementsList);
+      return Stream.value(AppConfig.isMockBackend ? mockAchievementsList : []);
     }
   }
 
@@ -355,14 +356,14 @@ class FirestoreService {
         await LocalCacheService().cacheJsonList('vocabulary', list.map((w) => w.toJson()).toList());
         return list;
       }
-      return mockVocabularyList;
+      return AppConfig.isMockBackend ? mockVocabularyList : [];
     } catch (e) {
       debugPrint('Firestore getVocabulary error: $e');
       final cached = LocalCacheService().getCachedJsonList('vocabulary');
       if (cached != null && cached.isNotEmpty) {
         return cached.map((json) => VocabularyModel.fromJson(json)).toList();
       }
-      return mockVocabularyList;
+      return AppConfig.isMockBackend ? mockVocabularyList : [];
     }
   }
 
@@ -374,7 +375,10 @@ class FirestoreService {
       return list.where((w) => w.headword.toLowerCase().contains(q) || w.translation.toLowerCase().contains(q)).toList();
     } catch (e) {
       debugPrint('Firestore searchVocabulary error: $e');
-      var list = mockVocabularyList;
+      final cached = LocalCacheService().getCachedJsonList('vocabulary');
+      var list = (cached != null && cached.isNotEmpty)
+          ? cached.map((json) => VocabularyModel.fromJson(json)).toList()
+          : (AppConfig.isMockBackend ? mockVocabularyList : <VocabularyModel>[]);
       if (query.isEmpty) return list;
       final q = query.toLowerCase();
       return list.where((w) => w.headword.toLowerCase().contains(q) || w.translation.toLowerCase().contains(q)).toList();
@@ -391,7 +395,7 @@ class FirestoreService {
         }).toList();
       });
     } catch (_) {
-      return Stream.value(mockVocabularyList);
+      return Stream.value(AppConfig.isMockBackend ? mockVocabularyList : []);
     }
   }
 

@@ -51,7 +51,7 @@ class _StreakDashboardScreenState extends ConsumerState<StreakDashboardScreen> w
     final streak = user?.streakDays ?? 0;
     final longestStreak = user?.longestStreak ?? streak;
     final inventory = user?.inventory ?? [];
-    final streakFreezesCount = inventory.where((i) => i.contains('freeze')).length;
+    final streakFreezesCount = user?.streakFreezes ?? 0;
 
     // Flame Tier determination
     String flameTier = 'New Spark 🌱';

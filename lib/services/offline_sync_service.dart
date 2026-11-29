@@ -140,21 +140,25 @@ class OfflineSyncService {
 
       await db.transaction((txn) async {
         for (var word in words) {
-          final audioUrl = word['audioUrl'] as String?;
+          final audioUrl = word['audioUrl'] as String? ?? word['audio_url'] as String?;
           if (audioUrl != null && audioUrl.trim().isNotEmpty) {
             audioUrls.add(audioUrl);
           }
 
+          final mansakaText = (word['mansaka'] ?? word['headword'] ?? '').toString();
+          final englishText = (word['english'] ?? word['translation'] ?? '').toString();
+          if (mansakaText.isEmpty) continue;
+
           await txn.insert(
             'cached_vocabulary',
             {
-              'id': word['id'] ?? word['mansaka'],
-              'mansaka': word['mansaka'],
-              'english': word['english'],
-              'category': word['category'] ?? 'General',
+              'id': (word['id'] ?? mansakaText).toString(),
+              'mansaka': mansakaText,
+              'english': englishText,
+              'category': (word['category'] ?? word['partOfSpeech'] ?? 'General').toString(),
               'audio_url': audioUrl,
-              'example_mansaka': word['exampleMansaka'],
-              'example_english': word['exampleEnglish'],
+              'example_mansaka': word['exampleMansaka'] ?? word['example_mansaka'],
+              'example_english': word['exampleEnglish'] ?? word['example_english'],
             },
             conflictAlgorithm: ConflictAlgorithm.replace,
           );

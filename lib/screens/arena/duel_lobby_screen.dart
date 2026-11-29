@@ -14,6 +14,7 @@ import '../../widgets/common/brand_button.dart';
 import '../../widgets/common/lumad_top_navbar.dart';
 import '../../widgets/common/screen_header.dart';
 import '../../widgets/common/lumad_background.dart';
+import '../../widgets/common/guest_lock_dialog.dart';
 
 class DuelLobbyScreen extends ConsumerStatefulWidget {
   const DuelLobbyScreen({super.key});
@@ -61,6 +62,16 @@ class _DuelLobbyScreenState extends ConsumerState<DuelLobbyScreen> {
   }
 
   Future<void> _startMatchmaking() async {
+    final user = ref.read(authStateProvider).value;
+    if (user == null) {
+      showGuestLockDialog(
+        context,
+        title: 'Arena Locked ⚔️',
+        message: 'Join the Arena and duel learners live! Sign in to enter multiplayer battles.',
+      );
+      return;
+    }
+
     _cancelMatchmaking();
 
     setState(() {
@@ -68,8 +79,7 @@ class _DuelLobbyScreenState extends ConsumerState<DuelLobbyScreen> {
       _searchTimeLeft = 20;
     });
 
-    final user = ref.read(authStateProvider).value;
-    final userName = user?.name ?? 'Lumad Learner';
+    final userName = user.name;
     final service = ref.read(duelServiceProvider);
 
     try {
@@ -126,7 +136,15 @@ class _DuelLobbyScreenState extends ConsumerState<DuelLobbyScreen> {
 
   void _showCreateRoomModal() async {
     final user = ref.read(authStateProvider).value;
-    final userName = user?.name ?? 'Lumad Learner';
+    if (user == null) {
+      showGuestLockDialog(
+        context,
+        title: 'Arena Locked ⚔️',
+        message: 'Join the Arena and duel learners live! Sign in to enter multiplayer battles.',
+      );
+      return;
+    }
+    final userName = user.name;
     final service = ref.read(duelServiceProvider);
 
     final roomInfo = await service.createPrivateRoomSession(userName: userName);
@@ -221,6 +239,15 @@ class _DuelLobbyScreenState extends ConsumerState<DuelLobbyScreen> {
   }
 
   void _showJoinRoomModal() {
+    final user = ref.read(authStateProvider).value;
+    if (user == null) {
+      showGuestLockDialog(
+        context,
+        title: 'Arena Locked ⚔️',
+        message: 'Join the Arena and duel learners live! Sign in to enter multiplayer battles.',
+      );
+      return;
+    }
     final codeController = TextEditingController();
     bool isJoining = false;
 
@@ -271,7 +298,7 @@ class _DuelLobbyScreenState extends ConsumerState<DuelLobbyScreen> {
 
                   setModalState(() => isJoining = true);
                   final user = ref.read(authStateProvider).value;
-                  final userName = user?.name ?? 'Lumad Learner';
+                  final userName = user?.name ?? 'Learner';
                   final service = ref.read(duelServiceProvider);
 
                   try {
@@ -300,7 +327,7 @@ class _DuelLobbyScreenState extends ConsumerState<DuelLobbyScreen> {
 
   void _showNoOpponentDialog() {
     final user = ref.read(authStateProvider).value;
-    final userName = user?.name ?? 'Lumad Learner';
+    final userName = user?.name ?? 'Learner';
     final service = ref.read(duelServiceProvider);
 
     showDialog(
