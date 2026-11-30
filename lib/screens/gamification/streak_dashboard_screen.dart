@@ -54,15 +54,15 @@ class _StreakDashboardScreenState extends ConsumerState<StreakDashboardScreen> w
     final streakFreezesCount = user?.streakFreezes ?? 0;
 
     // Flame Tier determination
-    String flameTier = 'New Spark 🌱';
+    String flameTier = 'New Spark';
     if (streak >= 30) {
-      flameTier = '30-Day Ancestral Torch 🌋';
+      flameTier = '30-Day Ancestral Torch';
     } else if (streak >= 14) {
-      flameTier = '14-Day Blaze ⚡';
+      flameTier = '14-Day Blaze';
     } else if (streak >= 7) {
-      flameTier = '7-Day Flame 🌟';
+      flameTier = '7-Day Flame';
     } else if (streak >= 3) {
-      flameTier = '3-Day Spark 🔥';
+      flameTier = '3-Day Spark';
     }
 
     // Calendar month generation
@@ -182,7 +182,7 @@ class _StreakDashboardScreenState extends ConsumerState<StreakDashboardScreen> w
                               ScaffoldMessenger.of(context).hideCurrentSnackBar();
                               ScaffoldMessenger.of(context).showSnackBar(
                                 SnackBar(
-                                  content: Text('🔥 Crackle! Streak fire burning bright ($streak days)!'),
+                                  content: Text('Crackle! Streak fire burning bright ($streak days)!'),
                                   duration: const Duration(seconds: 1, milliseconds: 500),
                                   backgroundColor: AppColors.terracotta,
                                 ),
@@ -267,7 +267,7 @@ class _StreakDashboardScreenState extends ConsumerState<StreakDashboardScreen> w
                         ),
                         const SizedBox(width: 8),
                         BrandButton(
-                          text: 'Resurrect ⚡',
+                          text: 'Resurrect',
                           type: BrandButtonType.gold,
                           onPressed: () => _showRevivalQuizDialog(context, ref),
                         ),
@@ -416,8 +416,8 @@ class _StreakDashboardScreenState extends ConsumerState<StreakDashboardScreen> w
                                 SnackBar(
                                   content: Text(
                                     isActive
-                                        ? '🔥 $dayName completed! Daily streak saved.'
-                                        : '⚡ $dayName pending practice.',
+                                        ? '$dayName completed! Daily streak saved.'
+                                        : '$dayName pending practice.',
                                   ),
                                   duration: const Duration(seconds: 1),
                                   backgroundColor: isActive ? AppColors.semanticGreen : AppColors.forest700,
@@ -704,7 +704,7 @@ class _StreakDashboardScreenState extends ConsumerState<StreakDashboardScreen> w
                           children: [
                             Text('Shield Defense Status', style: AppTypography.labelBold.copyWith(color: Colors.white)),
                             const SizedBox(height: 2),
-                            Text(isEquipped ? 'Active & Armed 🛡️' : 'Disarmed ⚠️', style: AppTypography.caption.copyWith(color: Colors.white70)),
+                            Text(isEquipped ? 'Active & Armed' : 'Disarmed', style: AppTypography.caption.copyWith(color: Colors.white70)),
                           ],
                         ),
                         Switch(
@@ -733,7 +733,7 @@ class _StreakDashboardScreenState extends ConsumerState<StreakDashboardScreen> w
                               context: context,
                               builder: (c) => AlertDialog(
                                 backgroundColor: AppColors.forest800,
-                                title: const Text('🛡️ Shield Test Successful!', style: TextStyle(color: Colors.white)),
+                                title: const Text('Shield Test Successful!', style: TextStyle(color: Colors.white)),
                                 content: const Text('Simulation: You missed yesterday! Your active Streak Freeze shield absorbed the impact and protected your streak.', style: TextStyle(color: AppColors.creamBorder)),
                                 actions: [
                                   BrandButton(text: 'Awesome!', type: BrandButtonType.gold, onPressed: () => Navigator.of(c).pop()),
@@ -769,7 +769,7 @@ class _StreakDashboardScreenState extends ConsumerState<StreakDashboardScreen> w
   void _showGiftFreezeDialog(BuildContext context, WidgetRef ref, int freezesCount) {
     if (freezesCount <= 0) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('⚠️ No Streak Freezes available to gift! Buy some in the shop.')),
+        const SnackBar(content: Text('No Streak Freezes available to gift! Buy some in the shop.')),
       );
       return;
     }
@@ -944,7 +944,7 @@ class _StreakDashboardScreenState extends ConsumerState<StreakDashboardScreen> w
                   borderRadius: BorderRadius.circular(12),
                 ),
                 child: Text(
-                  isUnlocked ? 'UNLOCKED 🎉' : 'LOCKED ($currentStreak/$targetDays Days)',
+                  isUnlocked ? 'UNLOCKED' : 'LOCKED ($currentStreak/$targetDays Days)',
                   style: AppTypography.labelBold.copyWith(
                     color: isUnlocked ? AppColors.semanticGreen : AppColors.creamBorder,
                     fontSize: 12,
@@ -959,7 +959,7 @@ class _StreakDashboardScreenState extends ConsumerState<StreakDashboardScreen> w
               ),
               const SizedBox(height: AppSpacing.lg),
               BrandButton(
-                text: isUnlocked ? 'Celebrate! 🌟' : 'Keep Practicing 🔥',
+                text: isUnlocked ? 'Celebrate!' : 'Keep Practicing',
                 type: isUnlocked ? BrandButtonType.gold : BrandButtonType.primary,
                 onPressed: () {
                   Navigator.of(sheetContext).pop();
@@ -1022,7 +1022,7 @@ class _StreakDashboardScreenState extends ConsumerState<StreakDashboardScreen> w
             ),
             const SizedBox(height: 4),
             Text(
-              isUnlocked ? 'Unlocked ✨' : '$current/$target Days',
+              isUnlocked ? 'Unlocked' : '$current/$target Days',
               style: AppTypography.caption.copyWith(
                 color: isUnlocked ? AppColors.gold400 : AppColors.creamBorder,
                 fontSize: 10,
@@ -1156,7 +1156,7 @@ class _StreakDashboardScreenState extends ConsumerState<StreakDashboardScreen> w
 
                             ScaffoldMessenger.of(context).showSnackBar(
                               const SnackBar(
-                                content: Text('🎉 Streak Resurrected to 5 Days! Fire is burning again! 🔥'),
+                                content: Text('Streak Resurrected to 5 Days! Fire is burning again!'),
                                 backgroundColor: AppColors.semanticGreen,
                               ),
                             );
@@ -1164,7 +1164,7 @@ class _StreakDashboardScreenState extends ConsumerState<StreakDashboardScreen> w
                             HapticFeedback.vibrate();
                             ScaffoldMessenger.of(context).showSnackBar(
                               const SnackBar(
-                                content: Text('❌ Incorrect! Try again next time or complete a lesson to start a new streak.'),
+                                content: Text('Incorrect! Try again next time or complete a lesson to start a new streak.'),
                                 backgroundColor: Colors.red,
                               ),
                             );
@@ -1196,7 +1196,7 @@ class _StreakDashboardScreenState extends ConsumerState<StreakDashboardScreen> w
           isActive
               ? '✅ Completed practice on Day $dayNum! Streak flame is burning strong.'
               : (isPastOrToday
-                  ? '⚠️ No practice recorded on Day $dayNum (Streak Freeze used or missed).'
+                  ? 'No practice recorded on Day $dayNum (Streak Freeze used or missed).'
                   : '🔒 Upcoming study day. Keep your future momentum going!'),
           style: AppTypography.body.copyWith(color: AppColors.creamBorder),
         ),

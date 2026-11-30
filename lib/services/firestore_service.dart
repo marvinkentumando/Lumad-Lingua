@@ -56,6 +56,16 @@ class FirestoreService {
     }
   }
 
+  /// Shared helper to evaluate unit unlock status consistently (M7 fix)
+  Future<bool> _isUnitUnlocked(LearningUnitModel unit, List<LearningUnitModel> allUnits, String? userId) async {
+    if (unit.unitNumber == 1) return true;
+    final index = allUnits.indexOf(unit);
+    if (index <= 0) return true;
+    final prevUnit = allUnits[index - 1];
+    final prevLessons = await getLessonsForUnitInternal(prevUnit.id, userId: userId);
+    return prevLessons.isNotEmpty && prevLessons.every((l) => l.status == LessonStatus.completed);
+  }
+
   // --- Units & Lessons (Directly from Firebase) ---
   Future<List<LearningUnitModel>> getUnits({String? userId}) async {
     try {
@@ -68,14 +78,8 @@ class FirestoreService {
       }
 
       List<LearningUnitModel> evaluated = [];
-      for (int i = 0; i < units.length; i++) {
-        final unit = units[i];
-        bool unlocked = unit.unitNumber == 1;
-        if (!unlocked && i > 0) {
-          final prevUnit = units[i - 1];
-          final prevLessons = await getLessonsForUnitInternal(prevUnit.id, userId: userId);
-          unlocked = prevLessons.isNotEmpty && prevLessons.every((l) => l.status == LessonStatus.completed);
-        }
+      for (final unit in units) {
+        final unlocked = await _isUnitUnlocked(unit, units, userId);
         evaluated.add(unit.copyWith(isUnlocked: unlocked));
       }
       return evaluated;
@@ -174,15 +178,8 @@ class FirestoreService {
         return units.map((u) => u.copyWith(isUnlocked: u.unitNumber == 1)).toList();
       }
 
-      final evaluated = await Future.wait(units.asMap().entries.map((entry) async {
-        final i = entry.key;
-        final unit = entry.value;
-        if (unit.unitNumber == 1) {
-          return unit.copyWith(isUnlocked: true);
-        }
-        final prevUnit = units[i - 1];
-        final prevLessons = await getLessonsForUnitInternal(prevUnit.id, userId: userId);
-        final unlocked = prevLessons.isEmpty || prevLessons.every((l) => l.status == LessonStatus.completed);
+      final evaluated = await Future.wait(units.map((unit) async {
+        final unlocked = await _isUnitUnlocked(unit, units, userId);
         return unit.copyWith(isUnlocked: unlocked);
       }));
 
@@ -296,6 +293,12 @@ class FirestoreService {
     } catch (e) {
       return null;
     }
+  }
+
+  Future<void> updateUserProgress(String userId, UserProgressModel progress) async {
+    try {
+      await _progressCol.doc(userId).set(progress.toJson(), SetOptions(merge: true));
+    } catch (_) {}
   }
 
   Stream<UserProgressModel?> watchUserProgress(String userId) {

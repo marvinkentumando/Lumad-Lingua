@@ -36,11 +36,9 @@ class _LeaderboardScreenState extends ConsumerState<LeaderboardScreen> {
     if (_selectedPeriod == 'All-Time') {
       return user.totalXp;
     } else if (_selectedPeriod == 'Monthly') {
-      final seed = user.id.hashCode.abs();
-      return ((user.totalXp * 0.45).toInt() + (seed % 150)).clamp(0, user.totalXp > 0 ? user.totalXp : 1);
+      return (user.weeklyXp * 4).clamp(0, user.totalXp > 0 ? user.totalXp : 1);
     } else {
-      final seed = user.id.hashCode.abs();
-      return ((user.totalXp * 0.18).toInt() + (seed % 60)).clamp(0, user.totalXp > 0 ? user.totalXp : 1);
+      return user.weeklyXp > 0 ? user.weeklyXp : (user.totalXp * 0.25).toInt();
     }
   }
 
@@ -49,15 +47,15 @@ class _LeaderboardScreenState extends ConsumerState<LeaderboardScreen> {
     final level = LevelHelper.calculateLevel(user.totalXp);
     final hasCustomBadge = user.inventory.contains('leaderboard_badge_customizer');
 
-    String rankTitle = 'Mansaka Scholar 🎓';
+    String rankTitle = 'Mansaka Scholar';
     if (level < 3) {
-      rankTitle = 'Beginning Learner 📚';
+      rankTitle = 'Beginning Learner';
     } else if (level < 5) {
-      rankTitle = 'Growing Speaker 💬';
+      rankTitle = 'Growing Speaker';
     } else if (level < 8) {
-      rankTitle = 'Confident Communicator 🌟';
+      rankTitle = 'Confident Communicator';
     } else if (level < 11) {
-      rankTitle = 'Fluent Achiever 🏆';
+      rankTitle = 'Fluent Achiever';
     }
 
     showDialog(
@@ -275,13 +273,37 @@ class _LeaderboardScreenState extends ConsumerState<LeaderboardScreen> {
                                   crossAxisAlignment: CrossAxisAlignment.end,
                                   children: [
                                     // Rank 2 (Silver)
-                                    if (top2 != null) Expanded(child: _buildPodiumUser(context, top2, 2, AppColors.forest700)),
+                                    if (top2 != null)
+                                      Expanded(
+                                        child: _buildPodiumUser(
+                                          context,
+                                          top2,
+                                          2,
+                                          AppColors.forest700,
+                                        ),
+                                      ),
 
                                     // Rank 1 (Gold)
-                                    if (top1 != null) Expanded(child: _buildPodiumUser(context, top1, 1, AppColors.forest900)),
+                                    if (top1 != null)
+                                      Expanded(
+                                        child: _buildPodiumUser(
+                                          context,
+                                          top1,
+                                          1,
+                                          AppColors.forest900,
+                                        ),
+                                      ),
 
                                     // Rank 3 (Bronze)
-                                    if (top3 != null) Expanded(child: _buildPodiumUser(context, top3, 3, AppColors.forest700)),
+                                    if (top3 != null)
+                                      Expanded(
+                                        child: _buildPodiumUser(
+                                          context,
+                                          top3,
+                                          3,
+                                          AppColors.forest700,
+                                        ),
+                                      ),
                                   ],
                                 ),
                               ],
@@ -419,7 +441,7 @@ class _LeaderboardScreenState extends ConsumerState<LeaderboardScreen> {
                                   style: AppTypography.h3.copyWith(color: Colors.white, fontSize: 15),
                                 ),
                                 Text(
-                                  'Sign in to compete for top ranks on Global Leaderboards 🏆',
+                                  'Sign in to compete for top ranks on Global Leaderboards',
                                   style: AppTypography.caption.copyWith(color: AppColors.creamBorder, fontSize: 11),
                                 ),
                               ],
@@ -505,9 +527,14 @@ class _LeaderboardScreenState extends ConsumerState<LeaderboardScreen> {
   }
 
   Widget _buildPodiumUser(BuildContext context, UserModel user, int rank, Color badgeColor) {
-    final medalEmoji = rank == 1 ? '🥇' : (rank == 2 ? '🥈' : '🥉');
     final hasCustomBadge = user.inventory.contains('leaderboard_badge_customizer');
-    final double stepHeight = rank == 1 ? 110.0 : (rank == 2 ? 85.0 : 65.0);
+    final double stepHeight = rank == 1 ? 120.0 : (rank == 2 ? 90.0 : 70.0);
+
+    final stepGradient = rank == 1
+        ? const LinearGradient(colors: [Color(0xFF030A04), Color(0xFF1E3A22), Color(0xFF030A04)], begin: Alignment.topCenter, end: Alignment.bottomCenter)
+        : (rank == 2
+            ? const LinearGradient(colors: [Color(0xFF263238), Color(0xFF37474F), Color(0xFF263238)], begin: Alignment.topCenter, end: Alignment.bottomCenter)
+            : const LinearGradient(colors: [Color(0xFF3E2723), Color(0xFF4E342E), Color(0xFF3E2723)], begin: Alignment.topCenter, end: Alignment.bottomCenter));
 
     return GestureDetector(
       onTap: () => _showLearnerDetailsDialog(context, user, rank),
@@ -517,33 +544,42 @@ class _LeaderboardScreenState extends ConsumerState<LeaderboardScreen> {
         child: Column(
           mainAxisAlignment: MainAxisAlignment.end,
           children: [
-            Stack(
-              alignment: Alignment.topRight,
-              children: [
-                Text(medalEmoji, style: const TextStyle(fontSize: 22)),
-                if (hasCustomBadge)
-                  const Positioned(
-                    right: -2,
-                    top: -2,
-                    child: Icon(Icons.workspace_premium, color: AppColors.forest900, size: 14),
-                  ),
-              ],
-            ),
+            if (hasCustomBadge)
+              Container(
+                padding: const EdgeInsets.all(2),
+                decoration: const BoxDecoration(
+                  color: AppColors.gold500,
+                  shape: BoxShape.circle,
+                ),
+                child: const Icon(Icons.workspace_premium, color: AppColors.forest900, size: 14),
+              )
+            else
+              const SizedBox(height: 16),
             const SizedBox(height: 4),
-            CircleAvatar(
-              radius: rank == 1 ? 26 : 20,
-              backgroundColor: badgeColor,
-              child: Text(
-                user.name.isNotEmpty ? user.name.substring(0, 1).toUpperCase() : 'L',
-                style: AppTypography.displayNumber.copyWith(color: Colors.white, fontSize: rank == 1 ? 16 : 14),
+            Container(
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                border: Border.all(color: rank == 1 ? AppColors.gold500 : Colors.transparent, width: 2.5),
+                boxShadow: [
+                  if (rank == 1)
+                    BoxShadow(color: AppColors.gold500.withValues(alpha: 0.5), blurRadius: 10, spreadRadius: 2),
+                ],
               ),
-            ),
+              child: CircleAvatar(
+                radius: rank == 1 ? 26 : 20,
+                backgroundColor: badgeColor,
+                child: Text(
+                  user.name.isNotEmpty ? user.name.substring(0, 1).toUpperCase() : 'L',
+                  style: AppTypography.displayNumber.copyWith(color: Colors.white, fontSize: rank == 1 ? 16 : 14),
+                ),
+              ),
+            ).animate().scale(duration: 400.ms, curve: Curves.easeOutBack),
             const SizedBox(height: 4),
-            SizedBox(
-              width: 80,
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 4.0),
               child: Text(
                 user.name,
-                style: AppTypography.lessonTitle.copyWith(color: AppColors.forest900, fontSize: 12),
+                style: AppTypography.lessonTitle.copyWith(color: AppColors.forest900, fontSize: 12, fontWeight: FontWeight.bold),
                 textAlign: TextAlign.center,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
@@ -562,14 +598,14 @@ class _LeaderboardScreenState extends ConsumerState<LeaderboardScreen> {
               height: stepHeight,
               margin: const EdgeInsets.symmetric(horizontal: 4),
               decoration: BoxDecoration(
-                color: rank == 1 ? AppColors.forest900 : AppColors.forest700,
-                borderRadius: const BorderRadius.vertical(top: Radius.circular(8)),
+                gradient: stepGradient,
+                borderRadius: const BorderRadius.vertical(top: Radius.circular(10)),
                 border: Border.all(color: AppColors.gold700, width: 1.5),
                 boxShadow: const [
                   BoxShadow(
                     color: Colors.black26,
-                    offset: Offset(0, 2),
-                    blurRadius: 4,
+                    offset: Offset(0, 3),
+                    blurRadius: 6,
                   ),
                 ],
               ),
@@ -582,7 +618,7 @@ class _LeaderboardScreenState extends ConsumerState<LeaderboardScreen> {
                   ),
                 ),
               ),
-            ),
+            ).animate().slideY(begin: 0.3, end: 0, duration: Duration(milliseconds: 300 + rank * 100), curve: Curves.easeOut),
           ],
         ),
       ),

@@ -1,7 +1,6 @@
 import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:flutter_animate/flutter_animate.dart';
 import 'package:just_audio/just_audio.dart';
 import 'package:record/record.dart';
 import 'package:permission_handler/permission_handler.dart';
@@ -9,6 +8,7 @@ import 'package:path_provider/path_provider.dart';
 import '../../utils/constants.dart';
 import '../../models/daily_quest_model.dart';
 import '../../providers/daily_quests_provider.dart';
+import '../../providers/progress_provider.dart';
 import '../../providers/pronunciation_provider.dart';
 import '../../providers/auth_provider.dart';
 import '../../providers/localization_provider.dart';
@@ -50,6 +50,9 @@ class _PronunciationScreenState extends ConsumerState<PronunciationScreen> {
   Timer? _amplitudeTimer;
   List<double> _amplitudes = List.filled(24, 12.0);
   int _currentPhraseIndex = 0;
+  double? _lastScore;
+  int? _lastEarnedXp;
+  int? _lastEarnedCrystals;
 
   final List<PronunciationPhrase> _phrases = [
     const PronunciationPhrase(
@@ -195,6 +198,9 @@ class _PronunciationScreenState extends ConsumerState<PronunciationScreen> {
   }
 
   Future<void> _submitAssessment() async {
+    final notifier = ref.read(pronunciationProvider.notifier);
+    notifier.setEvaluating(true);
+
     final state = ref.read(pronunciationProvider);
     final phraseObj = _phrases[_currentPhraseIndex];
 
@@ -207,7 +213,7 @@ class _PronunciationScreenState extends ConsumerState<PronunciationScreen> {
       algoMode,
       phrase: phraseObj.mansaka,
     );
-    ref.read(pronunciationProvider.notifier).addAttempt(phraseObj.mansaka, finalScore, state.audioPath);
+    notifier.addAttempt(phraseObj.mansaka, finalScore, state.audioPath);
 
     int earnedXp = 15;
     int earnedCrystals = 5;
@@ -229,102 +235,16 @@ class _PronunciationScreenState extends ConsumerState<PronunciationScreen> {
     }
 
     ref.read(dailyQuestsProvider.notifier).incrementProgress(QuestType.pronunciation);
+    ref.read(userProgressNotifierProvider.notifier).incrementPronunciationPractice();
+
+    notifier.setEvaluating(false);
 
     if (mounted) {
-      showDialog(
-        context: context,
-        builder: (context) => AlertDialog(
-          title: Text('Pronunciation Assessment 🎙️', style: AppTypography.h3),
-          content: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.center,
-            children: [
-              // Circular Score Gauge with animated fill
-              SizedBox(
-                width: 90,
-                height: 90,
-                child: Stack(
-                  alignment: Alignment.center,
-                  children: [
-                    TweenAnimationBuilder<double>(
-                      tween: Tween<double>(begin: 0.0, end: finalScore / 100.0),
-                      duration: const Duration(milliseconds: 1200),
-                      curve: Curves.easeOutCubic,
-                      builder: (context, value, child) {
-                        return CircularProgressIndicator(
-                          value: value,
-                          backgroundColor: AppColors.forest700,
-                          color: finalScore >= 75 ? AppColors.semanticGreen : AppColors.terracotta,
-                          strokeWidth: 8,
-                          strokeCap: StrokeCap.round,
-                        );
-                      },
-                    ),
-                    Text(
-                      '${finalScore.toStringAsFixed(0)}%',
-                      style: AppTypography.h2.copyWith(color: AppColors.textColor(context), fontSize: 18),
-                    ),
-                  ],
-                ),
-              ),
-              const SizedBox(height: AppSpacing.sm),
-              // Popping Badge Label ("Excellent", "Good Try") with elastic bounce
-              Container(
-                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
-                decoration: BoxDecoration(
-                  color: (finalScore >= 85 ? AppColors.semanticGreen : AppColors.gold500).withValues(alpha: 0.2),
-                  borderRadius: BorderRadius.circular(AppRadius.chip),
-                  border: Border.all(color: finalScore >= 85 ? AppColors.semanticGreen : AppColors.gold500),
-                ),
-                child: Text(
-                  finalScore >= 85 ? '🌟 Excellent Pronunciation' : (finalScore >= 70 ? '👍 Good Try' : '💡 Needs Practice'),
-                  style: AppTypography.labelBold.copyWith(
-                    color: finalScore >= 85 ? AppColors.semanticGreen : AppColors.gold700,
-                    fontSize: 12,
-                  ),
-                ),
-              ).animate().scale(duration: 500.ms, curve: Curves.elasticOut),
-              const SizedBox(height: AppSpacing.md),
-              Row(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: List.generate(
-                  finalScore >= 85 ? 3 : (finalScore >= 65 ? 2 : 1),
-                  (index) => const Icon(Icons.star, color: AppColors.gold500, size: 36)
-                      .animate().scale(delay: Duration(milliseconds: index * 200), duration: 400.ms, curve: Curves.elasticOut),
-                ),
-              ),
-              const SizedBox(height: AppSpacing.md),
-              Row(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  const Icon(Icons.bolt, color: AppColors.gold500, size: 22),
-                  const SizedBox(width: 4),
-                  Text('+$earnedXp XP', style: AppTypography.labelBold.copyWith(color: AppColors.forest900, fontSize: 16)),
-                  const SizedBox(width: 20),
-                  const Icon(Icons.diamond, color: AppColors.gold500, size: 22),
-                  const SizedBox(width: 4),
-                  Text('+$earnedCrystals Crystals', style: AppTypography.labelBold.copyWith(color: AppColors.forest900, fontSize: 16)),
-                ],
-              ),
-              const SizedBox(height: AppSpacing.md),
-              Text(
-                finalScore >= 85
-                    ? 'Fantastic job! Your pronunciation sounds wonderful and clear! 🌟'
-                    : 'Good effort! Practice saying it out loud again to get all 3 stars!',
-                style: AppTypography.bodyLarge,
-                textAlign: TextAlign.center,
-              ),
-            ],
-          ),
-          actions: [
-            BrandButton(
-              text: 'Awesome!',
-              type: BrandButtonType.gold,
-              onPressed: () => Navigator.of(context).pop(),
-            ),
-          ],
-        ),
-      );
+      setState(() {
+        _lastScore = finalScore;
+        _lastEarnedXp = earnedXp;
+        _lastEarnedCrystals = earnedCrystals;
+      });
     }
   }
 
@@ -369,6 +289,7 @@ class _PronunciationScreenState extends ConsumerState<PronunciationScreen> {
                         setState(() {
                           _currentPhraseIndex = (_currentPhraseIndex - 1) % _phrases.length;
                           if (_currentPhraseIndex < 0) _currentPhraseIndex = _phrases.length - 1;
+                          _lastScore = null;
                         });
                         ref.read(pronunciationProvider.notifier).reset();
                       },
@@ -382,6 +303,7 @@ class _PronunciationScreenState extends ConsumerState<PronunciationScreen> {
                       onPressed: () {
                         setState(() {
                           _currentPhraseIndex = (_currentPhraseIndex + 1) % _phrases.length;
+                          _lastScore = null;
                         });
                         ref.read(pronunciationProvider.notifier).reset();
                       },
@@ -424,21 +346,23 @@ class _PronunciationScreenState extends ConsumerState<PronunciationScreen> {
                   style: AppTypography.labelBold.copyWith(color: AppColors.textColor(context)),
                 ),
                 if (state.hasRecording) ...[
-                  const SizedBox(height: AppSpacing.md),
-                  FutureBuilder<List<double>>(
-                    future: LocalMlService.extractPitchContourFromFile(state.audioPath),
-                    builder: (context, snapshot) {
-                      final learnerPitch = snapshot.data ?? const [28.0, 42.0, 58.0, 72.0, 62.0, 48.0, 42.0, 52.0, 68.0, 78.0, 58.0, 32.0];
-                      final referencePitch = LocalMlService.generateReferencePitchContour(phraseObj.mansaka);
+                  if (_lastScore != null) ...[
+                    const SizedBox(height: AppSpacing.md),
+                    FutureBuilder<List<double>>(
+                      future: LocalMlService.extractPitchContourFromFile(state.audioPath),
+                      builder: (context, snapshot) {
+                        final learnerPitch = snapshot.data ?? const [28.0, 42.0, 58.0, 72.0, 62.0, 48.0, 42.0, 52.0, 68.0, 78.0, 58.0, 32.0];
+                        final referencePitch = LocalMlService.generateReferencePitchContour(phraseObj.mansaka);
 
-                      return PitchContourWidget(
-                        referencePitchPoints: referencePitch,
-                        learnerPitchPoints: learnerPitch,
-                        score: 88.0,
-                        phraseTitle: phraseObj.mansaka,
-                      );
-                    },
-                  ),
+                        return PitchContourWidget(
+                          referencePitchPoints: referencePitch,
+                          learnerPitchPoints: learnerPitch,
+                          score: _lastScore!,
+                          phraseTitle: phraseObj.mansaka,
+                        );
+                      },
+                    ),
+                  ],
                   const SizedBox(height: AppSpacing.md),
                   BrandCard(
                     child: Row(
@@ -460,17 +384,50 @@ class _PronunciationScreenState extends ConsumerState<PronunciationScreen> {
                         ),
                         IconButton(
                           icon: const Icon(Icons.delete_outline, color: AppColors.semanticRed),
-                          onPressed: () => ref.read(pronunciationProvider.notifier).reset(),
+                          onPressed: () {
+                            setState(() {
+                              _lastScore = null;
+                            });
+                            ref.read(pronunciationProvider.notifier).reset();
+                          },
                         ),
                       ],
                     ),
                   ),
                   const SizedBox(height: AppSpacing.lg),
-                  BrandButton(
-                    text: 'Submit for Assessment',
-                    type: BrandButtonType.gold,
-                    onPressed: _submitAssessment,
-                  ),
+                  if (_lastScore != null) ...[
+                    BrandCard(
+                      child: Row(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          const Icon(Icons.bolt, color: AppColors.gold500, size: 24),
+                          const SizedBox(width: 4),
+                          Text('+${_lastEarnedXp ?? 15} XP', style: AppTypography.labelBold.copyWith(color: Colors.white, fontSize: 16)),
+                          const SizedBox(width: 24),
+                          const Icon(Icons.diamond, color: AppColors.gold500, size: 24),
+                          const SizedBox(width: 4),
+                          Text('+${_lastEarnedCrystals ?? 5} Crystals', style: AppTypography.labelBold.copyWith(color: Colors.white, fontSize: 16)),
+                        ],
+                      ),
+                    ),
+                    const SizedBox(height: AppSpacing.md),
+                    BrandButton(
+                      text: 'Practice Again',
+                      type: BrandButtonType.secondary,
+                      onPressed: () {
+                        setState(() {
+                          _lastScore = null;
+                        });
+                        ref.read(pronunciationProvider.notifier).reset();
+                      },
+                    ),
+                  ] else ...[
+                    BrandButton(
+                      text: state.isEvaluating ? 'Evaluating Pronunciation...' : 'Check My Pronunciation',
+                      type: BrandButtonType.gold,
+                      onPressed: state.isEvaluating ? null : _submitAssessment,
+                    ),
+                  ],
                 ],
               ],
             ),

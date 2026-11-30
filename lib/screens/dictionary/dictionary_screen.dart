@@ -359,8 +359,8 @@ class _DictionaryScreenState extends ConsumerState<DictionaryScreen> {
             const SizedBox(height: AppSpacing.lg),
             BrandButton(
               text: selectedCategory == 'Saved'
-                  ? 'Explore All Dictionary Words 📖'
-                  : 'Clear Search & Filters 🔄',
+                  ? 'Explore All Dictionary Words'
+                  : 'Clear Search & Filters',
               type: BrandButtonType.gold,
               onPressed: () {
                 _searchController.clear();

@@ -13,17 +13,30 @@ class AppColors {
   static const creamText2  = Color(0xFF7A5C3A); // Secondary Text
   static const creamText3  = Color(0xFFA8906E); // Muted Text
 
-  // Primary Forest Green
-  static const forest900 = Color(0xFF030A04);
-  static const forest800 = Color(0xFF061209);
-  static const forest700 = Color(0xFF0D1E0D); // Dark Header / Nav & Dark Lip
-  static const forest600 = Color(0xFF14241A);
+  // Primary Forest Green (Vibrant Gradient Green Tones)
+  static const forest900 = Color(0xFF0F3A1A); // Lush Deep Forest Green
+  static const forest800 = Color(0xFF144722); // Rich Emerald Forest Green
+  static const forest700 = Color(0xFF1B5A2C); // Vibrant Forest Green Header / Nav
+  static const forest600 = Color(0xFF236A36); // Leafy Forest Green
   static const forest500 = Color(0xFF1E3A22); // Primary Forest Green
   static const forest400 = Color(0xFF2A5230); // Hover / Pressed
   static const forest300 = Color(0xFF3D7045);
   static const forest200 = Color(0xFF65A870);
   static const forest100 = Color(0xFFA8D4AE);
   static const forest50  = Color(0xFFE8F4EA); // Soft Highlight
+
+  // Gradient Green Presets
+  static const LinearGradient greenGradient = LinearGradient(
+    colors: [Color(0xFF236A36), Color(0xFF1B5A2C), Color(0xFF0F3A1A)],
+    begin: Alignment.topLeft,
+    end: Alignment.bottomRight,
+  );
+
+  static const LinearGradient darkGreenGradient = LinearGradient(
+    colors: [Color(0xFF0F3A1A), Color(0xFF1B5A2C), Color(0xFF0A2E12)],
+    begin: Alignment.topCenter,
+    end: Alignment.bottomCenter,
+  );
 
   // Gamification Gold
   static const gold900 = Color(0xFF4A2E00);
@@ -45,7 +58,7 @@ class AppColors {
   static const semanticWarning = Color(0xFFFF9800); // Warning
   static const terracotta      = Color(0xFFC84E1A); // Terracotta
   static const semanticBlue    = Color(0xFF3B91E0); // Info
-  static const forestDarkCard  = Color(0xFF0F1E11); // Dark mode card surface
+  static const forestDarkCard  = Color(0xFF164221); // Lush green dark card surface
 
   // Backward Compatibility & Semantic Aliases
   static const primary = forest500;

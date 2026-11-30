@@ -163,7 +163,7 @@ class _UnitPathSectionState extends ConsumerState<_UnitPathSection> {
                       notifier.updateUser(user.copyWith(inventory: newInventory));
 
                       ScaffoldMessenger.of(context).showSnackBar(
-                        const SnackBar(content: Text('Claimed Unit Reward Chest! +100 XP & +50 Crystals 🎉')),
+                        const SnackBar(content: Text('Claimed Unit Reward Chest! +100 XP & +50 Crystals')),
                       );
                     }
                     Navigator.of(dialogContext).pop();

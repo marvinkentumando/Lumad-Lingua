@@ -159,7 +159,7 @@ class _DailyQuestsWidgetState extends ConsumerState<DailyQuestsWidget> {
                                                 ScaffoldMessenger.of(sheetContext).showSnackBar(
                                                   SnackBar(
                                                     content: Text(
-                                                        'Successfully claimed +${quest.xpReward} XP and +${quest.crystalReward} Crystals! 🎉'),
+                                                        'Successfully claimed +${quest.xpReward} XP and +${quest.crystalReward} Crystals!'),
                                                   ),
                                                 );
                                               }
@@ -268,7 +268,7 @@ class _DailyQuestsWidgetState extends ConsumerState<DailyQuestsWidget> {
                           borderRadius: BorderRadius.circular(AppRadius.chip),
                           border: Border.all(color: AppColors.gold500),
                         ),
-                        child: Text('🔥 Daily Reset', style: AppTypography.labelBold.copyWith(color: AppColors.gold400, fontSize: 9)),
+                        child: Text('Daily Reset', style: AppTypography.labelBold.copyWith(color: AppColors.gold400, fontSize: 9)),
                       ),
                     ],
                   ),

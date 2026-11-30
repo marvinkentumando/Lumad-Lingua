@@ -449,4 +449,16 @@ final List<ActivityModel> mockLesson1Activities = [
     audioAssetPath: 'audio/dataset/madyaw_na_masurom/madyaw_na_masurom_1__RUN-2026-0003.wav',
     xpReward: 10,
   ),
+  const ActivityModel(
+    id: 'act_1_3',
+    lessonId: 'lesson_1_1',
+    type: ActivityType.wordMatching,
+    questionText: 'Match the Mansaka words to their English meanings:',
+    matchingPairs: [
+      MatchingPair(mansaka: 'Madyaw', english: 'Good'),
+      MatchingPair(mansaka: 'Masurom', english: 'Morning'),
+      MatchingPair(mansaka: 'Maudto', english: 'Noon'),
+    ],
+    xpReward: 15,
+  ),
 ];

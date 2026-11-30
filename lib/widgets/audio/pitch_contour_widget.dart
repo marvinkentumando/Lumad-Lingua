@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import '../../utils/constants.dart';
 
-class PitchContourWidget extends StatelessWidget {
+class PitchContourWidget extends StatefulWidget {
   final List<double>? learnerPitchPoints;
   final List<double>? referencePitchPoints;
   final double score;
@@ -16,16 +16,25 @@ class PitchContourWidget extends StatelessWidget {
   });
 
   @override
+  State<PitchContourWidget> createState() => _PitchContourWidgetState();
+}
+
+class _PitchContourWidgetState extends State<PitchContourWidget> {
+  bool _showAdvancedGraph = false;
+
+  @override
   Widget build(BuildContext context) {
     final defaultRef = const [30.0, 45.0, 60.0, 75.0, 65.0, 50.0, 40.0, 55.0, 70.0, 80.0, 60.0, 35.0];
     final defaultLearner = const [28.0, 42.0, 58.0, 72.0, 62.0, 48.0, 42.0, 52.0, 68.0, 78.0, 58.0, 32.0];
 
-    final refPoints = (referencePitchPoints != null && referencePitchPoints!.isNotEmpty)
-        ? referencePitchPoints!
+    final refPoints = (widget.referencePitchPoints != null && widget.referencePitchPoints!.isNotEmpty)
+        ? widget.referencePitchPoints!
         : defaultRef;
-    final learnerPoints = (learnerPitchPoints != null && learnerPitchPoints!.isNotEmpty)
-        ? learnerPitchPoints!
+    final learnerPoints = (widget.learnerPitchPoints != null && widget.learnerPitchPoints!.isNotEmpty)
+        ? widget.learnerPitchPoints!
         : defaultLearner;
+
+    final isGreat = widget.score >= 75.0;
 
     return Container(
       padding: const EdgeInsets.all(AppSpacing.md),
@@ -42,109 +51,108 @@ class PitchContourWidget extends StatelessWidget {
         ],
       ),
       child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
+        mainAxisSize: MainAxisSize.min,
         children: [
+          // Header Row: Star Icon + Title + Stars Badge
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               Row(
                 children: [
-                  const Icon(Icons.graphic_eq, color: AppColors.gold400, size: 18),
+                  const Icon(Icons.star_rounded, color: AppColors.gold400, size: 22),
                   const SizedBox(width: 6),
                   Text(
-                    'Real-Time Pitch Contour Overlay',
-                    style: AppTypography.labelBold.copyWith(color: AppColors.gold400, fontSize: 13),
+                    'Pronunciation Star',
+                    style: AppTypography.h3.copyWith(color: AppColors.gold400, fontSize: 16),
                   ),
                 ],
               ),
-              Container(
-                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 3),
-                decoration: BoxDecoration(
-                  color: (score >= 75.0 ? AppColors.semanticGreen : AppColors.terracotta).withValues(alpha: 0.2),
-                  borderRadius: BorderRadius.circular(AppRadius.chip),
-                  border: Border.all(
-                    color: score >= 75.0 ? AppColors.semanticGreen : AppColors.terracotta,
-                  ),
-                ),
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Icon(
-                      score >= 75.0 ? Icons.check_circle : Icons.warning_amber_rounded,
-                      color: score >= 75.0 ? AppColors.semanticGreen : AppColors.terracotta,
-                      size: 12,
-                    ),
-                    const SizedBox(width: 4),
-                    Text(
-                      '${score.toStringAsFixed(0)}% Intonation Match',
-                      style: AppTypography.labelBold.copyWith(
-                        color: score >= 75.0 ? AppColors.semanticGreen : AppColors.terracotta,
-                        fontSize: 11,
-                      ),
-                    ),
-                  ],
-                ),
+              Text(
+                isGreat ? '⭐⭐⭐' : '⭐⭐',
+                style: const TextStyle(fontSize: 18),
               ),
             ],
-          ),
-          if (phraseTitle != null && phraseTitle!.isNotEmpty) ...[
-            const SizedBox(height: 2),
-            Text(
-              'Target: "$phraseTitle"',
-              style: AppTypography.caption.copyWith(color: AppColors.creamBorder, fontStyle: FontStyle.italic),
-            ),
-          ],
-          const SizedBox(height: AppSpacing.xs),
-
-          // Custom Painter for Real-time Pitch Overlay
-          SizedBox(
-            height: 110,
-            width: double.infinity,
-            child: CustomPaint(
-              painter: _PitchContourPainter(
-                refPoints: refPoints,
-                learnerPoints: learnerPoints,
-                score: score,
-              ),
-            ),
           ),
           const SizedBox(height: 8),
 
-          // Legend Indicators
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceAround,
-            children: [
-              Row(
-                children: [
-                  Container(width: 14, height: 3, color: AppColors.gold500),
-                  const SizedBox(width: 4),
-                  Text('Native Elder Pitch', style: AppTypography.caption.copyWith(color: AppColors.gold400, fontSize: 10)),
-                ],
-              ),
-              Row(
-                children: [
-                  Container(
-                    width: 14,
-                    height: 3,
-                    color: score >= 75.0 ? AppColors.semanticGreen : AppColors.terracotta,
-                  ),
-                  const SizedBox(width: 4),
-                  Text('Your Voice Pitch', style: AppTypography.caption.copyWith(color: Colors.white70, fontSize: 10)),
-                ],
-              ),
-              Row(
-                children: [
-                  Container(
-                    width: 6,
-                    height: 6,
-                    decoration: const BoxDecoration(color: AppColors.semanticGreen, shape: BoxShape.circle),
-                  ),
-                  const SizedBox(width: 4),
-                  Text('Matched Syllable', style: AppTypography.caption.copyWith(color: AppColors.creamBorder, fontSize: 10)),
-                ],
-              ),
-            ],
+          // Encouraging friendly message
+          Text(
+            isGreat
+                ? '🌟 Amazing! Your voice matched the elder perfectly!'
+                : '🗣️ Good try! Listen again and match the rhythm.',
+            style: AppTypography.body.copyWith(
+              color: Colors.white,
+              fontWeight: FontWeight.bold,
+              fontSize: 13,
+            ),
+            textAlign: TextAlign.center,
           ),
+          const SizedBox(height: 8),
+
+          // Subtle Wave Graph Toggle
+          Align(
+            alignment: Alignment.centerRight,
+            child: TextButton.icon(
+              onPressed: () {
+                setState(() {
+                  _showAdvancedGraph = !_showAdvancedGraph;
+                });
+              },
+              icon: Icon(
+                _showAdvancedGraph ? Icons.visibility_off : Icons.show_chart_rounded,
+                size: 14,
+                color: AppColors.gold400,
+              ),
+              label: Text(
+                _showAdvancedGraph ? 'Hide Graph' : 'View Graph',
+                style: const TextStyle(color: AppColors.gold400, fontSize: 11, fontWeight: FontWeight.bold),
+              ),
+              style: TextButton.styleFrom(
+                padding: EdgeInsets.zero,
+                minimumSize: const Size(50, 24),
+                tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+              ),
+            ),
+          ),
+
+          if (_showAdvancedGraph) ...[
+            const SizedBox(height: 4),
+            SizedBox(
+              height: 90,
+              width: double.infinity,
+              child: CustomPaint(
+                painter: _PitchContourPainter(
+                  refPoints: refPoints,
+                  learnerPoints: learnerPoints,
+                  score: widget.score,
+                ),
+              ),
+            ),
+            const SizedBox(height: 6),
+            Row(
+              mainAxisAlignment: MainAxisAlignment.spaceAround,
+              children: [
+                Row(
+                  children: [
+                    Container(width: 10, height: 2, color: AppColors.gold500),
+                    const SizedBox(width: 4),
+                    Text('Elder', style: AppTypography.caption.copyWith(color: AppColors.gold400, fontSize: 9)),
+                  ],
+                ),
+                Row(
+                  children: [
+                    Container(
+                      width: 10,
+                      height: 2,
+                      color: isGreat ? AppColors.semanticGreen : AppColors.terracotta,
+                    ),
+                    const SizedBox(width: 4),
+                    Text('You', style: AppTypography.caption.copyWith(color: Colors.white70, fontSize: 9)),
+                  ],
+                ),
+              ],
+            ),
+          ],
         ],
       ),
     );
@@ -266,7 +274,7 @@ class _PitchContourPainter extends CustomPainter {
       ..strokeCap = StrokeCap.round;
     canvas.drawPath(learnerPath, learnerPaint);
 
-    // 4. Draw Syllable Alignment Dots (Green for Match, Terracotta for Divergence)
+    // 4. Draw Syllable Alignment Dots
     final int evalCount = refPoints.length < learnerPoints.length ? refPoints.length : learnerPoints.length;
     for (int i = 0; i < evalCount; i++) {
       final x = leftPadding + (i * stepX);
@@ -283,7 +291,6 @@ class _PitchContourPainter extends CustomPainter {
       canvas.drawCircle(Offset(x, learnerY), isMatched ? 3.5 : 4.0, dotPaint);
 
       if (!isMatched) {
-        // Draw subtle connecting warning line showing intonation gap
         final warningLinePaint = Paint()
           ..color = AppColors.terracotta.withValues(alpha: 0.5)
           ..strokeWidth = 1.0;

@@ -28,9 +28,15 @@ class AuthNotifier extends AsyncNotifier<UserModel?> {
   int? _pendingLevelUp;
 
   int? get pendingLevelUp => _pendingLevelUp;
+  int _pendingStreakRescueCount = 0;
+  int get pendingStreakRescueCount => _pendingStreakRescueCount;
 
   void clearPendingLevelUp() {
     _pendingLevelUp = null;
+  }
+
+  void clearPendingStreakRescue() {
+    _pendingStreakRescueCount = 0;
   }
 
   @override
@@ -70,7 +76,8 @@ class AuthNotifier extends AsyncNotifier<UserModel?> {
       // Missed days!
       final missedDays = daysDifference - 1;
       if (user.streakFreezes >= missedDays) {
-        // Auto-consume 1 Streak Freeze per missed day to preserve streak
+        // Auto-consume Streak Freeze and flag pending rescue modal
+        _pendingStreakRescueCount = missedDays;
         return user.copyWith(
           streakFreezes: user.streakFreezes - missedDays,
           lastActiveDate: today,
@@ -194,15 +201,12 @@ class AuthNotifier extends AsyncNotifier<UserModel?> {
 
     int newStreakFreezes = user.streakFreezes;
     String? newFrame = user.equippedFrame;
-    String? newBanner = user.equippedBanner;
     DateTime? newXpBoosterExpiresAt = user.xpBoosterExpiresAt;
 
     if (item.type == ShopItemType.streakFreeze) {
       newStreakFreezes++;
     } else if (item.type == ShopItemType.avatarFrame) {
       newFrame = item.id;
-    } else if (item.type == ShopItemType.profileBanner) {
-      newBanner = item.id;
     }
 
     if (item.id == 'xp_booster') {
@@ -214,12 +218,19 @@ class AuthNotifier extends AsyncNotifier<UserModel?> {
       inventory: newInventory,
       streakFreezes: newStreakFreezes,
       equippedFrame: newFrame,
-      equippedBanner: newBanner,
       xpBoosterExpiresAt: newXpBoosterExpiresAt,
     );
 
-    await updateUser(updatedUser);
-    return true;
+    try {
+      if (user.id != 'guest') {
+        await _repository.saveUser(updatedUser);
+      }
+      state = AsyncValue.data(updatedUser);
+      return true;
+    } catch (_) {
+      // Revert / do not report purchase success if save fails (M4 fix)
+      return false;
+    }
   }
 
   Future<void> equipFrame(String? frameId) async {
@@ -229,17 +240,6 @@ class AuthNotifier extends AsyncNotifier<UserModel?> {
     final updated = frameId == null
         ? user.copyWith(clearEquippedFrame: true)
         : user.copyWith(equippedFrame: frameId);
-
-    await updateUser(updated);
-  }
-
-  Future<void> equipBanner(String? bannerId) async {
-    final user = state.value;
-    if (user == null) return;
-
-    final updated = bannerId == null
-        ? user.copyWith(clearEquippedBanner: true)
-        : user.copyWith(equippedBanner: bannerId);
 
     await updateUser(updated);
   }

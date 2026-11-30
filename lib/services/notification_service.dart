@@ -115,8 +115,8 @@ class NotificationService {
       // Schedule offline periodic daily reminder
       await _notificationsPlugin.periodicallyShow(
         101,
-        'Madyaw na allaw! 📚',
-        'Time for your daily Mansaka language practice! Keep your streak alive! 🔥',
+        'Madyaw na allaw!',
+        'Time for your daily Mansaka language practice! Keep your streak alive!',
         RepeatInterval.daily,
         notificationDetails,
         androidScheduleMode: AndroidScheduleMode.exactAllowWhileIdle,
@@ -130,8 +130,8 @@ class NotificationService {
 
         await _notificationsPlugin.show(
           102,
-          'Reminder Active! ⏰',
-          'Daily practice reminder set for $timeStr. Maintain your streak and preserve Lumad heritage today! 🔥',
+          'Reminder Active!',
+          'Daily practice reminder set for $timeStr. Maintain your streak and preserve Lumad heritage today!',
           notificationDetails,
         );
       }

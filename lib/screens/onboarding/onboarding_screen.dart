@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:go_router/go_router.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../../utils/constants.dart';
@@ -17,6 +18,7 @@ class OnboardingScreen extends StatefulWidget {
 class _OnboardingScreenState extends State<OnboardingScreen> {
   final PageController _pageController = PageController();
   int _currentPage = 0;
+  bool _isPlayingAudio = false;
 
   final List<Map<String, dynamic>> _pages = [
     {
@@ -50,6 +52,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
   ];
 
   Future<void> _completeOnboarding() async {
+    HapticFeedback.mediumImpact();
     final prefs = await SharedPreferences.getInstance();
     await prefs.setBool('has_completed_onboarding', true);
     if (mounted) {
@@ -58,12 +61,18 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
   }
 
   Future<void> _playFlashcardAudio(String? audioPath) async {
+    HapticFeedback.lightImpact();
+    setState(() => _isPlayingAudio = true);
+
     if (audioPath != null) {
       await AudioHelper.playAudio(audioPath);
     } else {
       await AudioHelper.playAudio('greetings/madyaw_na_masurom.mp3');
     }
+
+    await Future.delayed(const Duration(milliseconds: 1500));
     if (mounted) {
+      setState(() => _isPlayingAudio = false);
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
           content: Text('Playing reference audio: "Madyaw na masurom"'),
@@ -87,55 +96,58 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
     return Scaffold(
       body: LumadBackground(
         child: SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.all(AppSpacing.lg),
-          child: Column(
-            children: [
-              // Top navigation header (Back & Skip)
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  _currentPage > 0
-                      ? Semantics(
-                          button: true,
-                          label: 'Previous onboarding step',
-                          child: TextButton.icon(
-                            onPressed: () {
-                              _pageController.previousPage(
-                                duration: const Duration(milliseconds: 300),
-                                curve: Curves.easeInOut,
-                              );
-                            },
-                            icon: const Icon(Icons.arrow_back_ios_rounded, size: 16, color: AppColors.forestGreen),
-                            label: const Text('Back', style: TextStyle(color: AppColors.forestGreen, fontWeight: FontWeight.bold)),
-                          ),
-                        )
-                      : const SizedBox.shrink(),
-                  if (!isLastPage)
-                    Semantics(
-                      button: true,
-                      label: 'Skip onboarding',
-                      child: TextButton(
-                        onPressed: _completeOnboarding,
-                        child: const Text('Skip', style: TextStyle(color: AppColors.forestGreen, fontWeight: FontWeight.bold)),
+          child: Padding(
+            padding: const EdgeInsets.all(AppSpacing.lg),
+            child: Column(
+              children: [
+                // Top navigation header (Back & Skip)
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    _currentPage > 0
+                        ? Semantics(
+                            button: true,
+                            label: 'Previous onboarding step',
+                            child: TextButton.icon(
+                              onPressed: () {
+                                HapticFeedback.lightImpact();
+                                _pageController.previousPage(
+                                  duration: const Duration(milliseconds: 300),
+                                  curve: Curves.easeInOut,
+                                );
+                              },
+                              icon: const Icon(Icons.arrow_back_ios_rounded, size: 16, color: AppColors.forestGreen),
+                              label: const Text('Back', style: TextStyle(color: AppColors.forestGreen, fontWeight: FontWeight.bold)),
+                            ),
+                          )
+                        : const SizedBox.shrink(),
+                    if (!isLastPage)
+                      Semantics(
+                        button: true,
+                        label: 'Skip onboarding',
+                        child: TextButton(
+                          onPressed: _completeOnboarding,
+                          child: const Text('Skip', style: TextStyle(color: AppColors.forestGreen, fontWeight: FontWeight.bold)),
+                        ),
                       ),
-                    ),
-                ],
-              ),
-              Expanded(
-                child: PageView.builder(
-                  controller: _pageController,
-                  onPageChanged: (index) => setState(() => _currentPage = index),
-                  itemCount: _pages.length,
-                  itemBuilder: (context, index) {
-                    final item = _pages[index];
-                    final isFlashcard = item['isFlashcard'] == true;
+                  ],
+                ),
+                Expanded(
+                  child: PageView.builder(
+                    controller: _pageController,
+                    onPageChanged: (index) {
+                      HapticFeedback.selectionClick();
+                      setState(() => _currentPage = index);
+                    },
+                    itemCount: _pages.length,
+                    itemBuilder: (context, index) {
+                      final item = _pages[index];
+                      final isFlashcard = item['isFlashcard'] == true;
 
-                    return Column(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        if (!isFlashcard) ...[
-                          if (index == 0) ...[
+                      return Column(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          if (!isFlashcard) ...[
                             Container(
                               height: 140,
                               width: double.infinity,
@@ -151,15 +163,15 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                                   children: [
                                     Positioned.fill(
                                       child: Opacity(
-                                        opacity: 0.3,
+                                        opacity: 0.4,
                                         child: Image.asset(
                                           'assets/images/lumad_waves.gif',
                                           fit: BoxFit.cover,
                                         ),
                                       ),
                                     ),
-                                    const Icon(
-                                      Icons.school,
+                                    Icon(
+                                      _getIcon(item['icon']!),
                                       size: 64,
                                       color: AppColors.forestGreen,
                                     ),
@@ -167,117 +179,131 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                                 ),
                               ),
                             ),
+                            const SizedBox(height: AppSpacing.xl),
                           ] else ...[
-                            Container(
-                              padding: const EdgeInsets.all(32),
-                              decoration: const BoxDecoration(
-                                color: AppColors.lightGreenBackground,
-                                shape: BoxShape.circle,
-                              ),
-                              child: Icon(
-                                _getIcon(item['icon']!),
-                                size: 80,
-                                color: AppColors.forestGreen,
-                              ),
-                            ),
-                          ],
-                          const SizedBox(height: AppSpacing.xl),
-                        ] else ...[
-                          GestureDetector(
-                            onTap: () => _playFlashcardAudio(item['audioUrl']),
-                            child: BrandCard(
-                              backgroundColor: AppColors.gold100,
-                              border: Border.all(color: AppColors.gold500, width: 2),
-                              child: Column(
-                                children: [
-                                  Row(
-                                    mainAxisAlignment: MainAxisAlignment.center,
+                            GestureDetector(
+                              onTap: () => _playFlashcardAudio(item['audioUrl']),
+                              child: AnimatedContainer(
+                                duration: const Duration(milliseconds: 300),
+                                decoration: BoxDecoration(
+                                  borderRadius: BorderRadius.circular(AppRadius.card),
+                                  boxShadow: [
+                                    if (_isPlayingAudio)
+                                      BoxShadow(
+                                        color: AppColors.gold500.withValues(alpha: 0.6),
+                                        blurRadius: 16,
+                                        spreadRadius: 2,
+                                      ),
+                                  ],
+                                ),
+                                child: BrandCard(
+                                  backgroundColor: AppColors.gold100,
+                                  border: Border.all(
+                                    color: _isPlayingAudio ? AppColors.forestGreen : AppColors.gold500,
+                                    width: _isPlayingAudio ? 3 : 2,
+                                  ),
+                                  child: Column(
                                     children: [
-                                      const Icon(Icons.volume_up_rounded, color: AppColors.gold800, size: 28),
-                                      const SizedBox(width: 8),
-                                      Text('Tap to Listen', style: AppTypography.labelBold.copyWith(color: AppColors.gold800)),
+                                      Row(
+                                        mainAxisAlignment: MainAxisAlignment.center,
+                                        children: [
+                                          Icon(
+                                            _isPlayingAudio ? Icons.volume_up : Icons.volume_up_rounded,
+                                            color: AppColors.gold800,
+                                            size: 28,
+                                          ),
+                                          const SizedBox(width: 8),
+                                          Text(
+                                            _isPlayingAudio ? 'Playing Audio...' : 'Tap to Listen',
+                                            style: AppTypography.labelBold.copyWith(color: AppColors.gold800),
+                                          ),
+                                        ],
+                                      ),
+                                      const SizedBox(height: AppSpacing.md),
+                                      Text(
+                                        item['mansaka']!,
+                                        style: AppTypography.flashcard.copyWith(color: AppColors.forest900, fontSize: 26),
+                                        textAlign: TextAlign.center,
+                                      ),
+                                      const SizedBox(height: 4),
+                                      Text(
+                                        '[ ${item['pronunciation']} ]',
+                                        style: AppTypography.phoneticGuide.copyWith(color: AppColors.forest700),
+                                      ),
+                                      const SizedBox(height: AppSpacing.sm),
+                                      Text(
+                                        '"${item['translation']}"',
+                                        style: AppTypography.h3.copyWith(color: AppColors.forest800),
+                                      ),
                                     ],
                                   ),
-                                  const SizedBox(height: AppSpacing.md),
-                                  Text(
-                                    item['mansaka']!,
-                                    style: AppTypography.flashcard.copyWith(color: AppColors.forest900, fontSize: 26),
-                                    textAlign: TextAlign.center,
-                                  ),
-                                  const SizedBox(height: 4),
-                                  Text(
-                                    '[ ${item['pronunciation']} ]',
-                                    style: AppTypography.phoneticGuide.copyWith(color: AppColors.forest700),
-                                  ),
-                                  const SizedBox(height: AppSpacing.sm),
-                                  Text(
-                                    '"${item['translation']}"',
-                                    style: AppTypography.h3.copyWith(color: AppColors.forest800),
-                                  ),
-                                ],
+                                ),
                               ),
                             ),
+                            const SizedBox(height: AppSpacing.lg),
+                          ],
+                          Text(
+                            item['title']!,
+                            textAlign: TextAlign.center,
+                            style: AppTypography.h1.copyWith(color: AppColors.darkCharcoal),
                           ),
-                          const SizedBox(height: AppSpacing.lg),
+                          const SizedBox(height: AppSpacing.md),
+                          Text(
+                            item['description']!,
+                            textAlign: TextAlign.center,
+                            style: TextStyle(
+                              fontSize: 16,
+                              color: AppColors.darkCharcoal.withValues(alpha: 0.8),
+                              height: 1.4,
+                            ),
+                          ),
                         ],
-                        Text(
-                          item['title']!,
-                          textAlign: TextAlign.center,
-                          style: AppTypography.h1.copyWith(color: AppColors.darkCharcoal),
-                        ),
-                        const SizedBox(height: AppSpacing.md),
-                        Text(
-                          item['description']!,
-                          textAlign: TextAlign.center,
-                          style: TextStyle(
-                            fontSize: 16,
-                            color: AppColors.darkCharcoal.withValues(alpha: 0.8),
-                            height: 1.4,
-                          ),
-                        ),
-                      ],
-                    );
-                  },
+                      );
+                    },
+                  ),
                 ),
-              ),
-              Row(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: List.generate(
-                  _pages.length,
-                  (index) => AnimatedContainer(
-                    duration: const Duration(milliseconds: 300),
-                    margin: const EdgeInsets.symmetric(horizontal: 4),
-                    width: _currentPage == index ? 24 : 8,
-                    height: 8,
-                    decoration: BoxDecoration(
-                      color: _currentPage == index
-                          ? AppColors.forestGreen
-                          : AppColors.borderGray,
-                      borderRadius: BorderRadius.circular(4),
+                Semantics(
+                  label: 'Page ${_currentPage + 1} of ${_pages.length}',
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: List.generate(
+                      _pages.length,
+                      (index) => AnimatedContainer(
+                        duration: const Duration(milliseconds: 300),
+                        margin: const EdgeInsets.symmetric(horizontal: 4),
+                        width: _currentPage == index ? 24 : 8,
+                        height: 8,
+                        decoration: BoxDecoration(
+                          color: _currentPage == index
+                              ? AppColors.forestGreen
+                              : AppColors.borderGray,
+                          borderRadius: BorderRadius.circular(4),
+                        ),
+                      ),
                     ),
                   ),
                 ),
-              ),
-              const SizedBox(height: AppSpacing.xl),
-              AppButton(
-                text: isLastPage ? 'Get Started' : 'Next',
-                onPressed: () {
-                  if (_currentPage < _pages.length - 1) {
-                    _pageController.nextPage(
-                      duration: const Duration(milliseconds: 300),
-                      curve: Curves.easeInOut,
-                    );
-                  } else {
-                    _completeOnboarding();
-                  }
-                },
-              ),
-            ],
+                const SizedBox(height: AppSpacing.xl),
+                AppButton(
+                  text: isLastPage ? 'Get Started' : 'Next',
+                  onPressed: () {
+                    HapticFeedback.lightImpact();
+                    if (_currentPage < _pages.length - 1) {
+                      _pageController.nextPage(
+                        duration: const Duration(milliseconds: 300),
+                        curve: Curves.easeInOut,
+                      );
+                    } else {
+                      _completeOnboarding();
+                    }
+                  },
+                ),
+              ],
+            ),
           ),
         ),
       ),
-    ),
-  );
+    );
   }
 
   IconData _getIcon(String name) {

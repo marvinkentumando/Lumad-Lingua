@@ -12,9 +12,9 @@ void main() {
     });
 
     test('Get level titles correctly', () {
-      expect(LevelHelper.getLevelTitle(1), 'Beginning Learner 📚');
-      expect(LevelHelper.getLevelTitle(2), 'Mansaka Explorer 🌿');
-      expect(LevelHelper.getLevelTitle(8), 'Datu Honor Elder 👑');
+      expect(LevelHelper.getLevelTitle(1), 'Beginning Learner');
+      expect(LevelHelper.getLevelTitle(2), 'Mansaka Explorer');
+      expect(LevelHelper.getLevelTitle(8), 'Datu Honor Elder');
     });
 
     test('Calculate level progress ratio correctly', () {

@@ -49,7 +49,7 @@ class _AudioPlayerWidgetState extends State<AudioPlayerWidget> {
       ScaffoldMessenger.of(context).clearSnackBars();
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text('Playback speed set to ${nextSpeed}x ${nextSpeed < 1.0 ? '🐢 (Slow Motion)' : '⚡'}'),
+          content: Text('Playback speed set to ${nextSpeed}x${nextSpeed < 1.0 ? ' (Slow Motion)' : ''}'),
           duration: const Duration(milliseconds: 1200),
         ),
       );
@@ -107,25 +107,41 @@ class _AudioPlayerWidgetState extends State<AudioPlayerWidget> {
         children: [
           GestureDetector(
             onTap: _playAudio,
-            child: Container(
-              padding: const EdgeInsets.all(12),
-              decoration: BoxDecoration(
-                color: AppColors.gold500,
-                shape: BoxShape.circle,
-                border: Border.all(color: AppColors.gold700, width: 2),
-                boxShadow: const [
-                  BoxShadow(
-                    color: AppColors.gold700,
-                    offset: Offset(0, 3),
-                    blurRadius: 0,
+            child: Stack(
+              alignment: Alignment.center,
+              children: [
+                if (_isPlaying)
+                  Container(
+                    width: 58,
+                    height: 58,
+                    decoration: BoxDecoration(
+                      shape: BoxShape.circle,
+                      color: AppColors.gold500.withValues(alpha: 0.3),
+                    ),
+                  ).animate(onPlay: (c) => c.repeat(reverse: true))
+                   .scale(begin: const Offset(1.0, 1.0), end: const Offset(1.22, 1.22), duration: 700.ms, curve: Curves.easeInOut),
+                Container(
+                  padding: const EdgeInsets.all(12),
+                  decoration: BoxDecoration(
+                    color: AppColors.gold500,
+                    shape: BoxShape.circle,
+                    border: Border.all(color: AppColors.gold700, width: 2),
+                    boxShadow: [
+                      BoxShadow(
+                        color: AppColors.gold700.withValues(alpha: 0.7),
+                        offset: const Offset(0, 3),
+                        blurRadius: _isPlaying ? 8 : 0,
+                      ),
+                    ],
                   ),
-                ],
-              ),
-              child: Icon(
-                _isPlaying ? Icons.pause_rounded : Icons.play_arrow_rounded,
-                size: 28,
-                color: AppColors.forest900,
-              ),
+                  child: Icon(
+                    _isPlaying ? Icons.pause_rounded : Icons.play_arrow_rounded,
+                    size: 28,
+                    color: AppColors.forest900,
+                  ),
+                ).animate(target: _isPlaying ? 1.0 : 0.0)
+                 .scale(begin: const Offset(1.0, 1.0), end: const Offset(1.08, 1.08), duration: 250.ms, curve: Curves.easeOutBack),
+              ],
             ),
           ),
           if (_isPlaying) ...[
@@ -133,20 +149,24 @@ class _AudioPlayerWidgetState extends State<AudioPlayerWidget> {
             Row(
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.end,
-              children: List.generate(3, (index) {
+              children: List.generate(4, (index) {
                 return Container(
                   width: 3.5,
-                  height: 18,
+                  height: 20,
                   margin: const EdgeInsets.symmetric(horizontal: 1.5),
                   decoration: BoxDecoration(
-                    color: AppColors.gold500,
+                    gradient: const LinearGradient(
+                      colors: [AppColors.gold400, AppColors.gold600],
+                      begin: Alignment.bottomCenter,
+                      end: Alignment.topCenter,
+                    ),
                     borderRadius: BorderRadius.circular(2),
                   ),
                 ).animate(onPlay: (c) => c.repeat(reverse: true))
                  .scaleY(
-                   begin: 0.3,
-                   end: 1.2,
-                   duration: Duration(milliseconds: 250 + (index * 120)),
+                   begin: 0.25,
+                   end: 1.25,
+                   duration: Duration(milliseconds: 220 + (index * 110)),
                    curve: Curves.easeInOut,
                  );
               }),

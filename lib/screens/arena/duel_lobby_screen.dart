@@ -66,7 +66,7 @@ class _DuelLobbyScreenState extends ConsumerState<DuelLobbyScreen> {
     if (user == null) {
       showGuestLockDialog(
         context,
-        title: 'Arena Locked ⚔️',
+        title: 'Arena Locked',
         message: 'Join the Arena and duel learners live! Sign in to enter multiplayer battles.',
       );
       return;
@@ -139,7 +139,7 @@ class _DuelLobbyScreenState extends ConsumerState<DuelLobbyScreen> {
     if (user == null) {
       showGuestLockDialog(
         context,
-        title: 'Arena Locked ⚔️',
+        title: 'Arena Locked',
         message: 'Join the Arena and duel learners live! Sign in to enter multiplayer battles.',
       );
       return;
@@ -243,7 +243,7 @@ class _DuelLobbyScreenState extends ConsumerState<DuelLobbyScreen> {
     if (user == null) {
       showGuestLockDialog(
         context,
-        title: 'Arena Locked ⚔️',
+        title: 'Arena Locked',
         message: 'Join the Arena and duel learners live! Sign in to enter multiplayer battles.',
       );
       return;

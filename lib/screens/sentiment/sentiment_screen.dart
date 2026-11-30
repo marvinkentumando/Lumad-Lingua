@@ -28,17 +28,17 @@ class _SentimentScreenState extends ConsumerState<SentimentScreen> {
 
   final List<Map<String, String>> _presets = [
     {
-      'label': 'Good Morning ☀️',
+      'label': 'Good Morning',
       'text': 'Madyaw na masurom sang tanan sakop sang banwa!',
       'translation': 'Good morning to everyone in the community!',
     },
     {
-      'label': 'Happy to See You 😊',
+      'label': 'Happy to See You',
       'text': 'Malipayon ako nga nakita ko kamo.',
       'translation': 'I am happy to see you all.',
     },
     {
-      'label': 'Overcoming Challenge 📚',
+      'label': 'Overcoming Challenge',
       'text': 'Mabudlay ang pagtuon apang madalag-on kita.',
       'translation': 'Learning is difficult, but we will succeed.',
     },
@@ -59,13 +59,27 @@ class _SentimentScreenState extends ConsumerState<SentimentScreen> {
     HapticFeedback.mediumImpact();
     setState(() => _isLoading = true);
     final repo = ref.read(sentimentRepositoryProvider);
-    final result = await repo.analyzeText(queryText);
 
-    if (mounted) {
-      setState(() {
-        _isLoading = false;
-        _result = result;
-      });
+    try {
+      final result = await repo.analyzeText(queryText);
+
+      if (mounted) {
+        setState(() {
+          _result = result;
+        });
+      }
+    } catch (e) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('Could not check sentence emotion. Please try again.')),
+        );
+      }
+    } finally {
+      if (mounted) {
+        setState(() {
+          _isLoading = false;
+        });
+      }
     }
   }
 
@@ -73,7 +87,7 @@ class _SentimentScreenState extends ConsumerState<SentimentScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: Text('Mansaka Sentiment', style: AppTypography.h2.copyWith(color: Colors.white)),
+        title: Text('Sentence Emotion Checker', style: AppTypography.h2.copyWith(color: Colors.white)),
         backgroundColor: AppColors.forest700,
         iconTheme: const IconThemeData(color: Colors.white),
       ),
@@ -153,7 +167,7 @@ class _SentimentScreenState extends ConsumerState<SentimentScreen> {
 
                 if (_result != null) ...[
                   const SizedBox(height: AppSpacing.xl),
-                  Text('Sentiment Result', style: AppTypography.h3),
+                  Text('Emotion Result', style: AppTypography.h3),
                   const SizedBox(height: AppSpacing.sm),
                   BrandCard(
                     child: Column(
@@ -164,7 +178,7 @@ class _SentimentScreenState extends ConsumerState<SentimentScreen> {
                           children: [
                             Expanded(
                               child: Text(
-                                'Sentiment Polarity:',
+                                'Sentence Mood:',
                                 style: AppTypography.labelBold.copyWith(color: Colors.white, fontSize: 16),
                                 overflow: TextOverflow.ellipsis,
                               ),
@@ -207,11 +221,11 @@ class _SentimentScreenState extends ConsumerState<SentimentScreen> {
   String _getSentimentExplanation(SentimentLabel label) {
     switch (label) {
       case SentimentLabel.positive:
-        return 'This expression feels happy, warm, and full of joy! 🎉';
+        return 'This expression feels happy, warm, and full of joy!';
       case SentimentLabel.negative:
-        return 'This expression feels serious, thoughtful, or challenging. 💭';
+        return 'This expression feels serious, thoughtful, or challenging.';
       case SentimentLabel.neutral:
-        return 'This expression feels calm, peaceful, and steady. 🌿';
+        return 'This expression feels calm, peaceful, and steady.';
     }
   }
 }

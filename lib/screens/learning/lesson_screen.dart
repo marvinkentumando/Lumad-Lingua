@@ -36,9 +36,15 @@ class _LessonScreenState extends ConsumerState<LessonScreen> {
   bool? _isAnswerChecked;
   bool _isCorrect = false;
   bool _isRecording = false;
+  bool _hasAttemptedPronunciation = false;
   bool _isOutOfHeartsDialogShown = false;
 
-  final List<String> _selectedArrangement = [];
+  final List<int> _selectedWordIndices = [];
+  String? _selectedMansakaWord;
+  String? _selectedEnglishWord;
+  final Set<String> _matchedWords = {};
+  List<String> _shuffledMansaka = [];
+  List<String> _shuffledEnglish = [];
 
   @override
   void initState() {
@@ -54,8 +60,41 @@ class _LessonScreenState extends ConsumerState<LessonScreen> {
       _isAnswerChecked = null;
       _isCorrect = false;
       _isRecording = false;
-      _selectedArrangement.clear();
+      _hasAttemptedPronunciation = false;
+      _selectedWordIndices.clear();
+      _selectedMansakaWord = null;
+      _selectedEnglishWord = null;
+      _matchedWords.clear();
+      _shuffledMansaka.clear();
+      _shuffledEnglish.clear();
     });
+  }
+
+  void _checkMatch(List<MatchingPair> pairs) {
+    if (_selectedMansakaWord != null && _selectedEnglishWord != null) {
+      final isValidPair = pairs.any(
+        (p) => p.mansaka == _selectedMansakaWord && p.english == _selectedEnglishWord,
+      );
+
+      final soundEffectsEnabled = ref.read(soundEffectsProvider);
+      if (isValidPair) {
+        HapticFeedback.lightImpact();
+        AudioHelper.playSfx(AudioHelper.sfxCorrect, enabled: soundEffectsEnabled);
+        setState(() {
+          _matchedWords.add(_selectedMansakaWord!);
+          _matchedWords.add(_selectedEnglishWord!);
+          _selectedMansakaWord = null;
+          _selectedEnglishWord = null;
+        });
+      } else {
+        HapticFeedback.heavyImpact();
+        AudioHelper.playSfx(AudioHelper.sfxError, enabled: soundEffectsEnabled);
+        setState(() {
+          _selectedMansakaWord = null;
+          _selectedEnglishWord = null;
+        });
+      }
+    }
   }
 
   void _checkAnswer(ActivityModel activity) {
@@ -65,13 +104,15 @@ class _LessonScreenState extends ConsumerState<LessonScreen> {
         activity.type == ActivityType.listeningExercise) {
       correct = _selectedOptionIndex == activity.correctOptionIndex;
     } else if (activity.type == ActivityType.wordArrangement) {
-      if (activity.correctArrangement != null) {
-        correct = _selectedArrangement.join(' ') == activity.correctArrangement!.join(' ');
+      if (activity.correctArrangement != null && activity.wordsToArrange != null) {
+        final arrangedWords = _selectedWordIndices.map((i) => activity.wordsToArrange![i]).toList();
+        correct = arrangedWords.join(' ') == activity.correctArrangement!.join(' ');
       }
     } else if (activity.type == ActivityType.wordMatching) {
-      correct = true;
+      final totalPairs = activity.matchingPairs?.length ?? 0;
+      correct = totalPairs > 0 && _matchedWords.length == totalPairs * 2;
     } else if (activity.type == ActivityType.pronunciationPractice) {
-      correct = true;
+      correct = _hasAttemptedPronunciation;
     }
 
     final soundEffectsEnabled = ref.read(soundEffectsProvider);
@@ -291,6 +332,11 @@ class _LessonScreenState extends ConsumerState<LessonScreen> {
             return const Center(child: Text('No activity found.'));
           }
 
+          if (activity.type == ActivityType.wordMatching && activity.matchingPairs != null && _shuffledMansaka.isEmpty) {
+            _shuffledMansaka = activity.matchingPairs!.map((p) => p.mansaka).toList()..shuffle();
+            _shuffledEnglish = activity.matchingPairs!.map((p) => p.english).toList()..shuffle();
+          }
+
           final isDark = Theme.of(context).brightness == Brightness.dark;
 
           return SafeArea(
@@ -405,15 +451,16 @@ class _LessonScreenState extends ConsumerState<LessonScreen> {
                             ),
                             child: Wrap(
                               spacing: 8,
-                              children: _selectedArrangement
+                              children: _selectedWordIndices
+                                  .where((i) => activity.wordsToArrange != null && i < activity.wordsToArrange!.length)
                                   .map(
-                                    (word) => Chip(
-                                      label: Text(word),
+                                    (i) => Chip(
+                                      label: Text(activity.wordsToArrange![i]),
                                       onDeleted: _isAnswerChecked == true
                                           ? null
                                           : () {
                                               setState(() {
-                                                _selectedArrangement.remove(word);
+                                                _selectedWordIndices.remove(i);
                                               });
                                             },
                                     ),
@@ -427,21 +474,126 @@ class _LessonScreenState extends ConsumerState<LessonScreen> {
                               spacing: 8,
                               runSpacing: 8,
                               children: activity.wordsToArrange!
-                                  .where((word) => !_selectedArrangement.contains(word))
+                                  .asMap()
+                                  .entries
+                                  .where((entry) => !_selectedWordIndices.contains(entry.key))
                                   .map(
-                                    (word) => ActionChip(
-                                      label: Text(word, style: const TextStyle(fontSize: 16)),
+                                    (entry) => ActionChip(
+                                      label: Text(entry.value, style: const TextStyle(fontSize: 16)),
                                       onPressed: _isAnswerChecked == true
                                           ? null
                                           : () {
                                               setState(() {
-                                                _selectedArrangement.add(word);
+                                                _selectedWordIndices.add(entry.key);
                                               });
                                             },
                                     ),
                                   )
                                   .toList(),
                             ),
+                        ] else if (activity.type == ActivityType.wordMatching && activity.matchingPairs != null) ...[
+                          Row(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Expanded(
+                                child: Column(
+                                  children: _shuffledMansaka.map((word) {
+                                    final isMatched = _matchedWords.contains(word);
+                                    final isSelected = _selectedMansakaWord == word;
+                                    return Padding(
+                                      padding: const EdgeInsets.only(bottom: 8.0),
+                                      child: InkWell(
+                                        onTap: isMatched || _isAnswerChecked == true
+                                            ? null
+                                            : () {
+                                                setState(() {
+                                                  _selectedMansakaWord = word;
+                                                  _checkMatch(activity.matchingPairs!);
+                                                });
+                                              },
+                                        child: Container(
+                                          padding: const EdgeInsets.all(16),
+                                          decoration: BoxDecoration(
+                                            color: isMatched
+                                                ? AppColors.semanticGreen.withValues(alpha: 0.2)
+                                                : (isSelected ? AppColors.gold500.withValues(alpha: 0.3) : (isDark ? AppColors.forest800 : Colors.white)),
+                                            borderRadius: BorderRadius.circular(AppRadius.card),
+                                            border: Border.all(
+                                              color: isMatched
+                                                  ? AppColors.semanticGreen
+                                                  : (isSelected ? AppColors.gold500 : (isDark ? AppColors.forest700 : AppColors.creamBorder)),
+                                              width: isSelected || isMatched ? 2 : 1,
+                                            ),
+                                          ),
+                                          child: Center(
+                                            child: Text(
+                                              word,
+                                              style: TextStyle(
+                                                color: isMatched
+                                                    ? AppColors.semanticGreen
+                                                    : (isDark ? Colors.white : AppColors.darkCharcoal),
+                                                fontWeight: FontWeight.bold,
+                                              ),
+                                              textAlign: TextAlign.center,
+                                            ),
+                                          ),
+                                        ),
+                                      ),
+                                    );
+                                  }).toList(),
+                                ),
+                              ),
+                              const SizedBox(width: AppSpacing.md),
+                              Expanded(
+                                child: Column(
+                                  children: _shuffledEnglish.map((word) {
+                                    final isMatched = _matchedWords.contains(word);
+                                    final isSelected = _selectedEnglishWord == word;
+                                    return Padding(
+                                      padding: const EdgeInsets.only(bottom: 8.0),
+                                      child: InkWell(
+                                        onTap: isMatched || _isAnswerChecked == true
+                                            ? null
+                                            : () {
+                                                setState(() {
+                                                  _selectedEnglishWord = word;
+                                                  _checkMatch(activity.matchingPairs!);
+                                                });
+                                              },
+                                        child: Container(
+                                          padding: const EdgeInsets.all(16),
+                                          decoration: BoxDecoration(
+                                            color: isMatched
+                                                ? AppColors.semanticGreen.withValues(alpha: 0.2)
+                                                : (isSelected ? AppColors.gold500.withValues(alpha: 0.3) : (isDark ? AppColors.forest800 : Colors.white)),
+                                            borderRadius: BorderRadius.circular(AppRadius.card),
+                                            border: Border.all(
+                                              color: isMatched
+                                                  ? AppColors.semanticGreen
+                                                  : (isSelected ? AppColors.gold500 : (isDark ? AppColors.forest700 : AppColors.creamBorder)),
+                                              width: isSelected || isMatched ? 2 : 1,
+                                            ),
+                                          ),
+                                          child: Center(
+                                            child: Text(
+                                              word,
+                                              style: TextStyle(
+                                                color: isMatched
+                                                    ? AppColors.semanticGreen
+                                                    : (isDark ? Colors.white : AppColors.darkCharcoal),
+                                                fontWeight: FontWeight.bold,
+                                              ),
+                                              textAlign: TextAlign.center,
+                                            ),
+                                          ),
+                                        ),
+                                      ),
+                                    );
+                                  }).toList(),
+                                ),
+                              ),
+                            ],
+                          ),
                         ] else if (activity.type == ActivityType.pronunciationPractice) ...[
                           AudioPlayerWidget(
                             audioUrl: null,
@@ -454,7 +606,10 @@ class _LessonScreenState extends ConsumerState<LessonScreen> {
                                 RecordingButton(
                                   isRecording: _isRecording,
                                   onTap: () {
-                                    setState(() => _isRecording = !_isRecording);
+                                    setState(() {
+                                      _isRecording = !_isRecording;
+                                      _hasAttemptedPronunciation = true;
+                                    });
                                   },
                                 ),
                                 const SizedBox(height: 12),

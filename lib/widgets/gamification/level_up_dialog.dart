@@ -58,23 +58,23 @@ class _LevelUpDialogContentState extends State<_LevelUpDialogContent> with Singl
           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppRadius.modal)),
           title: Column(
             children: [
-              // Starburst Rotation & Badge Scale-up
+              // Rotating Starburst Aura & Badge Elastic Scale-up
               Stack(
                 alignment: Alignment.center,
                 children: [
                   RotationTransition(
                     turns: _starburstController,
                     child: Container(
-                      width: 110,
-                      height: 110,
+                      width: 130,
+                      height: 130,
                       decoration: BoxDecoration(
                         shape: BoxShape.circle,
                         gradient: SweepGradient(
                           colors: [
                             AppColors.gold500.withValues(alpha: 0.0),
-                            AppColors.gold500.withValues(alpha: 0.7),
+                            AppColors.gold500.withValues(alpha: 0.8),
                             AppColors.gold500.withValues(alpha: 0.0),
-                            AppColors.gold500.withValues(alpha: 0.7),
+                            AppColors.gold500.withValues(alpha: 0.8),
                             AppColors.gold500.withValues(alpha: 0.0),
                           ],
                         ),
@@ -82,28 +82,33 @@ class _LevelUpDialogContentState extends State<_LevelUpDialogContent> with Singl
                     ),
                   ),
                   Container(
-                    padding: const EdgeInsets.all(20),
+                    padding: const EdgeInsets.all(22),
                     decoration: BoxDecoration(
-                      color: AppColors.gold500.withValues(alpha: 0.2),
+                      color: AppColors.gold500.withValues(alpha: 0.22),
                       shape: BoxShape.circle,
-                      border: Border.all(color: AppColors.gold500, width: 2.5),
-                      boxShadow: const [
-                        BoxShadow(color: AppColors.gold700, blurRadius: 14, spreadRadius: 2),
+                      border: Border.all(color: AppColors.gold500, width: 3),
+                      boxShadow: [
+                        BoxShadow(
+                          color: AppColors.gold700.withValues(alpha: 0.8),
+                          blurRadius: 20,
+                          spreadRadius: 4,
+                        ),
                       ],
                     ),
-                    child: const Icon(Icons.emoji_events, size: 56, color: AppColors.gold500),
-                  ).animate().scale(duration: 600.ms, curve: Curves.elasticOut)
+                    child: const Icon(Icons.emoji_events, size: 60, color: AppColors.gold500),
+                  ).animate().scale(duration: 650.ms, curve: Curves.elasticOut)
                    .then()
                    .animate(onPlay: (c) => c.repeat(reverse: true))
-                   .scale(begin: const Offset(1.0, 1.0), end: const Offset(1.08, 1.08), duration: 800.ms),
+                   .scale(begin: const Offset(1.0, 1.0), end: const Offset(1.08, 1.08), duration: 800.ms)
+                   .shimmer(duration: 1500.ms, color: AppColors.gold300),
                 ],
               ),
-              const SizedBox(height: 16),
+              const SizedBox(height: 18),
               Text(
-                'LEVEL UP! 🎉',
-                style: AppTypography.h1ExtraBold.copyWith(color: AppColors.gold400, fontSize: 26, letterSpacing: 1.2),
+                'LEVEL UP!',
+                style: AppTypography.h1ExtraBold.copyWith(color: AppColors.gold400, fontSize: 28, letterSpacing: 1.3),
                 textAlign: TextAlign.center,
-              ),
+              ).animate().fadeIn(duration: 300.ms, delay: 200.ms).slideY(begin: 0.2, end: 0.0),
             ],
           ),
           content: Column(
@@ -127,6 +132,13 @@ class _LevelUpDialogContentState extends State<_LevelUpDialogContent> with Singl
                   color: AppColors.gold500.withValues(alpha: 0.2),
                   borderRadius: BorderRadius.circular(AppRadius.card),
                   border: Border.all(color: AppColors.gold500),
+                  boxShadow: [
+                    BoxShadow(
+                      color: AppColors.gold500.withValues(alpha: 0.25),
+                      blurRadius: 8,
+                      spreadRadius: 1,
+                    ),
+                  ],
                 ),
                 child: Row(
                   mainAxisSize: MainAxisSize.min,
@@ -139,12 +151,12 @@ class _LevelUpDialogContentState extends State<_LevelUpDialogContent> with Singl
                     ),
                   ],
                 ),
-              ),
+              ).animate().scale(duration: 400.ms, delay: 350.ms, curve: Curves.easeOutBack),
             ],
           ),
           actions: [
             BrandButton(
-              text: 'Claim & Continue 🚀',
+              text: 'Claim & Continue',
               type: BrandButtonType.gold,
               onPressed: () {
                 _confettiController.dispose();
@@ -152,7 +164,7 @@ class _LevelUpDialogContentState extends State<_LevelUpDialogContent> with Singl
               },
             ),
           ],
-        ),
+        ).animate().scale(duration: 350.ms, curve: Curves.easeOutBack),
         ConfettiWidget(
           confettiController: _confettiController,
           blastDirectionality: BlastDirectionality.explosive,

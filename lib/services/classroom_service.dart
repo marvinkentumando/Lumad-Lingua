@@ -29,6 +29,13 @@ class ClassroomService {
     }
 
     final classDoc = query.docs.first;
+    final classData = classDoc.data();
+
+    // Validate join code explicitly against server document data (H4)
+    final serverCode = (classData['joinCode'] as String?)?.trim().toUpperCase();
+    if (serverCode != normalizedCode) {
+      throw Exception('Invalid join code provided.');
+    }
 
     // 2. Atomically add this learner's UID to studentIds
     await classDoc.reference.update({

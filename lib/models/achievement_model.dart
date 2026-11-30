@@ -3,7 +3,8 @@ class AchievementModel {
   final String title;
   final String description;
   final String iconName;
-  final int xpRequirement;
+  final int targetValue;
+  final String criteriaType; // 'xp', 'streak', 'pronunciation', 'dictionary', 'crystal', 'lesson', 'night', 'classroom', 'duel'
   final bool isUnlocked;
   final DateTime? unlockedAt;
   final double progressRatio;
@@ -13,11 +14,15 @@ class AchievementModel {
     required this.title,
     required this.description,
     this.iconName = '🏆',
-    this.xpRequirement = 100,
+    int? targetValue,
+    int? xpRequirement,
+    this.criteriaType = 'xp',
     this.isUnlocked = false,
     this.unlockedAt,
     this.progressRatio = 0.0,
-  });
+  }) : targetValue = targetValue ?? xpRequirement ?? 100;
+
+  int get xpRequirement => targetValue;
 
   static const Map<String, String> legacyIconMap = {
     'Award': '🏆',
@@ -48,7 +53,8 @@ class AchievementModel {
     bool? isUnlocked,
     DateTime? unlockedAt,
     double? progressRatio,
-    int? xpRequirement,
+    int? targetValue,
+    String? criteriaType,
     String? iconName,
   }) {
     return AchievementModel(
@@ -56,7 +62,8 @@ class AchievementModel {
       title: title,
       description: description,
       iconName: iconName ?? this.iconName,
-      xpRequirement: xpRequirement ?? this.xpRequirement,
+      targetValue: targetValue ?? this.targetValue,
+      criteriaType: criteriaType ?? this.criteriaType,
       isUnlocked: isUnlocked ?? this.isUnlocked,
       unlockedAt: unlockedAt ?? this.unlockedAt,
       progressRatio: progressRatio ?? this.progressRatio,
@@ -69,7 +76,8 @@ class AchievementModel {
       title: json['title'] as String? ?? '',
       description: json['description'] as String? ?? '',
       iconName: json['iconName'] as String? ?? json['iconAsset'] as String? ?? '🏆',
-      xpRequirement: json['xpRequirement'] as int? ?? 100,
+      targetValue: json['targetValue'] as int? ?? json['xpRequirement'] as int? ?? 100,
+      criteriaType: json['criteriaType'] as String? ?? 'xp',
       isUnlocked: json['isUnlocked'] as bool? ?? false,
       unlockedAt: json['unlockedAt'] != null ? DateTime.tryParse(json['unlockedAt'] as String) : null,
       progressRatio: (json['progressRatio'] as num?)?.toDouble() ?? 0.0,
@@ -82,7 +90,9 @@ class AchievementModel {
       'title': title,
       'description': description,
       'iconName': iconName,
-      'xpRequirement': xpRequirement,
+      'targetValue': targetValue,
+      'xpRequirement': targetValue,
+      'criteriaType': criteriaType,
       'isUnlocked': isUnlocked,
       'unlockedAt': unlockedAt?.toIso8601String(),
       'progressRatio': progressRatio,

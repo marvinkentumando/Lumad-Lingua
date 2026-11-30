@@ -53,9 +53,9 @@ class BrandCard extends ConsumerWidget {
                 : LinearGradient(
                     colors: isCustomActive
                         ? [const Color(0xFF7A1429), const Color(0xFFA91D3A), const Color(0xFF380912)]
-                        : [const Color(0xFF2E5A36), AppColors.forest500, Color(0xFF142917)],
-                    begin: Alignment.topLeft,
-                    end: Alignment.bottomRight,
+                        : [const Color(0xFF1B5A2C), const Color(0xFF144722), const Color(0xFF0F3A1A)],
+                    begin: Alignment.topCenter,
+                    end: Alignment.bottomCenter,
                   )),
         borderRadius: BorderRadius.circular(r),
         border: cardBorder,

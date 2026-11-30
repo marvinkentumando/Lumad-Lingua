@@ -13,14 +13,33 @@ import '../../widgets/common/lumad_background.dart';
 import '../../widgets/gamification/daily_quests_widget.dart';
 import '../../widgets/dictionary/word_of_the_day_card.dart';
 import '../../widgets/common/guest_lock_dialog.dart';
+import '../../widgets/gamification/streak_rescue_dialog.dart';
 import '../../providers/lesson_provider.dart';
 import '../../models/lesson_model.dart';
 
-class HomeScreen extends ConsumerWidget {
+class HomeScreen extends ConsumerStatefulWidget {
   const HomeScreen({super.key});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<HomeScreen> createState() => _HomeScreenState();
+}
+
+class _HomeScreenState extends ConsumerState<HomeScreen> {
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      final authNotifier = ref.read(authStateProvider.notifier);
+      if (authNotifier.pendingStreakRescueCount > 0) {
+        final rescuedDays = authNotifier.pendingStreakRescueCount;
+        authNotifier.clearPendingStreakRescue();
+        showStreakRescueDialog(context, rescuedDays: rescuedDays);
+      }
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
     final user = ref.watch(authStateProvider).value;
     final isCustomActive = ref.watch(customThemeAccentProvider);
     final langCode = ref.watch(localizationProvider);
@@ -193,7 +212,7 @@ class HomeScreen extends ConsumerWidget {
                     if (user == null) {
                       showGuestLockDialog(
                         context,
-                        title: 'Arena Locked ⚔️',
+                        title: 'Arena Locked',
                         message: 'Join the Arena and duel learners live! Sign in to enter multiplayer battles.',
                       );
                     } else {

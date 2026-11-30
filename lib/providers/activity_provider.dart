@@ -112,8 +112,8 @@ class LessonSessionNotifier extends AsyncNotifier<LessonSessionState> {
       final earnedXp = newScore * 10 + 30;
       final user = ref.read(authStateProvider).value;
 
+      // Update lesson progress and total XP in Firestore transaction (M3 fix)
       await _repository.updateLessonProgress(session.lessonId, stars, xpEarned: earnedXp, userId: user?.id);
-      ref.read(authStateProvider.notifier).addXp(earnedXp);
 
       // Invalidate stream providers to immediately unlock the next lesson in the Learning Path UI
       ref.invalidate(unitsProvider);

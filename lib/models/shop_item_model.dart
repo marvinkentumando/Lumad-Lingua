@@ -1,7 +1,6 @@
 enum ShopItemType {
   streakFreeze,
   avatarFrame,
-  profileBanner,
   themePass,
 }
 

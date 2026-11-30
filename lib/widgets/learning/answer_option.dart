@@ -55,9 +55,9 @@ class _AnswerOptionCardState extends State<AnswerOptionCard> {
     }
 
     Widget cardWidget = AnimatedScale(
-      scale: widget.isSelected ? 1.02 : 1.0,
-      duration: const Duration(milliseconds: 200),
-      curve: Curves.easeOut,
+      scale: widget.isSelected ? (widget.isCorrect == true ? 1.03 : (widget.isCorrect == false ? 0.98 : 1.02)) : 1.0,
+      duration: const Duration(milliseconds: 250),
+      curve: Curves.elasticOut,
       child: Container(
         margin: const EdgeInsets.only(bottom: AppSpacing.md),
         child: Material(
@@ -68,15 +68,16 @@ class _AnswerOptionCardState extends State<AnswerOptionCard> {
             borderRadius: BorderRadius.circular(AppRadius.button),
             child: AnimatedContainer(
               duration: const Duration(milliseconds: 250),
+              curve: Curves.easeOutCubic,
               padding: const EdgeInsets.all(AppSpacing.md),
               decoration: BoxDecoration(
-                border: Border.all(color: borderColor, width: 2),
+                border: Border.all(color: borderColor, width: widget.isSelected ? 2.5 : 2),
                 borderRadius: BorderRadius.circular(AppRadius.button),
                 boxShadow: [
                   BoxShadow(
-                    color: borderColor.withValues(alpha: 0.5),
-                    offset: const Offset(0, 2),
-                    blurRadius: widget.isSelected ? 6 : 0,
+                    color: borderColor.withValues(alpha: widget.isSelected ? 0.6 : 0.2),
+                    offset: Offset(0, widget.isSelected ? 4 : 2),
+                    blurRadius: widget.isSelected ? 10 : 2,
                     spreadRadius: widget.isSelected ? 1 : 0,
                   ),
                 ],
@@ -95,7 +96,7 @@ class _AnswerOptionCardState extends State<AnswerOptionCard> {
                   if (widget.isSelected && widget.isCorrect != null)
                     TweenAnimationBuilder<double>(
                       tween: Tween<double>(begin: 0.0, end: 1.0),
-                      duration: const Duration(milliseconds: 300),
+                      duration: const Duration(milliseconds: 350),
                       curve: Curves.elasticOut,
                       builder: (context, scale, child) {
                         return Transform.scale(
@@ -103,6 +104,7 @@ class _AnswerOptionCardState extends State<AnswerOptionCard> {
                           child: Icon(
                             widget.isCorrect! ? Icons.check_circle : Icons.cancel,
                             color: widget.isCorrect! ? AppColors.semanticGreen : AppColors.semanticRed,
+                            size: 26,
                           ),
                         );
                       },
@@ -115,11 +117,17 @@ class _AnswerOptionCardState extends State<AnswerOptionCard> {
       ),
     );
 
-    // Apply shake/wiggle animation for incorrect answer or shimmer for correct answer
+    // Apply enhanced shake/rumble for incorrect answer or scale pop & shimmer for correct answer
     if (widget.isSelected && widget.isCorrect == false) {
-      return cardWidget.animate().shake(duration: 400.ms, hz: 4);
+      return cardWidget
+          .animate()
+          .shake(duration: 450.ms, hz: 5, curve: Curves.easeInOut)
+          .tint(color: AppColors.semanticRed.withValues(alpha: 0.15), duration: 250.ms);
     } else if (widget.isSelected && widget.isCorrect == true) {
-      return cardWidget.animate().shimmer(duration: 600.ms, color: AppColors.semanticGreen.withValues(alpha: 0.3));
+      return cardWidget
+          .animate()
+          .scale(duration: 300.ms, curve: Curves.easeOutBack, begin: const Offset(0.96, 0.96), end: const Offset(1.0, 1.0))
+          .shimmer(duration: 700.ms, color: AppColors.semanticGreen.withValues(alpha: 0.45));
     }
 
     return cardWidget;

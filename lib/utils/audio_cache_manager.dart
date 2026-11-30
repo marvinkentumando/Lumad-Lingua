@@ -44,23 +44,23 @@ class AudioCacheManager {
 
       // 1. Return cached file path if already available on disk
       if (await localFile.exists() && await localFile.length() > 0) {
-        debugPrint('🎧 AudioCacheManager: Cache hit for $fileName');
+        debugPrint('[AUDIO] AudioCacheManager: Cache hit for $fileName');
         return localFile.path;
       }
 
       // 2. Download and cache file if network is available
-      debugPrint('🌐 AudioCacheManager: Cache miss. Downloading $resolvedUrl...');
+      debugPrint('[AUDIO] AudioCacheManager: Cache miss. Downloading $resolvedUrl...');
       final response = await http.get(Uri.parse(resolvedUrl)).timeout(
         const Duration(seconds: 15),
       );
 
       if (response.statusCode == 200 && response.bodyBytes.isNotEmpty) {
         await localFile.writeAsBytes(response.bodyBytes);
-        debugPrint('💾 AudioCacheManager: Successfully cached $fileName (${response.bodyBytes.length} bytes)');
+        debugPrint('[AUDIO] AudioCacheManager: Successfully cached $fileName (${response.bodyBytes.length} bytes)');
         return localFile.path;
       }
     } catch (e) {
-      debugPrint('⚠️ AudioCacheManager: Error/Offline caching audio ($rawAudioPath): $e');
+      debugPrint('[WARN] AudioCacheManager: Error/Offline caching audio ($rawAudioPath): $e');
     }
 
     // Fallback: If download failed or offline, return null
@@ -80,7 +80,7 @@ class AudioCacheManager {
       final cacheDir = await _getCacheDirectory();
       if (await cacheDir.exists()) {
         await cacheDir.delete(recursive: true);
-        debugPrint('🗑️ AudioCacheManager: Cache cleared successfully.');
+        debugPrint('[AUDIO] AudioCacheManager: Cache cleared successfully.');
       }
     } catch (e) {
       debugPrint('Error clearing audio cache: $e');

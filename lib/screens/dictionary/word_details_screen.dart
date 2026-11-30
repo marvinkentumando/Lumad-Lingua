@@ -5,6 +5,7 @@ import '../../models/daily_quest_model.dart';
 import '../../utils/constants.dart';
 import '../../providers/bookmarks_provider.dart';
 import '../../providers/daily_quests_provider.dart';
+import '../../providers/progress_provider.dart';
 import '../../widgets/common/brand_card.dart';
 import '../../widgets/common/lumad_background.dart';
 import '../../widgets/audio/audio_player_widget.dart';
@@ -19,9 +20,10 @@ class WordDetailsScreen extends ConsumerWidget {
     ref.watch(bookmarksProvider);
     final isBookmarked = ref.read(bookmarksProvider.notifier).isBookmarked(vocabulary);
 
-    // Increment dictionary exploration daily quest progress
+    // Increment dictionary exploration daily quest & achievement progress
     WidgetsBinding.instance.addPostFrameCallback((_) {
       ref.read(dailyQuestsProvider.notifier).incrementProgress(QuestType.dictionary);
+      ref.read(userProgressNotifierProvider.notifier).incrementDictionarySearch();
     });
 
     return Scaffold(

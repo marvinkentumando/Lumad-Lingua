@@ -37,13 +37,13 @@ class LevelHelper {
   }
 
   static String getLevelTitle(int level) {
-    if (level <= 1) return 'Beginning Learner 📚';
-    if (level == 2) return 'Mansaka Explorer 🌿';
-    if (level == 3) return 'Cultural Student 🗣️';
-    if (level == 4) return 'Heritage Guardian 🛡️';
-    if (level == 5) return 'Banwa Scholar 🏫';
-    if (level == 6) return 'Speech Master 🎤';
-    if (level == 7) return 'Ancestral Sage 📜';
-    return 'Datu Honor Elder 👑';
+    if (level <= 1) return 'Beginning Learner';
+    if (level == 2) return 'Mansaka Explorer';
+    if (level == 3) return 'Cultural Student';
+    if (level == 4) return 'Heritage Guardian';
+    if (level == 5) return 'Banwa Scholar';
+    if (level == 6) return 'Speech Master';
+    if (level == 7) return 'Ancestral Sage';
+    return 'Datu Honor Elder';
   }
 }

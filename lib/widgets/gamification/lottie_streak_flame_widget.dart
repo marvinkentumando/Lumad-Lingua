@@ -47,10 +47,15 @@ class _LottieStreakFlameWidgetState extends State<LottieStreakFlameWidget> with 
 
   @override
   Widget build(BuildContext context) {
+    final bool hasStreak = widget.streakDays > 0;
     final double scale = widget.streakDays >= 8 ? 1.25 : (widget.streakDays >= 4 ? 1.1 : 0.95);
-    final Color auraColor = widget.streakDays >= 8
+    final Color primaryAuraColor = widget.streakDays >= 8
         ? AppColors.gold500
         : (widget.streakDays >= 4 ? AppColors.terracotta : AppColors.gold400);
+
+    final Color flameColor = hasStreak
+        ? (widget.streakDays >= 8 ? AppColors.gold400 : AppColors.terracotta)
+        : Colors.grey;
 
     return AnimatedBuilder(
       animation: _flickerController,
@@ -58,28 +63,45 @@ class _LottieStreakFlameWidgetState extends State<LottieStreakFlameWidget> with 
         return Stack(
           alignment: Alignment.center,
           children: [
-            // Glowing Flickering Aura Ring
+            // Outer Glowing Flickering Aura Ring
             Transform.scale(
-              scale: _scaleAnimation.value,
+              scale: _scaleAnimation.value * (widget.streakDays >= 8 ? 1.1 : 1.0),
               child: Container(
-                width: 40 * scale,
-                height: 40 * scale,
+                width: 42 * scale,
+                height: 42 * scale,
                 decoration: BoxDecoration(
                   shape: BoxShape.circle,
-                  color: auraColor.withValues(alpha: (widget.streakDays > 0 ? 0.35 : 0.1) * _opacityAnimation.value),
+                  color: primaryAuraColor.withValues(alpha: (hasStreak ? 0.35 : 0.08) * _opacityAnimation.value),
                   boxShadow: [
-                    if (widget.streakDays > 0)
+                    if (hasStreak)
                       BoxShadow(
-                        color: auraColor.withValues(alpha: 0.6 * _opacityAnimation.value),
-                        blurRadius: 14 * scale * _scaleAnimation.value,
-                        spreadRadius: 3 * scale,
+                        color: primaryAuraColor.withValues(alpha: 0.65 * _opacityAnimation.value),
+                        blurRadius: (widget.streakDays >= 8 ? 18 : 12) * scale * _scaleAnimation.value,
+                        spreadRadius: (widget.streakDays >= 8 ? 4 : 2) * scale,
                       ),
                   ],
                 ),
               ),
             ),
 
-            // Dynamic Flame Icon with Shimmer & Flicker
+            // Secondary inner pulsing ring for high streaks (4+ days)
+            if (widget.streakDays >= 4)
+              Transform.scale(
+                scale: (2.0 - _scaleAnimation.value) * 0.9,
+                child: Container(
+                  width: 32 * scale,
+                  height: 32 * scale,
+                  decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    border: Border.all(
+                      color: AppColors.gold400.withValues(alpha: 0.5 * _opacityAnimation.value),
+                      width: 1.5,
+                    ),
+                  ),
+                ),
+              ),
+
+            // Dynamic Flame Icon with Shimmer & Scale Bounce
             Row(
               mainAxisSize: MainAxisSize.min,
               children: [
@@ -87,18 +109,25 @@ class _LottieStreakFlameWidgetState extends State<LottieStreakFlameWidget> with 
                   scale: _scaleAnimation.value,
                   child: Icon(
                     Icons.local_fire_department,
-                    color: widget.streakDays > 0 ? AppColors.terracotta : Colors.grey,
+                    color: flameColor,
                     size: 28 * scale,
                   ),
                 ).animate(onPlay: (c) => c.repeat(reverse: true))
-                 .shimmer(duration: 1200.ms, color: AppColors.gold500),
-                const SizedBox(width: 2),
+                 .shimmer(duration: (widget.streakDays >= 8 ? 800.ms : 1300.ms), color: AppColors.gold300),
+                const SizedBox(width: 3),
                 Text(
                   '${widget.streakDays}',
                   style: AppTypography.mono.copyWith(
                     color: Colors.white,
-                    fontWeight: FontWeight.bold,
+                    fontWeight: FontWeight.w800,
                     fontSize: 14 * scale,
+                    shadows: [
+                      if (hasStreak)
+                        Shadow(
+                          color: primaryAuraColor.withValues(alpha: 0.8),
+                          blurRadius: 6,
+                        ),
+                    ],
                   ),
                 ),
               ],

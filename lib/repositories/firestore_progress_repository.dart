@@ -68,4 +68,14 @@ class FirestoreProgressRepository implements ProgressRepository {
     }
     return [];
   }
+
+  @override
+  Future<void> updateUserProgress(String userId, UserProgressModel progress) async {
+    try {
+      await _firestoreService.updateUserProgress(userId, progress);
+      await _cacheService.cacheJson('progress_$userId', progress.toJson());
+    } catch (_) {
+      await _cacheService.cacheJson('progress_$userId', progress.toJson());
+    }
+  }
 }

@@ -31,7 +31,7 @@ class LumadTopNavbar extends ConsumerWidget implements PreferredSizeWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final user = ref.watch(authStateProvider).value;
     final isCustomActive = ref.watch(customThemeAccentProvider);
-    final navbarBg = isCustomActive ? const Color(0xFF5C0E1E) : AppColors.forest700;
+    final navbarBg = isCustomActive ? const Color(0xFF5C0E1E) : AppColors.forest800;
     final hasFrame = user?.equippedFrame != null;
 
     return AppBar(
@@ -46,13 +46,13 @@ class LumadTopNavbar extends ConsumerWidget implements PreferredSizeWidget {
           Row(
             children: [
               StreakIndicator(
-                streakDays: user?.streakDays ?? 3,
+                streakDays: user?.streakDays ?? 0,
                 onTap: () => context.push('/streak'),
               ),
               const SizedBox(width: 8),
               GestureDetector(
                 onTap: () => context.push('/xp'),
-                child: XPBadge(xp: user?.totalXp ?? 250),
+                child: XPBadge(xp: user?.totalXp ?? 0),
               ),
               const SizedBox(width: 8),
               GestureDetector(

@@ -75,32 +75,47 @@ class _RecordingButtonState extends State<RecordingButton> with TickerProviderSt
             alignment: Alignment.center,
             children: [
               if (widget.isRecording) ...[
-                // Ripple Ring 1
+                // Ripple Ring 1 (Phase 0.0)
                 Transform.scale(
-                  scale: 1.0 + (_rippleController.value * 0.6),
+                  scale: 1.0 + (_rippleController.value * 0.7),
                   child: Container(
                     width: 80,
                     height: 80,
                     decoration: BoxDecoration(
                       shape: BoxShape.circle,
                       border: Border.all(
-                        color: AppColors.semanticRed.withValues(alpha: 1.0 - _rippleController.value),
+                        color: AppColors.semanticRed.withValues(alpha: (1.0 - _rippleController.value).clamp(0.0, 1.0)),
                         width: 2.5,
                       ),
                     ),
                   ),
                 ),
-                // Ripple Ring 2
+                // Ripple Ring 2 (Phase 0.33)
                 Transform.scale(
-                  scale: 1.0 + (((_rippleController.value + 0.5) % 1.0) * 0.6),
+                  scale: 1.0 + (((_rippleController.value + 0.33) % 1.0) * 0.7),
                   child: Container(
                     width: 80,
                     height: 80,
                     decoration: BoxDecoration(
                       shape: BoxShape.circle,
                       border: Border.all(
-                        color: AppColors.semanticRed.withValues(alpha: 1.0 - ((_rippleController.value + 0.5) % 1.0)),
-                        width: 2.0,
+                        color: AppColors.semanticRed.withValues(alpha: (1.0 - ((_rippleController.value + 0.33) % 1.0)).clamp(0.0, 1.0)),
+                        width: 2.2,
+                      ),
+                    ),
+                  ),
+                ),
+                // Ripple Ring 3 (Phase 0.66)
+                Transform.scale(
+                  scale: 1.0 + (((_rippleController.value + 0.66) % 1.0) * 0.7),
+                  child: Container(
+                    width: 80,
+                    height: 80,
+                    decoration: BoxDecoration(
+                      shape: BoxShape.circle,
+                      border: Border.all(
+                        color: AppColors.semanticRed.withValues(alpha: (1.0 - ((_rippleController.value + 0.66) % 1.0)).clamp(0.0, 1.0)),
+                        width: 1.8,
                       ),
                     ),
                   ),
@@ -110,19 +125,20 @@ class _RecordingButtonState extends State<RecordingButton> with TickerProviderSt
                 scale: scale,
                 child: AnimatedContainer(
                   duration: const Duration(milliseconds: 250),
-                  width: widget.isRecording ? 80 : 70,
-                  height: widget.isRecording ? 80 : 70,
+                  curve: Curves.easeOutCubic,
+                  width: widget.isRecording ? 82 : 72,
+                  height: widget.isRecording ? 82 : 72,
                   decoration: BoxDecoration(
                     color: widget.isRecording ? AppColors.semanticRed : AppColors.gold500,
                     shape: BoxShape.circle,
                     border: Border.all(
                       color: widget.isRecording ? AppColors.semanticRed : AppColors.gold700,
-                      width: 3,
+                      width: 3.5,
                     ),
                     boxShadow: [
                       BoxShadow(
-                        color: (widget.isRecording ? AppColors.semanticRed : AppColors.gold500).withValues(alpha: 0.5),
-                        blurRadius: widget.isRecording ? 20 : 8,
+                        color: (widget.isRecording ? AppColors.semanticRed : AppColors.gold500).withValues(alpha: widget.isRecording ? 0.6 : 0.4),
+                        blurRadius: widget.isRecording ? 24 : 10,
                         spreadRadius: widget.isRecording ? 6 : 2,
                       ),
                     ],
@@ -130,7 +146,7 @@ class _RecordingButtonState extends State<RecordingButton> with TickerProviderSt
                   child: Icon(
                     widget.isRecording ? Icons.stop_rounded : Icons.mic_rounded,
                     color: widget.isRecording ? Colors.white : AppColors.forest900,
-                    size: widget.isRecording ? 36 : 32,
+                    size: widget.isRecording ? 38 : 34,
                   ),
                 ),
               ),

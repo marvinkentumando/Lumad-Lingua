@@ -81,6 +81,10 @@ class PronunciationNotifier extends Notifier<PronunciationState> {
     state = state.copyWith(history: updated);
   }
 
+  void setEvaluating(bool evaluating) {
+    state = state.copyWith(isEvaluating: evaluating);
+  }
+
   void reset() {
     state = PronunciationState(history: state.history);
   }

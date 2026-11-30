@@ -258,7 +258,7 @@ class _DailyFlashcardsScreenState extends ConsumerState<DailyFlashcardsScreen>
                         const Icon(Icons.celebration, size: 64, color: AppColors.gold500),
                         const SizedBox(height: AppSpacing.md),
                         Text(
-                          'Daily Flashcards Complete! 🎉',
+                          'Daily Flashcards Complete!',
                           style: AppTypography.h2.copyWith(color: Colors.white),
                           textAlign: TextAlign.center,
                         ),
@@ -343,29 +343,32 @@ class _DailyFlashcardsScreenState extends ConsumerState<DailyFlashcardsScreen>
                   child: Stack(
                     alignment: Alignment.center,
                     children: [
-                      // Background stacked card showing the next card statically (no animation)
+                      // Background stacked card showing the next card with subtle 3D scale and vertical offset
                       if (_currentIndex < _dailyWords.length - 1)
                         Positioned(
-                          top: 10,
-                          left: 10,
-                          right: 10,
-                          bottom: -10,
+                          top: 14,
+                          left: 12,
+                          right: 12,
+                          bottom: -14,
                           child: IgnorePointer(
-                            child: Opacity(
-                              opacity: 1.0,
-                              child: _buildCardContent(_dailyWords[_currentIndex + 1], isBack: false),
+                            child: Transform.scale(
+                              scale: 0.94,
+                              child: Opacity(
+                                opacity: 0.75,
+                                child: _buildCardContent(_dailyWords[_currentIndex + 1], isBack: false),
+                              ),
                             ),
                           ),
                         ),
-                      // Active card with throw to the left animation and 3D flip
+                      // Active card with physics trajectory slide/throw and 3D flip animation
                       AnimatedSlide(
-                        duration: const Duration(milliseconds: 250),
-                        offset: _isThrowing ? const Offset(-2.2, 0.4) : Offset.zero,
-                        curve: Curves.easeIn,
+                        duration: const Duration(milliseconds: 300),
+                        offset: _isThrowing ? const Offset(-2.4, 0.35) : Offset.zero,
+                        curve: Curves.easeInBack,
                         child: AnimatedRotation(
-                          duration: const Duration(milliseconds: 250),
-                          turns: _isThrowing ? -0.22 : 0.0,
-                          curve: Curves.easeIn,
+                          duration: const Duration(milliseconds: 300),
+                          turns: _isThrowing ? -0.25 : 0.0,
+                          curve: Curves.easeInBack,
                           child: AnimatedOpacity(
                             duration: const Duration(milliseconds: 250),
                             opacity: _isThrowing ? 0.0 : 1.0,
@@ -376,8 +379,9 @@ class _DailyFlashcardsScreenState extends ConsumerState<DailyFlashcardsScreen>
                                 builder: (context, child) {
                                   final angle = _flipAnimation.value * pi;
                                   final showBack = angle >= pi / 2;
+                                  // Perspective matrix setting (0.0012) for realistic 3D depth tilt
                                   final transform = Matrix4.identity()
-                                    ..setEntry(3, 2, 0.001)
+                                    ..setEntry(3, 2, 0.0012)
                                     ..rotateY(angle);
 
                                   return Transform(
@@ -404,7 +408,7 @@ class _DailyFlashcardsScreenState extends ConsumerState<DailyFlashcardsScreen>
 
                 // Next Button
                 BrandButton(
-                  text: _currentIndex < _dailyWords.length - 1 ? 'Next Card ➡️' : 'Complete Review 🎉',
+                  text: _currentIndex < _dailyWords.length - 1 ? 'Next Card' : 'Complete Review',
                   type: BrandButtonType.gold,
                   onPressed: _nextCard,
                 ),

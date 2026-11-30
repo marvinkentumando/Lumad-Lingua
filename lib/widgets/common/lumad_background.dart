@@ -40,7 +40,7 @@ class LumadBackground extends ConsumerWidget {
             : [const Color(0xFFFFF0F3), const Color(0xFFF7D9DE)];
       } else {
         gradientColors = isDark
-            ? [AppColors.forest900, const Color(0xFF051408)]
+            ? [const Color(0xFF12421D), const Color(0xFF1D5B2C), const Color(0xFF0C2B13)]
             : [const Color(0xFFFEF8ED), const Color(0xFFF1E2C8)];
       }
 

@@ -41,8 +41,8 @@ class DefaultFirebaseOptions {
   }
 
   static const FirebaseOptions web = FirebaseOptions(
-    apiKey: 'AIzaSyB5h2-F6KCKrT4MUmQroIS7MdqJNimY_MU',
-    appId: '1:840659847924:web:037b61c4aba7b7bc796ca1',
+    apiKey: 'AIzaSyAEoX3tPYhWij_6g6p8BbfBwlY8fa0DwNk',
+    appId: '1:840659847924:web:cf268ef8f5b83d32796ca1',
     messagingSenderId: '840659847924',
     projectId: 'lumad-lingua',
     authDomain: 'lumad-lingua.firebaseapp.com',
@@ -50,7 +50,7 @@ class DefaultFirebaseOptions {
   );
 
   static const FirebaseOptions android = FirebaseOptions(
-    apiKey: 'AIzaSyB5h2-F6KCKrT4MUmQroIS7MdqJNimY_MU',
+    apiKey: 'AIzaSyAEoX3tPYhWij_6g6p8BbfBwlY8fa0DwNk',
     appId: '1:840659847924:android:037b61c4aba7b7bc796ca1',
     messagingSenderId: '840659847924',
     projectId: 'lumad-lingua',
@@ -58,7 +58,7 @@ class DefaultFirebaseOptions {
   );
 
   static const FirebaseOptions ios = FirebaseOptions(
-    apiKey: 'AIzaSyB5h2-F6KCKrT4MUmQroIS7MdqJNimY_MU',
+    apiKey: 'AIzaSyAEoX3tPYhWij_6g6p8BbfBwlY8fa0DwNk',
     appId: '1:840659847924:ios:037b61c4aba7b7bc796ca1',
     messagingSenderId: '840659847924',
     projectId: 'lumad-lingua',
@@ -67,7 +67,7 @@ class DefaultFirebaseOptions {
   );
 
   static const FirebaseOptions macos = FirebaseOptions(
-    apiKey: 'AIzaSyB5h2-F6KCKrT4MUmQroIS7MdqJNimY_MU',
+    apiKey: 'AIzaSyAEoX3tPYhWij_6g6p8BbfBwlY8fa0DwNk',
     appId: '1:840659847924:ios:037b61c4aba7b7bc796ca1',
     messagingSenderId: '840659847924',
     projectId: 'lumad-lingua',
@@ -76,8 +76,8 @@ class DefaultFirebaseOptions {
   );
 
   static const FirebaseOptions windows = FirebaseOptions(
-    apiKey: 'AIzaSyB5h2-F6KCKrT4MUmQroIS7MdqJNimY_MU',
-    appId: '1:840659847924:web:037b61c4aba7b7bc796ca1',
+    apiKey: 'AIzaSyAEoX3tPYhWij_6g6p8BbfBwlY8fa0DwNk',
+    appId: '1:840659847924:web:cf268ef8f5b83d32796ca1',
     messagingSenderId: '840659847924',
     projectId: 'lumad-lingua',
     authDomain: 'lumad-lingua.firebaseapp.com',

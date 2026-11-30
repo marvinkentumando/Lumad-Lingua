@@ -16,9 +16,65 @@ final userProgressProvider = FutureProvider<UserProgressModel>((ref) async {
   return repo.getUserProgress(userId);
 });
 
+class ProgressNotifier extends AsyncNotifier<UserProgressModel> {
+  late final ProgressRepository _repository;
+
+  @override
+  Future<UserProgressModel> build() async {
+    _repository = ref.watch(progressRepositoryProvider);
+    final user = ref.watch(authStateProvider).value;
+    final userId = user?.id ?? 'guest';
+    return _repository.getUserProgress(userId);
+  }
+
+  Future<void> incrementDictionarySearch() async {
+    final current = state.value;
+    if (current == null) return;
+    final updated = current.copyWith(totalDictionarySearches: current.totalDictionarySearches + 1);
+    state = AsyncValue.data(updated);
+    final user = ref.read(authStateProvider).value;
+    if (user != null) {
+      await _repository.updateUserProgress(user.id, updated);
+      ref.invalidate(achievementsProvider);
+      ref.invalidate(userProgressProvider);
+    }
+  }
+
+  Future<void> incrementPronunciationPractice() async {
+    final current = state.value;
+    if (current == null) return;
+    final updated = current.copyWith(totalPronunciationsPracticed: current.totalPronunciationsPracticed + 1);
+    state = AsyncValue.data(updated);
+    final user = ref.read(authStateProvider).value;
+    if (user != null) {
+      await _repository.updateUserProgress(user.id, updated);
+      ref.invalidate(achievementsProvider);
+      ref.invalidate(userProgressProvider);
+    }
+  }
+
+  Future<void> incrementDuelWon() async {
+    final current = state.value;
+    if (current == null) return;
+    final updated = current.copyWith(totalDuelsWon: current.totalDuelsWon + 1);
+    state = AsyncValue.data(updated);
+    final user = ref.read(authStateProvider).value;
+    if (user != null) {
+      await _repository.updateUserProgress(user.id, updated);
+      ref.invalidate(achievementsProvider);
+      ref.invalidate(userProgressProvider);
+    }
+  }
+}
+
+final userProgressNotifierProvider = AsyncNotifierProvider<ProgressNotifier, UserProgressModel>(() {
+  return ProgressNotifier();
+});
+
 final achievementsProvider = FutureProvider<List<AchievementModel>>((ref) async {
   final repo = ref.watch(progressRepositoryProvider);
   final user = ref.watch(authStateProvider).value;
+  final userProgress = ref.watch(userProgressProvider).value;
   final userId = user?.id ?? 'guest';
   final baseList = await repo.getAchievements(userId);
 
@@ -26,40 +82,47 @@ final achievementsProvider = FutureProvider<List<AchievementModel>>((ref) async 
     return baseList;
   }
 
-  // Calculate live dynamic achievement progress ratios based on user state
+  // Calculate live dynamic achievement progress ratios based on user state and criteriaType
   return baseList.map((ach) {
-    double ratio = ach.progressRatio;
-    bool unlocked = ach.isUnlocked;
+    int currentValue = 0;
 
-    switch (ach.id) {
-      case 'ach_first_lesson':
-        ratio = user.totalXp >= 30 ? 1.0 : (user.totalXp / 30).clamp(0.0, 1.0);
-        unlocked = ratio >= 1.0;
+    switch (ach.criteriaType) {
+      case 'streak':
+        currentValue = user.streakDays;
         break;
-      case 'ach_streak_3':
-        ratio = (user.streakDays / 3.0).clamp(0.0, 1.0);
-        unlocked = ratio >= 1.0;
+      case 'pronunciation':
+        currentValue = userProgress?.totalPronunciationsPracticed ?? 0;
         break;
-      case 'ach_streak_7':
-        ratio = (user.streakDays / 7.0).clamp(0.0, 1.0);
-        unlocked = ratio >= 1.0;
+      case 'dictionary':
+        currentValue = userProgress?.totalDictionarySearches ?? 0;
         break;
-      case 'ach_xp_500':
-        ratio = (user.totalXp / 500.0).clamp(0.0, 1.0);
-        unlocked = ratio >= 1.0;
+      case 'crystal':
+        currentValue = user.crystals;
         break;
-      case 'ach_crystal_collector':
-        ratio = (user.crystals / 100.0).clamp(0.0, 1.0);
-        unlocked = ratio >= 1.0;
+      case 'lesson':
+        currentValue = userProgress?.totalLessonsCompleted ?? 0;
         break;
-      case 'ach_unit_1':
-        ratio = (user.level / 2.0).clamp(0.0, 1.0);
-        unlocked = ratio >= 1.0;
+      case 'classroom':
+        currentValue = user.inventory.contains('classroom_joined') ? 1 : 0;
+        break;
+      case 'duel':
+        currentValue = userProgress?.totalDuelsWon ?? 0;
+        break;
+      case 'night':
+        currentValue = ach.isUnlocked ? 1 : 0;
+        break;
+      case 'xp':
+      default:
+        currentValue = user.totalXp;
         break;
     }
 
+    final target = ach.targetValue > 0 ? ach.targetValue : 1;
+    final ratio = (currentValue / target).clamp(0.0, 1.0);
+    final unlocked = currentValue >= target || ach.isUnlocked;
+
     return ach.copyWith(
-      isUnlocked: unlocked || ach.isUnlocked,
+      isUnlocked: unlocked,
       progressRatio: unlocked ? 1.0 : ratio,
       unlockedAt: unlocked && ach.unlockedAt == null ? DateTime.now() : ach.unlockedAt,
     );

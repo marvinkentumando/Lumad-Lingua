@@ -11,7 +11,8 @@ void main() {
       ),
     );
 
-    expect(find.text(AppStrings.appName), findsOneWidget);
+    expect(find.text('Lumad'), findsOneWidget);
+    expect(find.text('Lingua'), findsOneWidget);
     expect(find.text(AppStrings.tagline), findsOneWidget);
 
     // Advance fake async timer to complete splash screen timer

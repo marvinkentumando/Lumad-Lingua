@@ -114,8 +114,8 @@ class _StreakCardState extends State<StreakCard> with SingleTickerProviderStateM
                         SnackBar(
                           content: Text(
                             isActive
-                                ? '🔥 $dayFullName practice completed! Streak intact.'
-                                : '⚡ $dayFullName pending practice.',
+                                ? '$dayFullName practice completed! Streak intact.'
+                                : '$dayFullName pending practice.',
                           ),
                           duration: const Duration(seconds: 1),
                           backgroundColor: isActive ? AppColors.forest500 : AppColors.forest700,

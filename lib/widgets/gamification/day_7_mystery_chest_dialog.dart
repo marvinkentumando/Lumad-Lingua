@@ -23,9 +23,10 @@ class _MysteryChestDialogContent extends ConsumerStatefulWidget {
   ConsumerState<_MysteryChestDialogContent> createState() => _MysteryChestDialogContentState();
 }
 
-class _MysteryChestDialogContentState extends ConsumerState<_MysteryChestDialogContent> with SingleTickerProviderStateMixin {
+class _MysteryChestDialogContentState extends ConsumerState<_MysteryChestDialogContent> with TickerProviderStateMixin {
   late ConfettiController _confettiController;
   late AnimationController _shakeController;
+  late AnimationController _sunburstController;
   bool _isOpened = false;
 
   @override
@@ -34,14 +35,19 @@ class _MysteryChestDialogContentState extends ConsumerState<_MysteryChestDialogC
     _confettiController = ConfettiController(duration: const Duration(seconds: 4));
     _shakeController = AnimationController(
       vsync: this,
-      duration: const Duration(milliseconds: 600),
+      duration: const Duration(milliseconds: 500),
     )..repeat(reverse: true);
+    _sunburstController = AnimationController(
+      vsync: this,
+      duration: const Duration(seconds: 10),
+    );
   }
 
   @override
   void dispose() {
     _confettiController.dispose();
     _shakeController.dispose();
+    _sunburstController.dispose();
     super.dispose();
   }
 
@@ -51,6 +57,7 @@ class _MysteryChestDialogContentState extends ConsumerState<_MysteryChestDialogC
       _isOpened = true;
     });
     _shakeController.stop();
+    _sunburstController.repeat();
     _confettiController.play();
   }
 
@@ -64,66 +71,75 @@ class _MysteryChestDialogContentState extends ConsumerState<_MysteryChestDialogC
           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppRadius.modal)),
           title: Column(
             children: [
-              // Glowing Rays & Chest Icon
+              // Glowing Sunburst Rays & Interactive Chest Container
               Stack(
                 alignment: Alignment.center,
                 children: [
-                  // Glowing Rays behind chest when opened
+                  // Rotating Sunburst Rays behind chest when opened
                   if (_isOpened)
-                    Container(
-                      width: 120,
-                      height: 120,
-                      decoration: BoxDecoration(
-                        shape: BoxShape.circle,
-                        gradient: RadialGradient(
-                          colors: [
-                            AppColors.gold500.withValues(alpha: 0.6),
-                            AppColors.gold500.withValues(alpha: 0.0),
-                          ],
+                    RotationTransition(
+                      turns: _sunburstController,
+                      child: Container(
+                        width: 140,
+                        height: 140,
+                        decoration: BoxDecoration(
+                          shape: BoxShape.circle,
+                          gradient: SweepGradient(
+                            colors: [
+                              AppColors.gold500.withValues(alpha: 0.0),
+                              AppColors.gold500.withValues(alpha: 0.75),
+                              AppColors.gold500.withValues(alpha: 0.0),
+                              AppColors.gold500.withValues(alpha: 0.75),
+                              AppColors.gold500.withValues(alpha: 0.0),
+                            ],
+                          ),
                         ),
                       ),
-                    ).animate().scale(begin: const Offset(0.5, 0.5), end: const Offset(1.4, 1.4), duration: 600.ms, curve: Curves.easeOut),
+                    ).animate().scale(begin: const Offset(0.4, 0.4), end: const Offset(1.2, 1.2), duration: 500.ms, curve: Curves.easeOutBack),
 
-                  // Chest Container with Gentle Shaking in Closed State / Lid Popping in Open State
+                  // Chest Icon Container with Rattling Shake or Explosive Unboxing Scale
                   AnimatedBuilder(
                     animation: _shakeController,
                     builder: (context, child) {
-                      final double angle = _isOpened ? 0.0 : (_shakeController.value - 0.5) * 0.12;
+                      final double angle = _isOpened ? 0.0 : (_shakeController.value - 0.5) * 0.16;
                       return Transform.rotate(
                         angle: angle,
                         child: GestureDetector(
                           onTap: _openChest,
                           child: Container(
-                            padding: const EdgeInsets.all(20),
+                            padding: const EdgeInsets.all(22),
                             decoration: BoxDecoration(
                               color: AppColors.gold500.withValues(alpha: 0.25),
                               shape: BoxShape.circle,
-                              border: Border.all(color: AppColors.gold500, width: 2.5),
+                              border: Border.all(color: AppColors.gold500, width: 3),
                               boxShadow: [
                                 BoxShadow(
-                                  color: AppColors.gold700.withValues(alpha: _isOpened ? 0.8 : 0.4),
-                                  blurRadius: _isOpened ? 20 : 12,
+                                  color: AppColors.gold700.withValues(alpha: _isOpened ? 0.85 : 0.45),
+                                  blurRadius: _isOpened ? 22 : 12,
                                   spreadRadius: _isOpened ? 6 : 2,
                                 ),
                               ],
                             ),
                             child: Text(
                               _isOpened ? '💎' : '🎁',
-                              style: TextStyle(fontSize: _isOpened ? 60 : 54),
+                              style: TextStyle(fontSize: _isOpened ? 62 : 54),
                             ),
                           ),
                         ),
                       );
                     },
-                  ),
+                  ).animate(target: _isOpened ? 1.0 : 0.0)
+                   .scale(begin: const Offset(1.0, 1.0), end: const Offset(1.2, 1.2), duration: 300.ms, curve: Curves.easeOutBack)
+                   .then()
+                   .scale(begin: const Offset(1.2, 1.2), end: const Offset(1.0, 1.0), duration: 250.ms),
                 ],
               ),
-              const SizedBox(height: 12),
+              const SizedBox(height: 14),
               Text(
-                _isOpened ? 'CHEST UNLOCKED! 🎉' : 'DAY 7 MYSTERY CHEST!',
-                style: AppTypography.h1ExtraBold.copyWith(color: AppColors.gold400, fontSize: 22, letterSpacing: 1.2),
+                _isOpened ? 'CHEST UNLOCKED!' : 'DAY 7 MYSTERY CHEST!',
+                style: AppTypography.h1ExtraBold.copyWith(color: AppColors.gold400, fontSize: 24, letterSpacing: 1.2),
                 textAlign: TextAlign.center,
-              ),
+              ).animate().fadeIn(duration: 300.ms).slideY(begin: 0.2, end: 0.0),
             ],
           ),
           content: Column(
@@ -146,18 +162,26 @@ class _MysteryChestDialogContentState extends ConsumerState<_MysteryChestDialogC
                     color: AppColors.forest800,
                     borderRadius: BorderRadius.circular(AppRadius.card),
                     border: Border.all(color: AppColors.gold500, width: 1.5),
+                    boxShadow: [
+                      if (_isOpened)
+                        BoxShadow(
+                          color: AppColors.gold500.withValues(alpha: 0.3),
+                          blurRadius: 10,
+                          spreadRadius: 1,
+                        ),
+                    ],
                   ),
                   child: Column(
                     children: [
                       _buildRewardItem(Icons.diamond, '+100 Bonus Crystals 💎', AppColors.gold400),
                       const Divider(color: AppColors.forest700),
                       _buildRewardItem(Icons.ac_unit, '+1 Free Streak Freeze 🧊', AppColors.gold400),
-                      const Divider(color: AppColors.forest700),
-                      _buildRewardItem(Icons.wallpaper, 'Ancestral Gold Harvest Banner 🎨', AppColors.gold400),
                     ],
                   ),
                 ),
-              ),
+              ).animate(target: _isOpened ? 1.0 : 0.0)
+               .slideY(begin: 0.3, end: 0.0, duration: 400.ms, curve: Curves.easeOutCubic)
+               .shimmer(duration: 800.ms, color: AppColors.gold300),
             ],
           ),
           actions: [
@@ -177,15 +201,11 @@ class _MysteryChestDialogContentState extends ConsumerState<_MysteryChestDialogC
                         if (!newInventory.contains('day_7_chest_claimed')) {
                           newInventory.add('day_7_chest_claimed');
                         }
-                        if (!newInventory.contains('banner_ancestral_gold')) {
-                          newInventory.add('banner_ancestral_gold');
-                        }
 
                         final updated = user.copyWith(
                           crystals: user.crystals + 100,
                           streakFreezes: user.streakFreezes + 1,
                           inventory: newInventory,
-                          equippedBanner: user.equippedBanner ?? 'banner_ancestral_gold',
                         );
 
                         await authNotifier.updateUser(updated);
@@ -193,7 +213,7 @@ class _MysteryChestDialogContentState extends ConsumerState<_MysteryChestDialogC
                         if (context.mounted) {
                           ScaffoldMessenger.of(context).showSnackBar(
                             const SnackBar(
-                              content: Text('Rewards Claimed! +100 Crystals, +1 Streak Freeze & Profile Banner unlocked! 🎁'),
+                              content: Text('Rewards Claimed! +100 Crystals & +1 Streak Freeze! 🎁'),
                             ),
                           );
                         }
@@ -201,7 +221,7 @@ class _MysteryChestDialogContentState extends ConsumerState<_MysteryChestDialogC
                     },
             ),
           ],
-        ),
+        ).animate().scale(duration: 350.ms, curve: Curves.easeOutBack),
         ConfettiWidget(
           confettiController: _confettiController,
           blastDirectionality: BlastDirectionality.explosive,

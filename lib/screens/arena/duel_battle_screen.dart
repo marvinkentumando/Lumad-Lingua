@@ -9,6 +9,7 @@ import '../../models/duel_model.dart';
 import '../../models/daily_quest_model.dart';
 import '../../models/route_args.dart';
 import '../../providers/daily_quests_provider.dart';
+import '../../providers/progress_provider.dart';
 import '../../providers/auth_provider.dart';
 import '../../providers/duel_provider.dart';
 import '../../widgets/common/app_card.dart';
@@ -62,7 +63,7 @@ class _DuelBattleScreenState extends ConsumerState<DuelBattleScreen> {
           children: [
             const Icon(Icons.warning_amber_rounded, color: AppColors.semanticRed, size: 28),
             const SizedBox(width: 8),
-            Text('Forfeit Battle? ⚠️', style: AppTypography.h3.copyWith(color: AppColors.textColor(context))),
+            Text('Forfeit Battle?', style: AppTypography.h3.copyWith(color: AppColors.textColor(context))),
           ],
         ),
         content: Text(
@@ -123,7 +124,7 @@ class _DuelBattleScreenState extends ConsumerState<DuelBattleScreen> {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(
-            content: Text('⚡ Lightning Fast! Speed Bonus Awarded! 🔥'),
+            content: Text('Lightning Fast! Speed Bonus Awarded!'),
             backgroundColor: AppColors.gold500,
             duration: Duration(milliseconds: 1200),
           ),
@@ -161,18 +162,23 @@ class _DuelBattleScreenState extends ConsumerState<DuelBattleScreen> {
 
   Future<void> _finishMatch(DuelSessionModel? session, bool isPlayer1) async {
     final user = ref.read(authStateProvider).value;
-    final myScore = isPlayer1 ? (session?.player1Score ?? 0) : (session?.player2Score ?? 0);
-    final rivalScore = isPlayer1 ? (session?.player2Score ?? 0) : (session?.player1Score ?? 0);
-
-    final isWinner = myScore >= rivalScore;
-    final winnerId = isWinner ? (user?.id ?? 'me') : (session?.player2Id ?? 'rival');
-
     final service = ref.read(duelServiceProvider);
-    await service.completeMatch(sessionId: widget.sessionId, winnerId: winnerId);
+
+    // Complete match authoritatively via server-side transaction (H7)
+    final updatedSession = await service.completeMatch(sessionId: widget.sessionId);
+
+    final p1Score = updatedSession?.player1Score ?? session?.player1Score ?? 0;
+    final p2Score = updatedSession?.player2Score ?? session?.player2Score ?? 0;
+    final myScore = isPlayer1 ? p1Score : p2Score;
+    final rivalScore = isPlayer1 ? p2Score : p1Score;
+
+    // Check if current user is the authoritative winner (not a draw)
+    final isWinner = updatedSession?.winnerId == user?.id || (updatedSession?.winnerId != 'DRAW' && myScore > rivalScore);
 
     if (isWinner && user != null) {
       final authNotifier = ref.read(authStateProvider.notifier);
       authNotifier.grantRewards(xp: 150, crystals: 25);
+      ref.read(userProgressNotifierProvider.notifier).incrementDuelWon();
     }
 
     ref.read(dailyQuestsProvider.notifier).incrementProgress(QuestType.duel);

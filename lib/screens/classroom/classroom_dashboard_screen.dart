@@ -78,15 +78,15 @@ class ClassroomDashboardScreen extends ConsumerWidget {
     final streak = student['streakDays'] ?? 0;
     final level = LevelHelper.calculateLevel(xp);
 
-    String rankTitle = 'Mansaka Scholar 🎓';
+    String rankTitle = 'Mansaka Scholar';
     if (level < 3) {
-      rankTitle = 'Beginning Learner 📚';
+      rankTitle = 'Beginning Learner';
     } else if (level < 5) {
-      rankTitle = 'Growing Speaker 💬';
+      rankTitle = 'Growing Speaker';
     } else if (level < 8) {
-      rankTitle = 'Confident Communicator 🌟';
+      rankTitle = 'Confident Communicator';
     } else if (level < 11) {
-      rankTitle = 'Fluent Achiever 🏆';
+      rankTitle = 'Fluent Achiever';
     }
 
     showDialog(

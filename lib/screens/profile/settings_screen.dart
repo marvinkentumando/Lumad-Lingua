@@ -61,7 +61,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
         ScaffoldMessenger.of(context).clearSnackBars();
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text('Daily practice reminder set for ${_formatReminderTime(picked.hour, picked.minute)}! ⏰'),
+            content: Text('Daily practice reminder set for ${_formatReminderTime(picked.hour, picked.minute)}!'),
           ),
         );
       }
@@ -128,13 +128,13 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                   const Divider(color: AppColors.forest700),
                   SwitchListTile(
                     title: Text('Offline Dictionary Mode', style: AppTypography.bodyLarge.copyWith(color: Colors.white, fontWeight: FontWeight.bold)),
-                    subtitle: Text('Cache full Mansaka dictionary and audio for offline study', style: AppTypography.caption.copyWith(color: AppColors.creamBorder)),
+                    subtitle: Text('Download full Mansaka dictionary and audio for offline study', style: AppTypography.caption.copyWith(color: AppColors.creamBorder)),
                     value: offlineDictionary,
                     activeThumbColor: AppColors.gold500,
                     onChanged: (val) {
                       ref.read(offlineDictionaryProvider.notifier).toggle(val);
                       ScaffoldMessenger.of(context).showSnackBar(
-                        SnackBar(content: Text(val ? 'Offline dictionary mode enabled! 📦' : 'Offline dictionary mode disabled.')),
+                        SnackBar(content: Text(val ? 'Offline dictionary mode enabled!' : 'Offline dictionary mode disabled.')),
                       );
                     },
                   ),
@@ -150,15 +150,15 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
             const SizedBox(height: AppSpacing.xs),
             AppCard(
               child: SwitchListTile(
-                title: Text('Elder High-Contrast & Large Text Mode 👁️', style: AppTypography.bodyLarge.copyWith(color: Colors.white, fontWeight: FontWeight.bold)),
-                subtitle: Text('Provides enlarged typography (+25% text scale) and high contrast for tribal elders & visually impaired learners', style: AppTypography.caption.copyWith(color: AppColors.creamBorder)),
+                title: Text('Large Text & Easy-Read High Contrast', style: AppTypography.bodyLarge.copyWith(color: Colors.white, fontWeight: FontWeight.bold)),
+                subtitle: Text('Provides enlarged text (+25% scale) and high contrast for easy reading', style: AppTypography.caption.copyWith(color: AppColors.creamBorder)),
                 value: isElderMode,
                 activeThumbColor: AppColors.gold500,
                 onChanged: (val) {
                   ref.read(elderModeProvider.notifier).setElderMode(val);
                   ScaffoldMessenger.of(context).clearSnackBars();
                   ScaffoldMessenger.of(context).showSnackBar(
-                    SnackBar(content: Text(val ? 'Elder High-Contrast & Large Text Mode activated! 👁️ (+25% Text Scale)' : 'Standard text scaling restored.')),
+                    SnackBar(content: Text(val ? 'Large Text & Easy-Read Mode activated!' : 'Standard text scaling restored.')),
                   );
                 },
               ),
@@ -213,32 +213,32 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
               child: Column(
                 children: [
                   ListTile(
-                    title: Text('Lumad Ancestral Forest 🌲', style: AppTypography.bodyLarge.copyWith(color: Colors.white, fontWeight: FontWeight.bold)),
+                    title: Text('Lumad Ancestral Forest', style: AppTypography.bodyLarge.copyWith(color: Colors.white, fontWeight: FontWeight.bold)),
                     subtitle: Text('Traditional Mindanao Higaonon & Manobo forest greens', style: AppTypography.caption.copyWith(color: AppColors.creamBorder)),
                     trailing: culturalSkin == CulturalThemeSkin.lumadForest ? const Icon(Icons.check_circle, color: AppColors.gold500) : null,
                     onTap: () {
                       ref.read(culturalThemeProvider.notifier).setThemeSkin(CulturalThemeSkin.lumadForest);
-                      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Lumad Ancestral Forest theme applied! 🌲')));
+                      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Lumad Ancestral Forest theme applied!')));
                     },
                   ),
                   const Divider(color: AppColors.forest700),
                   ListTile(
-                    title: Text('T\'boli T\'nalak Weave 🩸', style: AppTypography.bodyLarge.copyWith(color: Colors.white, fontWeight: FontWeight.bold)),
+                    title: Text('T\'boli T\'nalak Weave', style: AppTypography.bodyLarge.copyWith(color: Colors.white, fontWeight: FontWeight.bold)),
                     subtitle: Text('Sacred crimson red and earth brown dreamweaver motifs', style: AppTypography.caption.copyWith(color: AppColors.creamBorder)),
                     trailing: culturalSkin == CulturalThemeSkin.tnalakWeave ? const Icon(Icons.check_circle, color: AppColors.gold500) : null,
                     onTap: () {
                       ref.read(culturalThemeProvider.notifier).setThemeSkin(CulturalThemeSkin.tnalakWeave);
-                      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('T\'boli T\'nalak Weave theme applied! 🩸')));
+                      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('T\'boli T\'nalak Weave theme applied!')));
                     },
                   ),
                   const Divider(color: AppColors.forest700),
                   ListTile(
-                    title: Text('Ilocano Inabel Motif 🌊', style: AppTypography.bodyLarge.copyWith(color: Colors.white, fontWeight: FontWeight.bold)),
+                    title: Text('Ilocano Inabel Motif', style: AppTypography.bodyLarge.copyWith(color: Colors.white, fontWeight: FontWeight.bold)),
                     subtitle: Text('Northern indigo blue and deep teal geometric weaves', style: AppTypography.caption.copyWith(color: AppColors.creamBorder)),
                     trailing: culturalSkin == CulturalThemeSkin.inabelMotif ? const Icon(Icons.check_circle, color: AppColors.gold500) : null,
                     onTap: () {
                       ref.read(culturalThemeProvider.notifier).setThemeSkin(CulturalThemeSkin.inabelMotif);
-                      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Ilocano Inabel Motif theme applied! 🌊')));
+                      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Ilocano Inabel Motif theme applied!')));
                     },
                   ),
                 ],
@@ -255,25 +255,25 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
               child: Column(
                 children: [
                   ListTile(
-                    title: Text('Lumad Woven Waves 🌊', style: AppTypography.bodyLarge.copyWith(color: Colors.white, fontWeight: FontWeight.bold)),
+                    title: Text('Lumad Woven Waves', style: AppTypography.bodyLarge.copyWith(color: Colors.white, fontWeight: FontWeight.bold)),
                     trailing: currentPattern == 'woven_waves' ? const Icon(Icons.check_circle, color: AppColors.gold500) : null,
                     onTap: () => ref.read(backgroundPatternProvider.notifier).setPattern('woven_waves'),
                   ),
                   const Divider(color: AppColors.forest700),
                   ListTile(
-                    title: Text('Tribal Chevron Geometry 📐', style: AppTypography.bodyLarge.copyWith(color: Colors.white, fontWeight: FontWeight.bold)),
+                    title: Text('Tribal Chevron Geometry', style: AppTypography.bodyLarge.copyWith(color: Colors.white, fontWeight: FontWeight.bold)),
                     trailing: currentPattern == 'tribal_geom' ? const Icon(Icons.check_circle, color: AppColors.gold500) : null,
                     onTap: () => ref.read(backgroundPatternProvider.notifier).setPattern('tribal_geom'),
                   ),
                   const Divider(color: AppColors.forest700),
                   ListTile(
-                    title: Text('Royal Crimson & Gold 🎨', style: AppTypography.bodyLarge.copyWith(color: Colors.white, fontWeight: FontWeight.bold)),
+                    title: Text('Royal Crimson & Gold', style: AppTypography.bodyLarge.copyWith(color: Colors.white, fontWeight: FontWeight.bold)),
                     trailing: currentPattern == 'royal_crimson' ? const Icon(Icons.check_circle, color: AppColors.gold500) : null,
                     onTap: () => ref.read(backgroundPatternProvider.notifier).setPattern('royal_crimson'),
                   ),
                   const Divider(color: AppColors.forest700),
                   ListTile(
-                    title: Text('Solid Forest Gradient 🌲', style: AppTypography.bodyLarge.copyWith(color: Colors.white, fontWeight: FontWeight.bold)),
+                    title: Text('Solid Forest Gradient', style: AppTypography.bodyLarge.copyWith(color: Colors.white, fontWeight: FontWeight.bold)),
                     trailing: currentPattern == 'solid_forest' ? const Icon(Icons.check_circle, color: AppColors.gold500) : null,
                     onTap: () => ref.read(backgroundPatternProvider.notifier).setPattern('solid_forest'),
                   ),
@@ -298,7 +298,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                   onChanged: (val) {
                     ref.read(customThemeAccentProvider.notifier).setAccent(val);
                     ScaffoldMessenger.of(context).showSnackBar(
-                      SnackBar(content: Text(val ? 'Royal Crimson & Gold theme accent activated! 🎨' : 'Standard theme restored.')),
+                      SnackBar(content: Text(val ? 'Royal Crimson & Gold theme accent activated!' : 'Standard theme restored.')),
                     );
                   },
                 ),
@@ -361,8 +361,8 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
             const SizedBox(height: AppSpacing.xs),
             AppCard(
               child: ListTile(
-                title: Text('Clear Dictionary Cache & Sync 🔄', style: AppTypography.bodyLarge.copyWith(color: Colors.white, fontWeight: FontWeight.bold)),
-                subtitle: Text('Clear local SQLite cache and fetch latest updates from Firebase', style: AppTypography.caption.copyWith(color: AppColors.creamBorder)),
+                title: Text('Refresh Dictionary & Saved Downloads', style: AppTypography.bodyLarge.copyWith(color: Colors.white, fontWeight: FontWeight.bold)),
+                subtitle: Text('Clear saved downloads and fetch latest vocabulary updates', style: AppTypography.caption.copyWith(color: AppColors.creamBorder)),
                 onTap: () async {
                   final messenger = ScaffoldMessenger.of(context);
                   await DatabaseService().clear();
@@ -371,7 +371,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                   if (context.mounted) {
                     messenger.clearSnackBars();
                     messenger.showSnackBar(
-                      const SnackBar(content: Text('Dictionary cache cleared! Latest data will be synced. 🔄')),
+                      const SnackBar(content: Text('Dictionary data refreshed! Latest words will be synced.')),
                     );
                   }
                 },

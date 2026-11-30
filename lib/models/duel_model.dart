@@ -113,4 +113,40 @@ class DuelSessionModel {
       'roomCode': roomCode,
     };
   }
+
+  DuelSessionModel copyWith({
+    String? id,
+    String? player1Id,
+    String? player1Name,
+    int? player1Score,
+    int? player1Hp,
+    String? player2Id,
+    String? player2Name,
+    int? player2Score,
+    int? player2Hp,
+    String? status,
+    int? currentRound,
+    List<DuelQuestion>? questions,
+    String? winnerId,
+    DateTime? createdAt,
+    String? roomCode,
+  }) {
+    return DuelSessionModel(
+      id: id ?? this.id,
+      player1Id: player1Id ?? this.player1Id,
+      player1Name: player1Name ?? this.player1Name,
+      player1Score: player1Score ?? this.player1Score,
+      player1Hp: player1Hp ?? this.player1Hp,
+      player2Id: player2Id ?? this.player2Id,
+      player2Name: player2Name ?? this.player2Name,
+      player2Score: player2Score ?? this.player2Score,
+      player2Hp: player2Hp ?? this.player2Hp,
+      status: status ?? this.status,
+      currentRound: currentRound ?? this.currentRound,
+      questions: questions ?? this.questions,
+      winnerId: winnerId ?? this.winnerId,
+      createdAt: createdAt ?? this.createdAt,
+      roomCode: roomCode ?? this.roomCode,
+    );
+  }
 }

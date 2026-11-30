@@ -6,6 +6,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 import 'config/app_config.dart';
 import 'config/routes.dart';
 import 'config/theme.dart';
+import 'firebase_options.dart';
 import 'providers/theme_provider.dart';
 import 'services/notification_service.dart';
 import 'services/offline_sync_service.dart';
@@ -15,7 +16,9 @@ void main() async {
 
   // Initialize core backend services before rendering app to prevent provider initialization errors on Web
   try {
-    await Firebase.initializeApp();
+    await Firebase.initializeApp(
+      options: DefaultFirebaseOptions.currentPlatform,
+    );
   } catch (e) {
     debugPrint('Firebase initialization error: $e');
   }

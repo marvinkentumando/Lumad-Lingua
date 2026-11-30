@@ -17,9 +17,9 @@ service cloud.firestore {
       allow read: if isAuthenticated();
       allow write: if isOwner(userId);
 
-      // User achievements subcollection
+      // User achievements subcollection (private to owner)
       match /achievements/{achievementId} {
-        allow read: if isAuthenticated();
+        allow read: if isOwner(userId);
         allow write: if isOwner(userId);
       }
     }
@@ -42,9 +42,9 @@ service cloud.firestore {
       allow write: if false;
     }
 
-    // User Progress collection
+    // User Progress collection (private to owner)
     match /user_progress/{userId} {
-      allow read: if isAuthenticated();
+      allow read: if isOwner(userId);
       allow write: if isOwner(userId);
     }
 
@@ -54,9 +54,14 @@ service cloud.firestore {
       allow write: if false;
     }
 
-    // Classrooms collection
+    // Classrooms collection (membership & code authorization required)
     match /classrooms/{classId} {
-      allow read: if isAuthenticated();
+      allow read: if isAuthenticated()
+        && (
+          resource.data.teacherId == request.auth.uid
+          || request.auth.uid in resource.data.studentIds
+          || resource.data.joinCode != null
+        );
       allow create, delete: if false;
 
       allow update: if isAuthenticated()
@@ -74,10 +79,27 @@ service cloud.firestore {
         );
     }
 
-    // Lingua Duels Arena Sessions
+    // Lingua Duels Arena Sessions (Participant authorization enforced)
     match /duel_sessions/{sessionId} {
-      allow read, create, update: if isAuthenticated();
-      allow delete: if isAuthenticated();
+      allow create: if isAuthenticated()
+        && request.resource.data.player1Id == request.auth.uid;
+      allow read: if isAuthenticated()
+        && (
+          resource.data.player1Id == request.auth.uid
+          || resource.data.player2Id == request.auth.uid
+          || resource.data.status == 'waiting'
+        );
+      allow update: if isAuthenticated()
+        && (
+          resource.data.player1Id == request.auth.uid
+          || resource.data.player2Id == request.auth.uid
+          || (resource.data.status == 'waiting' && request.resource.data.player2Id == request.auth.uid)
+        );
+      allow delete: if isAuthenticated()
+        && (
+          resource.data.player1Id == request.auth.uid
+          || resource.data.player2Id == request.auth.uid
+        );
     }
 
     // Achievements collection (Public / Learner read)
@@ -86,10 +108,22 @@ service cloud.firestore {
       allow write: if false;
     }
 
-    // Sentiment Logs collection (Authenticated write only)
+    // System Config collection (Public / Learner read-only settings - M9)
+    match /system_config/{configId} {
+      allow read: if true;
+      allow write: if false;
+    }
+
+    // Sentiment Logs collection (Authenticated write with schema validation - M10)
     match /sentiment_logs/{logId} {
-      allow create: if isAuthenticated();
+      allow create: if isAuthenticated()
+        && request.resource.data.keys().hasAll(['text', 'sentiment', 'confidenceScore', 'timestamp'])
+        && request.resource.data.text is string
+        && request.resource.data.text.size() <= 1000
+        && request.resource.data.sentiment is string
+        && request.resource.data.confidenceScore is number;
       allow read, update, delete: if false;
     }
   }
 }
+

@@ -52,15 +52,15 @@ class _StreakMilestoneDialogContentState extends ConsumerState<_StreakMilestoneD
     final is30Day = streakDays >= 30;
     
     final title = is100Day 
-        ? '100-DAY ANCESTRAL LEGEND 👑' 
-        : (is30Day ? '30-DAY ANCESTRAL TORCH 🌋' : '$streakDays-DAY STREAK MILESTONE ⚡');
+        ? '100-DAY ANCESTRAL LEGEND' 
+        : (is30Day ? '30-DAY ANCESTRAL TORCH' : '$streakDays-DAY STREAK MILESTONE');
     
     final crystalsReward = is100Day ? 1000 : (is30Day ? 300 : 200);
     final freezeReward = is100Day ? 5 : (is30Day ? 2 : 1);
     
     final badgeTitle = is100Day 
-        ? 'Ancestral Legend Crown 👑' 
-        : (is30Day ? 'Ancestral Torch Elite Badge 🏆' : 'Blaze Guardian Badge 🛡️');
+        ? 'Ancestral Legend Crown' 
+        : (is30Day ? 'Ancestral Torch Elite Badge' : 'Blaze Guardian Badge');
     
     final emoji = is100Day ? '👑' : (is30Day ? '🌋' : '🔥');
     final claimKey = 'streak_${streakDays}_chest_claimed';
@@ -177,7 +177,7 @@ class _StreakMilestoneDialogContentState extends ConsumerState<_StreakMilestoneD
                   if (context.mounted) {
                     ScaffoldMessenger.of(context).showSnackBar(
                       SnackBar(
-                        content: Text('Milestone Claimed! +$crystalsReward Crystals & +$freezeReward Freezes added! 🎉'),
+                        content: Text('Milestone Claimed! +$crystalsReward Crystals & +$freezeReward Freezes added!'),
                       ),
                     );
                   }

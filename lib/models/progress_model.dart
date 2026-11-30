@@ -4,6 +4,9 @@ class UserProgressModel {
   final List<String> completedLessonIds;
   final int totalLessonsCompleted;
   final double overallMasteryPercentage;
+  final int totalPronunciationsPracticed;
+  final int totalDictionarySearches;
+  final int totalDuelsWon;
 
   const UserProgressModel({
     required this.userId,
@@ -11,6 +14,9 @@ class UserProgressModel {
     this.completedLessonIds = const [],
     this.totalLessonsCompleted = 0,
     this.overallMasteryPercentage = 0.0,
+    this.totalPronunciationsPracticed = 0,
+    this.totalDictionarySearches = 0,
+    this.totalDuelsWon = 0,
   });
 
   UserProgressModel copyWith({
@@ -19,6 +25,9 @@ class UserProgressModel {
     List<String>? completedLessonIds,
     int? totalLessonsCompleted,
     double? overallMasteryPercentage,
+    int? totalPronunciationsPracticed,
+    int? totalDictionarySearches,
+    int? totalDuelsWon,
   }) {
     return UserProgressModel(
       userId: userId ?? this.userId,
@@ -26,6 +35,9 @@ class UserProgressModel {
       completedLessonIds: completedLessonIds ?? this.completedLessonIds,
       totalLessonsCompleted: totalLessonsCompleted ?? this.totalLessonsCompleted,
       overallMasteryPercentage: overallMasteryPercentage ?? this.overallMasteryPercentage,
+      totalPronunciationsPracticed: totalPronunciationsPracticed ?? this.totalPronunciationsPracticed,
+      totalDictionarySearches: totalDictionarySearches ?? this.totalDictionarySearches,
+      totalDuelsWon: totalDuelsWon ?? this.totalDuelsWon,
     );
   }
 
@@ -38,6 +50,9 @@ class UserProgressModel {
       completedLessonIds: (json['completedLessonIds'] as List<dynamic>?)?.map((e) => e as String).toList() ?? [],
       totalLessonsCompleted: json['totalLessonsCompleted'] as int? ?? 0,
       overallMasteryPercentage: (json['overallMasteryPercentage'] as num?)?.toDouble() ?? 0.0,
+      totalPronunciationsPracticed: json['totalPronunciationsPracticed'] as int? ?? 0,
+      totalDictionarySearches: json['totalDictionarySearches'] as int? ?? 0,
+      totalDuelsWon: json['totalDuelsWon'] as int? ?? 0,
     );
   }
 
@@ -48,6 +63,9 @@ class UserProgressModel {
       'completedLessonIds': completedLessonIds,
       'totalLessonsCompleted': totalLessonsCompleted,
       'overallMasteryPercentage': overallMasteryPercentage,
+      'totalPronunciationsPracticed': totalPronunciationsPracticed,
+      'totalDictionarySearches': totalDictionarySearches,
+      'totalDuelsWon': totalDuelsWon,
     };
   }
 }

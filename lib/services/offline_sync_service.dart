@@ -15,6 +15,9 @@ class OfflineSyncService {
   bool _isSyncing = false;
 
   Future<Database> get database async {
+    if (kIsWeb) {
+      throw UnsupportedError('SQLite offline database is not supported on web target.');
+    }
     if (_db != null) return _db!;
     _db = await _initDb();
     return _db!;
@@ -87,10 +90,11 @@ class OfflineSyncService {
 
   /// Initialize connectivity monitoring and auto-sync
   void initializeAutoSync() {
+    if (kIsWeb) return; // Web environments use direct online updates (M8 fix)
     Connectivity().onConnectivityChanged.listen((List<ConnectivityResult> results) {
       final hasConnection = results.any((result) => result != ConnectivityResult.none);
       if (hasConnection) {
-        debugPrint('🌐 Network connectivity restored. Triggering offline queue sync...');
+        debugPrint('[SYNC] Network connectivity restored. Triggering offline queue sync...');
         syncPendingActions();
       }
     });
@@ -105,6 +109,7 @@ class OfflineSyncService {
 
   /// Queue an offline action (e.g., complete lesson, streak update, XP gain)
   Future<void> queueAction(String actionType, Map<String, dynamic> payload) async {
+    if (kIsWeb) return;
     try {
       final db = await database;
       await db.transaction((txn) async {
@@ -114,9 +119,9 @@ class OfflineSyncService {
           'timestamp': DateTime.now().millisecondsSinceEpoch,
         });
       });
-      debugPrint('📦 Queued offline action [$actionType] successfully.');
+      debugPrint('[QUEUE] Queued offline action [$actionType] successfully.');
     } catch (e) {
-      debugPrint('❌ Failed to queue offline action: $e');
+      debugPrint('[ERROR] Failed to queue offline action: $e');
     }
   }
 
@@ -127,7 +132,7 @@ class OfflineSyncService {
       final result = await db.rawQuery('SELECT COUNT(*) as count FROM offline_actions');
       return Sqflite.firstIntValue(result) ?? 0;
     } catch (e) {
-      debugPrint('❌ Failed to get pending offline action count: $e');
+      debugPrint('[ERROR] Failed to get pending offline action count: $e');
       return 0;
     }
   }
@@ -164,14 +169,14 @@ class OfflineSyncService {
           );
         }
       });
-      debugPrint('📚 Successfully cached ${words.length} vocabulary words locally.');
+      debugPrint('[CACHE] Successfully cached ${words.length} vocabulary words locally.');
 
       // Pre-cache audio assets in the background
       if (audioUrls.isNotEmpty) {
         AudioCacheManager.preCacheAudioList(audioUrls);
       }
     } catch (e) {
-      debugPrint('❌ Failed to cache vocabulary locally: $e');
+      debugPrint('[ERROR] Failed to cache vocabulary locally: $e');
     }
   }
 
@@ -201,7 +206,7 @@ class OfflineSyncService {
       );
       return results;
     } catch (e) {
-      debugPrint('❌ Failed to fetch cached vocabulary: $e');
+      debugPrint('[ERROR] Failed to fetch cached vocabulary: $e');
       return [];
     }
   }
@@ -222,9 +227,9 @@ class OfflineSyncService {
           conflictAlgorithm: ConflictAlgorithm.replace,
         );
       });
-      debugPrint('⭐ Cached lesson progress locally for $lessonId ($stars stars).');
+      debugPrint('[CACHE] Cached lesson progress locally for $lessonId ($stars stars).');
     } catch (e) {
-      debugPrint('❌ Failed to cache lesson progress: $e');
+      debugPrint('[ERROR] Failed to cache lesson progress: $e');
     }
   }
 
@@ -241,7 +246,7 @@ class OfflineSyncService {
         return results.first['stars'] as int?;
       }
     } catch (e) {
-      debugPrint('❌ Failed to get local lesson stars: $e');
+      debugPrint('[ERROR] Failed to get local lesson stars: $e');
     }
     return null;
   }
@@ -260,7 +265,7 @@ class OfflineSyncService {
         return;
       }
 
-      debugPrint('🔄 Syncing ${actions.length} pending offline actions to backend...');
+      debugPrint('[SYNC] Syncing ${actions.length} pending offline actions to backend...');
       final firestoreService = FirestoreService();
 
       for (var action in actions) {
@@ -275,8 +280,8 @@ class OfflineSyncService {
               final lessonId = payload['lessonId'] as String;
               final xpEarned = (payload['xpEarned'] as int?) ?? 50;
               final starsEarned = ((payload['starsEarned'] as int?) ?? 3).clamp(1, 3);
-              await firestoreService.updateLessonProgress(userId, lessonId, starsEarned);
-              await firestoreService.addXp(userId, xpEarned);
+              // Atomic transaction in updateLessonProgress updates stars, lesson list, and adds xpEarned once.
+              await firestoreService.updateLessonProgress(userId, lessonId, starsEarned, xpEarned: xpEarned);
               break;
 
             case 'update_streak':
@@ -292,22 +297,22 @@ class OfflineSyncService {
               break;
 
             default:
-              debugPrint('⚠️ Unknown offline action type: $actionType');
+              debugPrint('[WARN] Unknown offline action type: $actionType');
           }
 
           // Delete action upon successful sync inside transaction for atomicity
           await db.transaction((txn) async {
             await txn.delete('offline_actions', where: 'id = ?', whereArgs: [id]);
           });
-          debugPrint('✅ Successfully synced and removed offline action ID: $id');
+          debugPrint('[SYNC] Successfully synced and removed offline action ID: $id');
         } catch (e) {
-          debugPrint('⚠️ Failed to sync action ID $id ($actionType): $e');
+          debugPrint('[WARN] Failed to sync action ID $id ($actionType): $e');
           // Stop sync loop if network drops during sync
           break;
         }
       }
     } catch (e) {
-      debugPrint('❌ Error during offline queue sync: $e');
+      debugPrint('[ERROR] Error during offline queue sync: $e');
     } finally {
       _isSyncing = false;
     }

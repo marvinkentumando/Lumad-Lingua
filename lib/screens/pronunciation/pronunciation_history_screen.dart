@@ -47,7 +47,7 @@ class PronunciationHistoryScreen extends ConsumerWidget {
                       ),
                       const SizedBox(height: AppSpacing.lg),
                       BrandButton(
-                        text: 'Go to Pronunciation Lab 🎙️',
+                        text: 'Go to Pronunciation Lab',
                         type: BrandButtonType.gold,
                         onPressed: () => context.push('/pronunciation'),
                       ),
@@ -106,7 +106,7 @@ class _HistoryAttemptCardState extends State<_HistoryAttemptCard> {
       ScaffoldMessenger.of(context).clearSnackBars();
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text('Learner recording speed set to ${nextSpeed}x ${nextSpeed < 1.0 ? '🐢 (Slow Motion Vowel Analysis)' : '⚡'}'),
+          content: Text('Learner recording speed set to ${nextSpeed}x ${nextSpeed < 1.0 ? '(Slow Motion Vowel Analysis)' : ''}'),
           duration: const Duration(milliseconds: 1200),
         ),
       );
@@ -226,7 +226,7 @@ class _HistoryAttemptCardState extends State<_HistoryAttemptCard> {
                         const SizedBox(width: 6),
                         Flexible(
                           child: Text(
-                            _isPlayingMyRecording ? 'Playing...' : 'My Attempt 🎙️',
+                            _isPlayingMyRecording ? 'Playing...' : 'My Attempt',
                             style: AppTypography.labelBold.copyWith(color: Colors.white, fontSize: 12),
                             overflow: TextOverflow.ellipsis,
                           ),

@@ -29,15 +29,15 @@ class XpDashboardScreen extends ConsumerWidget {
     final progress = (xpInCurrentLevel / (xpNeededForNextLevel > 0 ? xpNeededForNextLevel : 1)).clamp(0.0, 1.0);
 
     // Student-centered rank titles
-    String studentRank = 'Beginning Learner 📚';
+    String studentRank = 'Beginning Learner';
     if (level >= 11) {
-      studentRank = 'Mansaka Scholar 🎓';
+      studentRank = 'Mansaka Scholar';
     } else if (level >= 8) {
-      studentRank = 'Fluent Achiever 🏆';
+      studentRank = 'Fluent Achiever';
     } else if (level >= 5) {
-      studentRank = 'Confident Communicator 🌟';
+      studentRank = 'Confident Communicator';
     } else if (level >= 3) {
-      studentRank = 'Growing Speaker 💬';
+      studentRank = 'Growing Speaker';
     }
 
     return Scaffold(
@@ -195,13 +195,13 @@ class XpDashboardScreen extends ConsumerWidget {
                       const SizedBox(height: AppSpacing.xs),
                       Text('Progress through levels to unlock exclusive features and badges.', style: AppTypography.caption.copyWith(color: AppColors.creamBorder)),
                       const SizedBox(height: AppSpacing.md),
-                      _buildLevelMilestoneItem(context, 3, 'Growing Speaker Title', '💬 Unlocks community badge', level),
+                      _buildLevelMilestoneItem(context, 3, 'Growing Speaker Title', 'Unlocks community badge', level),
                       const Divider(color: AppColors.forest700, height: 20),
-                      _buildLevelMilestoneItem(context, 5, 'Lingua Duels Arena', '⚡ Unlocks PvP Trivia Battles', level),
+                      _buildLevelMilestoneItem(context, 5, 'Lingua Duels Arena', 'Unlocks PvP Trivia Battles', level),
                       const Divider(color: AppColors.forest700, height: 20),
-                      _buildLevelMilestoneItem(context, 8, 'Fluent Achiever Title', '🏆 Unlocks golden profile emblem', level),
+                      _buildLevelMilestoneItem(context, 8, 'Fluent Achiever Title', 'Unlocks golden profile emblem', level),
                       const Divider(color: AppColors.forest700, height: 20),
-                      _buildLevelMilestoneItem(context, 11, 'Mansaka Scholar Regalia', '🎓 Unlocks ancestral scholar crown', level),
+                      _buildLevelMilestoneItem(context, 11, 'Mansaka Scholar Regalia', 'Unlocks ancestral scholar crown', level),
                     ],
                   ),
                 ),

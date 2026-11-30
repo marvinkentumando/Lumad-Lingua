@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_animate/flutter_animate.dart';
 import '../../models/learning_unit_model.dart';
 import '../../utils/constants.dart';
 import '../common/brand_card.dart';
@@ -15,12 +16,12 @@ class UnitCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return BrandCard(
+    Widget cardChild = BrandCard(
       onTap: unit.isUnlocked ? onTap : null,
       backgroundColor: unit.isUnlocked ? AppColors.creamSurface : AppColors.forest100,
       border: Border.all(
-        color: unit.isUnlocked ? AppColors.creamBorder : AppColors.forest300,
-        width: 1.0,
+        color: unit.isUnlocked ? AppColors.forest500.withValues(alpha: 0.6) : AppColors.forest300,
+        width: unit.isUnlocked ? 1.5 : 1.0,
       ),
       child: Row(
         children: [
@@ -29,12 +30,21 @@ class UnitCard extends StatelessWidget {
             decoration: BoxDecoration(
               color: unit.isUnlocked ? AppColors.forest500 : AppColors.creamText3,
               shape: BoxShape.circle,
+              boxShadow: [
+                if (unit.isUnlocked)
+                  BoxShadow(
+                    color: AppColors.forest500.withValues(alpha: 0.4),
+                    blurRadius: 8,
+                    spreadRadius: 2,
+                  ),
+              ],
             ),
             child: Text(
               '${unit.unitNumber}',
               style: AppTypography.displayNumber.copyWith(color: Colors.white, fontSize: 18),
             ),
-          ),
+          ).animate(target: unit.isUnlocked ? 1.0 : 0.0)
+           .shimmer(duration: 1600.ms, color: AppColors.gold400.withValues(alpha: 0.4)),
           const SizedBox(width: AppSpacing.md),
           Expanded(
             child: Column(
@@ -65,5 +75,7 @@ class UnitCard extends StatelessWidget {
         ],
       ),
     );
+
+    return cardChild;
   }
 }

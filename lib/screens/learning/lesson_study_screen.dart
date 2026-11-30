@@ -54,7 +54,7 @@ class _LessonStudyScreenState extends ConsumerState<LessonStudyScreen> {
           _lesson = found;
           _isLoading = false;
           if (found == null) {
-            _error = 'Lesson not found in Firebase.';
+            _error = 'Lesson could not be found. Please return to the learning path and try again.';
           }
         });
       }
@@ -62,7 +62,7 @@ class _LessonStudyScreenState extends ConsumerState<LessonStudyScreen> {
       if (mounted) {
         setState(() {
           _isLoading = false;
-          _error = 'Error loading lesson: $e';
+          _error = 'Could not load lesson details. Please check your connection and try again.';
         });
       }
     }

@@ -41,10 +41,9 @@ class _ShopScreenState extends ConsumerState<ShopScreen> {
 
   final List<String> _categories = [
     'All',
-    'Streak Protection 🧊',
-    'Avatar Frames 🖼️',
-    'Profile Banners 🎨',
-    'Themes 🎨',
+    'Streak Protection',
+    'Avatar Frames',
+    'Themes',
     'Power-ups',
   ];
 
@@ -106,30 +105,6 @@ class _ShopScreenState extends ConsumerState<ShopScreen> {
       badgeText: 'AVATAR FRAME',
     ),
     ShopItemModel(
-      id: 'banner_ancestral_gold',
-      name: 'Ancestral Gold Harvest Banner',
-      description: 'Radiant gold harvest pattern header banner on your profile.',
-      priceCrystals: 220,
-      type: ShopItemType.profileBanner,
-      badgeText: 'PROFILE BANNER',
-    ),
-    ShopItemModel(
-      id: 'banner_crimson_festival',
-      name: 'Crimson Festival Sun Banner',
-      description: 'Royal crimson & gold festival banner with tribal sun motif.',
-      priceCrystals: 220,
-      type: ShopItemType.profileBanner,
-      badgeText: 'PROFILE BANNER',
-    ),
-    ShopItemModel(
-      id: 'banner_forest_weave',
-      name: 'Mindanao Forest Weave Banner',
-      description: 'Deep forest green geometric tapestry banner for nature lovers.',
-      priceCrystals: 200,
-      type: ShopItemType.profileBanner,
-      badgeText: 'PROFILE BANNER',
-    ),
-    ShopItemModel(
       id: 'custom_theme_pass',
       name: 'Royal Crimson & Gold Theme Pass',
       description: 'Unlock alternate seasonal UI palettes across app cards and banners.',
@@ -153,8 +128,6 @@ class _ShopScreenState extends ConsumerState<ShopScreen> {
         return Icons.ac_unit;
       case ShopItemType.avatarFrame:
         return Icons.filter_vintage;
-      case ShopItemType.profileBanner:
-        return Icons.wallpaper;
       case ShopItemType.themePass:
         return Icons.palette;
     }
@@ -219,7 +192,7 @@ class _ShopScreenState extends ConsumerState<ShopScreen> {
                   HapticFeedback.heavyImpact();
                   _showPurchaseAnimation(item);
                   ScaffoldMessenger.of(context).showSnackBar(
-                    SnackBar(content: Text('Successfully acquired "${item.name}"! 🎉')),
+                    SnackBar(content: Text('Successfully acquired "${item.name}"!')),
                   );
                 } else {
                   ScaffoldMessenger.of(context).showSnackBar(
@@ -239,16 +212,14 @@ class _ShopScreenState extends ConsumerState<ShopScreen> {
     final authState = ref.watch(authStateProvider);
     final langCode = ref.watch(localizationProvider);
     final user = authState.value;
-    final crystals = user?.crystals ?? 150;
+    final crystals = user?.crystals ?? 0;
     final inventory = user?.inventory ?? [];
     final equippedFrame = user?.equippedFrame;
-    final equippedBanner = user?.equippedBanner;
 
     final filteredItems = _items.where((item) {
       if (_selectedCategory == 'All') return true;
       if (_selectedCategory.contains('Streak') && item.type == ShopItemType.streakFreeze) return true;
       if (_selectedCategory.contains('Frames') && item.type == ShopItemType.avatarFrame) return true;
-      if (_selectedCategory.contains('Banners') && item.type == ShopItemType.profileBanner) return true;
       if (_selectedCategory.contains('Themes') && item.type == ShopItemType.themePass) return true;
       if (_selectedCategory.contains('Power-ups') && item.type == ShopItemType.themePass) return true;
       return false;
@@ -271,7 +242,7 @@ class _ShopScreenState extends ConsumerState<ShopScreen> {
                     children: [
                       ScreenHeader(
                         title: RegionalStrings.get(langCode, 'shopTitle'),
-                        subtitle: 'Spend crystals on streak freezes, frames, banners & themes',
+                        subtitle: 'Spend crystals on streak freezes, frames, & themes',
                       ),
                       const SizedBox(height: AppSpacing.sm),
 
@@ -341,10 +312,7 @@ class _ShopScreenState extends ConsumerState<ShopScreen> {
                       final item = filteredItems[index];
                       final isConsumable = item.type == ShopItemType.streakFreeze || item.id == 'xp_booster';
                       final isOwned = !isConsumable && inventory.contains(item.id);
-                      final isEquipped = !isConsumable && (
-                          (item.type == ShopItemType.avatarFrame && equippedFrame == item.id) ||
-                          (item.type == ShopItemType.profileBanner && equippedBanner == item.id)
-                      );
+                      final isEquipped = !isConsumable && (item.type == ShopItemType.avatarFrame && equippedFrame == item.id);
                       final canAfford = crystals >= item.priceCrystals;
 
                       return BrandCard(
@@ -391,11 +359,14 @@ class _ShopScreenState extends ConsumerState<ShopScreen> {
                               child: Container(
                                 padding: const EdgeInsets.all(12),
                                 decoration: BoxDecoration(
-                                  color: AppColors.gold500.withValues(alpha: 0.2),
+                                  color: AppColors.gold500.withValues(alpha: 0.22),
                                   shape: BoxShape.circle,
+                                  border: Border.all(color: AppColors.gold500.withValues(alpha: 0.4), width: 1.5),
                                 ),
                                 child: Icon(_getIconForItem(item), color: AppColors.gold500, size: 32),
-                              ),
+                              ).animate(onPlay: (c) => c.repeat(reverse: true))
+                               .scale(begin: const Offset(1.0, 1.0), end: const Offset(1.08, 1.08), duration: 1200.ms)
+                               .shimmer(duration: 2000.ms, color: AppColors.gold300.withValues(alpha: 0.5)),
                             ),
                             const SizedBox(height: 8),
                             Expanded(
@@ -442,7 +413,7 @@ class _ShopScreenState extends ConsumerState<ShopScreen> {
                                           showGuestLockDialog(
                                             context,
                                             title: 'Equipping Cosmetics Locked 🔒',
-                                            message: 'Guests cannot equip avatar frames or banners across sessions.',
+                                            message: 'Guests cannot equip avatar frames across sessions.',
                                           );
                                           return;
                                         }
@@ -453,12 +424,10 @@ class _ShopScreenState extends ConsumerState<ShopScreen> {
 
                                         if (item.type == ShopItemType.avatarFrame) {
                                           await authNotifier.equipFrame(item.id);
-                                        } else if (item.type == ShopItemType.profileBanner) {
-                                          await authNotifier.equipBanner(item.id);
                                         }
 
                                         messenger.showSnackBar(
-                                          SnackBar(content: Text('Equipped "$itemName"! ✨')),
+                                          SnackBar(content: Text('Equipped "$itemName"!')),
                                         );
                                       },
                                     );

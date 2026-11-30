@@ -116,7 +116,7 @@ class DuelService {
     return _sampleDuelQuestions;
   }
 
-  /// Checks if an existing human player is waiting in a duel session
+  /// Checks if an existing public human player is waiting in a duel session (M1 fix)
   Future<String?> findExistingHumanMatch({required String userName}) async {
     final user = _auth.currentUser;
     final uid = user?.uid ?? 'guest_${DateTime.now().millisecondsSinceEpoch}';
@@ -130,14 +130,27 @@ class DuelService {
 
       for (var doc in waitingQuery.docs) {
         final data = doc.data();
+        // Exclude private rooms with room codes from public matchmaking (M1)
+        if (data['roomCode'] != null) continue;
+
         if (data['player1Id'] != uid && data['player2Id'] == null) {
-          // Join as Player 2
-          await doc.reference.update({
-            'player2Id': uid,
-            'player2Name': userName,
-            'status': 'active',
+          // Transactional join to eliminate race conditions
+          final joinedSessionId = await _firestore.runTransaction<String?>((transaction) async {
+            final snapshot = await transaction.get(doc.reference);
+            if (!snapshot.exists || snapshot.data() == null) return null;
+            final currentData = snapshot.data()!;
+            if (currentData['status'] != 'waiting' || currentData['player2Id'] != null) {
+              return null;
+            }
+            transaction.update(doc.reference, {
+              'player2Id': uid,
+              'player2Name': userName,
+              'status': 'active',
+            });
+            return doc.id;
           });
-          return doc.id;
+
+          if (joinedSessionId != null) return joinedSessionId;
         }
       }
     } catch (_) {}
@@ -219,7 +232,7 @@ class DuelService {
     }
   }
 
-  /// Joins a private room using a 6-character code (e.g. DUEL-942)
+  /// Transactionally joins a private room using a room code (M1 fix)
   Future<String> joinRoomByCode({required String roomCode, required String userName}) async {
     final user = _auth.currentUser;
     final uid = user?.uid ?? 'guest_${DateTime.now().millisecondsSinceEpoch}';
@@ -237,29 +250,42 @@ class DuelService {
     }
 
     final doc = query.docs.first;
-    final data = doc.data();
-    if (data['player1Id'] == uid) {
+    
+    return await _firestore.runTransaction<String>((transaction) async {
+      final snapshot = await transaction.get(doc.reference);
+      if (!snapshot.exists || snapshot.data() == null) {
+        throw Exception('Room is no longer available.');
+      }
+      final data = snapshot.data()!;
+      if (data['player1Id'] == uid) {
+        return doc.id;
+      }
+      if (data['status'] != 'waiting' || data['player2Id'] != null) {
+        throw Exception('Room is full or no longer accepting players.');
+      }
+
+      transaction.update(doc.reference, {
+        'player2Id': uid,
+        'player2Name': userName,
+        'status': 'active',
+      });
+
       return doc.id;
-    }
-
-    await doc.reference.update({
-      'player2Id': uid,
-      'player2Name': userName,
-      'status': 'active',
     });
-
-    return doc.id;
   }
 
-  /// Requests an instant rematch against the same opponent or bot
+  /// Requests a rematch against the same opponent or bot (L1 fix)
   Future<String> requestRematch({required String previousSessionId, required String userName}) async {
     try {
       final doc = await _firestore.collection('duel_sessions').doc(previousSessionId).get();
       if (doc.exists && doc.data() != null) {
         final data = doc.data()!;
-        final isBotMatch = data['player2Id'] == 'bot_ai';
+        final isBotMatch = data['player2Id'] == 'bot_ai' || data['player1Id'] == 'bot_ai';
         if (isBotMatch) {
           return await createBotMatch(userName: userName);
+        } else {
+          // Create human rematch waiting session instead of defaulting to bot (L1)
+          return await createWaitingSession(userName: userName);
         }
       }
     } catch (_) {}
@@ -319,6 +345,17 @@ class DuelService {
     });
   }
 
+  /// One-shot fetch for a duel session document
+  Future<DuelSessionModel?> getDuelSession(String sessionId) async {
+    try {
+      final doc = await _firestore.collection('duel_sessions').doc(sessionId).get();
+      if (doc.exists && doc.data() != null) {
+        return DuelSessionModel.fromJson(doc.data()!);
+      }
+    } catch (_) {}
+    return null;
+  }
+
   /// Submits an answer for the current round and calculates speed points / HP reduction
   Future<void> submitRoundAnswer({
     required String sessionId,
@@ -328,6 +365,9 @@ class DuelService {
     required int currentRound,
   }) async {
     try {
+      final currentUid = _auth.currentUser?.uid;
+      if (currentUid == null) return;
+
       final docRef = _firestore.collection('duel_sessions').doc(sessionId);
       final speedBonus = isCorrect ? ((10000 - responseTimeMs).clamp(0, 10000) ~/ 100) : 0;
       final pointsEarned = isCorrect ? (100 + speedBonus) : 0;
@@ -338,7 +378,16 @@ class DuelService {
         if (!snapshot.exists || snapshot.data() == null) return;
 
         final data = snapshot.data()!;
-        final isBotMatch = data['player2Id'] == 'bot_ai' || data['player1Id'] == 'bot_ai';
+        final p1Id = data['player1Id'] as String? ?? '';
+        final p2Id = data['player2Id'] as String? ?? '';
+
+        // Participant authorization check (H1)
+        if (currentUid != p1Id && currentUid != p2Id) {
+          return;
+        }
+        if (isPlayer1 && currentUid != p1Id) return;
+
+        final isBotMatch = p2Id == 'bot_ai' || p1Id == 'bot_ai';
 
         int p1Score = (data['player1Score'] as num?)?.toInt() ?? 0;
         int p1Hp = (data['player1Hp'] as num?)?.toInt() ?? 100;
@@ -381,29 +430,54 @@ class DuelService {
     } catch (_) {}
   }
 
-  /// Finalizes the duel session and sets the winner (cleans up bot sessions to prevent clutter)
-  Future<void> completeMatch({required String sessionId, required String winnerId}) async {
+  /// Authoritatively finalizes the duel session via transaction (H7)
+  Future<DuelSessionModel?> completeMatch({required String sessionId, String? winnerId}) async {
     try {
       final docRef = _firestore.collection('duel_sessions').doc(sessionId);
-      final doc = await docRef.get();
-      if (doc.exists && doc.data() != null) {
-        final data = doc.data()!;
-        final isBotMatch = data['player2Id'] == 'bot_ai';
+
+      return await _firestore.runTransaction<DuelSessionModel?>((transaction) async {
+        final snapshot = await transaction.get(docRef);
+        if (!snapshot.exists || snapshot.data() == null) return null;
+
+        final data = snapshot.data()!;
+        final isBotMatch = data['player2Id'] == 'bot_ai' || data['player1Id'] == 'bot_ai';
+
         if (isBotMatch) {
-          await docRef.delete();
-          return;
+          transaction.delete(docRef);
+          return DuelSessionModel.fromJson(data).copyWith(status: 'completed');
         }
 
-        // If the match was already finalized by the first completing client, preserve the existing winner
-        if (data['status'] == 'completed' && data['winnerId'] != null) {
-          return;
+        // If match was already completed, return existing session state
+        if (data['status'] == 'completed') {
+          return DuelSessionModel.fromJson(data);
         }
-      }
 
-      await docRef.update({
-        'status': 'completed',
-        'winnerId': winnerId,
+        final p1Score = (data['player1Score'] as num?)?.toInt() ?? 0;
+        final p2Score = (data['player2Score'] as num?)?.toInt() ?? 0;
+        final p1Id = data['player1Id'] as String? ?? '';
+        final p2Id = data['player2Id'] as String? ?? '';
+
+        String finalWinnerId;
+        if (p1Score > p2Score) {
+          finalWinnerId = p1Id;
+        } else if (p2Score > p1Score) {
+          finalWinnerId = p2Id;
+        } else {
+          finalWinnerId = 'DRAW';
+        }
+
+        transaction.update(docRef, {
+          'status': 'completed',
+          'winnerId': finalWinnerId,
+        });
+
+        return DuelSessionModel.fromJson(data).copyWith(
+          status: 'completed',
+          winnerId: finalWinnerId,
+        );
       });
-    } catch (_) {}
+    } catch (e) {
+      return null;
+    }
   }
 }
