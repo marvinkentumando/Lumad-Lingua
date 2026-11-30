@@ -37,6 +37,10 @@ class AudioCacheManager {
     final resolvedUrl = AudioHelper.resolveSupabaseAudioUrl(rawAudioPath);
     if (resolvedUrl == null) return null;
 
+    if (kIsWeb) {
+      return resolvedUrl;
+    }
+
     try {
       final cacheDir = await _getCacheDirectory();
       final fileName = _generateCacheFileName(resolvedUrl);
@@ -76,6 +80,7 @@ class AudioCacheManager {
 
   /// Clears all cached audio files to free up disk space.
   static Future<void> clearCache() async {
+    if (kIsWeb) return;
     try {
       final cacheDir = await _getCacheDirectory();
       if (await cacheDir.exists()) {

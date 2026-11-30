@@ -3,7 +3,6 @@ import 'package:go_router/go_router.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../../utils/constants.dart';
 import '../../widgets/common/lumad_logo_emblem.dart';
-import '../../widgets/common/lumad_background.dart';
 
 class SplashScreen extends StatefulWidget {
   const SplashScreen({super.key});
@@ -58,46 +57,51 @@ class _SplashScreenState extends State<SplashScreen> with SingleTickerProviderSt
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      body: LumadBackground(
-        child: FadeTransition(
-          opacity: _fadeAnimation,
-          child: ScaleTransition(
-            scale: _scaleAnimation,
-            child: Center(
-              child: Column(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  const LumadLogoEmblem(size: 88, borderRadius: 24),
-                  const SizedBox(height: AppSpacing.lg),
-                  Text(
-                    'Lumad',
-                    style: AppTypography.displayBold.copyWith(
-                      color: Colors.white,
-                      letterSpacing: 1.2,
+      body: DecoratedBox(
+        decoration: const BoxDecoration(
+          gradient: AppColors.darkGreenGradient,
+        ),
+        child: SizedBox.expand(
+          child: FadeTransition(
+            opacity: _fadeAnimation,
+            child: ScaleTransition(
+              scale: _scaleAnimation,
+              child: Center(
+                child: Column(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    const LumadLogoEmblem(size: 88, borderRadius: 24),
+                    const SizedBox(height: AppSpacing.lg),
+                    Text(
+                      'Lumad',
+                      style: AppTypography.displayBold.copyWith(
+                        color: Colors.white,
+                        letterSpacing: 1.2,
+                      ),
+                      textAlign: TextAlign.center,
                     ),
-                    textAlign: TextAlign.center,
-                  ),
-                  const SizedBox(height: 2),
-                  Text(
-                    'Lingua',
-                    style: AppTypography.displayBold.copyWith(
-                      color: AppColors.gold400,
-                      letterSpacing: 1.2,
+                    const SizedBox(height: 2),
+                    Text(
+                      'Lingua',
+                      style: AppTypography.displayBold.copyWith(
+                        color: AppColors.gold400,
+                        letterSpacing: 1.2,
+                      ),
+                      textAlign: TextAlign.center,
                     ),
-                    textAlign: TextAlign.center,
-                  ),
-                  const SizedBox(height: AppSpacing.sm),
-                  Text(
-                    AppStrings.tagline,
-                    style: AppTypography.bodyLarge.copyWith(
-                      color: AppColors.creamBorder,
+                    const SizedBox(height: AppSpacing.sm),
+                    Text(
+                      AppStrings.tagline,
+                      style: AppTypography.bodyLarge.copyWith(
+                        color: AppColors.creamBorder,
+                      ),
                     ),
-                  ),
-                  const SizedBox(height: AppSpacing.xxl),
-                  const CircularProgressIndicator(
-                    valueColor: AlwaysStoppedAnimation<Color>(AppColors.gold500),
-                  ),
-                ],
+                    const SizedBox(height: AppSpacing.xxl),
+                    const CircularProgressIndicator(
+                      valueColor: AlwaysStoppedAnimation<Color>(AppColors.gold500),
+                    ),
+                  ],
+                ),
               ),
             ),
           ),

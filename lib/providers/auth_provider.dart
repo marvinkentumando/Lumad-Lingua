@@ -130,6 +130,15 @@ class AuthNotifier extends AsyncNotifier<UserModel?> {
     }
   }
 
+  Future<bool> updatePassword(String currentPassword, String newPassword) async {
+    try {
+      await _repository.updatePassword(currentPassword, newPassword);
+      return true;
+    } catch (_) {
+      return false;
+    }
+  }
+
   Future<void> logout() async {
     await _repository.logout();
     state = const AsyncValue.data(null);

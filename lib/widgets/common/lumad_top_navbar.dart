@@ -1,16 +1,21 @@
+import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import '../../utils/constants.dart';
+import '../../utils/app_localizations.dart';
 import '../../providers/auth_provider.dart';
 import '../../providers/theme_provider.dart';
+import '../../providers/localization_provider.dart';
+import '../../providers/notification_history_provider.dart';
+import '../../models/notification_item_model.dart';
 import 'lumad_logo_emblem.dart';
-import '../gamification/xp_badge.dart';
 import '../gamification/streak_indicator.dart';
 
 ImageProvider? getAvatarImage(String? url) {
   if (url == null || url.isEmpty) return null;
   if (url.startsWith('assets/')) return AssetImage(url);
+  if (url.startsWith('/') || url.contains(':')) return FileImage(File(url));
   return NetworkImage(url);
 }
 
@@ -31,6 +36,9 @@ class LumadTopNavbar extends ConsumerWidget implements PreferredSizeWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final user = ref.watch(authStateProvider).value;
     final isCustomActive = ref.watch(customThemeAccentProvider);
+    final langCode = ref.watch(localizationProvider);
+    final notifications = ref.watch(notificationHistoryProvider);
+    final unreadCount = notifications.where((AppNotification n) => !n.isRead).length;
     final navbarBg = isCustomActive ? const Color(0xFF5C0E1E) : AppColors.forest800;
     final hasFrame = user?.equippedFrame != null;
 
@@ -50,11 +58,43 @@ class LumadTopNavbar extends ConsumerWidget implements PreferredSizeWidget {
                 onTap: () => context.push('/streak'),
               ),
               const SizedBox(width: 8),
-              GestureDetector(
-                onTap: () => context.push('/xp'),
-                child: XPBadge(xp: user?.totalXp ?? 0),
+              Stack(
+                children: [
+                  IconButton(
+                    icon: const Icon(Icons.notifications_outlined, color: Colors.white, size: 22),
+                    onPressed: () => context.push('/notifications'),
+                    tooltip: RegionalStrings.get(langCode, 'notificationsTitle'),
+                    constraints: const BoxConstraints(minWidth: 36, minHeight: 36),
+                    padding: EdgeInsets.zero,
+                  ),
+                  if (unreadCount > 0)
+                    Positioned(
+                      right: 2,
+                      top: 2,
+                      child: Container(
+                        padding: const EdgeInsets.all(3),
+                        decoration: const BoxDecoration(
+                          color: AppColors.semanticRed,
+                          shape: BoxShape.circle,
+                        ),
+                        constraints: const BoxConstraints(
+                          minWidth: 14,
+                          minHeight: 14,
+                        ),
+                        child: Text(
+                          '$unreadCount',
+                          style: const TextStyle(
+                            color: Colors.white,
+                            fontSize: 9,
+                            fontWeight: FontWeight.bold,
+                          ),
+                          textAlign: TextAlign.center,
+                        ),
+                      ),
+                    ),
+                ],
               ),
-              const SizedBox(width: 8),
+              const SizedBox(width: 4),
               GestureDetector(
                 onTap: () => context.go('/profile'),
                 child: Container(

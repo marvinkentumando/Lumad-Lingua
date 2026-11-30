@@ -14,6 +14,8 @@ import '../../widgets/gamification/daily_quests_widget.dart';
 import '../../widgets/dictionary/word_of_the_day_card.dart';
 import '../../widgets/common/guest_lock_dialog.dart';
 import '../../widgets/gamification/streak_rescue_dialog.dart';
+import '../../widgets/common/home_walkthrough_dialog.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import '../../providers/lesson_provider.dart';
 import '../../models/lesson_model.dart';
 
@@ -28,12 +30,27 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
   @override
   void initState() {
     super.initState();
-    WidgetsBinding.instance.addPostFrameCallback((_) {
+    WidgetsBinding.instance.addPostFrameCallback((_) async {
       final authNotifier = ref.read(authStateProvider.notifier);
       if (authNotifier.pendingStreakRescueCount > 0) {
         final rescuedDays = authNotifier.pendingStreakRescueCount;
         authNotifier.clearPendingStreakRescue();
         showStreakRescueDialog(context, rescuedDays: rescuedDays);
+      } else {
+        final prefs = await SharedPreferences.getInstance();
+        final hasSeenWalkthrough = prefs.getBool('has_seen_core_features_walkthrough') ?? false;
+        if (!hasSeenWalkthrough && mounted) {
+          showDialog(
+            context: context,
+            barrierDismissible: false,
+            builder: (ctx) => HomeWalkthroughDialog(
+              onFinished: () async {
+                Navigator.of(ctx).pop();
+                await prefs.setBool('has_seen_core_features_walkthrough', true);
+              },
+            ),
+          );
+        }
       }
     });
   }

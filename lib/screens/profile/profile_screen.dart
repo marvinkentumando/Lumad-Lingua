@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:image_picker/image_picker.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
 import '../../utils/constants.dart';
 import '../../models/route_args.dart';
 import '../../providers/auth_provider.dart';
@@ -201,11 +202,11 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
     final avatarController = TextEditingController(text: currentAvatarUrl ?? '');
     final List<String> characterAssets = [
       'assets/images/lumad_character.png',
-      'assets/images/lumad_character(1).png',
-      'assets/images/lumad_character(2).png',
-      'assets/images/lumad_character(3).png',
-      'assets/images/lumad_character(4).png',
-      'assets/images/lumad_character(5).png',
+      'assets/images/lumad_character (1).png',
+      'assets/images/lumad_character (2).png',
+      'assets/images/lumad_character (3).png',
+      'assets/images/lumad_character (4).png',
+      'assets/images/lumad_character (5).png',
     ];
 
     showDialog(
@@ -296,8 +297,31 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
               text: 'Save Photo',
               type: BrandButtonType.primary,
               onPressed: () async {
-                final newUrl = avatarController.text.trim();
+                String newUrl = avatarController.text.trim();
                 final user = ref.read(authStateProvider).value;
+
+                if (user != null && newUrl.isNotEmpty && !newUrl.startsWith('assets/') && !newUrl.startsWith('http')) {
+                  try {
+                    final client = Supabase.instance.client;
+                    final file = File(newUrl);
+                    if (await file.exists()) {
+                      final fileName = '${user.id}_avatar_${DateTime.now().millisecondsSinceEpoch}.jpg';
+                      const bucketName = 'learner_attempts';
+                      await client.storage.from(bucketName).upload(
+                            fileName,
+                            file,
+                            fileOptions: const FileOptions(upsert: true),
+                          );
+                      final publicUrl = client.storage.from(bucketName).getPublicUrl(fileName);
+                      if (publicUrl.isNotEmpty) {
+                        newUrl = publicUrl;
+                      }
+                    }
+                  } catch (e) {
+                    debugPrint('Supabase avatar upload error (using local path): $e');
+                  }
+                }
+
                 if (user != null) {
                   final updated = user.copyWith(avatarUrl: newUrl.isNotEmpty ? newUrl : null);
                   await ref.read(authStateProvider.notifier).updateUser(updated);

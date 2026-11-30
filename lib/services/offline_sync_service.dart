@@ -29,7 +29,7 @@ class OfflineSyncService {
 
     return await openDatabase(
       path,
-      version: 2,
+      version: 3,
       onCreate: (db, version) async {
         await db.execute('''
           CREATE TABLE offline_actions (
@@ -51,6 +51,10 @@ class OfflineSyncService {
             example_english TEXT
           )
         ''');
+
+        await db.execute('CREATE INDEX IF NOT EXISTS idx_vocab_mansaka ON cached_vocabulary(mansaka);');
+        await db.execute('CREATE INDEX IF NOT EXISTS idx_vocab_english ON cached_vocabulary(english);');
+        await db.execute('CREATE INDEX IF NOT EXISTS idx_vocab_category ON cached_vocabulary(category);');
 
         await db.execute('''
           CREATE TABLE local_lesson_progress (
@@ -84,6 +88,11 @@ class OfflineSyncService {
             )
           ''');
         }
+        if (oldVersion < 3) {
+          await db.execute('CREATE INDEX IF NOT EXISTS idx_vocab_mansaka ON cached_vocabulary(mansaka);');
+          await db.execute('CREATE INDEX IF NOT EXISTS idx_vocab_english ON cached_vocabulary(english);');
+          await db.execute('CREATE INDEX IF NOT EXISTS idx_vocab_category ON cached_vocabulary(category);');
+        }
       },
     );
   }
@@ -111,6 +120,16 @@ class OfflineSyncService {
   Future<void> queueAction(String actionType, Map<String, dynamic> payload) async {
     if (kIsWeb) return;
     try {
+      // Validate mandatory fields in payload
+      if (payload.containsKey('userId') && (payload['userId'] == null || (payload['userId'] as String).isEmpty)) {
+        debugPrint('[WARNING] Refusing to queue offline action [$actionType] with empty userId.');
+        return;
+      }
+      if (payload.containsKey('lessonId') && (payload['lessonId'] == null || (payload['lessonId'] as String).isEmpty)) {
+        debugPrint('[WARNING] Refusing to queue offline action [$actionType] with empty lessonId.');
+        return;
+      }
+
       final db = await database;
       await db.transaction((txn) async {
         await txn.insert('offline_actions', {

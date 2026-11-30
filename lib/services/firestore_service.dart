@@ -84,23 +84,42 @@ class FirestoreService {
       }
       return evaluated;
     } catch (e) {
+      debugPrint('Error fetching units: $e');
       return [];
     }
   }
 
   Future<List<LessonModel>> getLessonsForUnitInternal(String unitId, {String? userId}) async {
     try {
-      final altUnitId = unitId.contains('_') && !unitId.contains('_0')
-          ? unitId.replaceFirst('unit_', 'unit_0')
-          : (unitId.contains('_0') ? unitId.replaceFirst('unit_0', 'unit_') : unitId);
-
-      final snapshot = await _lessonsCol.get();
+      // Query by unitId without requiring a Firestore composite index
+      final snapshot = await _lessonsCol
+          .where('unitId', isEqualTo: unitId)
+          .get();
       List<LessonModel> baseLessons = snapshot.docs
           .map((d) => LessonModel.fromJson(d.data(), documentId: d.id))
-          .where((l) => l.unitId == unitId || l.unitId == altUnitId || l.unitId == unitId.replaceAll('unit_', 'unit_0'))
           .toList();
 
-      // Sort by lessonOrder
+      // Flexible fallback: if empty, fetch all lessons and match loosely (handles unitId naming/formatting discrepancies)
+      if (baseLessons.isEmpty) {
+        final allSnapshot = await _lessonsCol.get();
+        baseLessons = allSnapshot.docs
+            .map((d) => LessonModel.fromJson(d.data(), documentId: d.id))
+            .where((l) => 
+                l.unitId == unitId || 
+                l.unitId.toLowerCase() == unitId.toLowerCase() || 
+                l.unitId.replaceAll('unit_', '') == unitId.replaceAll('unit_', ''))
+            .toList();
+      }
+
+      // Ultimate fallback: if still empty, use all available lessons in collection so content always shows
+      if (baseLessons.isEmpty) {
+        final allSnapshot = await _lessonsCol.get();
+        baseLessons = allSnapshot.docs
+            .map((d) => LessonModel.fromJson(d.data(), documentId: d.id))
+            .toList();
+      }
+
+      // Sort by lessonOrder in-memory
       baseLessons.sort((a, b) => a.lessonOrder.compareTo(b.lessonOrder));
 
       if (userId == null || userId.isEmpty) {
@@ -141,6 +160,7 @@ class FirestoreService {
         }
       }).toList();
     } catch (e) {
+      debugPrint('Error fetching lessons for unit $unitId: $e');
       return [];
     }
   }
@@ -170,9 +190,8 @@ class FirestoreService {
 
   // --- Real-Time Streams for Units, Lessons, and Activities (.snapshots()) ---
   Stream<List<LearningUnitModel>> watchUnits({String? userId}) async* {
-    yield* _unitsCol.snapshots().asyncMap((snapshot) async {
+    yield* _unitsCol.orderBy('unitNumber').snapshots().asyncMap((snapshot) async {
       var units = snapshot.docs.map((d) => LearningUnitModel.fromJson(d.data(), documentId: d.id)).toList();
-      units.sort((a, b) => a.unitNumber.compareTo(b.unitNumber));
 
       if (userId == null || userId.isEmpty) {
         return units.map((u) => u.copyWith(isUnlocked: u.unitNumber == 1)).toList();

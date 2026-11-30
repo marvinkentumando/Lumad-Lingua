@@ -23,6 +23,8 @@ import '../screens/sentiment/sentiment_screen.dart';
 import '../screens/achievements/achievements_screen.dart';
 import '../screens/profile/profile_screen.dart';
 import '../screens/profile/settings_screen.dart';
+import '../screens/profile/change_password_screen.dart';
+import '../screens/profile/notification_screen.dart';
 import '../screens/classroom/classroom_dashboard_screen.dart';
 import '../screens/gamification/streak_dashboard_screen.dart';
 import '../screens/gamification/xp_dashboard_screen.dart';
@@ -61,6 +63,14 @@ final appRouter = GoRouter(
     GoRoute(
       path: '/settings',
       builder: (context, state) => const SettingsScreen(),
+    ),
+    GoRoute(
+      path: '/change-password',
+      builder: (context, state) => const ChangePasswordScreen(),
+    ),
+    GoRoute(
+      path: '/notifications',
+      builder: (context, state) => const NotificationScreen(),
     ),
     GoRoute(
       path: '/unit/:id',

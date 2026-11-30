@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import '../../utils/constants.dart';
 import '../../providers/theme_provider.dart';
 import '../../providers/auth_provider.dart';
@@ -92,6 +94,21 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
         child: ListView(
           padding: const EdgeInsets.all(AppSpacing.md),
           children: [
+            Text(
+              'Security & Account',
+              style: AppTypography.labelBold.copyWith(color: AppColors.subtitleColor(context), fontSize: 13),
+            ),
+            const SizedBox(height: AppSpacing.xs),
+            AppCard(
+              child: ListTile(
+                leading: const Icon(Icons.lock_reset, color: AppColors.gold500),
+                title: Text('Change Password', style: AppTypography.bodyLarge.copyWith(color: Colors.white, fontWeight: FontWeight.bold)),
+                subtitle: Text('Update your account password securely', style: AppTypography.caption.copyWith(color: AppColors.creamBorder)),
+                trailing: const Icon(Icons.chevron_right, color: AppColors.creamBorder),
+                onTap: () => context.push('/change-password'),
+              ),
+            ),
+            const SizedBox(height: AppSpacing.lg),
             Text(
               'Preferences',
               style: AppTypography.labelBold.copyWith(color: AppColors.subtitleColor(context), fontSize: 13),
@@ -365,7 +382,9 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                 subtitle: Text('Clear saved downloads and fetch latest vocabulary updates', style: AppTypography.caption.copyWith(color: AppColors.creamBorder)),
                 onTap: () async {
                   final messenger = ScaffoldMessenger.of(context);
-                  await DatabaseService().clear();
+                  if (!kIsWeb) {
+                    await DatabaseService().clear();
+                  }
                   ref.invalidate(dictionaryPaginationProvider);
                   ref.invalidate(partsOfSpeechProvider);
                   if (context.mounted) {

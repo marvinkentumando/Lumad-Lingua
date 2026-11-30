@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'package:flutter/material.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:just_audio/just_audio.dart';
 import 'package:record/record.dart';
@@ -153,8 +154,11 @@ class _PronunciationScreenState extends ConsumerState<PronunciationScreen> {
       final permission = await Permission.microphone.request();
       if (permission.isGranted) {
         if (await _audioRecorder.hasPermission()) {
-          final directory = await getTemporaryDirectory();
-          final String recordPath = '${directory.path}/mock_recording_${DateTime.now().millisecondsSinceEpoch}.m4a';
+          String recordPath = '';
+          if (!kIsWeb) {
+            final directory = await getTemporaryDirectory();
+            recordPath = '${directory.path}/mock_recording_${DateTime.now().millisecondsSinceEpoch}.m4a';
+          }
           notifier.startRecording();
           await _audioRecorder.start(
             const RecordConfig(encoder: AudioEncoder.aacLc),

@@ -57,6 +57,14 @@ class SupabaseAudioService {
     final client = _supabaseClient;
     if (client == null) return null;
 
+    if (kIsWeb) {
+      try {
+        return client.storage.from('audio').getPublicUrl(audioFileName);
+      } catch (_) {
+        return null;
+      }
+    }
+
     try {
       final dir = await getApplicationDocumentsDirectory();
       final localFile = File('${dir.path}/$audioFileName');

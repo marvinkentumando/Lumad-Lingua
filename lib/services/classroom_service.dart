@@ -37,31 +37,34 @@ class ClassroomService {
       throw Exception('Invalid join code provided.');
     }
 
-    // 2. Atomically add this learner's UID to studentIds
-    await classDoc.reference.update({
+    // 2. Atomically update both classroom studentIds and user classroomIds using a batch write
+    final batch = _firestore.batch();
+    batch.update(classDoc.reference, {
       'studentIds': FieldValue.arrayUnion([user.uid]),
     });
-
-    // 3. Also store the classroom reference on users/{uid}
-    await _firestore.collection('users').doc(user.uid).set({
+    batch.set(_firestore.collection('users').doc(user.uid), {
       'classroomIds': FieldValue.arrayUnion([classDoc.id]),
     }, SetOptions(merge: true));
+
+    await batch.commit();
 
     return {'classId': classDoc.id, ...classDoc.data()};
   }
 
-  /// Removes the current learner from a classroom.
+  /// Removes the current learner from a classroom atomically using a batch write.
   Future<void> leaveClassroom(String classId) async {
     final user = _auth.currentUser;
     if (user == null) return;
 
-    await _firestore.collection('classrooms').doc(classId).update({
+    final batch = _firestore.batch();
+    batch.update(_firestore.collection('classrooms').doc(classId), {
       'studentIds': FieldValue.arrayRemove([user.uid]),
     });
-
-    await _firestore.collection('users').doc(user.uid).set({
+    batch.set(_firestore.collection('users').doc(user.uid), {
       'classroomIds': FieldValue.arrayRemove([classId]),
     }, SetOptions(merge: true));
+
+    await batch.commit();
   }
 
   /// Stream the classrooms the current learner belongs to (for assignedUnitIds).

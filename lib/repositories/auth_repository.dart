@@ -8,6 +8,7 @@ abstract class AuthRepository {
   Future<void> logout();
   Future<void> saveUser(UserModel user);
   Future<void> sendPasswordResetEmail(String email);
+  Future<void> updatePassword(String currentPassword, String newPassword);
 }
 
 class MockAuthRepository implements AuthRepository {
@@ -58,6 +59,11 @@ class MockAuthRepository implements AuthRepository {
 
   @override
   Future<void> sendPasswordResetEmail(String email) async {
+    await Future.delayed(const Duration(milliseconds: 500));
+  }
+
+  @override
+  Future<void> updatePassword(String currentPassword, String newPassword) async {
     await Future.delayed(const Duration(milliseconds: 500));
   }
 }
