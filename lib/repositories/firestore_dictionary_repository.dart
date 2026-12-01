@@ -133,7 +133,7 @@ class FirestoreDictionaryRepository implements DictionaryRepository {
     if (kIsWeb) {
       return _webCache ?? [];
     }
-    return await _databaseService.getVocabularyPaged(limit: 10000, offset: 0);
+    return await _databaseService.getVocabularyPaged(limit: 500, offset: 0);
   }
 
   @override

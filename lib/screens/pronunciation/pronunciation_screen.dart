@@ -105,8 +105,8 @@ class _PronunciationScreenState extends ConsumerState<PronunciationScreen> {
       try {
         final amp = await _audioRecorder.getAmplitude();
         final dbfs = amp.current; // -160.0 to 0.0
-        final normalized = ((dbfs + 45) / 45).clamp(0.1, 1.0);
-        final height = 15.0 + (normalized * 70.0);
+        final normalized = ((dbfs + 45) / 45).clamp(0.05, 1.0);
+        final height = 12.0 + (normalized * 75.0);
 
         if (mounted) {
           setState(() {
@@ -119,8 +119,8 @@ class _PronunciationScreenState extends ConsumerState<PronunciationScreen> {
       } catch (_) {
         if (mounted) {
           setState(() {
-            final randomH = 20.0 + (DateTime.now().millisecond % 65);
-            _amplitudes.add(randomH);
+            // Fallback baseline height when live amplitude is unavailable on web/platform
+            _amplitudes.add(15.0);
             if (_amplitudes.length > 30) {
               _amplitudes.removeAt(0);
             }
@@ -168,9 +168,22 @@ class _PronunciationScreenState extends ConsumerState<PronunciationScreen> {
         }
       } else {
         if (mounted) {
-          ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(content: Text('Microphone permission is required to practice pronunciation.')),
-          );
+          if (permission.isPermanentlyDenied) {
+            ScaffoldMessenger.of(context).showSnackBar(
+              SnackBar(
+                content: const Text('Microphone permission is permanently denied. Please enable it in settings.'),
+                action: SnackBarAction(
+                  label: 'Settings',
+                  onPressed: () => openAppSettings(),
+                ),
+                duration: const Duration(seconds: 4),
+              ),
+            );
+          } else {
+            ScaffoldMessenger.of(context).showSnackBar(
+              const SnackBar(content: Text('Microphone permission is required to practice pronunciation.')),
+            );
+          }
         }
       }
     }

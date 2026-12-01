@@ -75,19 +75,19 @@ final appRouter = GoRouter(
     GoRoute(
       path: '/unit/:id',
       builder: (context, state) => UnitDetailsScreen(
-        unitId: state.pathParameters['id']!,
+        unitId: state.pathParameters['id'] ?? '',
       ),
     ),
     GoRoute(
       path: '/lesson/:id',
       builder: (context, state) => LessonStudyScreen(
-        lessonId: state.pathParameters['id']!,
+        lessonId: state.pathParameters['id'] ?? '',
       ),
     ),
     GoRoute(
       path: '/lesson/:id/drills',
       builder: (context, state) => LessonScreen(
-        lessonId: state.pathParameters['id']!,
+        lessonId: state.pathParameters['id'] ?? '',
       ),
     ),
     GoRoute(

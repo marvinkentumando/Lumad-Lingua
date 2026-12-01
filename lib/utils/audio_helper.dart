@@ -68,12 +68,12 @@ class AudioHelper {
     try {
       final sfxPlayer = AudioPlayer();
       await sfxPlayer.setAsset(assetPath);
-      await sfxPlayer.play();
-      sfxPlayer.positionStream.listen((pos) {
-        if (sfxPlayer.duration != null && pos >= sfxPlayer.duration!) {
+      sfxPlayer.playerStateStream.listen((state) {
+        if (state.processingState == ProcessingState.completed) {
           sfxPlayer.dispose();
         }
       });
+      await sfxPlayer.play();
     } catch (_) {}
   }
 

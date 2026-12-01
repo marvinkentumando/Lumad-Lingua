@@ -222,6 +222,7 @@ class OfflineSyncService {
         where: whereClause,
         whereArgs: whereArgs,
         orderBy: 'mansaka ASC',
+        limit: 500,
       );
       return results;
     } catch (e) {
@@ -277,7 +278,11 @@ class OfflineSyncService {
 
     try {
       final db = await database;
-      final actions = await db.query('offline_actions', orderBy: 'timestamp ASC');
+      final actions = await db.query(
+        'offline_actions',
+        orderBy: 'timestamp ASC',
+        limit: 100,
+      );
 
       if (actions.isEmpty) {
         _isSyncing = false;

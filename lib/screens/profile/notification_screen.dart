@@ -6,6 +6,7 @@ import '../../utils/app_localizations.dart';
 import '../../providers/localization_provider.dart';
 import '../../providers/notification_history_provider.dart';
 import '../../widgets/common/brand_card.dart';
+import '../../widgets/common/brand_button.dart';
 import '../../widgets/common/lumad_background.dart';
 
 class NotificationScreen extends ConsumerWidget {
@@ -74,9 +75,41 @@ class NotificationScreen extends ConsumerWidget {
             IconButton(
               icon: const Icon(Icons.delete_outline, color: Colors.white70),
               tooltip: RegionalStrings.get(langCode, 'clearNotifications'),
-              onPressed: () {
+              onPressed: () async {
                 HapticFeedback.mediumImpact();
-                ref.read(notificationHistoryProvider.notifier).clearAll();
+                final confirm = await showDialog<bool>(
+                  context: context,
+                  builder: (ctx) => AlertDialog(
+                    backgroundColor: AppColors.cardColor(context),
+                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppRadius.modal)),
+                    title: Row(
+                      children: [
+                        const Icon(Icons.delete_sweep_rounded, color: AppColors.semanticRed, size: 26),
+                        const SizedBox(width: 8),
+                        Text('Clear All Notifications?', style: AppTypography.h3.copyWith(color: AppColors.textColor(context))),
+                      ],
+                    ),
+                    content: Text(
+                      'Are you sure you want to delete all notification history? This action cannot be undone.',
+                      style: AppTypography.body.copyWith(color: AppColors.textColor(context)),
+                    ),
+                    actions: [
+                      TextButton(
+                        onPressed: () => Navigator.of(ctx).pop(false),
+                        child: Text('Cancel', style: AppTypography.body.copyWith(color: AppColors.subtitleColor(context))),
+                      ),
+                      BrandButton(
+                        text: 'Clear All',
+                        type: BrandButtonType.primary,
+                        onPressed: () => Navigator.of(ctx).pop(true),
+                      ),
+                    ],
+                  ),
+                );
+
+                if (confirm == true && context.mounted) {
+                  ref.read(notificationHistoryProvider.notifier).clearAll();
+                }
               },
             ),
           ],
