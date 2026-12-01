@@ -29,7 +29,7 @@ class OfflineSyncService {
 
     return await openDatabase(
       path,
-      version: 3,
+      version: 4,
       onCreate: (db, version) async {
         await db.execute('''
           CREATE TABLE offline_actions (
@@ -64,6 +64,14 @@ class OfflineSyncService {
             timestamp INTEGER NOT NULL
           )
         ''');
+
+        await db.execute('''
+          CREATE TABLE cached_pronunciation_phrases (
+            mansaka TEXT PRIMARY KEY,
+            meaning TEXT NOT NULL,
+            audio_path TEXT
+          )
+        ''');
       },
       onUpgrade: (db, oldVersion, newVersion) async {
         if (oldVersion < 2) {
@@ -93,6 +101,15 @@ class OfflineSyncService {
           await db.execute('CREATE INDEX IF NOT EXISTS idx_vocab_english ON cached_vocabulary(english);');
           await db.execute('CREATE INDEX IF NOT EXISTS idx_vocab_category ON cached_vocabulary(category);');
         }
+        if (oldVersion < 4) {
+          await db.execute('''
+            CREATE TABLE IF NOT EXISTS cached_pronunciation_phrases (
+              mansaka TEXT PRIMARY KEY,
+              meaning TEXT NOT NULL,
+              audio_path TEXT
+            )
+          ''');
+        }
       },
     );
   }
@@ -120,13 +137,8 @@ class OfflineSyncService {
   Future<void> queueAction(String actionType, Map<String, dynamic> payload) async {
     if (kIsWeb) return;
     try {
-      // Validate mandatory fields in payload
       if (payload.containsKey('userId') && (payload['userId'] == null || (payload['userId'] as String).isEmpty)) {
         debugPrint('[WARNING] Refusing to queue offline action [$actionType] with empty userId.');
-        return;
-      }
-      if (payload.containsKey('lessonId') && (payload['lessonId'] == null || (payload['lessonId'] as String).isEmpty)) {
-        debugPrint('[WARNING] Refusing to queue offline action [$actionType] with empty lessonId.');
         return;
       }
 
@@ -190,7 +202,6 @@ class OfflineSyncService {
       });
       debugPrint('[CACHE] Successfully cached ${words.length} vocabulary words locally.');
 
-      // Pre-cache audio assets in the background
       if (audioUrls.isNotEmpty) {
         AudioCacheManager.preCacheAudioList(audioUrls);
       }
@@ -227,6 +238,40 @@ class OfflineSyncService {
       return results;
     } catch (e) {
       debugPrint('[ERROR] Failed to fetch cached vocabulary: $e');
+      return [];
+    }
+  }
+
+  /// Cache pronunciation phrases locally
+  Future<void> cachePronunciationPhrases(List<Map<String, dynamic>> phrases) async {
+    try {
+      final db = await database;
+      await db.transaction((txn) async {
+        for (var p in phrases) {
+          await txn.insert(
+            'cached_pronunciation_phrases',
+            {
+              'mansaka': p['mansaka'],
+              'meaning': p['meaning'],
+              'audio_path': p['audioPath'] ?? p['audio_path'],
+            },
+            conflictAlgorithm: ConflictAlgorithm.replace,
+          );
+        }
+      });
+      debugPrint('[CACHE] Cached ${phrases.length} pronunciation phrases locally.');
+    } catch (e) {
+      debugPrint('[ERROR] Failed to cache pronunciation phrases: $e');
+    }
+  }
+
+  /// Retrieve cached pronunciation phrases offline
+  Future<List<Map<String, dynamic>>> getCachedPronunciationPhrases() async {
+    try {
+      final db = await database;
+      return await db.query('cached_pronunciation_phrases');
+    } catch (e) {
+      debugPrint('[ERROR] Failed to fetch cached pronunciation phrases: $e');
       return [];
     }
   }
@@ -304,7 +349,6 @@ class OfflineSyncService {
               final lessonId = payload['lessonId'] as String;
               final xpEarned = (payload['xpEarned'] as int?) ?? 50;
               final starsEarned = ((payload['starsEarned'] as int?) ?? 3).clamp(1, 3);
-              // Atomic transaction in updateLessonProgress updates stars, lesson list, and adds xpEarned once.
               await firestoreService.updateLessonProgress(userId, lessonId, starsEarned, xpEarned: xpEarned);
               break;
 
@@ -320,18 +364,35 @@ class OfflineSyncService {
               await firestoreService.addXp(userId, xp);
               break;
 
+            case 'shop_purchase':
+              final userId = payload['userId'] as String;
+              final itemId = payload['itemId'] as String;
+              final cost = (payload['cost'] as int?) ?? 0;
+              await firestoreService.recordShopPurchase(userId, itemId, cost);
+              break;
+
+            case 'update_profile':
+              final userId = payload['userId'] as String;
+              final profileData = payload['profileData'] as Map<String, dynamic>? ?? {};
+              await firestoreService.updateUserProfile(userId, profileData);
+              break;
+
+            case 'complete_quest':
+              final userId = payload['userId'] as String;
+              final questId = payload['questId'] as String;
+              await firestoreService.completeQuest(userId, questId);
+              break;
+
             default:
               debugPrint('[WARN] Unknown offline action type: $actionType');
           }
 
-          // Delete action upon successful sync inside transaction for atomicity
           await db.transaction((txn) async {
             await txn.delete('offline_actions', where: 'id = ?', whereArgs: [id]);
           });
           debugPrint('[SYNC] Successfully synced and removed offline action ID: $id');
         } catch (e) {
           debugPrint('[WARN] Failed to sync action ID $id ($actionType): $e');
-          // Stop sync loop if network drops during sync
           break;
         }
       }

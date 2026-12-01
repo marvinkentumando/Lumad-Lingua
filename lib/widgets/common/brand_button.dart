@@ -132,68 +132,73 @@ class _BrandButtonState extends ConsumerState<BrandButton> {
     final translateY = _isPressed ? 2.0 : 0.0;
     final activeLipHeight = _isPressed ? 1.0 : lipHeight;
 
-    return MouseRegion(
-      cursor: widget.onPressed != null ? SystemMouseCursors.click : SystemMouseCursors.basic,
-      child: GestureDetector(
-        onTapDown: _onTapDown,
-        onTapUp: _onTapUp,
-        onTapCancel: _onTapCancel,
-        child: AnimatedContainer(
-          duration: const Duration(milliseconds: 100),
-          transform: Matrix4.translationValues(0, translateY, 0),
-          height: buttonHeight,
-          decoration: BoxDecoration(
-            color: bgGradient == null ? bgColor : null,
-            gradient: bgGradient,
-            borderRadius: borderRadius,
-            border: border,
-            boxShadow: widget.type == BrandButtonType.text || widget.onPressed == null
-                ? []
-                : [
-                    BoxShadow(
-                      color: lipColor,
-                      offset: Offset(0, activeLipHeight),
-                      blurRadius: 0,
-                      spreadRadius: 0,
-                    ),
-                  ],
-          ),
-          child: Material(
-            color: Colors.transparent,
-            child: Center(
-              child: widget.isLoading
-                  ? SizedBox(
-                      height: 20,
-                      width: 20,
-                      child: CircularProgressIndicator(
-                        strokeWidth: 2,
-                        valueColor: AlwaysStoppedAnimation<Color>(fgColor),
+    return Semantics(
+      button: true,
+      enabled: widget.onPressed != null,
+      label: widget.text,
+      child: MouseRegion(
+        cursor: widget.onPressed != null ? SystemMouseCursors.click : SystemMouseCursors.basic,
+        child: GestureDetector(
+          onTapDown: _onTapDown,
+          onTapUp: _onTapUp,
+          onTapCancel: _onTapCancel,
+          child: AnimatedContainer(
+            duration: const Duration(milliseconds: 100),
+            transform: Matrix4.translationValues(0, translateY, 0),
+            height: buttonHeight,
+            decoration: BoxDecoration(
+              color: bgGradient == null ? bgColor : null,
+              gradient: bgGradient,
+              borderRadius: borderRadius,
+              border: border,
+              boxShadow: widget.type == BrandButtonType.text || widget.onPressed == null
+                  ? []
+                  : [
+                      BoxShadow(
+                        color: lipColor,
+                        offset: Offset(0, activeLipHeight),
+                        blurRadius: 0,
+                        spreadRadius: 0,
                       ),
-                    )
-                  : Padding(
-                      padding: EdgeInsets.symmetric(horizontal: widget.type == BrandButtonType.small ? 8 : 16),
-                      child: Row(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          if (widget.icon != null) ...[
-                            Icon(widget.icon, size: 20, color: fgColor),
-                            const SizedBox(width: 8),
-                          ],
-                          Flexible(
-                            child: Text(
-                              widget.text,
-                              style: AppTypography.labelBold.copyWith(
-                                color: fgColor,
-                                fontSize: widget.type == BrandButtonType.small ? 13 : 16,
+                    ],
+            ),
+            child: Material(
+              color: Colors.transparent,
+              child: Center(
+                child: widget.isLoading
+                    ? SizedBox(
+                        height: 20,
+                        width: 20,
+                        child: CircularProgressIndicator(
+                          strokeWidth: 2,
+                          valueColor: AlwaysStoppedAnimation<Color>(fgColor),
+                        ),
+                      )
+                    : Padding(
+                        padding: EdgeInsets.symmetric(horizontal: widget.type == BrandButtonType.small ? 8 : 16),
+                        child: Row(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            if (widget.icon != null) ...[
+                              Icon(widget.icon, size: 20, color: fgColor),
+                              const SizedBox(width: 8),
+                            ],
+                            Flexible(
+                              child: Text(
+                                widget.text,
+                                style: AppTypography.labelBold.copyWith(
+                                  color: fgColor,
+                                  fontSize: widget.type == BrandButtonType.small ? 13 : 16,
+                                ),
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
                               ),
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
                             ),
-                          ),
-                        ],
+                          ],
+                        ),
                       ),
-                    ),
+              ),
             ),
           ),
         ),

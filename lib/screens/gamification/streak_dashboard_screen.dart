@@ -48,10 +48,10 @@ class _StreakDashboardScreenState extends ConsumerState<StreakDashboardScreen> w
   @override
   Widget build(BuildContext context) {
     final user = ref.watch(authStateProvider).value;
-    final streak = user?.streakDays ?? 0;
-    final longestStreak = user?.longestStreak ?? streak;
-    final inventory = user?.inventory ?? [];
-    final streakFreezesCount = user?.streakFreezes ?? 0;
+    final streak = ref.watch(authStateProvider.select((val) => val.value?.streakDays ?? 0));
+    final longestStreak = ref.watch(authStateProvider.select((val) => val.value?.longestStreak ?? streak));
+    final inventory = ref.watch(authStateProvider.select((val) => val.value?.inventory ?? []));
+    final streakFreezesCount = ref.watch(authStateProvider.select((val) => val.value?.streakFreezes ?? 0));
 
     // Flame Tier determination
     String flameTier = 'New Spark';

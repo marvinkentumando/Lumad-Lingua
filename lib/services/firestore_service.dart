@@ -433,4 +433,33 @@ class FirestoreService {
       return null;
     }
   }
+
+  Future<void> recordShopPurchase(String userId, String itemId, int cost) async {
+    try {
+      await _usersCol.doc(userId).update({
+        'crystals': FieldValue.increment(-cost),
+        'inventory': FieldValue.arrayUnion([itemId]),
+      });
+    } catch (e) {
+      debugPrint('Firestore recordShopPurchase error: $e');
+    }
+  }
+
+  Future<void> updateUserProfile(String userId, Map<String, dynamic> profileData) async {
+    try {
+      await _usersCol.doc(userId).set(profileData, SetOptions(merge: true));
+    } catch (e) {
+      debugPrint('Firestore updateUserProfile error: $e');
+    }
+  }
+
+  Future<void> completeQuest(String userId, String questId) async {
+    try {
+      await _usersCol.doc(userId).collection('completed_quests').doc(questId).set({
+        'completedAt': FieldValue.serverTimestamp(),
+      }, SetOptions(merge: true));
+    } catch (e) {
+      debugPrint('Firestore completeQuest error: $e');
+    }
+  }
 }

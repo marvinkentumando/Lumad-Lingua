@@ -6,7 +6,9 @@ import 'package:just_audio/just_audio.dart';
 import 'package:record/record.dart';
 import 'package:permission_handler/permission_handler.dart';
 import 'package:path_provider/path_provider.dart';
+import 'package:cloud_firestore/cloud_firestore.dart';
 import '../../utils/constants.dart';
+import '../../config/app_config.dart';
 import '../../models/daily_quest_model.dart';
 import '../../providers/daily_quests_provider.dart';
 import '../../providers/progress_provider.dart';
@@ -19,6 +21,7 @@ import '../../services/admin_config_service.dart';
 import '../../widgets/common/brand_button.dart';
 import '../../widgets/common/brand_card.dart';
 import '../../widgets/common/lumad_background.dart';
+import '../../widgets/common/loading_widget.dart';
 import '../../widgets/audio/recording_button.dart';
 import '../../widgets/audio/audio_player_widget.dart';
 import '../../widgets/audio/audio_waveform_widget.dart';
@@ -55,7 +58,7 @@ class _PronunciationScreenState extends ConsumerState<PronunciationScreen> {
   int? _lastEarnedXp;
   int? _lastEarnedCrystals;
 
-  final List<PronunciationPhrase> _phrases = [
+  List<PronunciationPhrase> _phrases = [
     const PronunciationPhrase(
       mansaka: 'Madyaw na masurom',
       meaning: 'Good morning',
@@ -82,11 +85,43 @@ class _PronunciationScreenState extends ConsumerState<PronunciationScreen> {
       audioPath: 'dataset/ama/ama_1__RUN-2026-0003.wav',
     ),
   ];
+  bool _isLoadingPhrases = true;
 
   @override
   void initState() {
     super.initState();
     _audioPlayer = AudioPlayer();
+    _loadPhrasesFromDatabase();
+  }
+
+  Future<void> _loadPhrasesFromDatabase() async {
+    try {
+      if (AppConfig.isMockBackend) {
+        if (mounted) setState(() => _isLoadingPhrases = false);
+        return;
+      }
+      final snapshot = await FirebaseFirestore.instance.collection('pronunciation_phrases').get();
+      if (snapshot.docs.isNotEmpty) {
+        final loaded = snapshot.docs.map((doc) {
+          final data = doc.data();
+          return PronunciationPhrase(
+            mansaka: data['mansaka'] ?? 'Mansaka',
+            meaning: data['meaning'] ?? 'Meaning',
+            audioPath: data['audioPath'] ?? data['audio_path'],
+          );
+        }).toList();
+        if (loaded.isNotEmpty && mounted) {
+          setState(() {
+            _phrases = loaded;
+            _isLoadingPhrases = false;
+          });
+        }
+      } else {
+        if (mounted) setState(() => _isLoadingPhrases = false);
+      }
+    } catch (_) {
+      if (mounted) setState(() => _isLoadingPhrases = false);
+    }
   }
 
   @override
@@ -230,6 +265,7 @@ class _PronunciationScreenState extends ConsumerState<PronunciationScreen> {
       algoMode,
       phrase: phraseObj.mansaka,
     );
+
     notifier.addAttempt(phraseObj.mansaka, finalScore, state.audioPath);
 
     int earnedXp = 15;
@@ -291,42 +327,44 @@ class _PronunciationScreenState extends ConsumerState<PronunciationScreen> {
         ],
       ),
       body: LumadBackground(
-        child: SafeArea(
-          child: SingleChildScrollView(
-            padding: const EdgeInsets.all(AppSpacing.lg),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.center,
-              children: [
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    IconButton(
-                      icon: const Icon(Icons.arrow_back_ios, size: 18, color: AppColors.gold500),
-                      onPressed: () {
-                        setState(() {
-                          _currentPhraseIndex = (_currentPhraseIndex - 1) % _phrases.length;
-                          if (_currentPhraseIndex < 0) _currentPhraseIndex = _phrases.length - 1;
-                          _lastScore = null;
-                        });
-                        ref.read(pronunciationProvider.notifier).reset();
-                      },
-                    ),
-                    Text(
-                      'PHRASE ${_currentPhraseIndex + 1} OF ${_phrases.length}',
-                      style: AppTypography.labelBold.copyWith(color: AppColors.gold500, letterSpacing: 1.2),
-                    ),
-                    IconButton(
-                      icon: const Icon(Icons.arrow_forward_ios, size: 18, color: AppColors.gold500),
-                      onPressed: () {
-                        setState(() {
-                          _currentPhraseIndex = (_currentPhraseIndex + 1) % _phrases.length;
-                          _lastScore = null;
-                        });
-                        ref.read(pronunciationProvider.notifier).reset();
-                      },
-                    ),
-                  ],
-                ),
+        child: _isLoadingPhrases
+            ? const LoadingWidget()
+            : SafeArea(
+                child: SingleChildScrollView(
+                  padding: const EdgeInsets.all(AppSpacing.lg),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.center,
+                    children: [
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          IconButton(
+                            icon: const Icon(Icons.arrow_back_ios, size: 18, color: AppColors.gold500),
+                            onPressed: () {
+                              setState(() {
+                                _currentPhraseIndex = (_currentPhraseIndex - 1) % _phrases.length;
+                                if (_currentPhraseIndex < 0) _currentPhraseIndex = _phrases.length - 1;
+                                _lastScore = null;
+                              });
+                              ref.read(pronunciationProvider.notifier).reset();
+                            },
+                          ),
+                          Text(
+                            'PHRASE ${_currentPhraseIndex + 1} OF ${_phrases.length}',
+                            style: AppTypography.labelBold.copyWith(color: AppColors.gold500, letterSpacing: 1.2),
+                          ),
+                          IconButton(
+                            icon: const Icon(Icons.arrow_forward_ios, size: 18, color: AppColors.gold500),
+                            onPressed: () {
+                              setState(() {
+                                _currentPhraseIndex = (_currentPhraseIndex + 1) % _phrases.length;
+                                _lastScore = null;
+                              });
+                              ref.read(pronunciationProvider.notifier).reset();
+                            },
+                          ),
+                        ],
+                      ),
                 const SizedBox(height: 8),
                 Text(
                   phraseObj.mansaka,

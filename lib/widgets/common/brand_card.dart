@@ -81,16 +81,22 @@ class BrandCard extends ConsumerWidget {
     );
 
     if (onTap != null) {
-      return MouseRegion(
-        cursor: SystemMouseCursors.click,
-        child: InkWell(
-          onTap: onTap,
-          borderRadius: BorderRadius.circular(r),
-          child: container,
+      return Semantics(
+        button: true,
+        child: MouseRegion(
+          cursor: SystemMouseCursors.click,
+          child: InkWell(
+            onTap: onTap,
+            borderRadius: BorderRadius.circular(r),
+            child: container,
+          ),
         ),
       );
     }
 
-    return container;
+    return Semantics(
+      container: true,
+      child: container,
+    );
   }
 }
