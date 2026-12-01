@@ -55,7 +55,9 @@ class _DailyFlashcardsScreenState extends ConsumerState<DailyFlashcardsScreen>
     try {
       final repo = ref.read(dictionaryRepositoryProvider);
       final words = await repo.getVocabulary();
-      final random = Random();
+      final now = DateTime.now();
+      final dateSeed = now.year * 10000 + now.month * 100 + now.day;
+      final random = Random(dateSeed);
       final listToShuffle = words.isNotEmpty
           ? words
           : (AppConfig.isMockBackend ? mockVocabularyList : <VocabularyModel>[]);
@@ -67,7 +69,9 @@ class _DailyFlashcardsScreenState extends ConsumerState<DailyFlashcardsScreen>
       }
     } catch (_) {
       if (AppConfig.isMockBackend && mounted) {
-        final random = Random();
+        final now = DateTime.now();
+        final dateSeed = now.year * 10000 + now.month * 100 + now.day;
+        final random = Random(dateSeed);
         final shuffled = List<VocabularyModel>.from(mockVocabularyList)..shuffle(random);
         setState(() {
           _dailyWords = shuffled.take(10).toList();

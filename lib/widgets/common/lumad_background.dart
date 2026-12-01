@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../utils/constants.dart';
 import '../../providers/theme_provider.dart';
@@ -59,26 +58,6 @@ class LumadBackground extends ConsumerWidget {
       ],
     );
 
-    final responsiveChild = kIsWeb
-        ? Center(
-            child: Container(
-              constraints: const BoxConstraints(maxWidth: 600),
-              decoration: BoxDecoration(
-                boxShadow: [
-                  BoxShadow(
-                    color: Colors.black.withValues(alpha: 0.35),
-                    blurRadius: 24,
-                    spreadRadius: 6,
-                  ),
-                ],
-              ),
-              child: ClipRect(
-                child: innerChild,
-              ),
-            ),
-          )
-        : innerChild;
-
     return SizedBox.expand(
       child: DecoratedBox(
         decoration: BoxDecoration(
@@ -91,9 +70,9 @@ class LumadBackground extends ConsumerWidget {
         child: painter != null
             ? CustomPaint(
                 painter: painter,
-                child: responsiveChild,
+                child: innerChild,
               )
-            : responsiveChild,
+            : innerChild,
       ),
     );
   }
