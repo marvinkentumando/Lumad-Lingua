@@ -9,6 +9,7 @@ import 'package:path_provider/path_provider.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import '../../utils/constants.dart';
 import '../../config/app_config.dart';
+import '../../data/mock_lessons.dart';
 import '../../models/daily_quest_model.dart';
 import '../../providers/daily_quests_provider.dart';
 import '../../providers/progress_provider.dart';
@@ -52,7 +53,7 @@ class _PronunciationScreenState extends ConsumerState<PronunciationScreen> {
   late AudioPlayer _audioPlayer;
   bool _isPlayingRecorded = false;
   Timer? _amplitudeTimer;
-  List<double> _amplitudes = List.filled(24, 12.0);
+  List<double> _amplitudes = List.generate(24, (_) => 12.0, growable: true);
   int _currentPhraseIndex = 0;
   double? _lastScore;
   int? _lastEarnedXp;
@@ -96,26 +97,59 @@ class _PronunciationScreenState extends ConsumerState<PronunciationScreen> {
 
   Future<void> _loadPhrasesFromDatabase() async {
     try {
+      List<PronunciationPhrase> extractedPhrases = [];
+
       if (AppConfig.isMockBackend) {
-        if (mounted) setState(() => _isLoadingPhrases = false);
-        return;
-      }
-      final snapshot = await FirebaseFirestore.instance.collection('pronunciation_phrases').get();
-      if (snapshot.docs.isNotEmpty) {
-        final loaded = snapshot.docs.map((doc) {
-          final data = doc.data();
-          return PronunciationPhrase(
-            mansaka: data['mansaka'] ?? 'Mansaka',
-            meaning: data['meaning'] ?? 'Meaning',
-            audioPath: data['audioPath'] ?? data['audio_path'],
-          );
-        }).toList();
-        if (loaded.isNotEmpty && mounted) {
-          setState(() {
-            _phrases = loaded;
-            _isLoadingPhrases = false;
-          });
+        for (var lesson in mockLessons) {
+          for (var f in lesson.flashcards) {
+            if (f.mansaka.isNotEmpty && f.audioPath != null && f.audioPath!.trim().isNotEmpty) {
+              if (!extractedPhrases.any((p) => p.mansaka == f.mansaka)) {
+                String path = f.audioPath!;
+                if (path.startsWith('audio/')) {
+                  path = path.substring(6);
+                }
+                extractedPhrases.add(PronunciationPhrase(
+                  mansaka: f.mansaka,
+                  meaning: f.english,
+                  audioPath: path,
+                ));
+              }
+            }
+          }
         }
+      } else {
+        final snapshot = await FirebaseFirestore.instance.collection('lessons').get();
+        for (var doc in snapshot.docs) {
+          final data = doc.data();
+          final rawFlashcards = data['flashcards'] as List<dynamic>? ?? [];
+          for (var f in rawFlashcards) {
+            final flashcard = Map<String, dynamic>.from(f as Map);
+            final mansaka = flashcard['mansaka'] as String? ?? flashcard['targetMansaka'] as String? ?? '';
+            final english = flashcard['english'] as String? ?? flashcard['targetEnglish'] as String? ?? '';
+            final audioPath = flashcard['audioPath'] as String? ?? flashcard['audioAssetPath'] as String?;
+
+            if (mansaka.isNotEmpty && audioPath != null && audioPath.trim().isNotEmpty) {
+              if (!extractedPhrases.any((p) => p.mansaka == mansaka)) {
+                String path = audioPath;
+                if (path.startsWith('audio/')) {
+                  path = path.substring(6);
+                }
+                extractedPhrases.add(PronunciationPhrase(
+                  mansaka: mansaka,
+                  meaning: english,
+                  audioPath: path,
+                ));
+              }
+            }
+          }
+        }
+      }
+
+      if (extractedPhrases.isNotEmpty && mounted) {
+        setState(() {
+          _phrases = extractedPhrases;
+          _isLoadingPhrases = false;
+        });
       } else {
         if (mounted) setState(() => _isLoadingPhrases = false);
       }
@@ -168,11 +202,6 @@ class _PronunciationScreenState extends ConsumerState<PronunciationScreen> {
   void _stopAmplitudePolling() {
     _amplitudeTimer?.cancel();
     _amplitudeTimer = null;
-    if (mounted) {
-      setState(() {
-        _amplitudes = List.filled(24, 12.0);
-      });
-    }
   }
 
   Future<void> _toggleRecording() async {
@@ -194,6 +223,9 @@ class _PronunciationScreenState extends ConsumerState<PronunciationScreen> {
             final directory = await getTemporaryDirectory();
             recordPath = '${directory.path}/mock_recording_${DateTime.now().millisecondsSinceEpoch}.m4a';
           }
+          setState(() {
+            _amplitudes = List.generate(24, (_) => 12.0, growable: true);
+          });
           notifier.startRecording();
           await _audioRecorder.start(
             const RecordConfig(encoder: AudioEncoder.aacLc),
@@ -379,7 +411,7 @@ class _PronunciationScreenState extends ConsumerState<PronunciationScreen> {
 
                 AudioPlayerWidget(
                   audioUrl: phraseObj.audioPath,
-                  title: 'Reference Recording (Mansaka Speaker)',
+                  title: 'Mansaka Speaker',
                 ),
                 const SizedBox(height: AppSpacing.xl),
 
@@ -414,6 +446,8 @@ class _PronunciationScreenState extends ConsumerState<PronunciationScreen> {
                           learnerPitchPoints: learnerPitch,
                           score: _lastScore!,
                           phraseTitle: phraseObj.mansaka,
+                          earnedXp: _lastEarnedXp,
+                          earnedCrystals: _lastEarnedCrystals,
                         );
                       },
                     ),
@@ -451,20 +485,6 @@ class _PronunciationScreenState extends ConsumerState<PronunciationScreen> {
                   ),
                   const SizedBox(height: AppSpacing.lg),
                   if (_lastScore != null) ...[
-                    BrandCard(
-                      child: Row(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
-                          const Icon(Icons.bolt, color: AppColors.gold500, size: 24),
-                          const SizedBox(width: 4),
-                          Text('+${_lastEarnedXp ?? 15} XP', style: AppTypography.labelBold.copyWith(color: Colors.white, fontSize: 16)),
-                          const SizedBox(width: 24),
-                          const Icon(Icons.diamond, color: AppColors.gold500, size: 24),
-                          const SizedBox(width: 4),
-                          Text('+${_lastEarnedCrystals ?? 5} Crystals', style: AppTypography.labelBold.copyWith(color: Colors.white, fontSize: 16)),
-                        ],
-                      ),
-                    ),
                     const SizedBox(height: AppSpacing.md),
                     BrandButton(
                       text: 'Practice Again',

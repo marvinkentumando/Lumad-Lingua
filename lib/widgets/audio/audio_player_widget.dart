@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:just_audio/just_audio.dart';
+import 'package:connectivity_plus/connectivity_plus.dart';
 import '../../utils/constants.dart';
 import '../../utils/audio_helper.dart';
 import '../../utils/audio_cache_manager.dart';
@@ -31,6 +32,20 @@ class _AudioPlayerWidgetState extends State<AudioPlayerWidget> {
   void initState() {
     super.initState();
     _player = AudioPlayer();
+  }
+
+  @override
+  void didUpdateWidget(covariant AudioPlayerWidget oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.audioUrl != widget.audioUrl) {
+      _player.stop();
+      _isLoaded = false;
+      if (mounted) {
+        setState(() {
+          _isPlaying = false;
+        });
+      }
+    }
   }
 
   @override
@@ -75,6 +90,12 @@ class _AudioPlayerWidgetState extends State<AudioPlayerWidget> {
         if (cachedPath != null) {
           await _player.setFilePath(cachedPath);
         } else {
+          final connectivityResults = await Connectivity().checkConnectivity();
+          final isOffline = connectivityResults.isEmpty || connectivityResults.contains(ConnectivityResult.none);
+          if (isOffline) {
+            throw Exception('Offline: Reference audio is not cached locally. Connect to the internet once to cache it.');
+          }
+
           final resolvedUrl = AudioHelper.resolveSupabaseAudioUrl(rawUrl);
           if (resolvedUrl != null) {
             await _player.setUrl(resolvedUrl);

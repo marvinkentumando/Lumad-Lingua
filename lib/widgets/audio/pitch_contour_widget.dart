@@ -6,6 +6,8 @@ class PitchContourWidget extends StatefulWidget {
   final List<double>? referencePitchPoints;
   final double score;
   final String? phraseTitle;
+  final int? earnedXp;
+  final int? earnedCrystals;
 
   const PitchContourWidget({
     super.key,
@@ -13,6 +15,8 @@ class PitchContourWidget extends StatefulWidget {
     this.referencePitchPoints,
     this.score = 85.0,
     this.phraseTitle,
+    this.earnedXp,
+    this.earnedCrystals,
   });
 
   @override
@@ -150,6 +154,23 @@ class _PitchContourWidgetState extends State<PitchContourWidget> {
                     Text('You', style: AppTypography.caption.copyWith(color: Colors.white70, fontSize: 9)),
                   ],
                 ),
+              ],
+            ),
+          ],
+          if (widget.earnedXp != null && widget.earnedCrystals != null) ...[
+            const SizedBox(height: 12),
+            Divider(color: AppColors.gold500.withValues(alpha: 0.3), height: 1),
+            const SizedBox(height: 12),
+            Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                const Icon(Icons.bolt, color: AppColors.gold500, size: 22),
+                const SizedBox(width: 4),
+                Text('+${widget.earnedXp} XP', style: AppTypography.labelBold.copyWith(color: Colors.white, fontSize: 15)),
+                const SizedBox(width: 24),
+                const Icon(Icons.diamond, color: AppColors.gold500, size: 22),
+                const SizedBox(width: 4),
+                Text('+${widget.earnedCrystals} Crystals', style: AppTypography.labelBold.copyWith(color: Colors.white, fontSize: 15)),
               ],
             ),
           ],
