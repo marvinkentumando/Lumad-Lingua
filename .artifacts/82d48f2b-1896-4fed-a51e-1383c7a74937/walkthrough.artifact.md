@@ -16,4 +16,6 @@
 
 ## Validation Results
 
-- **Static Analysis**: All modified Dart files (`LessonModel`, `ActivityProvider`, `LearningPathScreen`, `LessonScreen`, `AchievementBadgeWidget`, `ProfileScreen`, `WordDetailsScreen`, `ScreenHeader`, `LumadBackground`) pass static inspection with zero errors or warnings.
+- **Static Analysis**: All modified Dart files pass static inspection with zero errors or warnings.
+- **Bugfix**: Added `didUpdateWidget` lifecycle handling to `AudioPlayerWidget` to automatically stop and reset audio state when switching between phrases.
+- **Pronunciation Lab**: Updated `PronunciationScreen` to dynamically extract practice phrases and reference audio paths from the `flashcards` arrays stored in the Firestore `lessons` collection.

@@ -17,6 +17,7 @@ import '../../widgets/common/brand_button.dart';
 import '../../widgets/common/lumad_top_navbar.dart';
 import '../../widgets/common/screen_header.dart';
 import '../../widgets/common/lumad_background.dart';
+import '../../widgets/common/guest_lock_dialog.dart';
 
 class LearningPathScreen extends ConsumerWidget {
   const LearningPathScreen({super.key});
@@ -297,6 +298,20 @@ class _UnitPathSectionState extends ConsumerState<_UnitPathSection> {
                                   isCustomActive: isCustomActive,
                                   onTap: widget.unit.isUnlocked && lesson.status != LessonStatus.locked
                                       ? () {
+                                          final user = ref.read(authStateProvider).value;
+                                          final isGuest = user == null || user.id == 'guest';
+                                          final isFirstLesson = widget.unit.unitNumber == 1 && lesson.id == 'lesson_1_1';
+
+                                          if (isGuest && !isFirstLesson) {
+                                            HapticFeedback.mediumImpact();
+                                            showGuestLockDialog(
+                                              context,
+                                              title: 'Lesson Locked for Guests',
+                                              message: 'Guests can explore Lesson 1 for free! Sign in or register to unlock the full curriculum, save progress, and earn XP.',
+                                            );
+                                            return;
+                                          }
+
                                           HapticFeedback.mediumImpact();
                                           context.push('/lesson/${lesson.id}');
                                         }

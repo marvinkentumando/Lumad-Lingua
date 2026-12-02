@@ -32,8 +32,6 @@ class FirestoreService {
       _firestore.collection('user_progress');
   CollectionReference<Map<String, dynamic>> get _vocabularyCol =>
       _firestore.collection('vocabulary');
-  CollectionReference<Map<String, dynamic>> get _achievementsCol =>
-      _firestore.collection('achievements');
 
   // --- Users ---
   Future<UserModel?> getUser(String userId) async {
@@ -263,7 +261,13 @@ class FirestoreService {
 
         if (userSnapshot.exists && userSnapshot.data() != null) {
           final currentXp = (userSnapshot.data()!['totalXp'] as num?)?.toInt() ?? 0;
-          transaction.update(userDocRef, {'totalXp': currentXp + xpEarned});
+          final inventory = List<String>.from(userSnapshot.data()!['inventory'] ?? []);
+          final updates = <String, dynamic>{'totalXp': currentXp + xpEarned};
+          if (DateTime.now().hour >= 21 && !inventory.contains('night_owl_unlocked')) {
+            inventory.add('night_owl_unlocked');
+            updates['inventory'] = inventory;
+          }
+          transaction.update(userDocRef, updates);
         }
       });
     } catch (e) {
@@ -333,28 +337,12 @@ class FirestoreService {
 
   // --- Achievements ---
   Future<List<AchievementModel>> getAchievements([String? userId]) async {
-    try {
-      final snapshot = await _achievementsCol.get();
-      if (snapshot.docs.isNotEmpty) {
-        return snapshot.docs.map((d) => AchievementModel.fromJson(d.data())).toList();
-      }
-      return AppConfig.isMockBackend ? mockAchievementsList : [];
-    } catch (e) {
-      return AppConfig.isMockBackend ? mockAchievementsList : [];
-    }
+    // Badge definitions and criteria logic are purely local and static
+    return mockAchievementsList;
   }
 
   Stream<List<AchievementModel>> watchAchievements() {
-    try {
-      return _achievementsCol.snapshots().map((snapshot) {
-        if (snapshot.docs.isNotEmpty) {
-          return snapshot.docs.map((d) => AchievementModel.fromJson(d.data())).toList();
-        }
-        return AppConfig.isMockBackend ? mockAchievementsList : [];
-      });
-    } catch (_) {
-      return Stream.value(AppConfig.isMockBackend ? mockAchievementsList : []);
-    }
+    return Stream.value(mockAchievementsList);
   }
 
   // --- Vocabulary ---

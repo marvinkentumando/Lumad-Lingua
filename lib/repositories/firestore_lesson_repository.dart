@@ -32,9 +32,12 @@ class FirestoreLessonRepository implements LessonRepository {
         ? userId
         : FirebaseAuth.instance.currentUser?.uid;
 
-    if (uid != null && uid.isNotEmpty) {
-      await _firestoreService.updateLessonProgress(uid, lessonId, starsEarned, xpEarned: xpEarned);
+    if (uid == 'guest' || uid == null || uid.isEmpty) {
+      // Guest users cannot write progress to Firestore; handle locally/gracefully
+      return;
     }
+
+    await _firestoreService.updateLessonProgress(uid, lessonId, starsEarned, xpEarned: xpEarned);
   }
 
   @override

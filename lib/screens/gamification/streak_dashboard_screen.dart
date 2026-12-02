@@ -349,7 +349,7 @@ class _StreakDashboardScreenState extends ConsumerState<StreakDashboardScreen> w
                 Text('Tap badges to inspect & celebrate milestones!', style: AppTypography.caption.copyWith(color: AppColors.creamBorder)),
                 const SizedBox(height: AppSpacing.sm),
                 SizedBox(
-                  height: 105,
+                  height: 135,
                   child: ListView(
                     scrollDirection: Axis.horizontal,
                     children: [

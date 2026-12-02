@@ -581,7 +581,7 @@ class _LeaderboardScreenState extends ConsumerState<LeaderboardScreen> {
                 user.name,
                 style: AppTypography.lessonTitle.copyWith(color: AppColors.forest900, fontSize: 12, fontWeight: FontWeight.bold),
                 textAlign: TextAlign.center,
-                maxLines: 1,
+                maxLines: 2,
                 overflow: TextOverflow.ellipsis,
               ),
             ),

@@ -44,6 +44,7 @@ class ClassroomService {
     });
     batch.set(_firestore.collection('users').doc(user.uid), {
       'classroomIds': FieldValue.arrayUnion([classDoc.id]),
+      'inventory': FieldValue.arrayUnion(['classroom_joined']),
     }, SetOptions(merge: true));
 
     await batch.commit();

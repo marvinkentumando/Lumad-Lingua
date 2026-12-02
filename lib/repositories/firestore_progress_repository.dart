@@ -42,31 +42,9 @@ class FirestoreProgressRepository implements ProgressRepository {
 
   @override
   Future<List<AchievementModel>> getAchievements(String userId) async {
-    try {
-      final achievements = await _firestoreService.getAchievements(userId);
-      if (achievements.isNotEmpty) {
-        await _cacheService.cacheJsonList(
-          'achievements_$userId',
-          achievements.map((a) => a.toJson()).toList(),
-        );
-        return achievements;
-      }
-    } catch (_) {
-      // Offline fallback
-    }
-
-    // Try local cache
-    final cachedList = _cacheService.getCachedJsonList('achievements_$userId');
-    if (cachedList != null && cachedList.isNotEmpty) {
-      try {
-        return cachedList.map((map) => AchievementModel.fromJson(map)).toList();
-      } catch (_) {}
-    }
-
-    if (AppConfig.isMockBackend) {
-      return mockAchievementsList;
-    }
-    return [];
+    // Badge definitions and criteria logic are purely local and static (mockAchievementsList),
+    // while user progress / unlock status is dynamically computed and synced via user state.
+    return mockAchievementsList;
   }
 
   @override

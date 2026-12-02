@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import '../../utils/constants.dart';
@@ -438,6 +439,20 @@ class _ContinueLearningCard extends ConsumerWidget {
                     icon: Icons.play_arrow_rounded,
                     type: BrandButtonType.gold,
                     onPressed: () {
+                      final user = ref.read(authStateProvider).value;
+                      final isGuest = user == null || user.id == 'guest';
+                      final isFirstLesson = activeLesson.id == 'lesson_1_1';
+
+                      if (isGuest && !isFirstLesson) {
+                        HapticFeedback.mediumImpact();
+                        showGuestLockDialog(
+                          context,
+                          title: 'Lesson Locked for Guests',
+                          message: 'Guests can explore Lesson 1 for free! Sign in or register to unlock the full curriculum, save progress, and earn XP.',
+                        );
+                        return;
+                      }
+
                       context.push('/lesson/${activeLesson.id}');
                     },
                   ),
