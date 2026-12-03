@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import '../../utils/constants.dart';
+import '../../models/user_model.dart';
 import '../../models/route_args.dart';
 import '../../providers/auth_provider.dart';
 import '../../providers/progress_provider.dart';
@@ -125,6 +126,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
   }
 
   void _showEditProfileOptionsModal(BuildContext context, String currentName, String? currentAvatarUrl) {
+    final user = ref.read(authStateProvider).value;
     showModalBottomSheet(
       context: context,
       shape: const RoundedRectangleBorder(
@@ -157,8 +159,99 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                 _showEditAvatarDialog(currentAvatarUrl);
               },
             ),
+            if (user != null) ...[
+              const Divider(),
+              ListTile(
+                leading: const Icon(Icons.filter_vintage, color: AppColors.gold500),
+                title: Text('Equip Frame & Badges', style: AppTypography.bodyLarge),
+                subtitle: Text('Manage unlocked frames & weaving badges', style: AppTypography.caption),
+                onTap: () {
+                  Navigator.pop(modalContext);
+                  _showEquipFrameDialog(user);
+                },
+              ),
+            ],
           ],
         ),
+      ),
+    );
+  }
+
+  void _showEquipFrameDialog(UserModel user) {
+    final availableFrames = [
+      {'id': 'frame_golden_weave', 'name': 'Golden Ancestral Weave Frame'},
+      {'id': 'frame_datu_crest', 'name': 'Datu Tribal Crest Border'},
+      {'id': 'frame_dagmay_woven', 'name': 'Dagmay Woven Regalia'},
+      {'id': 'frame_agong_bronze', 'name': 'Agong Bronze Ceremonial Gong'},
+      {'id': 'frame_bangkaw_spear', 'name': 'Bangkaw Spear & Shield'},
+      {'id': 'frame_kagikit_boat', 'name': 'Kagikit Royal Ancestral Boat'},
+      {'id': 'badge_inabal_weave', 'name': 'Inabal Weave Pin 🧵'},
+      {'id': 'badge_dagmay_pattern', 'name': 'Dagmay Pattern Badge 🪡'},
+    ];
+
+    showDialog(
+      context: context,
+      builder: (context) => AlertDialog(
+        backgroundColor: AppColors.forest800,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppRadius.modal)),
+        title: Text('Equip Frame & Badges', style: AppTypography.h3.copyWith(color: Colors.white)),
+        content: SizedBox(
+          width: double.maxFinite,
+          child: ListView(
+            shrinkWrap: true,
+            children: [
+              ListTile(
+                title: Text('Default (No Frame)', style: AppTypography.bodyLarge.copyWith(color: Colors.white)),
+                trailing: user.equippedFrame == null ? const Icon(Icons.check, color: AppColors.gold500) : null,
+                onTap: () async {
+                  await ref.read(authStateProvider.notifier).equipFrame(null);
+                  if (context.mounted) Navigator.of(context).pop();
+                },
+              ),
+              const Divider(color: AppColors.forest700),
+              ...availableFrames.map((frame) {
+                final isOwned = user.inventory.contains(frame['id']);
+                final isEquipped = user.equippedFrame == frame['id'];
+                return ListTile(
+                  title: Text(
+                    frame['name']!,
+                    style: AppTypography.bodyLarge.copyWith(
+                      color: isOwned ? Colors.white : AppColors.creamBorder.withValues(alpha: 0.5),
+                    ),
+                  ),
+                  subtitle: Text(
+                    isOwned ? 'Unlocked' : 'Locked (Purchase in Crystal Shop)',
+                    style: AppTypography.caption.copyWith(
+                      color: isOwned ? AppColors.gold400 : AppColors.semanticRed.withValues(alpha: 0.8),
+                    ),
+                  ),
+                  trailing: isEquipped
+                      ? const Icon(Icons.check_circle, color: AppColors.gold500)
+                      : isOwned
+                          ? const Text('Equip', style: TextStyle(color: AppColors.gold500, fontWeight: FontWeight.bold))
+                          : const Icon(Icons.lock, size: 16, color: AppColors.creamBorder),
+                  onTap: isOwned
+                      ? () async {
+                          await ref.read(authStateProvider.notifier).equipFrame(frame['id']);
+                          if (context.mounted) Navigator.of(context).pop();
+                        }
+                      : () {
+                          ScaffoldMessenger.of(context).showSnackBar(
+                            const SnackBar(content: Text('Purchase this frame in the Crystal Shop first!')),
+                          );
+                        },
+                );
+              }),
+            ],
+          ),
+        ),
+        actions: [
+          BrandButton(
+            text: 'Close',
+            type: BrandButtonType.primary,
+            onPressed: () => Navigator.of(context).pop(),
+          ),
+        ],
       ),
     );
   }
@@ -434,10 +527,15 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                       ),
                     ),
                     const SizedBox(height: AppSpacing.sm),
-                    Text(
-                      user.name,
-                      style: AppTypography.h2.copyWith(color: AppColors.textColor(context)),
-                      textAlign: TextAlign.center,
+                    Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
+                      child: Text(
+                        user.name + (user.equippedFrame == 'badge_inabal_weave' ? ' 🧵' : user.equippedFrame == 'badge_dagmay_pattern' ? ' 🪡' : ''),
+                        style: AppTypography.h2.copyWith(color: AppColors.textColor(context)),
+                        textAlign: TextAlign.center,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                      ),
                     ),
                     const SizedBox(height: 2),
                     Text(

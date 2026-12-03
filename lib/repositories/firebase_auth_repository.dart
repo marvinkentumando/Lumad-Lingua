@@ -81,7 +81,7 @@ class FirebaseAuthRepository implements AuthRepository {
       level: 1,
       streakDays: 0,
       longestStreak: 0,
-      crystals: 0,
+      crystals: 500,
       currentUnitId: 'unit_1',
       currentLessonId: 'lesson_1_1',
     );

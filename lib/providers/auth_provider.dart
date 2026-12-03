@@ -4,6 +4,7 @@ import '../models/user_model.dart';
 import '../models/shop_item_model.dart';
 import '../repositories/auth_repository.dart';
 import '../repositories/firebase_auth_repository.dart';
+import '../services/offline_sync_service.dart';
 import '../utils/level_helper.dart';
 
 const UserModel defaultGuestUser = UserModel(
@@ -13,7 +14,7 @@ const UserModel defaultGuestUser = UserModel(
   totalXp: 0,
   level: 1,
   streakDays: 0,
-  crystals: 150,
+  crystals: 500,
 );
 
 final authRepositoryProvider = Provider<AuthRepository>((ref) {
@@ -42,13 +43,19 @@ class AuthNotifier extends AsyncNotifier<UserModel?> {
   @override
   Future<UserModel?> build() async {
     _repository = ref.watch(authRepositoryProvider);
-    final rawUser = await _repository.getCurrentUser();
-    if (rawUser != null) {
-      final verifiedUser = _verifyAndProcessStreakProtection(rawUser);
-      if (verifiedUser != rawUser) {
-        _repository.saveUser(verifiedUser);
+    try {
+      final rawUser = await _repository.getCurrentUser();
+      if (rawUser != null) {
+        final verifiedUser = _verifyAndProcessStreakProtection(rawUser);
+        if (verifiedUser != rawUser) {
+          _repository.saveUser(verifiedUser);
+        }
+        return verifiedUser;
       }
-      return verifiedUser;
+    } catch (e) {
+      if (e.toString().contains('user-token-expired') || e.toString().contains('user-disabled')) {
+        await _repository.logout();
+      }
     }
     return null;
   }
@@ -149,7 +156,11 @@ class AuthNotifier extends AsyncNotifier<UserModel?> {
     if (updatedUser.id != 'guest') {
       try {
         await _repository.saveUser(updatedUser);
-      } catch (_) {}
+      } catch (e) {
+        if (e.toString().contains('user-token-expired') || e.toString().contains('user-disabled') || e.toString().contains('requires-recent-login')) {
+          await logout();
+        }
+      }
     }
   }
 
@@ -210,12 +221,15 @@ class AuthNotifier extends AsyncNotifier<UserModel?> {
 
     int newStreakFreezes = user.streakFreezes;
     String? newFrame = user.equippedFrame;
+    String? newBanner = user.equippedBanner;
     DateTime? newXpBoosterExpiresAt = user.xpBoosterExpiresAt;
 
     if (item.type == ShopItemType.streakFreeze) {
       newStreakFreezes++;
-    } else if (item.type == ShopItemType.avatarFrame) {
+    } else if (item.type == ShopItemType.avatarFrame || item.id.startsWith('badge_')) {
       newFrame = item.id;
+    } else if (item.id.startsWith('banner_')) {
+      newBanner = item.id;
     }
 
     if (item.id == 'xp_booster') {
@@ -227,17 +241,25 @@ class AuthNotifier extends AsyncNotifier<UserModel?> {
       inventory: newInventory,
       streakFreezes: newStreakFreezes,
       equippedFrame: newFrame,
+      equippedBanner: newBanner,
       xpBoosterExpiresAt: newXpBoosterExpiresAt,
     );
 
     try {
       if (user.id != 'guest') {
-        await _repository.saveUser(updatedUser);
+        try {
+          await _repository.saveUser(updatedUser);
+        } catch (dbErr) {
+          await OfflineSyncService().queueAction('shop_purchase', {
+            'userId': user.id,
+            'itemId': item.id,
+            'cost': item.priceCrystals,
+          });
+        }
       }
       state = AsyncValue.data(updatedUser);
       return true;
     } catch (_) {
-      // Revert / do not report purchase success if save fails (M4 fix)
       return false;
     }
   }
@@ -253,11 +275,48 @@ class AuthNotifier extends AsyncNotifier<UserModel?> {
     await updateUser(updated);
   }
 
+  Future<void> equipBanner(String? bannerId) async {
+    final user = state.value;
+    if (user == null) return;
+
+    final updated = bannerId == null
+        ? user.copyWith(clearEquippedBanner: true)
+        : user.copyWith(equippedBanner: bannerId);
+
+    await updateUser(updated);
+  }
+
   Future<bool> useStreakFreeze() async {
     final user = state.value;
     if (user == null || user.streakFreezes <= 0) return false;
 
     final updated = user.copyWith(streakFreezes: user.streakFreezes - 1);
+    await updateUser(updated);
+    return true;
+  }
+
+  Future<bool> claimDailyCrystals() async {
+    final user = state.value;
+    if (user == null) return false;
+
+    final now = DateTime.now();
+    final today = DateTime(now.year, now.month, now.day);
+
+    if (user.lastDailyCrystalClaimDate != null) {
+      final lastClaim = DateTime(
+        user.lastDailyCrystalClaimDate!.year,
+        user.lastDailyCrystalClaimDate!.month,
+        user.lastDailyCrystalClaimDate!.day,
+      );
+      if (today.isAtSameMomentAs(lastClaim)) {
+        return false;
+      }
+    }
+
+    final updated = user.copyWith(
+      crystals: user.crystals + 25,
+      lastDailyCrystalClaimDate: today,
+    );
     await updateUser(updated);
     return true;
   }

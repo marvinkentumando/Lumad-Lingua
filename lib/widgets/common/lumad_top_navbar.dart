@@ -53,6 +53,37 @@ class LumadTopNavbar extends ConsumerWidget implements PreferredSizeWidget {
           const LumadLogoEmblem(size: 36, borderRadius: 10),
           Row(
             children: [
+              if (user != null && user.isXpBoosterActive) ...[
+                GestureDetector(
+                  onTap: () {
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      const SnackBar(content: Text('⚡ 2X XP Booster Active! All completed lessons earn double XP.')),
+                    );
+                  },
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                    decoration: BoxDecoration(
+                      color: AppColors.gold500,
+                      borderRadius: BorderRadius.circular(AppRadius.chip),
+                      boxShadow: const [
+                        BoxShadow(color: AppColors.gold700, blurRadius: 4, offset: Offset(0, 2)),
+                      ],
+                    ),
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        const Icon(Icons.bolt, color: AppColors.forest900, size: 16),
+                        const SizedBox(width: 2),
+                        Text(
+                          '2X',
+                          style: AppTypography.labelBold.copyWith(color: AppColors.forest900, fontSize: 11),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+                const SizedBox(width: 8),
+              ],
               StreakIndicator(
                 streakDays: user?.streakDays ?? 0,
                 onTap: () => context.push('/streak'),

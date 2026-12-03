@@ -236,14 +236,31 @@ class _PronunciationScreenState extends ConsumerState<PronunciationScreen> {
       } else {
         if (mounted) {
           if (permission.isPermanentlyDenied) {
-            ScaffoldMessenger.of(context).showSnackBar(
-              SnackBar(
-                content: const Text('Microphone permission is permanently denied. Please enable it in settings.'),
-                action: SnackBarAction(
-                  label: 'Settings',
-                  onPressed: () => openAppSettings(),
+            showDialog(
+              context: context,
+              builder: (context) => AlertDialog(
+                backgroundColor: AppColors.forest800,
+                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppRadius.modal)),
+                title: Text('Microphone Permission Required', style: AppTypography.h3.copyWith(color: Colors.white)),
+                content: Text(
+                  'Microphone permission is permanently denied. Please enable microphone access in your device settings to practice pronunciation.',
+                  style: AppTypography.bodyLarge.copyWith(color: AppColors.creamBorder),
                 ),
-                duration: const Duration(seconds: 4),
+                actions: [
+                  BrandButton(
+                    text: 'Cancel',
+                    type: BrandButtonType.secondary,
+                    onPressed: () => Navigator.of(context).pop(),
+                  ),
+                  BrandButton(
+                    text: 'Open Settings',
+                    type: BrandButtonType.primary,
+                    onPressed: () {
+                      Navigator.of(context).pop();
+                      openAppSettings();
+                    },
+                  ),
+                ],
               ),
             );
           } else {

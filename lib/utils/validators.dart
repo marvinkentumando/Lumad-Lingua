@@ -37,6 +37,9 @@ class AppValidators {
     if (value.trim().length < 2) {
       return 'Name must be at least 2 characters long';
     }
+    if (value.trim().length > 30) {
+      return 'Name must be less than 30 characters long';
+    }
     return null;
   }
 }

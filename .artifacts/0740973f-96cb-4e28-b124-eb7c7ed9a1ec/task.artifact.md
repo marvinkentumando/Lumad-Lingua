@@ -1,6 +1,0 @@
-- `[ ]` Update AuthRepository and FirebaseAuthRepository with updatePassword method
-- `[ ]` Update AuthProvider with updatePassword logic
-- `[ ]` Add localization strings for change password across supported languages
-- `[ ]` Create ChangePasswordScreen UI
-- `[ ]` Register `/change-password` route and add menu item in SettingsScreen
-- `[ ]` Run flutter test and verify changes

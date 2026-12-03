@@ -1,3 +1,0 @@
-- `[ ]` Update `auth_provider.dart` to respect `AppConfig.isMockBackend`
-- `[ ]` Improve transaction atomicity in `offline_sync_service.dart`
-- `[ ]` Verify changes with static analysis and build check

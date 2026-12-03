@@ -19,6 +19,7 @@ class UserModel {
   final DateTime? lastActiveDate;
   final DateTime? xpBoosterExpiresAt;
   final DateTime? lastStreakFreezeUsed;
+  final DateTime? lastDailyCrystalClaimDate;
 
   const UserModel({
     required this.id,
@@ -41,6 +42,7 @@ class UserModel {
     this.lastActiveDate,
     this.xpBoosterExpiresAt,
     this.lastStreakFreezeUsed,
+    this.lastDailyCrystalClaimDate,
   });
 
   /// Returns the first word/name of the user's display name for greetings (e.g., "Juan" from "Juan Dela Cruz").
@@ -76,6 +78,7 @@ class UserModel {
     DateTime? lastActiveDate,
     DateTime? xpBoosterExpiresAt,
     DateTime? lastStreakFreezeUsed,
+    DateTime? lastDailyCrystalClaimDate,
     bool clearEquippedFrame = false,
     bool clearEquippedBanner = false,
   }) {
@@ -103,6 +106,7 @@ class UserModel {
       lastActiveDate: lastActiveDate ?? this.lastActiveDate,
       xpBoosterExpiresAt: xpBoosterExpiresAt ?? this.xpBoosterExpiresAt,
       lastStreakFreezeUsed: lastStreakFreezeUsed ?? this.lastStreakFreezeUsed,
+      lastDailyCrystalClaimDate: lastDailyCrystalClaimDate ?? this.lastDailyCrystalClaimDate,
     );
   }
 
@@ -136,6 +140,9 @@ class UserModel {
       lastStreakFreezeUsed: json['lastStreakFreezeUsed'] != null
           ? DateTime.tryParse(json['lastStreakFreezeUsed'] as String)
           : null,
+      lastDailyCrystalClaimDate: json['lastDailyCrystalClaimDate'] != null
+          ? DateTime.tryParse(json['lastDailyCrystalClaimDate'] as String)
+          : null,
     );
   }
 
@@ -161,6 +168,7 @@ class UserModel {
       'lastActiveDate': lastActiveDate?.toIso8601String(),
       'xpBoosterExpiresAt': xpBoosterExpiresAt?.toIso8601String(),
       'lastStreakFreezeUsed': lastStreakFreezeUsed?.toIso8601String(),
+      'lastDailyCrystalClaimDate': lastDailyCrystalClaimDate?.toIso8601String(),
     };
   }
 }

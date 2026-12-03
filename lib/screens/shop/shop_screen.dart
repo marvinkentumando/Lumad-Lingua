@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:confetti/confetti.dart';
 import 'package:flutter_animate/flutter_animate.dart';
+import 'package:go_router/go_router.dart';
 import '../../utils/constants.dart';
 import '../../providers/auth_provider.dart';
 import '../../providers/localization_provider.dart';
@@ -43,6 +44,7 @@ class _ShopScreenState extends ConsumerState<ShopScreen> {
     'All',
     'Streak Protection',
     'Avatar Frames',
+    'Badges',
     'Themes',
     'Power-ups',
   ];
@@ -120,6 +122,46 @@ class _ShopScreenState extends ConsumerState<ShopScreen> {
       type: ShopItemType.themePass,
       badgeText: 'POWER-UP',
     ),
+    ShopItemModel(
+      id: 'badge_inabal_weave',
+      name: 'Inabal Weave Pin 🧵',
+      description: 'Exclusive woven pin representing sacred Mansaka textile geometry.',
+      priceCrystals: 120,
+      type: ShopItemType.avatarFrame,
+      badgeText: 'WEAVING BADGE',
+    ),
+    ShopItemModel(
+      id: 'badge_dagmay_pattern',
+      name: 'Dagmay Pattern Badge 🪡',
+      description: 'Traditional Mandaya & Mansaka abaca indigo-dyed textile badge.',
+      priceCrystals: 140,
+      type: ShopItemType.avatarFrame,
+      badgeText: 'WEAVING BADGE',
+    ),
+    ShopItemModel(
+      id: 'frame_agong_resonance',
+      name: 'Golden Agong Resonance Border 🛎️',
+      description: 'Radiant golden frame inspired by sacred Mansaka ceremonial bronze gongs.',
+      priceCrystals: 280,
+      type: ShopItemType.avatarFrame,
+      badgeText: 'PREMIUM FRAME',
+    ),
+    ShopItemModel(
+      id: 'frame_river_wave',
+      name: 'Mandaya River Wave Frame 🌊',
+      description: 'Flowing geometric border celebrating ancestral river settlements.',
+      priceCrystals: 300,
+      type: ShopItemType.avatarFrame,
+      badgeText: 'PREMIUM FRAME',
+    ),
+    ShopItemModel(
+      id: 'effect_gold_name_glow',
+      name: 'Royal Gold Name Glow ✨',
+      description: 'Makes your display name shine with a radiant gold aura across leaderboards.',
+      priceCrystals: 400,
+      type: ShopItemType.themePass,
+      badgeText: 'NAME EFFECT',
+    ),
   ];
 
   IconData _getIconForItem(ShopItemModel item) {
@@ -190,10 +232,7 @@ class _ShopScreenState extends ConsumerState<ShopScreen> {
                 if (success) {
                   _confettiController.play();
                   HapticFeedback.heavyImpact();
-                  _showPurchaseAnimation(item);
-                  ScaffoldMessenger.of(context).showSnackBar(
-                    SnackBar(content: Text('Successfully acquired "${item.name}"!')),
-                  );
+                  _showPurchaseSuccessDialog(item);
                 } else {
                   ScaffoldMessenger.of(context).showSnackBar(
                     const SnackBar(content: Text('Purchase failed. Check crystal balance.')),
@@ -202,6 +241,142 @@ class _ShopScreenState extends ConsumerState<ShopScreen> {
               }
             },
           ),
+        ],
+      ),
+    );
+  }
+
+  void _showPurchaseSuccessDialog(ShopItemModel item) {
+    showDialog(
+      context: context,
+      builder: (context) => AlertDialog(
+        backgroundColor: AppColors.forest800,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppRadius.modal)),
+        title: Row(
+          children: [
+            const Icon(Icons.celebration, color: AppColors.gold500, size: 28),
+            const SizedBox(width: 8),
+            Text('Purchase Successful! 🎉', style: AppTypography.h3.copyWith(color: Colors.white)),
+          ],
+        ),
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Container(
+              padding: const EdgeInsets.all(16),
+              decoration: BoxDecoration(
+                color: AppColors.gold500.withValues(alpha: 0.2),
+                shape: BoxShape.circle,
+                border: Border.all(color: AppColors.gold500, width: 2),
+              ),
+              child: Icon(_getIconForItem(item), color: AppColors.gold500, size: 40),
+            ),
+            const SizedBox(height: AppSpacing.md),
+            Text('You have successfully acquired "${item.name}"!', style: AppTypography.bodyLarge.copyWith(color: Colors.white), textAlign: TextAlign.center),
+            const SizedBox(height: 6),
+            Text('It has been added to your inventory and automatically equipped!', style: AppTypography.caption.copyWith(color: AppColors.gold400), textAlign: TextAlign.center),
+          ],
+        ),
+        actions: [
+          BrandButton(
+            text: 'View Profile',
+            type: BrandButtonType.secondary,
+            onPressed: () {
+              Navigator.of(context).pop();
+              context.go('/profile');
+            },
+          ),
+          BrandButton(
+            text: 'Awesome!',
+            type: BrandButtonType.primary,
+            onPressed: () => Navigator.of(context).pop(),
+          ),
+        ],
+      ),
+    );
+  }
+
+  void _showItemDetailsModal(ShopItemModel item, bool isOwned, bool isEquipped, bool canAfford, int crystals) {
+    showDialog(
+      context: context,
+      builder: (context) => AlertDialog(
+        backgroundColor: AppColors.forest800,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppRadius.modal)),
+        title: Row(
+          children: [
+            Container(
+              padding: const EdgeInsets.all(8),
+              decoration: BoxDecoration(
+                color: AppColors.gold500.withValues(alpha: 0.2),
+                shape: BoxShape.circle,
+                border: Border.all(color: AppColors.gold500, width: 1.5),
+              ),
+              child: Icon(_getIconForItem(item), color: AppColors.gold500, size: 24),
+            ),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Text(
+                item.name,
+                style: AppTypography.h3.copyWith(color: Colors.white, fontSize: 16),
+              ),
+            ),
+          ],
+        ),
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+              decoration: BoxDecoration(
+                color: AppColors.gold100,
+                borderRadius: BorderRadius.circular(AppRadius.chip),
+              ),
+              child: Text(item.badgeText ?? 'ITEM', style: AppTypography.labelBold.copyWith(color: AppColors.gold800, fontSize: 10)),
+            ),
+            const SizedBox(height: 12),
+            Text(item.description, style: AppTypography.body.copyWith(color: Colors.white70)),
+            const SizedBox(height: 16),
+            Row(
+              children: [
+                const Icon(Icons.diamond, color: AppColors.gold500, size: 20),
+                const SizedBox(width: 6),
+                Text('${item.priceCrystals} Crystals', style: AppTypography.h3.copyWith(color: AppColors.gold400)),
+              ],
+            ),
+          ],
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(context).pop(),
+            child: const Text('Close', style: TextStyle(color: AppColors.creamBorder)),
+          ),
+          if (!isOwned)
+            BrandButton(
+              text: 'Buy Now',
+              type: canAfford ? BrandButtonType.gold : BrandButtonType.secondary,
+              onPressed: () {
+                Navigator.of(context).pop();
+                _confirmPurchase(item, crystals);
+              },
+            )
+          else if (!isEquipped)
+            BrandButton(
+              text: 'Equip Item',
+              type: BrandButtonType.gold,
+              onPressed: () async {
+                Navigator.of(context).pop();
+                final authNotifier = ref.read(authStateProvider.notifier);
+                if (item.type == ShopItemType.avatarFrame || item.id.startsWith('badge_')) {
+                  await authNotifier.equipFrame(item.id);
+                }
+                if (context.mounted) {
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    SnackBar(content: Text('Equipped "${item.name}"!')),
+                  );
+                }
+              },
+            ),
         ],
       ),
     );
@@ -219,11 +394,16 @@ class _ShopScreenState extends ConsumerState<ShopScreen> {
     final filteredItems = _items.where((item) {
       if (_selectedCategory == 'All') return true;
       if (_selectedCategory.contains('Streak') && item.type == ShopItemType.streakFreeze) return true;
-      if (_selectedCategory.contains('Frames') && item.type == ShopItemType.avatarFrame) return true;
-      if (_selectedCategory.contains('Themes') && item.type == ShopItemType.themePass) return true;
-      if (_selectedCategory.contains('Power-ups') && item.type == ShopItemType.themePass) return true;
+      if (_selectedCategory.contains('Badges') && item.badgeText == 'WEAVING BADGE') return true;
+      if (_selectedCategory.contains('Frames') && item.type == ShopItemType.avatarFrame && item.badgeText != 'WEAVING BADGE') return true;
+      if (_selectedCategory.contains('Themes') && item.type == ShopItemType.themePass && item.badgeText != 'POWER-UP') return true;
+      if (_selectedCategory.contains('Power-ups') && (item.badgeText == 'POWER-UP' || item.id == 'xp_booster')) return true;
       return false;
     }).toList();
+
+    final isTodayClaimed = user?.lastDailyCrystalClaimDate != null &&
+        DateTime(user!.lastDailyCrystalClaimDate!.year, user.lastDailyCrystalClaimDate!.month, user.lastDailyCrystalClaimDate!.day)
+            .isAtSameMomentAs(DateTime(DateTime.now().year, DateTime.now().month, DateTime.now().day));
 
     return Scaffold(
       appBar: const LumadTopNavbar(),
@@ -275,6 +455,61 @@ class _ShopScreenState extends ConsumerState<ShopScreen> {
                       ),
                       const SizedBox(height: AppSpacing.md),
 
+                      // Daily Crystal Claim Banner
+                      Container(
+                        padding: const EdgeInsets.all(AppSpacing.md),
+                        decoration: BoxDecoration(
+                          color: AppColors.forest800,
+                          borderRadius: BorderRadius.circular(AppRadius.card),
+                          border: Border.all(color: AppColors.gold500, width: 1.5),
+                        ),
+                        child: Row(
+                          children: [
+                            const Icon(Icons.card_giftcard, color: AppColors.gold500, size: 28),
+                            const SizedBox(width: 12),
+                            Expanded(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text('Daily Crystal Chest 🎁', style: AppTypography.labelBold.copyWith(color: Colors.white)),
+                                  const SizedBox(height: 2),
+                                  Text('Claim +25 Free Crystals Today!', style: AppTypography.caption.copyWith(color: AppColors.gold400), maxLines: 1, overflow: TextOverflow.ellipsis),
+                                ],
+                              ),
+                            ),
+                            const SizedBox(width: 8),
+                            SizedBox(
+                              height: 38,
+                              child: BrandButton(
+                                text: isTodayClaimed ? 'Claimed' : 'Claim 25💎',
+                                type: BrandButtonType.gold,
+                                onPressed: isTodayClaimed
+                                    ? null
+                                    : () async {
+                                        final claimed = await ref.read(authStateProvider.notifier).claimDailyCrystals();
+                                        if (claimed) {
+                                          _confettiController.play();
+                                          HapticFeedback.heavyImpact();
+                                          if (context.mounted) {
+                                            ScaffoldMessenger.of(context).showSnackBar(
+                                              const SnackBar(content: Text('Claimed +25 Free Crystals! 🎉')),
+                                            );
+                                          }
+                                        } else {
+                                          if (context.mounted) {
+                                            ScaffoldMessenger.of(context).showSnackBar(
+                                              const SnackBar(content: Text('Already claimed today! Come back tomorrow.')),
+                                            );
+                                          }
+                                        }
+                                      },
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                      const SizedBox(height: AppSpacing.md),
+
                       // Category Filter Pills
                       SingleChildScrollView(
                         scrollDirection: Axis.horizontal,
@@ -303,7 +538,7 @@ class _ShopScreenState extends ConsumerState<ShopScreen> {
                 sliver: SliverGrid(
                   gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
                     crossAxisCount: 2,
-                    childAspectRatio: 0.75,
+                    childAspectRatio: 0.68,
                     crossAxisSpacing: AppSpacing.md,
                     mainAxisSpacing: AppSpacing.md,
                   ),
@@ -317,6 +552,7 @@ class _ShopScreenState extends ConsumerState<ShopScreen> {
 
                       return BrandCard(
                         padding: const EdgeInsets.all(AppSpacing.sm),
+                        onTap: () => _showItemDetailsModal(item, isOwned, isEquipped, canAfford, crystals),
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
@@ -334,36 +570,48 @@ class _ShopScreenState extends ConsumerState<ShopScreen> {
                                     style: AppTypography.labelBold.copyWith(color: AppColors.gold800, fontSize: 8),
                                   ),
                                 ),
-                                if (isEquipped)
-                                  Container(
-                                    padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-                                    decoration: BoxDecoration(
-                                      color: AppColors.semanticGreen,
-                                      borderRadius: BorderRadius.circular(AppRadius.chip),
-                                    ),
-                                    child: Text('EQUIPPED', style: AppTypography.labelBold.copyWith(color: Colors.white, fontSize: 8)),
-                                  )
-                                else if (isOwned)
-                                  Container(
-                                    padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-                                    decoration: BoxDecoration(
-                                      color: AppColors.forest700,
-                                      borderRadius: BorderRadius.circular(AppRadius.chip),
-                                    ),
-                                    child: Text('OWNED', style: AppTypography.labelBold.copyWith(color: AppColors.gold400, fontSize: 8)),
-                                  ),
+                                Row(
+                                  children: [
+                                    if (isEquipped)
+                                      Container(
+                                        padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                                        decoration: BoxDecoration(
+                                          color: AppColors.semanticGreen,
+                                          borderRadius: BorderRadius.circular(AppRadius.chip),
+                                        ),
+                                        child: Text('EQUIPPED', style: AppTypography.labelBold.copyWith(color: Colors.white, fontSize: 8)),
+                                      )
+                                    else if (isOwned)
+                                      Container(
+                                        padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                                        decoration: BoxDecoration(
+                                          color: AppColors.forest700,
+                                          borderRadius: BorderRadius.circular(AppRadius.chip),
+                                        ),
+                                        child: Text('OWNED', style: AppTypography.labelBold.copyWith(color: AppColors.gold400, fontSize: 8)),
+                                      )
+                                    else ...[
+                                      const Icon(Icons.diamond, color: AppColors.gold500, size: 12),
+                                      const SizedBox(width: 2),
+                                      Text(
+                                        '${item.priceCrystals}',
+                                        style: AppTypography.labelBold.copyWith(color: AppColors.gold400, fontSize: 11),
+                                      ),
+                                    ],
+                                  ],
+                                ),
                               ],
                             ),
                             const SizedBox(height: 8),
                             Center(
                               child: Container(
-                                padding: const EdgeInsets.all(12),
+                                padding: const EdgeInsets.all(10),
                                 decoration: BoxDecoration(
                                   color: AppColors.gold500.withValues(alpha: 0.22),
                                   shape: BoxShape.circle,
                                   border: Border.all(color: AppColors.gold500.withValues(alpha: 0.4), width: 1.5),
                                 ),
-                                child: Icon(_getIconForItem(item), color: AppColors.gold500, size: 32),
+                                child: Icon(_getIconForItem(item), color: AppColors.gold500, size: 28),
                               ).animate(onPlay: (c) => c.repeat(reverse: true))
                                .scale(begin: const Offset(1.0, 1.0), end: const Offset(1.08, 1.08), duration: 1200.ms)
                                .shimmer(duration: 2000.ms, color: AppColors.gold300.withValues(alpha: 0.5)),
@@ -373,7 +621,7 @@ class _ShopScreenState extends ConsumerState<ShopScreen> {
                               child: Center(
                                 child: Text(
                                   item.name,
-                                  style: AppTypography.lessonTitle.copyWith(color: Colors.white, fontSize: 13),
+                                  style: AppTypography.lessonTitle.copyWith(color: Colors.white, fontSize: 12),
                                   maxLines: 2,
                                   overflow: TextOverflow.ellipsis,
                                   textAlign: TextAlign.center,
@@ -381,20 +629,9 @@ class _ShopScreenState extends ConsumerState<ShopScreen> {
                               ),
                             ),
                             const SizedBox(height: 6),
-                            Row(
-                              children: [
-                                const Icon(Icons.diamond, color: AppColors.gold500, size: 14),
-                                const SizedBox(width: 4),
-                                Text(
-                                  '${item.priceCrystals}',
-                                  style: AppTypography.xpValue.copyWith(color: AppColors.gold400),
-                                ),
-                              ],
-                            ),
-                            const SizedBox(height: 8),
                             SizedBox(
                               width: double.infinity,
-                              height: 36,
+                              height: 34,
                               child: Builder(
                                 builder: (context) {
                                   if (isEquipped) {
@@ -422,7 +659,7 @@ class _ShopScreenState extends ConsumerState<ShopScreen> {
                                         final messenger = ScaffoldMessenger.of(context);
                                         final itemName = item.name;
 
-                                        if (item.type == ShopItemType.avatarFrame) {
+                                        if (item.type == ShopItemType.avatarFrame || item.id.startsWith('badge_')) {
                                           await authNotifier.equipFrame(item.id);
                                         }
 
@@ -467,178 +704,5 @@ class _ShopScreenState extends ConsumerState<ShopScreen> {
     );
   }
 
-  void _showPurchaseAnimation(ShopItemModel item) {
-    late OverlayEntry overlayEntry;
-
-    overlayEntry = OverlayEntry(
-      builder: (context) => _PurchaseAnimationOverlay(
-        itemName: item.name,
-        itemPrice: item.priceCrystals,
-        onComplete: () {
-          overlayEntry.remove();
-        },
-      ),
-    );
-
-    Overlay.of(context).insert(overlayEntry);
-  }
-}
-
-class _PurchaseAnimationOverlay extends StatefulWidget {
-  final String itemName;
-  final int itemPrice;
-  final VoidCallback onComplete;
-
-  const _PurchaseAnimationOverlay({
-    required this.itemName,
-    required this.itemPrice,
-    required this.onComplete,
-  });
-
-  @override
-  State<_PurchaseAnimationOverlay> createState() => _PurchaseAnimationOverlayState();
-}
-
-class _PurchaseAnimationOverlayState extends State<_PurchaseAnimationOverlay> with SingleTickerProviderStateMixin {
-  late AnimationController _controller;
-
-  @override
-  void initState() {
-    super.initState();
-    _controller = AnimationController(
-      vsync: this,
-      duration: const Duration(milliseconds: 1800),
-    )..forward().then((_) {
-        widget.onComplete();
-      });
-  }
-
-  @override
-  void dispose() {
-    _controller.dispose();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    return Material(
-      color: Colors.black.withValues(alpha: 0.4),
-      child: Stack(
-        children: [
-          // Center success pop-up banner
-          Center(
-            child: Container(
-              margin: const EdgeInsets.symmetric(horizontal: 32),
-              padding: const EdgeInsets.all(24),
-              decoration: BoxDecoration(
-                gradient: const LinearGradient(
-                  colors: [AppColors.forest700, AppColors.forest900],
-                  begin: Alignment.topLeft,
-                  end: Alignment.bottomRight,
-                ),
-                borderRadius: BorderRadius.circular(AppRadius.modal),
-                border: Border.all(color: AppColors.gold500, width: 2),
-                boxShadow: const [
-                  BoxShadow(
-                    color: Color(0xFFC78C00),
-                    offset: Offset(0, 6),
-                    blurRadius: 12,
-                  ),
-                ],
-              ),
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  const Icon(Icons.verified, color: AppColors.gold500, size: 56)
-                      .animate(controller: _controller)
-                      .scale(begin: const Offset(0.2, 0.2), end: const Offset(1, 1), curve: Curves.elasticOut, duration: 600.ms)
-                      .shimmer(duration: 1000.ms),
-                  const SizedBox(height: 16),
-                  Text(
-                    'Purchase Successful!',
-                    style: AppTypography.h2.copyWith(color: AppColors.gold400),
-                    textAlign: TextAlign.center,
-                  ).animate(controller: _controller).fadeIn(delay: 200.ms, duration: 300.ms),
-                  const SizedBox(height: 8),
-                  Text(
-                    widget.itemName,
-                    style: AppTypography.bodyLarge.copyWith(color: Colors.white, fontWeight: FontWeight.bold),
-                    textAlign: TextAlign.center,
-                  ).animate(controller: _controller).fadeIn(delay: 300.ms, duration: 300.ms),
-                  const SizedBox(height: 12),
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      const Icon(Icons.diamond, color: AppColors.gold500, size: 18),
-                      const SizedBox(width: 6),
-                      Text(
-                        '-${widget.itemPrice} Crystals',
-                        style: AppTypography.body.copyWith(color: AppColors.gold300, fontWeight: FontWeight.bold),
-                      ),
-                    ],
-                  ).animate(controller: _controller).fadeIn(delay: 400.ms, duration: 300.ms),
-                ],
-              ),
-            ),
-          ),
-
-          // Rolling coin counter from top-right
-          Positioned(
-            top: 60,
-            right: 24,
-            child: Container(
-              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
-              decoration: BoxDecoration(
-                color: AppColors.gold500,
-                borderRadius: BorderRadius.circular(AppRadius.chip),
-                boxShadow: const [
-                  BoxShadow(color: Colors.black26, blurRadius: 8, offset: Offset(0, 4)),
-                ],
-              ),
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  const Icon(Icons.diamond, color: AppColors.forest900, size: 20),
-                  const SizedBox(width: 6),
-                  Text(
-                    '-${widget.itemPrice}',
-                    style: AppTypography.labelBold.copyWith(color: AppColors.forest900, fontSize: 14),
-                  ),
-                ],
-              ),
-            )
-                .animate(controller: _controller)
-                .slideY(begin: -3.0, end: 0, curve: Curves.elasticOut, duration: 800.ms)
-                .rotate(begin: 0.2, end: 0, duration: 800.ms),
-          ),
-
-          // Gold coin particle effect flowing towards center
-          ...List.generate(6, (index) {
-            final randomXOffset = (index - 3) * 40.0;
-            final randomYOffset = (index % 2 == 0 ? -1.0 : 1.0) * 30.0;
-            return Positioned(
-              top: 80 + index * 10.0,
-              right: 60 + index * 15.0,
-              child: const Icon(Icons.diamond, color: AppColors.gold400, size: 24)
-                  .animate(controller: _controller)
-                  .fadeIn(duration: 200.ms)
-                  .move(
-                    begin: Offset.zero,
-                    end: Offset(-150.0 + randomXOffset, 250.0 + randomYOffset),
-                    duration: 1200.ms,
-                    curve: Curves.easeOutCubic,
-                  )
-                  .scale(
-                    begin: const Offset(1.2, 1.2),
-                    end: const Offset(0.5, 0.5),
-                    duration: 1200.ms,
-                  )
-                  .fadeOut(delay: 800.ms, duration: 400.ms),
-            );
-          }),
-        ],
-      ),
-    );
-  }
 }
 
