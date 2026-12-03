@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'package:flutter/foundation.dart';
 import 'package:sqflite/sqflite.dart';
 import 'package:path/path.dart';
 import '../models/vocabulary_model.dart';
@@ -11,6 +12,9 @@ class DatabaseService {
   static Database? _database;
 
   Future<Database> get database async {
+    if (kIsWeb) {
+      throw UnsupportedError('SQLite dictionary database is not supported on web target.');
+    }
     if (_database != null) return _database!;
     _database = await _initDb();
     return _database!;

@@ -232,8 +232,12 @@ class AuthNotifier extends AsyncNotifier<UserModel?> {
       newBanner = item.id;
     }
 
-    if (item.id == 'xp_booster') {
-      newXpBoosterExpiresAt = DateTime.now().add(const Duration(hours: 24));
+    if (item.type == ShopItemType.powerUp) {
+      final currentExpiry = user.xpBoosterExpiresAt;
+      final baseTime = (currentExpiry != null && currentExpiry.isAfter(DateTime.now()))
+          ? currentExpiry
+          : DateTime.now();
+      newXpBoosterExpiresAt = baseTime.add(const Duration(hours: 24));
     }
 
     final updatedUser = user.copyWith(

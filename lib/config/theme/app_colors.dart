@@ -104,4 +104,100 @@ class AppColors {
   static Color cardColor(BuildContext context) {
     return Theme.of(context).brightness == Brightness.dark ? forestDarkCard : creamSurface;
   }
+
+  static LinearGradient? getFrameGradient(String? frameId) {
+    if (frameId == null) return null;
+    switch (frameId) {
+      case 'frame_dagmay_woven':
+        return const LinearGradient(
+          colors: [Color(0xFFA91D3A), gold500, forest700],
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+        );
+      case 'frame_golden_weave':
+        return const LinearGradient(
+          colors: [Color(0xFFFFD54F), gold500, Color(0xFFB88500)],
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+        );
+      case 'frame_datu_crest':
+        return const LinearGradient(
+          colors: [gold500, forest700, gold700],
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
+        );
+      case 'frame_agong_bronze':
+      case 'frame_agong_resonance':
+        return const LinearGradient(
+          colors: [Color(0xFFCD7F32), Color(0xFFFFD700), Color(0xFF8B4513)],
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+        );
+      case 'frame_bangkaw_spear':
+        return const LinearGradient(
+          colors: [terracotta, gold500, Color(0xFF236A36)],
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+        );
+      case 'frame_kagikit_boat':
+      case 'frame_river_wave':
+        return const LinearGradient(
+          colors: [semanticBlue, gold500, Color(0xFF0D47A1)],
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+        );
+      case 'frame_paratina_silver':
+        return const LinearGradient(
+          colors: [Color(0xFFE0E0E0), gold500, Color(0xFFB0BEC5)],
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+        );
+      case 'frame_gimbal_drum':
+        return const LinearGradient(
+          colors: [Color(0xFF5D4037), gold500, Color(0xFF3E2723)],
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+        );
+      case 'frame_davao_gold':
+        return const LinearGradient(
+          colors: [Color(0xFFFFD700), forest700, Color(0xFFB88500)],
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+        );
+      default:
+        return const LinearGradient(
+          colors: [gold400, gold500, gold700],
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+        );
+    }
+  }
+
+  static Color getFrameShadowColor(String? frameId) {
+    if (frameId == null) return const Color(0xFFB8A070);
+    switch (frameId) {
+      case 'frame_dagmay_woven':
+        return const Color(0xFFA91D3A);
+      case 'frame_golden_weave':
+        return gold700;
+      case 'frame_datu_crest':
+        return forest900;
+      case 'frame_agong_bronze':
+      case 'frame_agong_resonance':
+        return const Color(0xFF8B4513);
+      case 'frame_bangkaw_spear':
+        return terracotta;
+      case 'frame_kagikit_boat':
+      case 'frame_river_wave':
+        return semanticBlue;
+      case 'frame_paratina_silver':
+        return const Color(0xFFB0BEC5);
+      case 'frame_gimbal_drum':
+        return const Color(0xFF5D4037);
+      case 'frame_davao_gold':
+        return gold700;
+      default:
+        return gold700;
+    }
+  }
 }

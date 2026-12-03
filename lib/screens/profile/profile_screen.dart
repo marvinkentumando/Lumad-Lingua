@@ -182,11 +182,16 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
       {'id': 'frame_golden_weave', 'name': 'Golden Ancestral Weave Frame'},
       {'id': 'frame_datu_crest', 'name': 'Datu Tribal Crest Border'},
       {'id': 'frame_dagmay_woven', 'name': 'Dagmay Woven Regalia'},
+      {'id': 'frame_paratina_silver', 'name': 'Paratina Silver Chest Disc Frame'},
+      {'id': 'frame_gimbal_drum', 'name': 'Gimbal Deerskin Drum Frame'},
+      {'id': 'frame_davao_gold', 'name': 'Davao de Oro Gold Valley Frame'},
       {'id': 'frame_agong_bronze', 'name': 'Agong Bronze Ceremonial Gong'},
       {'id': 'frame_bangkaw_spear', 'name': 'Bangkaw Spear & Shield'},
       {'id': 'frame_kagikit_boat', 'name': 'Kagikit Royal Ancestral Boat'},
       {'id': 'badge_inabal_weave', 'name': 'Inabal Weave Pin 🧵'},
       {'id': 'badge_dagmay_pattern', 'name': 'Dagmay Pattern Badge 🪡'},
+      {'id': 'badge_kudlong_lute', 'name': 'Kudlong Boat Lute Pin 🪕'},
+      {'id': 'badge_badtadj_embroidered', 'name': 'Badtadj Embroidered Top Badge 🧶'},
     ];
 
     showDialog(
@@ -498,31 +503,38 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                   children: [
                     Center(
                       child: Container(
-                        padding: (user.equippedFrame != null) ? const EdgeInsets.all(4) : EdgeInsets.zero,
+                        padding: (user.equippedFrame != null) ? const EdgeInsets.all(5) : EdgeInsets.zero,
                         decoration: BoxDecoration(
                           shape: BoxShape.circle,
-                          border: Border.all(
-                            color: AppColors.gold500,
-                            width: (user.equippedFrame != null) ? 5.0 : 3.5,
-                          ),
+                          gradient: AppColors.getFrameGradient(user.equippedFrame),
+                          border: user.equippedFrame != null && AppColors.getFrameGradient(user.equippedFrame) == null
+                              ? Border.all(color: AppColors.gold500, width: 5.0)
+                              : null,
                           boxShadow: [
                             BoxShadow(
-                              color: (user.equippedFrame != null) ? AppColors.gold700 : const Color(0xFFB88500),
+                              color: AppColors.getFrameShadowColor(user.equippedFrame).withValues(alpha: 0.6),
                               offset: const Offset(0, 4),
-                              blurRadius: (user.equippedFrame != null) ? 8 : 0,
+                              blurRadius: (user.equippedFrame != null) ? 10 : 0,
                             ),
                           ],
                         ),
-                        child: CircleAvatar(
-                          radius: 72,
-                          backgroundColor: AppColors.forest500,
-                          backgroundImage: getAvatarImage(user.avatarUrl),
-                          child: (user.avatarUrl == null || user.avatarUrl!.isEmpty)
-                              ? Text(
-                                  user.name.isNotEmpty ? user.name.substring(0, 1).toUpperCase() : 'L',
-                                  style: AppTypography.displayBold.copyWith(color: Colors.white, fontSize: 52),
-                                )
-                              : null,
+                        child: Container(
+                          padding: user.equippedFrame != null ? const EdgeInsets.all(3) : EdgeInsets.zero,
+                          decoration: const BoxDecoration(
+                            shape: BoxShape.circle,
+                            color: AppColors.creamSurface,
+                          ),
+                          child: CircleAvatar(
+                            radius: 72,
+                            backgroundColor: AppColors.forest500,
+                            backgroundImage: getAvatarImage(user.avatarUrl),
+                            child: (user.avatarUrl == null || user.avatarUrl!.isEmpty)
+                                ? Text(
+                                    user.name.isNotEmpty ? user.name.substring(0, 1).toUpperCase() : 'L',
+                                    style: AppTypography.displayBold.copyWith(color: Colors.white, fontSize: 52),
+                                  )
+                                : null,
+                          ),
                         ),
                       ),
                     ),
@@ -530,7 +542,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                     Padding(
                       padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
                       child: Text(
-                        user.name + (user.equippedFrame == 'badge_inabal_weave' ? ' 🧵' : user.equippedFrame == 'badge_dagmay_pattern' ? ' 🪡' : ''),
+                        user.name + (user.equippedFrame == 'badge_inabal_weave' ? ' 🧵' : user.equippedFrame == 'badge_dagmay_pattern' ? ' 🪡' : user.equippedFrame == 'badge_kudlong_lute' ? ' 🪕' : user.equippedFrame == 'badge_badtadj_embroidered' ? ' 🧶' : ''),
                         style: AppTypography.h2.copyWith(color: AppColors.textColor(context)),
                         textAlign: TextAlign.center,
                         maxLines: 1,

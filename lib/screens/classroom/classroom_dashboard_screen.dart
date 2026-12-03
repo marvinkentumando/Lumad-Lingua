@@ -57,17 +57,19 @@ class _ClassroomDashboardScreenState extends ConsumerState<ClassroomDashboardScr
     );
 
     if (confirm == true) {
+      final messenger = ScaffoldMessenger.of(context);
+      final router = GoRouter.of(context);
       try {
         final service = ref.read(classroomServiceProvider);
         await service.leaveClassroom(widget.classId);
         if (!mounted) return;
-        context.pop(); // return to profile
-        ScaffoldMessenger.of(context).showSnackBar(
+        router.pop(); // return to profile
+        messenger.showSnackBar(
           const SnackBar(content: Text('Successfully left the classroom.')),
         );
       } catch (e) {
         if (!mounted) return;
-        ScaffoldMessenger.of(context).showSnackBar(
+        messenger.showSnackBar(
           SnackBar(content: Text('Error leaving classroom: $e')),
         );
       }
@@ -462,11 +464,16 @@ class _ClassroomDashboardScreenState extends ConsumerState<ClassroomDashboardScr
                     const SizedBox(height: AppSpacing.sm),
                     studentIds.isEmpty
                         ? Padding(
-                            padding: const EdgeInsets.symmetric(vertical: 24.0),
+                            padding: const EdgeInsets.symmetric(vertical: 32.0),
                             child: Center(
-                              child: Text(
-                                'No students enrolled yet.',
-                                style: AppTypography.body.copyWith(color: AppColors.creamBorder, fontStyle: FontStyle.italic),
+                              child: Column(
+                                children: [
+                                  const Icon(Icons.people_outline, size: 48, color: AppColors.gold500),
+                                  const SizedBox(height: AppSpacing.sm),
+                                  Text('No students enrolled yet', style: AppTypography.h3.copyWith(color: AppColors.textColor(context))),
+                                  const SizedBox(height: 4),
+                                  Text('Share the class code with learners to grow your roster.', style: AppTypography.body.copyWith(color: AppColors.subtitleColor(context)), textAlign: TextAlign.center),
+                                ],
                               ),
                             ),
                           )

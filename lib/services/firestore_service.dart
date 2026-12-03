@@ -42,6 +42,7 @@ class FirestoreService {
       data['id'] = userId;
       return UserModel.fromJson(data);
     } catch (e) {
+      debugPrint('Error fetching user $userId: $e');
       return null;
     }
   }
@@ -50,7 +51,7 @@ class FirestoreService {
     try {
       await _usersCol.doc(user.id).set(user.toJson(), SetOptions(merge: true));
     } catch (e) {
-      // Ignore offline errors
+      debugPrint('Error saving user ${user.id}: $e');
     }
   }
 

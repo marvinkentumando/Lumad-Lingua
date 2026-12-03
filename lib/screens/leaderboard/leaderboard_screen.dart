@@ -207,7 +207,21 @@ class _LeaderboardScreenState extends ConsumerState<LeaderboardScreen> {
           learners.sort((a, b) => _getPeriodXp(b).compareTo(_getPeriodXp(a)));
 
           if (learners.isEmpty) {
-            return Center(child: Text('No learners found on the leaderboard yet.', style: AppTypography.bodyLarge));
+            return Center(
+              child: Padding(
+                padding: const EdgeInsets.all(AppSpacing.xl),
+                child: Column(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    const Icon(Icons.emoji_events_outlined, size: 64, color: AppColors.gold500),
+                    const SizedBox(height: AppSpacing.md),
+                    Text('No learners found', style: AppTypography.h3.copyWith(color: Colors.white)),
+                    const SizedBox(height: AppSpacing.xs),
+                    Text('Check back later for active leaderboard rankings.', style: AppTypography.caption.copyWith(color: AppColors.creamBorder), textAlign: TextAlign.center),
+                  ],
+                ),
+              ),
+            );
           }
 
           final top1 = learners.isNotEmpty ? learners[0] : null;

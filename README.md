@@ -20,8 +20,9 @@ An interactive, gamified mobile application built in Flutter dedicated to preser
 ### 🎙️ Pronunciation Lab & On-Device ML
 - **16-bit PCM Audio Analysis:** Parses recorded audio bytes to extract RMS energy, Zero Crossing Rates (ZCR), and 13-coefficient MFCC feature vectors.
 - **Acoustic Trajectory Evaluation:** Evaluates pronunciation accuracy via Dynamic Time Warping (DTW) and Hidden Markov Model (HMM) matrix alignment.
+- **Sentiment & Text Classifiers:** On-device classifiers including Naive Bayes, Support Vector Machine (SVM), and Logistic Regression for text/sentiment processing.
 - **Dynamic Admin Configuration:** Seamlessly switches active ML algorithms (`dtw_only`, `hmm_only`, `dtw_hmm`, `naive_bayes`, `svm`, `ensemble`) via Cloud Firestore `admin_config`.
-- **Side-by-Side Re-listening:** Compare your past recorded voice attempts side-by-side with native elder reference audio.
+- **Side-by-Side Re-listening:** Compare your past recorded voice attempts side-by-side with native elder reference audio, pitch contours, and audio waveforms.
 
 ### ⚔️ Lingua Duels PvP Arena
 - **Live Matchmaking Timer:** 20-second active human listener countdown timer querying open waiting sessions in Cloud Firestore.
@@ -41,26 +42,27 @@ An interactive, gamified mobile application built in Flutter dedicated to preser
 - **Scheduled Notifications:** Native OS practice reminders via `flutter_local_notifications`.
 - **Custom Time Selection:** Time picker in App Settings to select custom practice times (e.g. `8:30 PM`).
 
-### 👤 Authentication & Guest Mode
+### 👤 Authentication, Offline Sync & Guest Mode
 - **Firebase Auth:** Email/password login, user registration, and live password reset email dispatch.
+- **Supabase Storage:** High-performance audio asset delivery and cloud storage.
+- **Offline Sync & Caching:** Robust local caching via `shared_preferences` and SQLite (`sqflite`) with offline queue sync.
 - **Guest Exploration:** Full guest access to learning paths, dictionary, pronunciation lab, and PvP duels, with in-memory session tracking.
 
 ---
 
-## 🛠️ Tech Stack & Dependencies
+## 🛠️ Tech Stack & Architecture
 
 | Layer | Technology |
 | :--- | :--- |
 | **Framework** | Flutter SDK (Dart 3) |
 | **State Management** | Riverpod (`flutter_riverpod`) |
 | **Navigation** | GoRouter (`go_router`) |
-| **Authentication** | Firebase Authentication (`firebase_auth`) |
-| **Cloud Database** | Cloud Firestore (`cloud_firestore`) |
-| **Cloud Media Storage** | Supabase Storage (`supabase_flutter`) |
-| **Audio Processing** | `just_audio` & `record` |
-| **Local Storage** | `shared_preferences` |
-| **Native Notifications** | `flutter_local_notifications` |
-| **UI & Animations** | `google_fonts`, `flutter_animate`, `confetti` |
+| **Authentication & Backend** | Firebase Authentication (`firebase_auth`) & Cloud Firestore (`cloud_firestore`) |
+| **Cloud Storage** | Supabase Storage (`supabase_flutter`) |
+| **Local Database & Cache** | SQLite (`sqflite`), `shared_preferences` |
+| **Audio Recording & Playback** | `record` & `just_audio` |
+| **Connectivity & Notifications** | `connectivity_plus`, `flutter_local_notifications` |
+| **UI & Animations** | `google_fonts`, `flutter_animate`, `confetti`, `flutter_svg`, `lottie` |
 
 ---
 
@@ -68,27 +70,28 @@ An interactive, gamified mobile application built in Flutter dedicated to preser
 
 ```
 lib/
-├── config/             # App routing, themes, colors, and configuration
-├── data/               # Local fallback datasets (lessons, vocabulary, achievements)
-├── models/             # Data models (user, lesson, activity, quest, duel, shop)
+├── algorithms/         # On-device ML algorithms (DTW, HMM, Pitch Contour, Naive Bayes, SVM, Logistic Regression)
+├── config/             # App routing, themes, colors, typography, and spacing
+├── data/               # Local fallback datasets (lessons, vocabulary, achievements, progress)
+├── models/             # Data models (user, lesson, activity, quest, duel, shop, pronunciation, sentiment)
 ├── providers/          # Riverpod state notifiers & providers
-├── repositories/       # Data repository implementations (Firebase & Mock)
-├── screens/            # Application screens (home, learning, dictionary, arena, profile, shop)
-├── services/           # Backend services (Firestore, Local ML, Notifications, Supabase)
-├── utils/              # Helper utilities (level progression, audio helper, formatters)
-└── widgets/            # Reusable UI components (buttons, cards, audio players, badges)
+├── repositories/       # Data repository implementations (Firebase Firestore, Auth, Sentiment, Dictionary)
+├── screens/            # Application screens (home, learning, dictionary, arena, profile, shop, classroom, pronunciation)
+├── services/           # Backend & local services (Admin config, classroom, database, duel, FastAPI, Firestore, local ML, notification, offline sync, Supabase audio)
+├── utils/              # Helper utilities (localizations, audio cache, audio helper, formatters, level helper, validators)
+└── widgets/            # Reusable UI components (audio players, waveforms, pitch contours, navigation bars, brand buttons/cards)
 ```
 
 ---
 
-## ⚙️ Getting Started
+## ⚙️ Getting Started & Installation
 
 ### Prerequisites
-- [Flutter SDK](https://docs.flutter.dev/get-started/install) (3.13+ or higher)
-- Android Studio / VS Code with Flutter extension
+- [Flutter SDK](https://docs.flutter.dev/get-started/install) (Dart ^3.13.7)
+- Android Studio / VS Code with Flutter and Dart extensions
 - JDK 17 with Java 8+ Core Library Desugaring enabled
 
-### Installation & Running
+### Setup Steps
 
 1. **Clone the repository:**
    ```bash
@@ -101,12 +104,30 @@ lib/
    flutter pub get
    ```
 
-3. **Run the application:**
+3. **Configure Firebase & Supabase:**
+   - Ensure `google-services.json` (Android) and `GoogleService-Info.plist` (iOS) are properly placed in your platform directories.
+   - Configure Supabase credentials in `lib/services/supabase_audio_service.dart`.
+
+4. **Run the application:**
    ```bash
    flutter run
    ```
 
 ---
 
+## 🧪 Testing & Quality Assurance
+
+Run unit tests and widget tests using:
+```bash
+flutter test
+```
+
+Run integration tests:
+```bash
+flutter test integration_test/app_flow_test.dart
+```
+
+---
+
 ## 📜 License
-Built for Lumad cultural preservation and language heritage learning.
+Built with passion for Lumad cultural preservation and indigenous language heritage learning in Mindanao, Philippines.

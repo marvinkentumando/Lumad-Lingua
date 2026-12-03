@@ -119,7 +119,7 @@ class _ShopScreenState extends ConsumerState<ShopScreen> {
       name: 'XP Double Booster (24h)',
       description: 'Earn 2x XP on all completed lessons for 24 hours.',
       priceCrystals: 100,
-      type: ShopItemType.themePass,
+      type: ShopItemType.powerUp,
       badgeText: 'POWER-UP',
     ),
     ShopItemModel(
@@ -162,9 +162,84 @@ class _ShopScreenState extends ConsumerState<ShopScreen> {
       type: ShopItemType.themePass,
       badgeText: 'NAME EFFECT',
     ),
+    ShopItemModel(
+      id: 'frame_paratina_silver',
+      name: 'Paratina Silver Chest Disc Frame',
+      description: 'Modeled after the traditional Mansaka Paratina circular silver chest ornament.',
+      priceCrystals: 220,
+      type: ShopItemType.avatarFrame,
+      badgeText: 'MANSAKA REGALIA',
+    ),
+    ShopItemModel(
+      id: 'frame_gimbal_drum',
+      name: 'Gimbal Deerskin Drum Frame',
+      description: 'Crafted after the traditional Mansaka Gimbal wood and deerskin drum.',
+      priceCrystals: 240,
+      type: ShopItemType.avatarFrame,
+      badgeText: 'MANSAKA REGALIA',
+    ),
+    ShopItemModel(
+      id: 'frame_davao_gold',
+      name: 'Davao de Oro Gold Valley Frame',
+      description: 'Celebrating the gold-rich river valleys of Nabunturan and Davao de Oro.',
+      priceCrystals: 280,
+      type: ShopItemType.avatarFrame,
+      badgeText: 'PREMIUM FRAME',
+    ),
+    ShopItemModel(
+      id: 'badge_kudlong_lute',
+      name: 'Kudlong Boat Lute Pin 🪕',
+      description: 'Honors the traditional Mansaka Kudlong two-stringed wooden boat lute.',
+      priceCrystals: 130,
+      type: ShopItemType.avatarFrame,
+      badgeText: 'MANSAKA BADGE',
+    ),
+    ShopItemModel(
+      id: 'badge_badtadj_embroidered',
+      name: 'Badtadj Embroidered Top Badge 🧶',
+      description: 'Dedicated to the Badtadj traditional Mansaka blouse with needlework.',
+      priceCrystals: 160,
+      type: ShopItemType.avatarFrame,
+      badgeText: 'MANSAKA BADGE',
+    ),
+    ShopItemModel(
+      id: 'heart_refill_elixir',
+      name: 'Simballay Gathering Refill 💖',
+      description: 'Inspired by the Mansaka Simballay festival—instantly restores stamina hearts.',
+      priceCrystals: 80,
+      type: ShopItemType.powerUp,
+      badgeText: 'STAMINA REFILL',
+    ),
+    ShopItemModel(
+      id: 'quest_3x_booster',
+      name: 'Mainit Geothermal Spring 3X Booster 🎯',
+      description: 'Inspired by Mainit Hot Springs—earns 3x crystal rewards on daily quests for 3 days.',
+      priceCrystals: 200,
+      type: ShopItemType.powerUp,
+      badgeText: 'POWER-UP',
+    ),
+    ShopItemModel(
+      id: 'theme_paya_crimson',
+      name: 'Paya Crimson & Gold Pass',
+      description: 'Unlocks a deep crimson and gold UI theme reflecting Paya embroidered garments.',
+      priceCrystals: 180,
+      type: ShopItemType.themePass,
+      badgeText: 'THEME PASS',
+    ),
+    ShopItemModel(
+      id: 'theme_anibina_gold',
+      name: 'Anibina Harvest Gold Pass',
+      description: 'Unlocks a luminescent gold UI theme celebrating the Anibina Bulawanon harvest.',
+      priceCrystals: 180,
+      type: ShopItemType.themePass,
+      badgeText: 'THEME PASS',
+    ),
   ];
 
   IconData _getIconForItem(ShopItemModel item) {
+    if (item.id == 'heart_refill_elixir') return Icons.favorite;
+    if (item.id == 'quest_3x_booster') return Icons.stars;
+    if (item.badgeText == 'MANSAKA BADGE' || item.badgeText == 'WEAVING BADGE') return Icons.military_tech;
     switch (item.type) {
       case ShopItemType.streakFreeze:
         return Icons.ac_unit;
@@ -172,6 +247,8 @@ class _ShopScreenState extends ConsumerState<ShopScreen> {
         return Icons.filter_vintage;
       case ShopItemType.themePass:
         return Icons.palette;
+      case ShopItemType.powerUp:
+        return Icons.bolt;
     }
   }
 
@@ -394,10 +471,10 @@ class _ShopScreenState extends ConsumerState<ShopScreen> {
     final filteredItems = _items.where((item) {
       if (_selectedCategory == 'All') return true;
       if (_selectedCategory.contains('Streak') && item.type == ShopItemType.streakFreeze) return true;
-      if (_selectedCategory.contains('Badges') && item.badgeText == 'WEAVING BADGE') return true;
-      if (_selectedCategory.contains('Frames') && item.type == ShopItemType.avatarFrame && item.badgeText != 'WEAVING BADGE') return true;
-      if (_selectedCategory.contains('Themes') && item.type == ShopItemType.themePass && item.badgeText != 'POWER-UP') return true;
-      if (_selectedCategory.contains('Power-ups') && (item.badgeText == 'POWER-UP' || item.id == 'xp_booster')) return true;
+      if (_selectedCategory.contains('Badges') && (item.badgeText == 'WEAVING BADGE' || item.badgeText == 'MANSAKA BADGE')) return true;
+      if (_selectedCategory.contains('Frames') && item.type == ShopItemType.avatarFrame && item.badgeText != 'WEAVING BADGE' && item.badgeText != 'MANSAKA BADGE') return true;
+      if (_selectedCategory.contains('Themes') && item.type == ShopItemType.themePass) return true;
+      if (_selectedCategory.contains('Power-ups') && (item.type == ShopItemType.powerUp || item.type == ShopItemType.streakFreeze)) return true;
       return false;
     }).toList();
 
@@ -545,7 +622,7 @@ class _ShopScreenState extends ConsumerState<ShopScreen> {
                   delegate: SliverChildBuilderDelegate(
                     (context, index) {
                       final item = filteredItems[index];
-                      final isConsumable = item.type == ShopItemType.streakFreeze || item.id == 'xp_booster';
+                      final isConsumable = item.type == ShopItemType.streakFreeze || item.type == ShopItemType.powerUp;
                       final isOwned = !isConsumable && inventory.contains(item.id);
                       final isEquipped = !isConsumable && (item.type == ShopItemType.avatarFrame && equippedFrame == item.id);
                       final canAfford = crystals >= item.priceCrystals;
@@ -641,6 +718,14 @@ class _ShopScreenState extends ConsumerState<ShopScreen> {
                                       onPressed: null,
                                     );
                                   } else if (isOwned) {
+                                    final bool isEquippable = item.type == ShopItemType.avatarFrame || item.id.startsWith('badge_');
+                                    if (!isEquippable) {
+                                      return BrandButton(
+                                        text: 'Active',
+                                        type: BrandButtonType.secondary,
+                                        onPressed: null,
+                                      );
+                                    }
                                     return BrandButton(
                                       text: 'Equip',
                                       type: BrandButtonType.gold,
@@ -659,10 +744,7 @@ class _ShopScreenState extends ConsumerState<ShopScreen> {
                                         final messenger = ScaffoldMessenger.of(context);
                                         final itemName = item.name;
 
-                                        if (item.type == ShopItemType.avatarFrame || item.id.startsWith('badge_')) {
-                                          await authNotifier.equipFrame(item.id);
-                                        }
-
+                                        await authNotifier.equipFrame(item.id);
                                         messenger.showSnackBar(
                                           SnackBar(content: Text('Equipped "$itemName"!')),
                                         );

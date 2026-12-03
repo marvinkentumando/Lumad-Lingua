@@ -133,9 +133,16 @@ class LumadTopNavbar extends ConsumerWidget implements PreferredSizeWidget {
                   decoration: hasFrame
                       ? BoxDecoration(
                           shape: BoxShape.circle,
-                          border: Border.all(color: AppColors.gold500, width: 2.0),
-                          boxShadow: const [
-                            BoxShadow(color: AppColors.gold700, blurRadius: 4, spreadRadius: 0.5),
+                          gradient: AppColors.getFrameGradient(user?.equippedFrame),
+                          border: AppColors.getFrameGradient(user?.equippedFrame) == null
+                              ? Border.all(color: AppColors.gold500, width: 2.0)
+                              : null,
+                          boxShadow: [
+                            BoxShadow(
+                              color: AppColors.getFrameShadowColor(user?.equippedFrame).withValues(alpha: 0.6),
+                              blurRadius: 4,
+                              spreadRadius: 0.5,
+                            ),
                           ],
                         )
                       : null,

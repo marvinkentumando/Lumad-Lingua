@@ -2,6 +2,7 @@ enum ShopItemType {
   streakFreeze,
   avatarFrame,
   themePass,
+  powerUp,
 }
 
 class ShopItemModel {
