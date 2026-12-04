@@ -95,20 +95,27 @@ class LumadTopNavbar extends ConsumerWidget implements PreferredSizeWidget {
               GestureDetector(
                 onTap: () => context.push('/shop'),
                 child: Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
                   decoration: BoxDecoration(
-                    color: AppColors.forest900.withValues(alpha: 0.5),
-                    borderRadius: BorderRadius.circular(AppRadius.chip),
-                    border: Border.all(color: AppColors.gold500.withValues(alpha: 0.5), width: 1.0),
+                    color: AppColors.gold500.withValues(alpha: 0.18),
+                    borderRadius: BorderRadius.circular(20),
+                    border: Border.all(color: AppColors.gold500.withValues(alpha: 0.5), width: 1.2),
+                    boxShadow: [
+                      BoxShadow(
+                        color: Colors.black.withValues(alpha: 0.15),
+                        offset: const Offset(0, 2),
+                        blurRadius: 4,
+                      ),
+                    ],
                   ),
                   child: Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      const Icon(Icons.diamond, color: AppColors.gold400, size: 16),
+                      const Icon(Icons.diamond, color: AppColors.gold400, size: 18),
                       const SizedBox(width: 4),
                       Text(
                         '${user?.crystals ?? 0}',
-                        style: AppTypography.mono.copyWith(color: Colors.white, fontSize: 12, fontWeight: FontWeight.bold),
+                        style: AppTypography.labelBold.copyWith(color: AppColors.gold400, fontSize: 13),
                       ),
                     ],
                   ),

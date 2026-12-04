@@ -16,6 +16,7 @@ import '../../widgets/common/error_widget.dart';
 import '../../widgets/common/lumad_top_navbar.dart';
 import '../../widgets/common/screen_header.dart';
 import '../../widgets/common/lumad_background.dart';
+import '../../widgets/common/lumad_skeleton.dart';
 
 class DictionaryScreen extends ConsumerStatefulWidget {
   const DictionaryScreen({super.key});
@@ -313,22 +314,26 @@ class _DictionaryScreenState extends ConsumerState<DictionaryScreen> {
                       selectedCategory,
                       false,
                     )
-                  : paginationAsync.when(
-                      skipLoadingOnRefresh: true,
-                      data: (pagedState) => _buildWordList(
-                        pagedState.words,
-                        selectedCategory,
-                        pagedState.isLoadingMore,
-                      ),
-                      loading: () => const Padding(
-                        padding: EdgeInsets.symmetric(vertical: 32.0),
-                        child: Center(child: CircularProgressIndicator(color: AppColors.gold500)),
-                      ),
-                      error: (err, stack) => AppErrorWidget(
-                        message: 'Failed to search dictionary: $err',
-                        onRetry: () => ref.invalidate(dictionaryPaginationProvider),
-                      ),
-                    ),
+                  : paginationAsync.hasValue
+                      ? _buildWordList(
+                          paginationAsync.requireValue.words,
+                          selectedCategory,
+                          paginationAsync.requireValue.isLoadingMore,
+                        )
+                      : paginationAsync.when(
+                          skipLoadingOnReload: true,
+                          skipLoadingOnRefresh: true,
+                          data: (pagedState) => _buildWordList(
+                            pagedState.words,
+                            selectedCategory,
+                            pagedState.isLoadingMore,
+                          ),
+                          loading: () => const LumadListSkeleton(itemCount: 4),
+                          error: (err, stack) => AppErrorWidget(
+                            message: 'Failed to search dictionary: $err',
+                            onRetry: () => ref.invalidate(dictionaryPaginationProvider),
+                          ),
+                        ),
             ],
           ),
         ),

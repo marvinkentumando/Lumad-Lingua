@@ -20,6 +20,7 @@ import '../../widgets/arena/tug_of_war_bar.dart';
 import '../../widgets/arena/slash_effect_overlay.dart';
 import '../../providers/localization_provider.dart';
 import '../../utils/app_localizations.dart';
+import '../../utils/audio_helper.dart';
 
 class DuelBattleScreen extends ConsumerStatefulWidget {
   final String sessionId;
@@ -41,6 +42,7 @@ class _DuelBattleScreenState extends ConsumerState<DuelBattleScreen> {
   int _timeLeft = 10;
   int _startTimeMs = 0;
   bool _hasAnswered = false;
+  bool _isSubmitting = false;
   int? _selectedOption;
 
   bool _showVsSplash = true;
@@ -101,9 +103,12 @@ class _DuelBattleScreenState extends ConsumerState<DuelBattleScreen> {
 
   void _startRoundTimer() {
     _timer?.cancel();
-    _timeLeft = 10;
-    _hasAnswered = false;
-    _selectedOption = null;
+    setState(() {
+      _timeLeft = 10;
+      _hasAnswered = false;
+      _isSubmitting = false;
+      _selectedOption = null;
+    });
     _startTimeMs = DateTime.now().millisecondsSinceEpoch;
 
     _timer = Timer.periodic(const Duration(seconds: 1), (timer) {
@@ -120,7 +125,8 @@ class _DuelBattleScreenState extends ConsumerState<DuelBattleScreen> {
   }
 
   Future<void> _submitAnswer(int optionIndex, bool isCorrect) async {
-    if (_hasAnswered) return;
+    if (_hasAnswered || _isSubmitting) return;
+    _isSubmitting = true;
 
     _timer?.cancel();
     HapticFeedback.mediumImpact();
@@ -134,6 +140,7 @@ class _DuelBattleScreenState extends ConsumerState<DuelBattleScreen> {
     });
 
     if (isCorrect) {
+      AudioHelper.playSfx(AudioHelper.sfxSuccess);
       if (responseTimeMs < 3500) {
         _speedStreakCount++;
         _slashTitle = _speedStreakCount > 1
@@ -144,6 +151,7 @@ class _DuelBattleScreenState extends ConsumerState<DuelBattleScreen> {
         HapticFeedback.heavyImpact();
       }
     } else {
+      AudioHelper.playSfx(AudioHelper.sfxError);
       _speedStreakCount = 0;
     }
 
@@ -257,53 +265,67 @@ class _DuelBattleScreenState extends ConsumerState<DuelBattleScreen> {
             ],
           ),
           actions: [
-            Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                BrandButton(
-                  text: RegionalStrings.get(langCode, 'requestRematch'),
-                  type: BrandButtonType.gold,
-                  onPressed: () async {
-                    Navigator.of(context).pop();
-                    final service = ref.read(duelServiceProvider);
-                    final user = ref.read(authStateProvider).value;
-                    final userName = user?.name ?? 'Learner';
-                    final newSessionId = await service.requestRematch(
-                      previousSessionId: widget.sessionId,
-                      userName: userName,
+            Builder(
+              builder: (context) {
+                final isLoadingRematch = ValueNotifier<bool>(false);
+                return ValueListenableBuilder<bool>(
+                  valueListenable: isLoadingRematch,
+                  builder: (context, isLoading, child) {
+                    return Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        BrandButton(
+                          text: isLoading ? 'Starting Rematch...' : RegionalStrings.get(langCode, 'requestRematch'),
+                          type: BrandButtonType.gold,
+                          onPressed: isLoading ? null : () async {
+                            isLoadingRematch.value = true;
+                            _timer?.cancel();
+                            
+                            final service = ref.read(duelServiceProvider);
+                            final user = ref.read(authStateProvider).value;
+                            final userName = user?.name ?? 'Learner';
+                            
+                            final newSessionId = await service.requestRematch(
+                              previousSessionId: widget.sessionId,
+                              userName: userName,
+                            );
+                            
+                            if (!context.mounted) return;
+                            Navigator.of(context).pop();
+                            context.pushReplacement('/arena/battle', extra: DuelBattleArgs(sessionId: newSessionId));
+                          },
+                        ),
+                        const SizedBox(height: AppSpacing.xs),
+                        Row(
+                          children: [
+                            Expanded(
+                              child: BrandButton(
+                                text: RegionalStrings.get(langCode, 'arenaLobby'),
+                                type: BrandButtonType.secondary,
+                                onPressed: () {
+                                  Navigator.of(context).pop();
+                                  context.go('/arena');
+                                },
+                              ),
+                            ),
+                            const SizedBox(width: 8),
+                            Expanded(
+                              child: BrandButton(
+                                text: 'Home',
+                                type: BrandButtonType.secondary,
+                                onPressed: () {
+                                  Navigator.of(context).pop();
+                                  context.go('/home');
+                                },
+                              ),
+                            ),
+                          ],
+                        ),
+                      ],
                     );
-                    if (context.mounted) {
-                      context.pushReplacement('/arena/battle', extra: DuelBattleArgs(sessionId: newSessionId));
-                    }
                   },
-                ),
-                const SizedBox(height: AppSpacing.xs),
-                Row(
-                  children: [
-                    Expanded(
-                      child: BrandButton(
-                        text: RegionalStrings.get(langCode, 'arenaLobby'),
-                        type: BrandButtonType.secondary,
-                        onPressed: () {
-                          Navigator.of(context).pop();
-                          context.go('/arena');
-                        },
-                      ),
-                    ),
-                    const SizedBox(width: 8),
-                    Expanded(
-                      child: BrandButton(
-                        text: 'Home',
-                        type: BrandButtonType.secondary,
-                        onPressed: () {
-                          Navigator.of(context).pop();
-                          context.go('/home');
-                        },
-                      ),
-                    ),
-                  ],
-                ),
-              ],
+                );
+              },
             ),
           ],
         ),
@@ -328,7 +350,7 @@ class _DuelBattleScreenState extends ConsumerState<DuelBattleScreen> {
       },
       child: Scaffold(
         appBar: AppBar(
-          title: Text(RegionalStrings.get(langCode, 'battleArena'), style: AppTypography.h3.copyWith(color: Colors.white)),
+          title: Text(RegionalStrings.get(langCode, 'battleArena'), style: AppTypography.h3.copyWith(color: AppColors.headerColor(context))),
           automaticallyImplyLeading: false,
           backgroundColor: Colors.transparent,
           elevation: 0,
@@ -379,7 +401,7 @@ class _DuelBattleScreenState extends ConsumerState<DuelBattleScreen> {
                             children: [
                               Text(
                                 '${RegionalStrings.get(langCode, 'roundOf')} ${currentRound + 1} of ${session.questions.length}',
-                                style: AppTypography.labelBold.copyWith(color: Colors.white),
+                                style: AppTypography.labelBold.copyWith(color: AppColors.textColor(context)),
                               ),
                               Container(
                                 padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
@@ -394,6 +416,20 @@ class _DuelBattleScreenState extends ConsumerState<DuelBattleScreen> {
                               ),
                             ],
                           ),
+                          if (rivalName.contains('Bot') && !_hasAnswered) ...[
+                            const SizedBox(height: 4),
+                            Row(
+                              mainAxisAlignment: MainAxisAlignment.center,
+                              children: [
+                                const Text('🤖', style: TextStyle(fontSize: 13)),
+                                const SizedBox(width: 4),
+                                Text(
+                                  'AI Rival is thinking...',
+                                  style: AppTypography.caption.copyWith(color: AppColors.gold500, fontStyle: FontStyle.italic),
+                                ),
+                              ],
+                            ),
+                          ],
                           const SizedBox(height: AppSpacing.md),
 
                           // Trivia Question Card

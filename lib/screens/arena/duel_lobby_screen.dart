@@ -291,7 +291,22 @@ class _DuelLobbyScreenState extends ConsumerState<DuelLobbyScreen> {
                   ),
                 ),
               ),
-              const SizedBox(height: AppSpacing.lg),
+              const SizedBox(height: 4),
+              Align(
+                alignment: Alignment.centerRight,
+                child: TextButton.icon(
+                  onPressed: () async {
+                    final data = await Clipboard.getData(Clipboard.kTextPlain);
+                    if (data?.text != null && data!.text!.isNotEmpty) {
+                      codeController.text = data.text!.trim().toUpperCase();
+                      setModalState(() {});
+                    }
+                  },
+                  icon: const Icon(Icons.paste, size: 16, color: AppColors.gold400),
+                  label: Text('Paste from Clipboard', style: AppTypography.caption.copyWith(color: AppColors.gold400)),
+                ),
+              ),
+              const SizedBox(height: AppSpacing.md),
               BrandButton(
                 text: RegionalStrings.get(langCode, 'joinRoomAndStartDuel'),
                 type: BrandButtonType.gold,
@@ -376,14 +391,9 @@ class _DuelLobbyScreenState extends ConsumerState<DuelLobbyScreen> {
                 text: RegionalStrings.get(langCode, 'playAgainstAiRival'),
                 icon: Icons.smart_toy,
                 type: BrandButtonType.gold,
-                onPressed: () async {
+                onPressed: () {
                   Navigator.of(dialogContext).pop();
-                  try {
-                    final botSessionId = await service.createBotMatch(userName: userName);
-                    if (mounted) {
-                      context.push('/arena/battle', extra: DuelBattleArgs(sessionId: botSessionId));
-                    }
-                  } catch (_) {}
+                  _showAiDifficultySelector(context, userName, service);
                 },
               ),
               const SizedBox(height: AppSpacing.xs),
@@ -404,6 +414,53 @@ class _DuelLobbyScreenState extends ConsumerState<DuelLobbyScreen> {
             ],
           ),
         ],
+      ),
+    );
+  }
+
+  void _showAiDifficultySelector(BuildContext context, String userName, dynamic service) {
+    final router = GoRouter.of(context);
+    showDialog(
+      context: context,
+      builder: (context) => AlertDialog(
+        backgroundColor: AppColors.cardColor(context),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppRadius.modal)),
+        title: Text('Select AI Bot Difficulty', style: AppTypography.h3.copyWith(color: AppColors.textColor(context))),
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            BrandButton(
+              text: '🌱 Easy Practice Bot',
+              type: BrandButtonType.secondary,
+              onPressed: () async {
+                Navigator.of(context).pop();
+                final botSessionId = await service.createBotMatch(userName: userName, difficulty: 'easy');
+                router.push('/arena/battle', extra: DuelBattleArgs(sessionId: botSessionId));
+              },
+            ),
+            const SizedBox(height: AppSpacing.xs),
+            BrandButton(
+              text: '⚡ Normal Scholar Bot',
+              type: BrandButtonType.gold,
+              onPressed: () async {
+                Navigator.of(context).pop();
+                final botSessionId = await service.createBotMatch(userName: userName, difficulty: 'normal');
+                router.push('/arena/battle', extra: DuelBattleArgs(sessionId: botSessionId));
+              },
+            ),
+            const SizedBox(height: AppSpacing.xs),
+            BrandButton(
+              text: '👑 Hard Master Bot',
+              type: BrandButtonType.primary,
+              onPressed: () async {
+                Navigator.of(context).pop();
+                final botSessionId = await service.createBotMatch(userName: userName, difficulty: 'hard');
+                router.push('/arena/battle', extra: DuelBattleArgs(sessionId: botSessionId));
+              },
+            ),
+          ],
+        ),
       ),
     );
   }

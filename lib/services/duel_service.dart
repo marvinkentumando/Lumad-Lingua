@@ -292,10 +292,13 @@ class DuelService {
     return await createBotMatch(userName: userName);
   }
 
-  /// Creates an instant bot match session against AI Rival Bot
-  Future<String> createBotMatch({required String userName}) async {
+  /// Creates an instant bot match session against AI Rival Bot with difficulty support
+  Future<String> createBotMatch({required String userName, String difficulty = 'normal'}) async {
     final user = _auth.currentUser;
     final uid = user?.uid ?? 'guest_${DateTime.now().millisecondsSinceEpoch}';
+    final botName = difficulty == 'easy'
+        ? 'AI Rival (Easy)'
+        : (difficulty == 'hard' ? 'AI Rival (Master)' : 'AI Rival (Normal)');
 
     try {
       final duelQuestions = await _fetchFirebaseQuestions();
@@ -307,7 +310,7 @@ class DuelService {
         player1Score: 0,
         player1Hp: 100,
         player2Id: 'bot_ai',
-        player2Name: 'AI Rival (Bot)',
+        player2Name: botName,
         player2Score: 0,
         player2Hp: 100,
         status: 'active',
@@ -380,6 +383,7 @@ class DuelService {
         final data = snapshot.data()!;
         final p1Id = data['player1Id'] as String? ?? '';
         final p2Id = data['player2Id'] as String? ?? '';
+        final String p2Name = data['player2Name'] as String? ?? 'AI Rival';
 
         // Participant authorization check (H1)
         if (currentUid != p1Id && currentUid != p2Id) {
@@ -399,9 +403,10 @@ class DuelService {
           p1Hp = (p1Hp - hpDamage).clamp(0, 100);
 
           if (isBotMatch) {
-            // Simulate dynamic AI bot response (70% accuracy)
-            final botCorrect = (DateTime.now().millisecondsSinceEpoch % 10) < 7;
-            final botPoints = botCorrect ? 175 : 0;
+            final botName = p2Name;
+            final threshold = botName.contains('Easy') ? 4 : (botName.contains('Master') ? 9 : 7);
+            final botCorrect = (DateTime.now().millisecondsSinceEpoch % 10) < threshold;
+            final botPoints = botCorrect ? (botName.contains('Master') ? 220 : 175) : 0;
             final botDamage = botCorrect ? 0 : 20;
             p2Score += botPoints;
             p2Hp = (p2Hp - botDamage).clamp(0, 100);
@@ -411,8 +416,10 @@ class DuelService {
           p2Hp = (p2Hp - hpDamage).clamp(0, 100);
 
           if (isBotMatch) {
-            final botCorrect = (DateTime.now().millisecondsSinceEpoch % 10) < 7;
-            final botPoints = botCorrect ? 175 : 0;
+            final botName = p2Name;
+            final threshold = botName.contains('Easy') ? 4 : (botName.contains('Master') ? 9 : 7);
+            final botCorrect = (DateTime.now().millisecondsSinceEpoch % 10) < threshold;
+            final botPoints = botCorrect ? (botName.contains('Master') ? 220 : 175) : 0;
             final botDamage = botCorrect ? 0 : 20;
             p1Score += botPoints;
             p1Hp = (p1Hp - botDamage).clamp(0, 100);

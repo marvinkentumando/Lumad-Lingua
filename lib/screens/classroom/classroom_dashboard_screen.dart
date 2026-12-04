@@ -18,6 +18,7 @@ import '../../widgets/common/lumad_background.dart';
 import '../../providers/auth_provider.dart';
 import '../../providers/localization_provider.dart';
 import '../../utils/app_localizations.dart';
+import '../../widgets/common/lumad_skeleton.dart';
 
 class ClassroomDashboardScreen extends ConsumerStatefulWidget {
   final String classId;
@@ -62,18 +63,19 @@ class _ClassroomDashboardScreenState extends ConsumerState<ClassroomDashboardScr
     if (!mounted) return;
 
     if (confirm == true) {
-      final router = GoRouter.of(context);
-      final messenger = ScaffoldMessenger.of(context);
       try {
         final service = ref.read(classroomServiceProvider);
         await service.leaveClassroom(widget.classId);
         if (!mounted) return;
+        final router = GoRouter.of(context);
+        final messenger = ScaffoldMessenger.of(context);
         router.pop(); // return to profile
         messenger.showSnackBar(
           SnackBar(content: Text(RegionalStrings.get(langCode, 'successLeftClassroom'))),
         );
       } catch (e) {
         if (!mounted) return;
+        final messenger = ScaffoldMessenger.of(context);
         messenger.showSnackBar(
           SnackBar(content: Text('${RegionalStrings.get(langCode, 'errorLeavingClassroom')}$e')),
         );
@@ -512,7 +514,7 @@ class _ClassroomDashboardScreenState extends ConsumerState<ClassroomDashboardScr
                           ),
                         ],
                       ),
-                      loading: () => const Center(child: CircularProgressIndicator(color: AppColors.gold500)),
+                      loading: () => const LumadCardSkeleton(),
                       error: (e, _) => Text('Error loading stats: $e', style: const TextStyle(color: AppColors.semanticRed)),
                     ),
                     const SizedBox(height: AppSpacing.lg),
@@ -555,12 +557,7 @@ class _ClassroomDashboardScreenState extends ConsumerState<ClassroomDashboardScr
                             future: _fetchStudents(studentIds),
                             builder: (context, snapshot) {
                               if (snapshot.connectionState == ConnectionState.waiting) {
-                                return const Center(
-                                  child: Padding(
-                                    padding: EdgeInsets.all(24.0),
-                                    child: CircularProgressIndicator(color: AppColors.gold500),
-                                  ),
-                                );
+                                return const LumadListSkeleton(itemCount: 3);
                               }
 
                               if (!snapshot.hasData || snapshot.data!.isEmpty) {

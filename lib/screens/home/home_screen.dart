@@ -11,6 +11,7 @@ import '../../widgets/common/app_card.dart';
 import '../../widgets/common/brand_button.dart';
 import '../../widgets/common/lumad_top_navbar.dart';
 import '../../widgets/common/lumad_background.dart';
+import '../../widgets/common/lumad_skeleton.dart';
 import '../../widgets/gamification/daily_quests_widget.dart';
 import '../../widgets/dictionary/word_of_the_day_card.dart';
 import '../../widgets/common/guest_lock_dialog.dart';
@@ -315,66 +316,85 @@ class _ContinueLearningCard extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final unitsAsync = ref.watch(unitsProvider);
 
+    if (unitsAsync.hasValue) {
+      return _buildUnitsContent(context, ref, unitsAsync.requireValue);
+    }
+
     return unitsAsync.when(
+      skipLoadingOnReload: true,
       skipLoadingOnRefresh: true,
-      data: (units) {
-        if (units.isEmpty) {
-          return const SizedBox.shrink();
-        }
-
-        LearningUnitModel activeUnit = units.first;
-        List<LessonModel>? activeUnitLessons;
-        LessonModel? activeLesson;
-
-        for (final unit in units) {
-          final lessonsAsync = ref.watch(unitLessonsProvider(unit.id));
-          final lessons = lessonsAsync.value ?? [];
-          if (lessons.isNotEmpty) {
-            final inProgressOrAvailable = lessons.firstWhere(
-              (l) => l.status == LessonStatus.inProgress || l.status == LessonStatus.available,
-              orElse: () => lessons.last,
-            );
-
-            if (inProgressOrAvailable.status != LessonStatus.completed) {
-              activeUnit = unit;
-              activeUnitLessons = lessons;
-              activeLesson = inProgressOrAvailable;
-              break;
-            } else {
-              activeUnit = unit;
-              activeUnitLessons = lessons;
-              activeLesson = lessons.last;
-            }
-          }
-        }
-
-        if (activeUnitLessons == null || activeLesson == null) {
-          final lessonsAsync = ref.watch(unitLessonsProvider(activeUnit.id));
-          return lessonsAsync.when(
-            skipLoadingOnRefresh: true,
-            data: (lessons) {
-              if (lessons.isEmpty) return const SizedBox.shrink();
-              final lesson = lessons.firstWhere(
-                (l) => l.status == LessonStatus.inProgress || l.status == LessonStatus.available,
-                orElse: () => lessons.first,
-              );
-              final completedCount = lessons.where((l) => l.status == LessonStatus.completed).length;
-              final progressRatio = lessons.isNotEmpty ? completedCount / lessons.length : 0.0;
-              return _buildCardUI(context, ref, activeUnit, lesson, lessons, progressRatio);
-            },
-            loading: () => _buildLoadingCard(),
-            error: (err, stack) => const SizedBox.shrink(),
-          );
-        }
-
-        final completedCount = activeUnitLessons.where((l) => l.status == LessonStatus.completed).length;
-        final progressRatio = activeUnitLessons.isNotEmpty ? completedCount / activeUnitLessons.length : 0.0;
-
-        return _buildCardUI(context, ref, activeUnit, activeLesson, activeUnitLessons, progressRatio);
-      },
+      data: (units) => _buildUnitsContent(context, ref, units),
       loading: () => _buildLoadingCard(),
       error: (err, stack) => const SizedBox.shrink(),
     );
+  }
+
+  Widget _buildUnitsContent(BuildContext context, WidgetRef ref, List<LearningUnitModel> units) {
+    if (units.isEmpty) {
+      return const SizedBox.shrink();
+    }
+
+    LearningUnitModel activeUnit = units.first;
+    List<LessonModel>? activeUnitLessons;
+    LessonModel? activeLesson;
+
+    for (final unit in units) {
+      final lessonsAsync = ref.watch(unitLessonsProvider(unit.id));
+      final lessons = lessonsAsync.value ?? [];
+      if (lessons.isNotEmpty) {
+        final inProgressOrAvailable = lessons.firstWhere(
+          (l) => l.status == LessonStatus.inProgress || l.status == LessonStatus.available,
+          orElse: () => lessons.last,
+        );
+
+        if (inProgressOrAvailable.status != LessonStatus.completed) {
+          activeUnit = unit;
+          activeUnitLessons = lessons;
+          activeLesson = inProgressOrAvailable;
+          break;
+        } else {
+          activeUnit = unit;
+          activeUnitLessons = lessons;
+          activeLesson = lessons.last;
+        }
+      }
+    }
+
+    if (activeUnitLessons == null || activeLesson == null) {
+      final lessonsAsync = ref.watch(unitLessonsProvider(activeUnit.id));
+      if (lessonsAsync.hasValue) {
+        final lessons = lessonsAsync.requireValue;
+        if (lessons.isEmpty) return const SizedBox.shrink();
+        final lesson = lessons.firstWhere(
+          (l) => l.status == LessonStatus.inProgress || l.status == LessonStatus.available,
+          orElse: () => lessons.first,
+        );
+        final completedCount = lessons.where((l) => l.status == LessonStatus.completed).length;
+        final progressRatio = lessons.isNotEmpty ? completedCount / lessons.length : 0.0;
+        return _buildCardUI(context, ref, activeUnit, lesson, lessons, progressRatio);
+      }
+      return lessonsAsync.when(
+        skipLoadingOnReload: true,
+        skipLoadingOnRefresh: true,
+        data: (lessons) {
+          if (lessons.isEmpty) return const SizedBox.shrink();
+          final lesson = lessons.firstWhere(
+            (l) => l.status == LessonStatus.inProgress || l.status == LessonStatus.available,
+            orElse: () => lessons.first,
+          );
+          final completedCount = lessons.where((l) => l.status == LessonStatus.completed).length;
+          final progressRatio = lessons.isNotEmpty ? completedCount / lessons.length : 0.0;
+          return _buildCardUI(context, ref, activeUnit, lesson, lessons, progressRatio);
+        },
+        loading: () => _buildLoadingCard(),
+        error: (err, stack) => const SizedBox.shrink(),
+      );
+    }
+
+    final completedCount = activeUnitLessons.where((l) => l.status == LessonStatus.completed).length;
+    final progressRatio = activeUnitLessons.isNotEmpty ? completedCount / activeUnitLessons.length : 0.0;
+
+    return _buildCardUI(context, ref, activeUnit, activeLesson, activeUnitLessons, progressRatio);
   }
 
   Widget _buildLoadingCard() {
@@ -384,7 +404,20 @@ class _ContinueLearningCard extends ConsumerWidget {
         gradient: cardGradient,
         borderRadius: BorderRadius.circular(AppRadius.card),
       ),
-      child: const Center(child: CircularProgressIndicator(color: AppColors.gold500)),
+      child: const Padding(
+        padding: EdgeInsets.all(16.0),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            LumadSkeleton(width: 120, height: 12, borderRadius: 4),
+            SizedBox(height: 12),
+            LumadSkeleton(width: double.infinity, height: 20, borderRadius: 6),
+            SizedBox(height: 12),
+            LumadSkeleton(width: 160, height: 12, borderRadius: 4),
+          ],
+        ),
+      ),
     );
   }
 

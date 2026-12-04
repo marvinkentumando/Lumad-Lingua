@@ -18,6 +18,7 @@ import '../../widgets/common/brand_card.dart';
 import '../../widgets/common/lumad_top_navbar.dart';
 import '../../widgets/common/lumad_background.dart';
 import '../../widgets/common/guest_lock_dialog.dart';
+import '../../widgets/common/lumad_skeleton.dart';
 
 ImageProvider? getAvatarImage(String? url) {
   if (url == null || url.isEmpty) return null;
@@ -839,7 +840,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                     ),
                   );
                 },
-                loading: () => const Center(child: CircularProgressIndicator(color: AppColors.gold500)),
+                loading: () => const LumadCardSkeleton(),
                 error: (e, _) => Text('Error loading classroom: $e', style: const TextStyle(color: AppColors.semanticRed)),
               ),
               const SizedBox(height: AppSpacing.md),

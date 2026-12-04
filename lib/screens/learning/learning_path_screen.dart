@@ -11,7 +11,7 @@ import '../../providers/auth_provider.dart';
 import '../../providers/theme_provider.dart';
 import '../../providers/localization_provider.dart';
 import '../../utils/app_localizations.dart';
-import '../../widgets/common/loading_widget.dart';
+import '../../widgets/common/lumad_skeleton.dart';
 import '../../widgets/common/error_widget.dart';
 import '../../widgets/common/brand_button.dart';
 import '../../widgets/common/lumad_top_navbar.dart';
@@ -27,39 +27,53 @@ class LearningPathScreen extends ConsumerWidget {
     final unitsAsync = ref.watch(unitsProvider);
     final langCode = ref.watch(localizationProvider);
 
+    Widget buildContent(List<LearningUnitModel> units) {
+      return units.isEmpty
+          ? Center(
+              child: Padding(
+                padding: const EdgeInsets.all(AppSpacing.lg),
+                child: Column(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    const Icon(Icons.school_outlined, size: 64, color: AppColors.gold500),
+                    const SizedBox(height: AppSpacing.md),
+                    Text(RegionalStrings.get(langCode, 'noUnits'), style: AppTypography.h3.copyWith(color: AppColors.textColor(context))),
+                    const SizedBox(height: 4),
+                    Text(RegionalStrings.get(langCode, 'noUnitsSubtitle'), style: AppTypography.body.copyWith(color: AppColors.subtitleColor(context)), textAlign: TextAlign.center),
+                  ],
+                ),
+              ),
+            )
+          : ListView(
+              padding: const EdgeInsets.all(AppSpacing.md),
+              children: [
+                ScreenHeader(
+                  title: RegionalStrings.get(langCode, 'learningPathTitle'),
+                  centerTitle: true,
+                ),
+                const SizedBox(height: AppSpacing.md),
+                ...units.map((unit) => _UnitPathSection(unit: unit)),
+              ],
+            );
+    }
+
+    if (unitsAsync.hasValue) {
+      return Scaffold(
+        appBar: const LumadTopNavbar(),
+        body: LumadBackground(
+          child: buildContent(unitsAsync.requireValue),
+        ),
+      );
+    }
+
     return Scaffold(
       appBar: const LumadTopNavbar(),
       body: LumadBackground(
         child: unitsAsync.when(
+          skipLoadingOnReload: true,
           skipLoadingOnRefresh: true,
-          data: (units) => units.isEmpty
-              ? Center(
-                  child: Padding(
-                    padding: const EdgeInsets.all(AppSpacing.lg),
-                    child: Column(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        const Icon(Icons.school_outlined, size: 64, color: AppColors.gold500),
-                        const SizedBox(height: AppSpacing.md),
-                        Text(RegionalStrings.get(langCode, 'noUnits'), style: AppTypography.h3.copyWith(color: AppColors.textColor(context))),
-                        const SizedBox(height: 4),
-                        Text(RegionalStrings.get(langCode, 'noUnitsSubtitle'), style: AppTypography.body.copyWith(color: AppColors.subtitleColor(context)), textAlign: TextAlign.center),
-                      ],
-                    ),
-                  ),
-                )
-              : ListView(
-                  padding: const EdgeInsets.all(AppSpacing.md),
-                  children: [
-                    ScreenHeader(
-                      title: RegionalStrings.get(langCode, 'learningPathTitle'),
-                      centerTitle: true,
-                    ),
-                    const SizedBox(height: AppSpacing.md),
-                    ...units.map((unit) => _UnitPathSection(unit: unit)),
-                  ],
-                ),
-          loading: () => LoadingWidget(message: RegionalStrings.get(langCode, 'loadingLearningPath')),
+          data: (units) => buildContent(units),
+          loading: () => const LumadListSkeleton(itemCount: 3),
           error: (err, stack) => AppErrorWidget(
             message: 'Failed to load curriculum: $err',
             onRetry: () => ref.invalidate(unitsProvider),
@@ -387,7 +401,7 @@ class _UnitPathSectionState extends ConsumerState<_UnitPathSection> {
               ],
             );
           },
-          loading: () => const Center(child: Padding(padding: EdgeInsets.all(8.0), child: CircularProgressIndicator(color: AppColors.gold500))),
+          loading: () => const LumadCardSkeleton(),
           error: (err, stack) => const SizedBox.shrink(),
         ),
         const SizedBox(height: AppSpacing.sm),
