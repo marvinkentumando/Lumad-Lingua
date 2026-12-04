@@ -19,6 +19,16 @@ List<DailyQuestModel> _generateDefaultQuestsForToday() {
   if (dayOfYear % 2 == 0) {
     return [
       const DailyQuestModel(
+        id: 'q_flashcards_1',
+        title: 'Daily 10 Flashcards',
+        description: 'Complete your daily 10 Mansaka vocabulary flashcards',
+        xpReward: 50,
+        crystalReward: 15,
+        targetCount: 1,
+        route: '/daily-flashcards',
+        type: QuestType.flashcards,
+      ),
+      const DailyQuestModel(
         id: 'q_lesson_1',
         title: 'Complete a Mansaka Lesson',
         description: 'Finish any active lesson in your learning path',
@@ -51,6 +61,16 @@ List<DailyQuestModel> _generateDefaultQuestsForToday() {
     ];
   } else {
     return [
+      const DailyQuestModel(
+        id: 'q_flashcards_1',
+        title: 'Daily 10 Flashcards',
+        description: 'Complete your daily 10 Mansaka vocabulary flashcards',
+        xpReward: 50,
+        crystalReward: 15,
+        targetCount: 1,
+        route: '/daily-flashcards',
+        type: QuestType.flashcards,
+      ),
       const DailyQuestModel(
         id: 'q_dictionary_1',
         title: 'Dictionary Explorer',

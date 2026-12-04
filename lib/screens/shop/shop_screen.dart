@@ -13,8 +13,6 @@ import '../../models/shop_item_model.dart';
 import '../../widgets/common/brand_card.dart';
 import '../../widgets/common/brand_button.dart';
 import '../../widgets/common/brand_filter_chip.dart';
-import '../../widgets/common/lumad_top_navbar.dart';
-import '../../widgets/common/screen_header.dart';
 import '../../widgets/common/lumad_background.dart';
 import '../../widgets/common/guest_lock_dialog.dart';
 
@@ -518,7 +516,11 @@ class _ShopScreenState extends ConsumerState<ShopScreen> {
     );
 
     return Scaffold(
-      appBar: const LumadTopNavbar(),
+      appBar: AppBar(
+        title: Text(RegionalStrings.get(langCode, 'shopTitle'), style: AppTypography.h2.copyWith(color: Colors.white)),
+        backgroundColor: AppColors.forest700,
+        elevation: 0,
+      ),
       body: Stack(
         alignment: Alignment.topCenter,
         children: [
@@ -532,10 +534,7 @@ class _ShopScreenState extends ConsumerState<ShopScreen> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      ScreenHeader(
-                        title: RegionalStrings.get(langCode, 'shopTitle'),
-                      ),
-                      const SizedBox(height: AppSpacing.sm),
+                      const SizedBox(height: AppSpacing.xs),
 
                       // Crystal Balance Banner
                       Container(

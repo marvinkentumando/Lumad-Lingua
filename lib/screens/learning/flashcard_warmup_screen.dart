@@ -7,8 +7,6 @@ import '../../models/lesson_model.dart';
 import '../../widgets/common/brand_card.dart';
 import '../../widgets/common/brand_button.dart';
 import '../../widgets/common/lumad_background.dart';
-import '../../widgets/common/lumad_top_navbar.dart';
-import '../../widgets/common/screen_header.dart';
 import '../../utils/audio_helper.dart';
 
 class FlashcardWarmupScreen extends StatefulWidget {
@@ -110,7 +108,11 @@ class _FlashcardWarmupScreenState extends State<FlashcardWarmupScreen> {
 
     if (flashcards.isEmpty) {
       return Scaffold(
-        appBar: const LumadTopNavbar(),
+        appBar: AppBar(
+          title: Text('Flashcard Warm-up', style: AppTypography.h2.copyWith(color: Colors.white)),
+          backgroundColor: AppColors.forest700,
+          elevation: 0,
+        ),
         body: LumadBackground(
           child: Center(
             child: Padding(
@@ -143,28 +145,30 @@ class _FlashcardWarmupScreenState extends State<FlashcardWarmupScreen> {
     final progress = (_currentIndex + 1) / flashcards.length;
 
     return Scaffold(
-      appBar: const LumadTopNavbar(),
+      appBar: AppBar(
+        title: Text('Flashcard Warm-up', style: AppTypography.h2.copyWith(color: Colors.white)),
+        backgroundColor: AppColors.forest700,
+        elevation: 0,
+      ),
       body: LumadBackground(
         child: SafeArea(
           child: Padding(
             padding: const EdgeInsets.all(AppSpacing.md),
             child: Column(
               children: [
-                ScreenHeader(
-                  title: 'Flashcard Warm-up',
-                ),
+                const SizedBox(height: AppSpacing.xs),
                 const SizedBox(height: AppSpacing.sm),
                 // Progress Bar
                 Row(
                   children: [
                     Text(
                       'Card ${_currentIndex + 1} of ${flashcards.length}',
-                      style: AppTypography.labelBold.copyWith(color: Colors.white),
+                      style: AppTypography.labelBold.copyWith(color: AppColors.textColor(context)),
                     ),
                     const Spacer(),
                     Text(
                       '${(_reviewedIndices.length / flashcards.length * 100).toInt()}% Reviewed',
-                      style: AppTypography.caption.copyWith(color: AppColors.creamBorder),
+                      style: AppTypography.caption.copyWith(color: AppColors.subtitleColor(context)),
                     ),
                   ],
                 ),

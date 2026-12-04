@@ -31,7 +31,7 @@ class StreakIndicator extends StatelessWidget {
             const Icon(Icons.local_fire_department_rounded, color: AppColors.gold400, size: 18),
             const SizedBox(width: 4),
             Text(
-              '$streakDays ${streakDays == 1 ? 'Day' : 'Days'}',
+              '$streakDays',
               style: AppTypography.labelBold.copyWith(
                 color: AppColors.gold400,
                 fontSize: 13,

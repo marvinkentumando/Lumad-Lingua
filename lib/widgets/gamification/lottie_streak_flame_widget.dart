@@ -102,36 +102,15 @@ class _LottieStreakFlameWidgetState extends State<LottieStreakFlameWidget> with 
               ),
 
             // Dynamic Flame Icon with Shimmer & Scale Bounce
-            Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Transform.scale(
-                  scale: _scaleAnimation.value,
-                  child: Icon(
-                    Icons.local_fire_department,
-                    color: flameColor,
-                    size: 28 * scale,
-                  ),
-                ).animate(onPlay: (c) => c.repeat(reverse: true))
-                 .shimmer(duration: (widget.streakDays >= 8 ? 800.ms : 1300.ms), color: AppColors.gold300),
-                const SizedBox(width: 3),
-                Text(
-                  '${widget.streakDays}',
-                  style: AppTypography.mono.copyWith(
-                    color: Colors.white,
-                    fontWeight: FontWeight.w800,
-                    fontSize: 14 * scale,
-                    shadows: [
-                      if (hasStreak)
-                        Shadow(
-                          color: primaryAuraColor.withValues(alpha: 0.8),
-                          blurRadius: 6,
-                        ),
-                    ],
-                  ),
-                ),
-              ],
-            ),
+            Transform.scale(
+              scale: _scaleAnimation.value,
+              child: Icon(
+                Icons.local_fire_department,
+                color: flameColor,
+                size: 28 * scale,
+              ),
+            ).animate(onPlay: (c) => c.repeat(reverse: true))
+             .shimmer(duration: (widget.streakDays >= 8 ? 800.ms : 1300.ms), color: AppColors.gold300),
           ],
         );
       },

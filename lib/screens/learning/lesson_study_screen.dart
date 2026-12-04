@@ -8,8 +8,6 @@ import '../../services/firestore_service.dart';
 import '../../widgets/common/brand_card.dart';
 import '../../widgets/common/brand_button.dart';
 import '../../widgets/common/lumad_background.dart';
-import '../../widgets/common/lumad_top_navbar.dart';
-import '../../widgets/common/screen_header.dart';
 import '../../widgets/common/loading_widget.dart';
 import '../../widgets/common/error_widget.dart';
 import '../../utils/audio_helper.dart';
@@ -95,7 +93,11 @@ class _LessonStudyScreenState extends ConsumerState<LessonStudyScreen> {
   Widget build(BuildContext context) {
     if (_isLoading) {
       return Scaffold(
-        appBar: const LumadTopNavbar(),
+        appBar: AppBar(
+          title: Text('Lesson Overview', style: AppTypography.h2.copyWith(color: Colors.white)),
+          backgroundColor: AppColors.forest700,
+          elevation: 0,
+        ),
         body: LumadBackground(
           child: const LoadingWidget(message: 'Loading lesson details...'),
         ),
@@ -104,7 +106,11 @@ class _LessonStudyScreenState extends ConsumerState<LessonStudyScreen> {
 
     if (_error != null || _lesson == null) {
       return Scaffold(
-        appBar: const LumadTopNavbar(),
+        appBar: AppBar(
+          title: Text('Lesson Overview', style: AppTypography.h2.copyWith(color: Colors.white)),
+          backgroundColor: AppColors.forest700,
+          elevation: 0,
+        ),
         body: LumadBackground(
           child: AppErrorWidget(
             message: _error ?? 'Lesson not found.',
@@ -117,7 +123,11 @@ class _LessonStudyScreenState extends ConsumerState<LessonStudyScreen> {
     final lesson = _lesson!;
 
     return Scaffold(
-      appBar: const LumadTopNavbar(),
+      appBar: AppBar(
+        title: Text('Lesson Overview', style: AppTypography.h2.copyWith(color: Colors.white)),
+        backgroundColor: AppColors.forest700,
+        elevation: 0,
+      ),
       body: LumadBackground(
         child: SafeArea(
           child: SingleChildScrollView(
@@ -125,10 +135,7 @@ class _LessonStudyScreenState extends ConsumerState<LessonStudyScreen> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const ScreenHeader(
-                  title: 'Lesson Overview',
-                ),
-                const SizedBox(height: AppSpacing.sm),
+                const SizedBox(height: AppSpacing.xs),
 
                 // Lesson Overview Header Card
                 BrandCard(

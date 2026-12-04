@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import '../../utils/constants.dart';
 import '../../utils/level_helper.dart';
+import '../../utils/audio_helper.dart';
 import '../../providers/auth_provider.dart';
 import '../../widgets/common/brand_card.dart';
 import '../../widgets/common/brand_button.dart';
@@ -20,6 +22,7 @@ class XpDashboardScreen extends ConsumerWidget {
 
     final xp = user?.totalXp ?? 0;
     final crystals = user?.crystals ?? 0;
+    final inventory = user?.inventory ?? [];
 
     // Progressive level calculation using LevelHelper
     final levelProgress = LevelHelper.getLevelProgress(xp);
@@ -30,7 +33,9 @@ class XpDashboardScreen extends ConsumerWidget {
 
     // Student-centered rank titles
     String studentRank = 'Beginning Learner';
-    if (level >= 11) {
+    if (level >= 15) {
+      studentRank = 'Lumad Master Scholar';
+    } else if (level >= 11) {
       studentRank = 'Mansaka Scholar';
     } else if (level >= 8) {
       studentRank = 'Fluent Achiever';
@@ -39,6 +44,14 @@ class XpDashboardScreen extends ConsumerWidget {
     } else if (level >= 3) {
       studentRank = 'Growing Speaker';
     }
+
+    final milestones = [
+      {'target': 3, 'title': 'Growing Speaker', 'icon': '🌱', 'crystals': 50, 'desc': 'Unlocks community badge and basic speaker privileges.'},
+      {'target': 5, 'title': 'Lingua Duels Arena', 'icon': '⚔️', 'crystals': 100, 'desc': 'Unlocks PvP Trivia Battles and multiplayer practice.'},
+      {'target': 8, 'title': 'Fluent Achiever', 'icon': '🌟', 'crystals': 250, 'desc': 'Unlocks golden profile emblem and advanced vocabulary.'},
+      {'target': 11, 'title': 'Mansaka Scholar Regalia', 'icon': '👑', 'crystals': 500, 'desc': 'Unlocks ancestral scholar crown and exclusive lore.'},
+      {'target': 15, 'title': 'Lumad Master', 'icon': '🔥', 'crystals': 1000, 'desc': 'Ultimate mastery of Lumad lingua and heritage.'},
+    ];
 
     return Scaffold(
       appBar: const LumadTopNavbar(),
@@ -54,7 +67,7 @@ class XpDashboardScreen extends ConsumerWidget {
                 ),
                 const SizedBox(height: AppSpacing.xs),
 
-                // XP & Level Hero Card with Animated Progress Fill
+                // XP & Level Hero Card
                 BrandCard(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
@@ -78,7 +91,15 @@ class XpDashboardScreen extends ConsumerWidget {
                               ],
                             ),
                           ),
-                          XPBadge(xp: xp),
+                          GestureDetector(
+                            onTap: () {
+                              HapticFeedback.mediumImpact();
+                              try {
+                                AudioHelper.playAudio('https://cdn.pixabay.com/download/audio/2022/03/15/audio_c352a926dc.mp3');
+                              } catch (_) {}
+                            },
+                            child: XPBadge(xp: xp),
+                          ),
                         ],
                       ),
                       const SizedBox(height: AppSpacing.md),
@@ -114,111 +135,213 @@ class XpDashboardScreen extends ConsumerWidget {
                     ],
                   ),
                 ),
-                const SizedBox(height: AppSpacing.lg),
+                const SizedBox(height: AppSpacing.md),
 
-                // Crystal Currency & Shop Banner
-                BrandCard(
-                  backgroundColor: AppColors.gold500,
-                  border: Border.all(color: AppColors.gold700, width: 1.5),
-                  child: DefaultTextStyle(
-                    style: const TextStyle(color: AppColors.forest900),
-                    child: Row(
-                      children: [
-                        const Icon(Icons.diamond, color: AppColors.forest900, size: 40),
-                        const SizedBox(width: AppSpacing.md),
-                        Expanded(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text(
-                                '$crystals Crystals Available',
-                                style: AppTypography.h3.copyWith(color: AppColors.forest900),
-                              ),
-                              const SizedBox(height: 2),
-                              Text(
-                                'Use crystals in the shop to buy streak freezes, boosters, and avatars.',
-                                style: AppTypography.body.copyWith(color: AppColors.forest800),
-                              ),
-                            ],
-                          ),
-                        ),
-                        BrandButton(
-                          text: 'Shop',
-                          type: BrandButtonType.primary,
-                          onPressed: () => context.push('/shop'),
-                        ),
-                      ],
-                    ),
-                  ),
-                ),
-                const SizedBox(height: AppSpacing.lg),
-
-                // Active XP Boosters Banner
-                BrandCard(
-                  child: Row(
-                    children: [
-                      Container(
-                        padding: const EdgeInsets.all(10),
-                        decoration: BoxDecoration(
-                          color: AppColors.gold500.withValues(alpha: 0.2),
-                          shape: BoxShape.circle,
-                          border: Border.all(color: AppColors.gold500),
-                        ),
-                        child: const Icon(Icons.bolt, color: AppColors.gold500, size: 28),
-                      ),
-                      const SizedBox(width: AppSpacing.md),
-                      Expanded(
+                // Crystal Currency & XP Boosters Side-by-Side Row
+                Row(
+                  children: [
+                    Expanded(
+                      child: BrandCard(
+                        backgroundColor: AppColors.gold500,
+                        border: Border.all(color: AppColors.gold700, width: 1.5),
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            Text('2x XP Boosters', style: AppTypography.h3.copyWith(color: Colors.white)),
-                            Text('Double your earned XP during practice lessons', style: AppTypography.caption.copyWith(color: AppColors.creamBorder)),
+                            Row(
+                              children: [
+                                const Icon(Icons.diamond, color: AppColors.forest900, size: 26),
+                                const SizedBox(width: 6),
+                                Text('$crystals Crystals', style: AppTypography.h3.copyWith(color: AppColors.forest900, fontSize: 15)),
+                              ],
+                            ),
+                            const SizedBox(height: 6),
+                            Text('Use in shop for items & boosts.', style: AppTypography.caption.copyWith(color: AppColors.forest800, fontSize: 11)),
+                            const SizedBox(height: 10),
+                            SizedBox(
+                              width: double.infinity,
+                              child: BrandButton(
+                                text: 'Shop',
+                                type: BrandButtonType.primary,
+                                onPressed: () => context.push('/shop'),
+                              ),
+                            ),
                           ],
                         ),
                       ),
-                      BrandButton(
-                        text: 'Get Boost',
-                        type: BrandButtonType.gold,
-                        onPressed: () => context.push('/shop'),
+                    ),
+                    const SizedBox(width: AppSpacing.sm),
+                    Expanded(
+                      child: BrandCard(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Row(
+                              children: [
+                                const Icon(Icons.bolt, color: AppColors.gold500, size: 26),
+                                const SizedBox(width: 6),
+                                Text('2x XP Boost', style: AppTypography.h3.copyWith(color: Colors.white, fontSize: 15)),
+                              ],
+                            ),
+                            const SizedBox(height: 6),
+                            Text('Double XP during practice.', style: AppTypography.caption.copyWith(color: AppColors.creamBorder, fontSize: 11)),
+                            const SizedBox(height: 10),
+                            SizedBox(
+                              width: double.infinity,
+                              child: BrandButton(
+                                text: 'Boost',
+                                type: BrandButtonType.gold,
+                                onPressed: () => context.push('/shop'),
+                              ),
+                            ),
+                          ],
+                        ),
                       ),
-                    ],
-                  ),
+                    ),
+                  ],
                 ),
-                const SizedBox(height: AppSpacing.lg),
+                const SizedBox(height: AppSpacing.md),
 
-                // Level Milestone Unlocks Roadmap
+                // Level Milestone Skill Tree Roadmap
                 BrandCard(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text('Level Unlocks Roadmap', style: AppTypography.h3.copyWith(color: Colors.white)),
-                      const SizedBox(height: AppSpacing.xs),
-                      Text('Progress through levels to unlock exclusive features and badges.', style: AppTypography.caption.copyWith(color: AppColors.creamBorder)),
+                      Text('Level Milestone Tree', style: AppTypography.h3.copyWith(color: Colors.white)),
+                      const SizedBox(height: 4),
+                      Text('Progress through levels to unlock rewards & features.', style: AppTypography.caption.copyWith(color: AppColors.creamBorder)),
                       const SizedBox(height: AppSpacing.md),
-                      _buildLevelMilestoneItem(context, 3, 'Growing Speaker Title', 'Unlocks community badge', level),
-                      const Divider(color: AppColors.forest700, height: 20),
-                      _buildLevelMilestoneItem(context, 5, 'Lingua Duels Arena', 'Unlocks PvP Trivia Battles', level),
-                      const Divider(color: AppColors.forest700, height: 20),
-                      _buildLevelMilestoneItem(context, 8, 'Fluent Achiever Title', 'Unlocks golden profile emblem', level),
-                      const Divider(color: AppColors.forest700, height: 20),
-                      _buildLevelMilestoneItem(context, 11, 'Mansaka Scholar Regalia', 'Unlocks ancestral scholar crown', level),
-                    ],
-                  ),
-                ),
-                const SizedBox(height: AppSpacing.lg),
+                      ListView.builder(
+                        shrinkWrap: true,
+                        physics: const NeverScrollableScrollPhysics(),
+                        itemCount: milestones.length,
+                        itemBuilder: (context, index) {
+                          final m = milestones[index];
+                          final targetLevel = m['target'] as int;
+                          final title = m['title'] as String;
+                          final icon = m['icon'] as String;
+                          final crystals = m['crystals'] as int;
+                          final desc = m['desc'] as String;
 
-                // Recent XP Activity History
-                BrandCard(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text('Recent XP Activity', style: AppTypography.h3.copyWith(color: Colors.white)),
-                      const SizedBox(height: AppSpacing.md),
-                      _buildXpActivityRow(context, '+30 XP', 'Lesson Completed', 'Lesson 2: Basic Expressions'),
-                      const Divider(color: AppColors.forest700, height: 20),
-                      _buildXpActivityRow(context, '+100 XP', 'Unit Chest Claimed', 'Unit 1 Reward Chest'),
-                      const Divider(color: AppColors.forest700, height: 20),
-                      _buildXpActivityRow(context, '+50 XP', 'Daily Quest Completed', 'Complete 1 Pronunciation Trial'),
+                          final isUnlocked = level >= targetLevel;
+                          final isClaimed = inventory.contains('level_milestone_claimed_$targetLevel');
+                          final isLast = index == milestones.length - 1;
+
+                          return IntrinsicHeight(
+                            child: Row(
+                              crossAxisAlignment: CrossAxisAlignment.stretch,
+                              children: [
+                                // Connected Visual Node Path Line
+                                SizedBox(
+                                  width: 44,
+                                  child: Stack(
+                                    alignment: Alignment.topCenter,
+                                    children: [
+                                      if (!isLast)
+                                        Positioned(
+                                          top: 22,
+                                          bottom: 0,
+                                          child: Container(
+                                            width: 3,
+                                            decoration: BoxDecoration(
+                                              color: isUnlocked ? AppColors.gold500 : AppColors.forest700,
+                                            ),
+                                          ),
+                                        ),
+                                      GestureDetector(
+                                        onTap: () {
+                                          HapticFeedback.lightImpact();
+                                          _showMilestoneDetails(context, targetLevel, title, crystals, desc, isUnlocked);
+                                        },
+                                        child: Container(
+                                          width: 42,
+                                          height: 42,
+                                          decoration: BoxDecoration(
+                                            color: isUnlocked ? AppColors.gold500 : AppColors.forest800,
+                                            shape: BoxShape.circle,
+                                            border: Border.all(
+                                              color: isClaimed ? AppColors.semanticGreen : (isUnlocked ? AppColors.gold700 : AppColors.forest500),
+                                              width: 2,
+                                            ),
+                                            boxShadow: [
+                                              if (isUnlocked)
+                                                BoxShadow(
+                                                  color: AppColors.gold500.withValues(alpha: 0.4),
+                                                  blurRadius: 8,
+                                                  spreadRadius: 1,
+                                                ),
+                                            ],
+                                          ),
+                                          child: Center(
+                                            child: Text(
+                                              isUnlocked ? icon : '🔒',
+                                              style: TextStyle(fontSize: isUnlocked ? 20 : 16),
+                                            ),
+                                          ),
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                                const SizedBox(width: AppSpacing.sm),
+                                Expanded(
+                                  child: Padding(
+                                    padding: const EdgeInsets.only(bottom: AppSpacing.md),
+                                    child: GestureDetector(
+                                      onTap: () {
+                                        HapticFeedback.lightImpact();
+                                        _showMilestoneDetails(context, targetLevel, title, crystals, desc, isUnlocked);
+                                      },
+                                      child: Container(
+                                        padding: const EdgeInsets.all(12),
+                                        decoration: BoxDecoration(
+                                          color: isUnlocked ? AppColors.forest700.withValues(alpha: 0.6) : AppColors.forest900.withValues(alpha: 0.4),
+                                          borderRadius: BorderRadius.circular(AppRadius.card),
+                                          border: Border.all(
+                                            color: isUnlocked ? AppColors.gold500.withValues(alpha: 0.5) : AppColors.forest700,
+                                          ),
+                                        ),
+                                        child: Column(
+                                          crossAxisAlignment: CrossAxisAlignment.start,
+                                          children: [
+                                            Row(
+                                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                              children: [
+                                                Text(
+                                                  'Level $targetLevel: $title',
+                                                  style: AppTypography.labelBold.copyWith(
+                                                    color: isUnlocked ? Colors.white : AppColors.creamText3,
+                                                    fontSize: 13,
+                                                  ),
+                                                ),
+                                                Container(
+                                                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+                                                  decoration: BoxDecoration(
+                                                    color: AppColors.gold500.withValues(alpha: 0.2),
+                                                    borderRadius: BorderRadius.circular(10),
+                                                  ),
+                                                  child: Text(
+                                                    '+$crystals 💎',
+                                                    style: AppTypography.caption.copyWith(color: AppColors.gold400, fontWeight: FontWeight.bold),
+                                                  ),
+                                                ),
+                                              ],
+                                            ),
+                                            const SizedBox(height: 2),
+                                            Text(
+                                              desc,
+                                              style: AppTypography.caption.copyWith(color: AppColors.creamBorder, fontSize: 11),
+                                            ),
+                                          ],
+                                        ),
+                                      ),
+                                    ),
+                                  ),
+                                ),
+                              ],
+                            ),
+                          );
+                        },
+                      ),
                     ],
                   ),
                 ),
@@ -230,78 +353,39 @@ class XpDashboardScreen extends ConsumerWidget {
     );
   }
 
-  Widget _buildLevelMilestoneItem(BuildContext context, int targetLevel, String title, String subtitle, int currentLevel) {
-    final isUnlocked = currentLevel >= targetLevel;
-
-    return Row(
-      children: [
-        Container(
-          width: 38,
-          height: 38,
-          decoration: BoxDecoration(
-            color: isUnlocked ? AppColors.gold500 : AppColors.forest700,
-            shape: BoxShape.circle,
-            border: Border.all(color: isUnlocked ? AppColors.gold700 : AppColors.forest500, width: 2),
-          ),
-          child: Center(
-            child: Icon(
-              isUnlocked ? Icons.check_rounded : Icons.lock_rounded,
-              color: isUnlocked ? AppColors.forest900 : AppColors.creamText3,
-              size: 20,
-            ),
-          ),
-        ),
-        const SizedBox(width: AppSpacing.md),
-        Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  Text('Level $targetLevel: $title', style: AppTypography.labelBold.copyWith(color: Colors.white, fontSize: 13)),
-                  if (isUnlocked)
-                    Text('UNLOCKED', style: AppTypography.labelBold.copyWith(color: AppColors.semanticGreen, fontSize: 10))
-                  else
-                    Text('LOCKED', style: AppTypography.labelBold.copyWith(color: AppColors.creamText3, fontSize: 10)),
-                ],
+  void _showMilestoneDetails(BuildContext context, int level, String title, int crystals, String desc, bool isUnlocked) {
+    showDialog(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        backgroundColor: AppColors.forest800,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppRadius.card)),
+        title: Text('Level $level Milestone', style: AppTypography.h3.copyWith(color: Colors.white)),
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(title, style: AppTypography.labelBold.copyWith(color: AppColors.gold400, fontSize: 16)),
+            const SizedBox(height: 8),
+            Text(desc, style: AppTypography.body.copyWith(color: AppColors.creamBorder)),
+            const SizedBox(height: 12),
+            Text('Reward: +$crystals Crystals 💎', style: AppTypography.labelBold.copyWith(color: AppColors.gold500)),
+            const SizedBox(height: 8),
+            Text(
+              isUnlocked ? 'Status: Unlocked! ✨' : 'Status: Locked. Reach Level $level to unlock.',
+              style: AppTypography.caption.copyWith(
+                color: isUnlocked ? AppColors.semanticGreen : AppColors.creamText3,
+                fontWeight: FontWeight.bold,
               ),
-              const SizedBox(height: 2),
-              Text(subtitle, style: AppTypography.caption.copyWith(color: AppColors.creamBorder, fontSize: 11)),
-            ],
-          ),
+            ),
+          ],
         ),
-      ],
-    );
-  }
-
-  Widget _buildXpActivityRow(BuildContext context, String xpText, String title, String subtitle) {
-    return Row(
-      children: [
-        Container(
-          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-          decoration: BoxDecoration(
-            color: AppColors.gold500.withValues(alpha: 0.2),
-            borderRadius: BorderRadius.circular(AppRadius.chip),
-            border: Border.all(color: AppColors.gold500),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(ctx).pop(),
+            child: const Text('Close', style: TextStyle(color: AppColors.gold400)),
           ),
-          child: Text(
-            xpText,
-            style: AppTypography.labelBold.copyWith(color: AppColors.gold400, fontSize: 12),
-          ),
-        ),
-        const SizedBox(width: AppSpacing.md),
-        Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(title, style: AppTypography.labelBold.copyWith(color: Colors.white, fontSize: 13)),
-              const SizedBox(height: 2),
-              Text(subtitle, style: AppTypography.caption.copyWith(color: AppColors.creamBorder, fontSize: 11)),
-            ],
-          ),
-        ),
-      ],
+        ],
+      ),
     );
   }
 }

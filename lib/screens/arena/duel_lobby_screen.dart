@@ -11,8 +11,6 @@ import '../../models/duel_model.dart';
 import '../../models/route_args.dart';
 import '../../widgets/common/brand_card.dart';
 import '../../widgets/common/brand_button.dart';
-import '../../widgets/common/lumad_top_navbar.dart';
-import '../../widgets/common/screen_header.dart';
 import '../../widgets/common/lumad_background.dart';
 import '../../widgets/common/guest_lock_dialog.dart';
 import '../../widgets/arena/radar_scanner_widget.dart';
@@ -414,91 +412,101 @@ class _DuelLobbyScreenState extends ConsumerState<DuelLobbyScreen> {
   Widget build(BuildContext context) {
     final langCode = ref.watch(localizationProvider);
 
-    return Scaffold(
-      appBar: const LumadTopNavbar(),
-      body: LumadBackground(
-        child: SafeArea(
-          child: SingleChildScrollView(
-            padding: const EdgeInsets.all(AppSpacing.lg),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.center,
-              children: [
-                ScreenHeader(
-                  title: RegionalStrings.get(langCode, 'battleArena'),
-                ),
-                const SizedBox(height: AppSpacing.md),
+    return PopScope(
+      canPop: !_isSearching,
+      onPopInvokedWithResult: (didPop, result) {
+        if (didPop) return;
+        if (_isSearching) {
+          _cancelMatchmaking();
+        }
+      },
+      child: Scaffold(
+        appBar: AppBar(
+          title: Text(RegionalStrings.get(langCode, 'battleArena'), style: AppTypography.h2.copyWith(color: Colors.white)),
+          backgroundColor: AppColors.forest700,
+          elevation: 0,
+        ),
+        body: LumadBackground(
+          child: SafeArea(
+            child: SingleChildScrollView(
+              padding: const EdgeInsets.all(AppSpacing.lg),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.center,
+                children: [
+                  const SizedBox(height: AppSpacing.xs),
 
-                // Hero Arena Banner
-                BrandCard(
-                  backgroundColor: AppColors.gold500,
-                  child: Padding(
-                    padding: const EdgeInsets.symmetric(vertical: 8.0),
-                    child: Column(
+                  // Hero Arena Banner (Hidden when searching to avoid repetition above radar)
+                  if (!_isSearching) ...[
+                    BrandCard(
+                      backgroundColor: AppColors.gold500,
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(vertical: 8.0),
+                        child: Column(
+                          children: [
+                            const Icon(Icons.flash_on, color: AppColors.forest900, size: 48),
+                            const SizedBox(height: 6),
+                            Text(
+                              'PLAYER VS PLAYER ARENA',
+                              style: AppTypography.h2ExtraBold.copyWith(
+                                color: AppColors.forest900,
+                                fontSize: 18,
+                                letterSpacing: 1.2,
+                              ),
+                              textAlign: TextAlign.center,
+                            ),
+                          ],
+                        ),
+                      ),
+                    ).animate().slideX(begin: -0.4, end: 0).fadeIn(duration: 500.ms),
+                    const SizedBox(height: AppSpacing.lg),
+                  ],
+
+                  if (_isSearching) ...[
+                    RadarScannerWidget(
+                      searchTimeLeft: _searchTimeLeft,
+                      onCancel: _cancelMatchmaking,
+                    ),
+                    const SizedBox(height: AppSpacing.lg),
+                    BrandButton(
+                      text: RegionalStrings.get(langCode, 'cancelSearch'),
+                      type: BrandButtonType.secondary,
+                      onPressed: _cancelMatchmaking,
+                    ),
+                  ] else ...[
+                    // Public Matchmaking Button
+                    BrandButton(
+                      text: RegionalStrings.get(langCode, 'findOpponentAndEnterBattle'),
+                      type: BrandButtonType.gold,
+                      icon: Icons.sports_kabaddi,
+                      onPressed: _startMatchmaking,
+                    ),
+                    const SizedBox(height: AppSpacing.sm),
+
+                    // Private Friend Room Buttons (Create Code / Join Code)
+                    Row(
                       children: [
-                        const Icon(Icons.flash_on, color: AppColors.forest900, size: 48),
-                        const SizedBox(height: 6),
-                        Text(
-                          'PLAYER VS PLAYER ARENA',
-                          style: AppTypography.h2ExtraBold.copyWith(
-                            color: AppColors.forest900,
-                            fontSize: 18,
-                            letterSpacing: 1.2,
+                        Expanded(
+                          child: BrandButton(
+                            text: RegionalStrings.get(langCode, 'createRoomCode'),
+                            type: BrandButtonType.secondary,
+                            icon: Icons.qr_code,
+                            onPressed: _showCreateRoomModal,
                           ),
-                          textAlign: TextAlign.center,
+                        ),
+                        const SizedBox(width: AppSpacing.xs),
+                        Expanded(
+                          child: BrandButton(
+                            text: RegionalStrings.get(langCode, 'joinRoomCode'),
+                            type: BrandButtonType.secondary,
+                            icon: Icons.meeting_room,
+                            onPressed: _showJoinRoomModal,
+                          ),
                         ),
                       ],
                     ),
-                  ),
-                ).animate().slideX(begin: -0.4, end: 0).fadeIn(duration: 500.ms),
-                const SizedBox(height: AppSpacing.lg),
-
-                if (_isSearching) ...[
-                  RadarScannerWidget(
-                    searchTimeLeft: _searchTimeLeft,
-                    onCancel: _cancelMatchmaking,
-                  ),
-                  const SizedBox(height: AppSpacing.lg),
-                  BrandButton(
-                    text: RegionalStrings.get(langCode, 'cancelSearch'),
-                    type: BrandButtonType.secondary,
-                    onPressed: _cancelMatchmaking,
-                  ),
-                ] else ...[
-
-
-                  // Public Matchmaking Button
-                  BrandButton(
-                    text: RegionalStrings.get(langCode, 'findOpponentAndEnterBattle'),
-                    type: BrandButtonType.gold,
-                    icon: Icons.sports_kabaddi,
-                    onPressed: _startMatchmaking,
-                  ),
-                  const SizedBox(height: AppSpacing.sm),
-
-                  // Private Friend Room Buttons (Create Code / Join Code)
-                  Row(
-                    children: [
-                      Expanded(
-                        child: BrandButton(
-                          text: RegionalStrings.get(langCode, 'createRoomCode'),
-                          type: BrandButtonType.secondary,
-                          icon: Icons.qr_code,
-                          onPressed: _showCreateRoomModal,
-                        ),
-                      ),
-                      const SizedBox(width: AppSpacing.xs),
-                      Expanded(
-                        child: BrandButton(
-                          text: RegionalStrings.get(langCode, 'joinRoomCode'),
-                          type: BrandButtonType.secondary,
-                          icon: Icons.meeting_room,
-                          onPressed: _showJoinRoomModal,
-                        ),
-                      ),
-                    ],
-                  ),
+                  ],
                 ],
-              ],
+              ),
             ),
           ),
         ),

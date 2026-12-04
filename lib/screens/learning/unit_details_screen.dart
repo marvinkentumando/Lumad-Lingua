@@ -6,8 +6,6 @@ import '../../providers/lesson_provider.dart';
 import '../../widgets/learning/lesson_card.dart';
 import '../../widgets/common/loading_widget.dart';
 import '../../widgets/common/error_widget.dart';
-import '../../widgets/common/lumad_top_navbar.dart';
-import '../../widgets/common/screen_header.dart';
 import '../../widgets/common/lumad_background.dart';
 
 class UnitDetailsScreen extends ConsumerWidget {
@@ -20,7 +18,11 @@ class UnitDetailsScreen extends ConsumerWidget {
     final lessonsAsync = ref.watch(unitLessonsProvider(unitId));
 
     return Scaffold(
-      appBar: const LumadTopNavbar(),
+      appBar: AppBar(
+        title: Text('Unit Lessons', style: AppTypography.h2.copyWith(color: Colors.white)),
+        backgroundColor: AppColors.forest700,
+        elevation: 0,
+      ),
       body: LumadBackground(
         child: SafeArea(
           child: lessonsAsync.when(
@@ -28,9 +30,6 @@ class UnitDetailsScreen extends ConsumerWidget {
             data: (lessons) => ListView(
               padding: const EdgeInsets.all(AppSpacing.md),
               children: [
-                const ScreenHeader(
-                  title: 'Unit Lessons',
-                ),
                 const SizedBox(height: AppSpacing.sm),
                 ...lessons.map((lesson) => Padding(
                       padding: const EdgeInsets.only(bottom: AppSpacing.md),

@@ -780,7 +780,7 @@ class _StreakDashboardScreenState extends ConsumerState<StreakDashboardScreen> w
       children: [
         Text('Streak Milestone Tree', style: AppTypography.h3),
         const SizedBox(height: 4),
-        Text('Tap any milestone emblem on the path to claim crystal bonuses!', style: AppTypography.caption.copyWith(color: AppColors.creamBorder)),
+        Text('Tap any milestone emblem on the path to claim crystal bonuses!', style: AppTypography.caption.copyWith(color: AppColors.subtitleColor(context))),
         const SizedBox(height: AppSpacing.md),
 
         ListView.builder(
@@ -1023,7 +1023,7 @@ class _StreakDashboardScreenState extends ConsumerState<StreakDashboardScreen> w
                   ),
                   const SizedBox(height: AppSpacing.md),
                   BrandButton(
-                    text: 'Gift to Friend 🎁',
+                    text: 'Gift to Friend',
                     type: BrandButtonType.gold,
                     onPressed: () {
                       Navigator.of(sheetContext).pop();

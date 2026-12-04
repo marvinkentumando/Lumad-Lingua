@@ -7,7 +7,6 @@ import '../../providers/progress_provider.dart';
 import '../../widgets/gamification/achievement_badge.dart';
 import '../../widgets/common/loading_widget.dart';
 import '../../widgets/common/error_widget.dart';
-import '../../widgets/common/lumad_top_navbar.dart';
 import '../../widgets/common/lumad_background.dart';
 import '../../widgets/common/brand_filter_chip.dart';
 
@@ -29,7 +28,14 @@ class _AchievementsScreenState extends ConsumerState<AchievementsScreen> {
     final categories = ['All', 'Unlocked', 'Locked'];
 
     return Scaffold(
-      appBar: const LumadTopNavbar(),
+      appBar: AppBar(
+        title: Text(
+          RegionalStrings.get(langCode, 'trophyRoom'),
+          style: AppTypography.h2.copyWith(color: Colors.white),
+        ),
+        backgroundColor: AppColors.forest700,
+        elevation: 0,
+      ),
       body: LumadBackground(
         child: achievementsAsync.when(
           data: (achievements) {
@@ -50,12 +56,6 @@ class _AchievementsScreenState extends ConsumerState<AchievementsScreen> {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text(
-                          RegionalStrings.get(langCode, 'trophyRoom'),
-                          style: AppTypography.h2.copyWith(color: Colors.white),
-                        ),
-                        const SizedBox(height: AppSpacing.sm),
-
                         // Completion Summary Banner
                         Container(
                           padding: const EdgeInsets.all(AppSpacing.md),

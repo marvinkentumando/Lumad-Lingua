@@ -92,6 +92,29 @@ class LumadTopNavbar extends ConsumerWidget implements PreferredSizeWidget {
                 onTap: () => context.push('/streak'),
               ),
               const SizedBox(width: 8),
+              GestureDetector(
+                onTap: () => context.push('/shop'),
+                child: Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                  decoration: BoxDecoration(
+                    color: AppColors.forest900.withValues(alpha: 0.5),
+                    borderRadius: BorderRadius.circular(AppRadius.chip),
+                    border: Border.all(color: AppColors.gold500.withValues(alpha: 0.5), width: 1.0),
+                  ),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      const Icon(Icons.diamond, color: AppColors.gold400, size: 16),
+                      const SizedBox(width: 4),
+                      Text(
+                        '${user?.crystals ?? 0}',
+                        style: AppTypography.mono.copyWith(color: Colors.white, fontSize: 12, fontWeight: FontWeight.bold),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+              const SizedBox(width: 8),
               Stack(
                 children: [
                   IconButton(

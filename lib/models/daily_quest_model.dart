@@ -3,6 +3,7 @@ enum QuestType {
   pronunciation,
   duel,
   dictionary,
+  flashcards,
 }
 
 class DailyQuestModel {

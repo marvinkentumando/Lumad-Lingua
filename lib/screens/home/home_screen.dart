@@ -287,56 +287,6 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                 ),
                 const SizedBox(height: AppSpacing.lg),
 
-                // Daily 10 Flashcards Card
-                GestureDetector(
-                  onTap: () => context.push('/daily-flashcards'),
-                  child: Container(
-                    padding: const EdgeInsets.all(AppSpacing.md),
-                    decoration: BoxDecoration(
-                      gradient: const LinearGradient(
-                        colors: [Color(0xFFFFD54F), AppColors.gold500, Color(0xFFFFA000)],
-                        begin: Alignment.topLeft,
-                        end: Alignment.bottomRight,
-                      ),
-                      borderRadius: BorderRadius.circular(AppRadius.card),
-                      border: Border.all(color: AppColors.gold700, width: 2.0),
-                      boxShadow: const [
-                        BoxShadow(
-                          color: Color(0xFFC78C00),
-                          offset: Offset(0, 4),
-                          blurRadius: 0,
-                        ),
-                      ],
-                    ),
-                    child: Row(
-                      children: [
-                        const Icon(Icons.style, size: 40, color: AppColors.forest900),
-                        const SizedBox(width: AppSpacing.md),
-                        Expanded(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text(
-                                'Daily 10 Flashcards',
-                                style: AppTypography.h3.copyWith(color: AppColors.forest900),
-                              ),
-                              const SizedBox(height: 2),
-                              Text(
-                                'Quick 10-word daily review',
-                                style: AppTypography.body.copyWith(color: AppColors.forest900),
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                              ),
-                            ],
-                          ),
-                        ),
-                        const Icon(Icons.chevron_right, color: AppColors.forest900),
-                      ],
-                    ),
-                  ),
-                ),
-                const SizedBox(height: AppSpacing.lg),
-
                 // Daily Quests & Challenges
                 const DailyQuestsWidget(),
               ],

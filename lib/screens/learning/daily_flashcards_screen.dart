@@ -11,11 +11,12 @@ import '../../models/vocabulary_model.dart';
 import '../../data/mock_vocabulary.dart';
 import '../../providers/auth_provider.dart';
 import '../../providers/dictionary_provider.dart';
+import '../../providers/daily_quests_provider.dart';
+import '../../models/daily_quest_model.dart';
 import '../../utils/audio_helper.dart';
 import '../../widgets/common/brand_button.dart';
 import '../../widgets/common/brand_card.dart';
 import '../../widgets/common/lumad_background.dart';
-import '../../widgets/common/lumad_top_navbar.dart';
 import '../../widgets/common/screen_header.dart';
 
 class DailyFlashcardsScreen extends ConsumerStatefulWidget {
@@ -123,6 +124,9 @@ class _DailyFlashcardsScreenState extends ConsumerState<DailyFlashcardsScreen>
       });
       _confettiController.play();
       AudioHelper.playSfx(AudioHelper.sfxSuccess);
+
+      // Increment daily quest progress for flashcards
+      ref.read(dailyQuestsProvider.notifier).incrementProgress(QuestType.flashcards);
 
       // Check if already completed today to prevent XP / crystal farming
       try {
@@ -236,7 +240,11 @@ class _DailyFlashcardsScreenState extends ConsumerState<DailyFlashcardsScreen>
   Widget build(BuildContext context) {
     if (_dailyWords.isEmpty) {
       return Scaffold(
-        appBar: const LumadTopNavbar(),
+        appBar: AppBar(
+          title: Text('Daily Flashcards', style: AppTypography.h2.copyWith(color: Colors.white)),
+          backgroundColor: AppColors.forest700,
+          elevation: 0,
+        ),
         body: LumadBackground(
           child: Center(
             child: Text('No vocabulary available.', style: AppTypography.h3.copyWith(color: Colors.white)),
@@ -247,7 +255,11 @@ class _DailyFlashcardsScreenState extends ConsumerState<DailyFlashcardsScreen>
 
     if (_isCompleted) {
       return Scaffold(
-        appBar: const LumadTopNavbar(),
+        appBar: AppBar(
+          title: Text('Daily Flashcards', style: AppTypography.h2.copyWith(color: Colors.white)),
+          backgroundColor: AppColors.forest700,
+          elevation: 0,
+        ),
         body: LumadBackground(
           child: Stack(
             alignment: Alignment.center,
@@ -329,7 +341,11 @@ class _DailyFlashcardsScreenState extends ConsumerState<DailyFlashcardsScreen>
     final word = _dailyWords[_currentIndex];
 
     return Scaffold(
-      appBar: const LumadTopNavbar(title: 'Daily 10 Flashcards'),
+      appBar: AppBar(
+        title: Text('Daily Flashcards', style: AppTypography.h2.copyWith(color: Colors.white)),
+        backgroundColor: AppColors.forest700,
+        elevation: 0,
+      ),
       body: LumadBackground(
         child: SafeArea(
           child: Padding(
@@ -338,7 +354,6 @@ class _DailyFlashcardsScreenState extends ConsumerState<DailyFlashcardsScreen>
               children: [
                 ScreenHeader(
                   title: 'Card ${_currentIndex + 1} of ${_dailyWords.length}',
-                  subtitle: 'Tap card to flip between Mansaka and English definition',
                 ),
                 const SizedBox(height: AppSpacing.lg),
 

@@ -53,7 +53,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
     showModalBottomSheet(
       context: context,
       isScrollControlled: true,
-      backgroundColor: AppColors.creamSurface,
+      backgroundColor: AppColors.cardColor(context),
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(AppRadius.modal)),
       ),
@@ -71,9 +71,9 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(RegionalStrings.get(langCode, 'joinClassroom'), style: AppTypography.h2.copyWith(color: AppColors.creamText)),
+                Text(RegionalStrings.get(langCode, 'joinClassroom'), style: AppTypography.h2.copyWith(color: AppColors.headerColor(bottomSheetContext))),
                 const SizedBox(height: 4),
-                Text(RegionalStrings.get(langCode, 'enterClassCode'), style: AppTypography.body.copyWith(color: AppColors.creamText2)),
+                Text(RegionalStrings.get(langCode, 'enterClassCode'), style: AppTypography.body.copyWith(color: AppColors.subtitleColor(bottomSheetContext))),
                 const SizedBox(height: AppSpacing.md),
                 TextField(
                   controller: _joinCodeController,
@@ -129,6 +129,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
     final user = ref.read(authStateProvider).value;
     showModalBottomSheet(
       context: context,
+      backgroundColor: AppColors.cardColor(context),
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(AppRadius.modal)),
       ),
@@ -138,33 +139,33 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text('Edit Profile Options', style: AppTypography.h3),
+            Text('Edit Profile Options', style: AppTypography.h3.copyWith(color: AppColors.headerColor(context))),
             const SizedBox(height: AppSpacing.md),
             ListTile(
               leading: const Icon(Icons.edit, color: AppColors.gold500),
-              title: Text('Edit Display Name', style: AppTypography.bodyLarge),
-              subtitle: Text(currentName, style: AppTypography.caption),
+              title: Text('Edit Display Name', style: AppTypography.bodyLarge.copyWith(color: AppColors.textColor(context))),
+              subtitle: Text(currentName, style: AppTypography.caption.copyWith(color: AppColors.subtitleColor(context))),
               onTap: () {
                 Navigator.pop(modalContext);
                 _showEditProfileDialog(currentName);
               },
             ),
-            const Divider(),
+            Divider(color: AppColors.subtitleColor(context).withValues(alpha: 0.2)),
             ListTile(
               leading: const Icon(Icons.camera_alt, color: AppColors.gold500),
-              title: Text('Change Profile Picture', style: AppTypography.bodyLarge),
-              subtitle: Text('Upload or select avatar image', style: AppTypography.caption),
+              title: Text('Change Profile Picture', style: AppTypography.bodyLarge.copyWith(color: AppColors.textColor(context))),
+              subtitle: Text('Upload or select avatar image', style: AppTypography.caption.copyWith(color: AppColors.subtitleColor(context))),
               onTap: () {
                 Navigator.pop(modalContext);
                 _showEditAvatarDialog(currentAvatarUrl);
               },
             ),
             if (user != null) ...[
-              const Divider(),
+              Divider(color: AppColors.subtitleColor(context).withValues(alpha: 0.2)),
               ListTile(
                 leading: const Icon(Icons.filter_vintage, color: AppColors.gold500),
-                title: Text('Equip Frame & Badges', style: AppTypography.bodyLarge),
-                subtitle: Text('Manage unlocked frames & weaving badges', style: AppTypography.caption),
+                title: Text('Equip Frame & Badges', style: AppTypography.bodyLarge.copyWith(color: AppColors.textColor(context))),
+                subtitle: Text('Manage unlocked frames & weaving badges', style: AppTypography.caption.copyWith(color: AppColors.subtitleColor(context))),
                 onTap: () {
                   Navigator.pop(modalContext);
                   _showEquipFrameDialog(user);

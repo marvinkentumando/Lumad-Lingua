@@ -84,7 +84,7 @@ class _RadarScannerWidgetState extends State<RadarScannerWidget>
         ),
         const SizedBox(height: 20),
         Text(
-          'Searching for a rival learner in Mindanao...',
+          'Searching for a rival learner...',
           style: AppTypography.h3.copyWith(color: AppColors.creamText),
           textAlign: TextAlign.center,
         ),
