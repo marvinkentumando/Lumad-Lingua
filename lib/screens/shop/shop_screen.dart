@@ -6,6 +6,7 @@ import 'package:flutter_animate/flutter_animate.dart';
 import 'package:go_router/go_router.dart';
 import '../../utils/constants.dart';
 import '../../providers/auth_provider.dart';
+import '../../providers/theme_provider.dart';
 import '../../providers/localization_provider.dart';
 import '../../utils/app_localizations.dart';
 import '../../models/shop_item_model.dart';
@@ -307,6 +308,9 @@ class _ShopScreenState extends ConsumerState<ShopScreen> {
 
               if (mounted) {
                 if (success) {
+                  if (item.type == ShopItemType.themePass) {
+                    ref.read(customThemeAccentProvider.notifier).setAccent(true);
+                  }
                   _confettiController.play();
                   HapticFeedback.heavyImpact();
                   _showPurchaseSuccessDialog(item);
@@ -721,7 +725,7 @@ class _ShopScreenState extends ConsumerState<ShopScreen> {
                                     final bool isEquippable = item.type == ShopItemType.avatarFrame || item.id.startsWith('badge_');
                                     if (!isEquippable) {
                                       return BrandButton(
-                                        text: 'Active',
+                                        text: 'Owned',
                                         type: BrandButtonType.secondary,
                                         onPressed: null,
                                       );

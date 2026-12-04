@@ -60,7 +60,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
   Widget build(BuildContext context) {
     final user = ref.watch(authStateProvider).value;
     final hasThemePass = user != null && user.inventory.contains('custom_theme_pass');
-    final isCustomActive = hasThemePass || ref.watch(customThemeAccentProvider);
+    final isCustomActive = hasThemePass && ref.watch(customThemeAccentProvider);
     final langCode = ref.watch(localizationProvider);
 
     final cardGradient = LinearGradient(

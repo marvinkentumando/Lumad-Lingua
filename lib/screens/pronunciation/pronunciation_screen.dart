@@ -53,6 +53,8 @@ class _PronunciationScreenState extends ConsumerState<PronunciationScreen> {
   late AudioPlayer _audioPlayer;
   bool _isPlayingRecorded = false;
   Timer? _amplitudeTimer;
+  Timer? _recordingTimer;
+  int _recordingSeconds = 0;
   List<double> _amplitudes = List.generate(24, (_) => 12.0, growable: true);
   int _currentPhraseIndex = 0;
   double? _lastScore;
@@ -161,11 +163,35 @@ class _PronunciationScreenState extends ConsumerState<PronunciationScreen> {
   @override
   void dispose() {
     _stopAmplitudePolling();
+    _stopRecordingTimer();
     _audioRecorder.stop();
     _audioRecorder.dispose();
     _audioPlayer.stop();
     _audioPlayer.dispose();
     super.dispose();
+  }
+
+  String _formatTimer(int totalSeconds) {
+    final minutes = (totalSeconds ~/ 60).toString().padLeft(2, '0');
+    final seconds = (totalSeconds % 60).toString().padLeft(2, '0');
+    return '$minutes:$seconds';
+  }
+
+  void _startRecordingTimer() {
+    _recordingTimer?.cancel();
+    _recordingSeconds = 0;
+    _recordingTimer = Timer.periodic(const Duration(seconds: 1), (timer) {
+      if (mounted) {
+        setState(() {
+          _recordingSeconds++;
+        });
+      }
+    });
+  }
+
+  void _stopRecordingTimer() {
+    _recordingTimer?.cancel();
+    _recordingTimer = null;
   }
 
   void _startAmplitudePolling() {
@@ -210,11 +236,46 @@ class _PronunciationScreenState extends ConsumerState<PronunciationScreen> {
 
     if (state.isRecording) {
       _stopAmplitudePolling();
+      _stopRecordingTimer();
       final path = await _audioRecorder.stop();
       if (path != null) {
-        notifier.stopRecording(path, Duration.zero);
+        notifier.stopRecording(path, Duration(seconds: _recordingSeconds));
       }
     } else {
+      if (state.hasRecording) {
+        final confirm = await showDialog<bool>(
+          context: context,
+          builder: (dialogContext) => AlertDialog(
+            backgroundColor: AppColors.cardColor(context),
+            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppRadius.modal)),
+            title: Row(
+              children: [
+                const Icon(Icons.mic_none_rounded, color: AppColors.gold500, size: 28),
+                const SizedBox(width: 8),
+                Text('Re-record Phrase?', style: AppTypography.h3.copyWith(color: AppColors.textColor(context))),
+              ],
+            ),
+            content: Text(
+              'Starting a new recording will overwrite your current voice attempt.',
+              style: AppTypography.body.copyWith(color: AppColors.textColor(context)),
+            ),
+            actions: [
+              TextButton(
+                onPressed: () => Navigator.of(dialogContext).pop(false),
+                child: Text('Cancel', style: AppTypography.body.copyWith(color: AppColors.subtitleColor(context))),
+              ),
+              BrandButton(
+                text: 'Re-record',
+                type: BrandButtonType.gold,
+                onPressed: () => Navigator.of(dialogContext).pop(true),
+              ),
+            ],
+          ),
+        );
+
+        if (confirm != true) return;
+      }
+
       final permission = await Permission.microphone.request();
       if (permission.isGranted) {
         if (await _audioRecorder.hasPermission()) {
@@ -225,6 +286,7 @@ class _PronunciationScreenState extends ConsumerState<PronunciationScreen> {
           }
           setState(() {
             _amplitudes = List.generate(24, (_) => 12.0, growable: true);
+            _lastScore = null;
           });
           notifier.startRecording();
           await _audioRecorder.start(
@@ -232,6 +294,7 @@ class _PronunciationScreenState extends ConsumerState<PronunciationScreen> {
             path: recordPath,
           );
           _startAmplitudePolling();
+          _startRecordingTimer();
         }
       } else {
         if (mounted) {
@@ -442,6 +505,39 @@ class _PronunciationScreenState extends ConsumerState<PronunciationScreen> {
                   isRecording: state.isRecording,
                   onTap: _toggleRecording,
                 ),
+                if (state.isRecording) ...[
+                  const SizedBox(height: 8),
+                  Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
+                    decoration: BoxDecoration(
+                      color: AppColors.semanticRed.withValues(alpha: 0.15),
+                      borderRadius: BorderRadius.circular(AppRadius.chip),
+                      border: Border.all(color: AppColors.semanticRed, width: 1.5),
+                    ),
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Container(
+                          width: 8,
+                          height: 8,
+                          decoration: const BoxDecoration(
+                            color: AppColors.semanticRed,
+                            shape: BoxShape.circle,
+                          ),
+                        ),
+                        const SizedBox(width: 8),
+                        Text(
+                          _formatTimer(_recordingSeconds),
+                          style: AppTypography.labelBold.copyWith(
+                            color: AppColors.semanticRed,
+                            fontSize: 16,
+                            letterSpacing: 1.2,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
                 const SizedBox(height: AppSpacing.md),
                 Text(
                   state.isRecording

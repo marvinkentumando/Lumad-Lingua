@@ -779,6 +779,8 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                     final data = doc.data();
                     final className = data['name'] ?? 'Classroom';
                     final school = data['schoolOrCenter'] ?? 'School / Center';
+                    final rawSy = (data['schoolYear'] as String?)?.trim();
+                    final schoolYear = (rawSy != null && rawSy.isNotEmpty) ? rawSy : null;
 
                     return BrandCard(
                       onTap: () {
@@ -796,7 +798,10 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
                                 Text(className, style: AppTypography.h3.copyWith(color: Colors.white)),
-                                Text('School / Center: $school', style: AppTypography.caption.copyWith(color: AppColors.creamBorder)),
+                                Text(
+                                  schoolYear != null ? 'School / Center: $school • $schoolYear' : 'School / Center: $school',
+                                  style: AppTypography.caption.copyWith(color: AppColors.creamBorder),
+                                ),
                               ],
                             ),
                           ),

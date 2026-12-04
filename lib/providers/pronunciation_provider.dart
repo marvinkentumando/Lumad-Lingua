@@ -1,4 +1,5 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../services/local_cache_service.dart';
 
 class PronunciationAttempt {
   final String phrase;
@@ -12,6 +13,23 @@ class PronunciationAttempt {
     required this.timestamp,
     this.audioPath,
   });
+
+  Map<String, dynamic> toJson() => {
+        'phrase': phrase,
+        'score': score,
+        'timestamp': timestamp.toIso8601String(),
+        'audioPath': audioPath,
+      };
+
+  factory PronunciationAttempt.fromJson(Map<String, dynamic> json) =>
+      PronunciationAttempt(
+        phrase: json['phrase'] as String? ?? '',
+        score: (json['score'] as num?)?.toDouble() ?? 0.0,
+        timestamp: json['timestamp'] != null
+            ? DateTime.tryParse(json['timestamp'] as String) ?? DateTime.now()
+            : DateTime.now(),
+        audioPath: json['audioPath'] as String?,
+      );
 }
 
 class PronunciationState {
@@ -51,8 +69,26 @@ class PronunciationState {
 }
 
 class PronunciationNotifier extends Notifier<PronunciationState> {
+  final LocalCacheService _cacheService = LocalCacheService();
+
   @override
-  PronunciationState build() => const PronunciationState();
+  PronunciationState build() {
+    _loadHistoryAsync();
+    return const PronunciationState();
+  }
+
+  Future<void> _loadHistoryAsync() async {
+    try {
+      await _cacheService.init();
+      final cachedList = _cacheService.getCachedJsonList('pronunciation_history');
+      if (cachedList != null && cachedList.isNotEmpty) {
+        final loadedHistory = cachedList
+            .map((json) => PronunciationAttempt.fromJson(json))
+            .toList();
+        state = state.copyWith(history: loadedHistory);
+      }
+    } catch (_) {}
+  }
 
   void startRecording() {
     state = state.copyWith(isRecording: true, hasRecording: false);
@@ -79,6 +115,14 @@ class PronunciationNotifier extends Notifier<PronunciationState> {
         ),
       );
     state = state.copyWith(history: updated);
+    _saveHistoryAsync(updated);
+  }
+
+  Future<void> _saveHistoryAsync(List<PronunciationAttempt> history) async {
+    try {
+      final jsonList = history.map((a) => a.toJson()).toList();
+      await _cacheService.cacheJsonList('pronunciation_history', jsonList);
+    } catch (_) {}
   }
 
   void setEvaluating(bool evaluating) {

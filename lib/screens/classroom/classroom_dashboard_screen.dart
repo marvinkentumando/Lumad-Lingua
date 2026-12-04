@@ -250,6 +250,8 @@ class _ClassroomDashboardScreenState extends ConsumerState<ClassroomDashboardScr
         final classData = classSnapshot.data?.data() ?? widget.classroomData;
         final className = classData['name'] ?? 'Classroom Dashboard';
         final school = classData['schoolOrCenter'] ?? 'School / Center';
+        final rawSy = (classData['schoolYear'] as String?)?.trim();
+        final schoolYear = (rawSy != null && rawSy.isNotEmpty) ? rawSy : null;
         final joinCode = classData['joinCode'] ?? 'CODE';
         final studentIds = List<String>.from(classData['studentIds'] ?? []);
         final announcement = classData['announcement'] as String? ?? 'Welcome to class! Complete daily lessons and practice pronunciation to boost our class XP goal.';
@@ -365,10 +367,38 @@ class _ClassroomDashboardScreenState extends ConsumerState<ClassroomDashboardScr
                             children: [
                               const Icon(Icons.school, size: 16, color: AppColors.gold500),
                               const SizedBox(width: 8),
-                              Text(
-                                school,
-                                style: AppTypography.body.copyWith(color: AppColors.creamBorder),
+                              Expanded(
+                                child: Text(
+                                  school,
+                                  style: AppTypography.body.copyWith(color: AppColors.creamBorder),
+                                  overflow: TextOverflow.ellipsis,
+                                ),
                               ),
+                              if (schoolYear != null) ...[
+                                const SizedBox(width: 8),
+                                Container(
+                                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                                  decoration: BoxDecoration(
+                                    color: AppColors.gold500.withValues(alpha: 0.2),
+                                    borderRadius: BorderRadius.circular(AppRadius.chip),
+                                    border: Border.all(color: AppColors.gold500, width: 1.0),
+                                  ),
+                                  child: Row(
+                                    mainAxisSize: MainAxisSize.min,
+                                    children: [
+                                      const Icon(Icons.calendar_today_rounded, size: 12, color: AppColors.gold400),
+                                      const SizedBox(width: 4),
+                                      Text(
+                                        schoolYear,
+                                        style: AppTypography.caption.copyWith(
+                                          color: AppColors.gold400,
+                                          fontWeight: FontWeight.bold,
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                              ],
                             ],
                           ),
                         ],
