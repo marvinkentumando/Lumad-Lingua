@@ -1,12 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../utils/constants.dart';
+import '../../utils/app_localizations.dart';
+import '../../providers/localization_provider.dart';
 import '../../providers/progress_provider.dart';
 import '../../widgets/gamification/achievement_badge.dart';
 import '../../widgets/common/loading_widget.dart';
 import '../../widgets/common/error_widget.dart';
 import '../../widgets/common/lumad_top_navbar.dart';
-import '../../widgets/common/screen_header.dart';
 import '../../widgets/common/lumad_background.dart';
 import '../../widgets/common/brand_filter_chip.dart';
 
@@ -19,11 +20,13 @@ class AchievementsScreen extends ConsumerStatefulWidget {
 
 class _AchievementsScreenState extends ConsumerState<AchievementsScreen> {
   String _selectedCategory = 'All';
-  final List<String> _categories = ['All', 'Unlocked', 'Locked'];
 
   @override
   Widget build(BuildContext context) {
+    final langCode = ref.watch(localizationProvider);
     final achievementsAsync = ref.watch(achievementsProvider);
+
+    final categories = ['All', 'Unlocked', 'Locked'];
 
     return Scaffold(
       appBar: const LumadTopNavbar(),
@@ -47,13 +50,13 @@ class _AchievementsScreenState extends ConsumerState<AchievementsScreen> {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        // Full-width Header occupying both columns
-                        const ScreenHeader(
-                          title: 'Trophy Room',
+                        Text(
+                          RegionalStrings.get(langCode, 'trophyRoom'),
+                          style: AppTypography.h2.copyWith(color: Colors.white),
                         ),
-                        const SizedBox(height: AppSpacing.xs),
+                        const SizedBox(height: AppSpacing.sm),
 
-                        // Completion Summary Banner (With Gold Gradient & 3D Shadow Lip)
+                        // Completion Summary Banner
                         Container(
                           padding: const EdgeInsets.all(AppSpacing.md),
                           decoration: BoxDecoration(
@@ -90,12 +93,12 @@ class _AchievementsScreenState extends ConsumerState<AchievementsScreen> {
                                     crossAxisAlignment: CrossAxisAlignment.start,
                                     children: [
                                       Text(
-                                        '$unlockedCount of ${achievements.length} Badges Unlocked',
+                                        '$unlockedCount / ${achievements.length} ${RegionalStrings.get(langCode, 'badgesUnlocked')}',
                                         style: AppTypography.h3.copyWith(color: AppColors.forest900, fontSize: 16),
                                       ),
                                       const SizedBox(height: 2),
                                       Text(
-                                        '${(progressRatio * 100).toInt()}% Trophy Completion Rate',
+                                        '${(progressRatio * 100).toInt()}% ${RegionalStrings.get(langCode, 'completionRate')}',
                                         style: AppTypography.caption.copyWith(color: AppColors.forest800, fontWeight: FontWeight.bold),
                                       ),
                                       const SizedBox(height: 6),
@@ -117,16 +120,22 @@ class _AchievementsScreenState extends ConsumerState<AchievementsScreen> {
                         ),
                         const SizedBox(height: AppSpacing.md),
 
-                        // Category Filter Pills (BrandFilterChip)
+                        // Category Filter Pills
                         SingleChildScrollView(
                           scrollDirection: Axis.horizontal,
                           child: Row(
-                            children: _categories.map((cat) {
+                            children: categories.map((cat) {
                               final isSelected = _selectedCategory == cat;
+                              final label = cat == 'All'
+                                  ? RegionalStrings.get(langCode, 'filterAll')
+                                  : (cat == 'Unlocked'
+                                      ? RegionalStrings.get(langCode, 'filterUnlocked')
+                                      : RegionalStrings.get(langCode, 'filterLocked'));
+
                               return Padding(
                                 padding: const EdgeInsets.only(right: 8.0),
                                 child: BrandFilterChip(
-                                  label: cat,
+                                  label: label,
                                   isSelected: isSelected,
                                   onSelected: (_) {
                                     setState(() => _selectedCategory = cat);
@@ -165,9 +174,9 @@ class _AchievementsScreenState extends ConsumerState<AchievementsScreen> {
               ],
             );
           },
-          loading: () => const LoadingWidget(message: 'Loading achievements...'),
+          loading: () => LoadingWidget(message: RegionalStrings.get(langCode, 'loadingAchievements')),
           error: (err, stack) => AppErrorWidget(
-            message: 'Failed to load achievements: $err',
+            message: '${RegionalStrings.get(langCode, 'failedLoadAchievements')}: $err',
             onRetry: () => ref.invalidate(achievementsProvider),
           ),
         ),

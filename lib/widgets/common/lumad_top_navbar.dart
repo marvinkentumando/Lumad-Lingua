@@ -1,5 +1,6 @@
 import 'dart:io';
 import 'package:flutter/material.dart';
+import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import '../../utils/constants.dart';
@@ -80,7 +81,9 @@ class LumadTopNavbar extends ConsumerWidget implements PreferredSizeWidget {
                         ),
                       ],
                     ),
-                  ),
+                  ).animate(onPlay: (c) => c.repeat(reverse: true))
+                   .shimmer(duration: 1200.ms, color: Colors.white70)
+                   .scale(begin: const Offset(0.96, 0.96), end: const Offset(1.04, 1.04), duration: 800.ms),
                 ),
                 const SizedBox(width: 8),
               ],
@@ -121,7 +124,8 @@ class LumadTopNavbar extends ConsumerWidget implements PreferredSizeWidget {
                           ),
                           textAlign: TextAlign.center,
                         ),
-                      ),
+                      ).animate(onPlay: (c) => c.repeat(reverse: true))
+                       .scale(begin: const Offset(0.9, 0.9), end: const Offset(1.15, 1.15), duration: 700.ms, curve: Curves.easeInOut),
                     ),
                 ],
               ),

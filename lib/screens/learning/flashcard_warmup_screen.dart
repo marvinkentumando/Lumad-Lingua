@@ -152,7 +152,6 @@ class _FlashcardWarmupScreenState extends State<FlashcardWarmupScreen> {
               children: [
                 ScreenHeader(
                   title: 'Flashcard Warm-up',
-                  subtitle: widget.lesson.title,
                 ),
                 const SizedBox(height: AppSpacing.sm),
                 // Progress Bar

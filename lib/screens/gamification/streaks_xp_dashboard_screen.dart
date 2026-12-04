@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 import '../../utils/constants.dart';
 import '../../utils/level_helper.dart';
 import '../../providers/auth_provider.dart';
+import '../../providers/theme_provider.dart';
 import '../../widgets/common/app_card.dart';
 import '../../widgets/common/brand_button.dart';
 import '../../widgets/common/lumad_background.dart';
@@ -16,6 +17,25 @@ class StreaksXpDashboardScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final authState = ref.watch(authStateProvider);
     final user = authState.value;
+    final hasThemePass = user != null && user.inventory.contains('custom_theme_pass');
+    final isCustomActive = hasThemePass && ref.watch(customThemeAccentProvider);
+
+    final cardGradient = LinearGradient(
+      colors: isCustomActive
+          ? [const Color(0xFF7A1429), const Color(0xFFA91D3A), const Color(0xFF380912)]
+          : [const Color(0xFF2E5A36), AppColors.forest500, const Color(0xFF142917)],
+      begin: Alignment.topLeft,
+      end: Alignment.bottomRight,
+    );
+    final cardBorder = Border.all(
+      color: isCustomActive ? const Color(0xFF5C0E1E) : AppColors.forest700,
+      width: 1.0,
+    );
+    final cardShadow = BoxShadow(
+      color: isCustomActive ? const Color(0xFF1E0308) : const Color(0xFF0A140B),
+      offset: const Offset(0, 5),
+      blurRadius: 0,
+    );
 
     final streak = user?.streakDays ?? 0;
     final xp = user?.totalXp ?? 0;
@@ -129,7 +149,14 @@ class StreaksXpDashboardScreen extends ConsumerWidget {
               const SizedBox(height: AppSpacing.lg),
 
               // XP & Level Progression Card
-              AppCard(
+              Container(
+                padding: const EdgeInsets.all(AppSpacing.md),
+                decoration: BoxDecoration(
+                  gradient: cardGradient,
+                  borderRadius: BorderRadius.circular(AppRadius.card),
+                  border: cardBorder,
+                  boxShadow: [cardShadow],
+                ),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
@@ -156,7 +183,7 @@ class StreaksXpDashboardScreen extends ConsumerWidget {
                       borderRadius: BorderRadius.circular(AppRadius.chip),
                       child: LinearProgressIndicator(
                         value: progress.clamp(0.0, 1.0),
-                        backgroundColor: AppColors.forest700,
+                        backgroundColor: isCustomActive ? const Color(0xFF5C0E1E) : AppColors.forest700,
                         color: AppColors.gold500,
                         minHeight: 14,
                       ),

@@ -29,7 +29,6 @@ class PronunciationHistoryScreen extends ConsumerWidget {
             children: [
               const ScreenHeader(
                 title: 'Practice History',
-                subtitle: 'Re-listen to your voice attempts and compare side-by-side with native reference audio',
               ),
               const SizedBox(height: AppSpacing.sm),
               if (history.isEmpty)

@@ -137,7 +137,7 @@ class NotificationService {
       }
     } catch (e) {
       if (kDebugMode) {
-        print('Native OS notification schedule fallback: $e');
+        debugPrint('Native OS notification schedule fallback: $e');
       }
     }
   }

@@ -30,7 +30,6 @@ class UnitDetailsScreen extends ConsumerWidget {
               children: [
                 const ScreenHeader(
                   title: 'Unit Lessons',
-                  subtitle: 'Complete all lessons to master this unit',
                 ),
                 const SizedBox(height: AppSpacing.sm),
                 ...lessons.map((lesson) => Padding(

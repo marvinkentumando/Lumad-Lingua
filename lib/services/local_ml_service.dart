@@ -227,8 +227,8 @@ class LocalMlService {
     }
 
     double normalizedCost = dtw[n][m] / max(n, m);
-    double similarity = (1.0 - (normalizedCost / 2.5)).clamp(0.0, 1.0);
-    return (similarity * 32.0) + 67.0; // Scaled 67-99%
+    double similarity = (1.0 - (normalizedCost / 2.0)).clamp(0.0, 1.0);
+    return (similarity * 85.0) + 15.0; // Scaled 15-100%
   }
 
   // 2. Hidden Markov Model (HMM) with MFCC Preprocessing (MFCC + HMM)
@@ -248,8 +248,8 @@ class LocalMlService {
     }
 
     double avgLogLikelihood = totalLogLikelihood / minFrames;
-    double score = 100.0 + (avgLogLikelihood * 12.0);
-    return score.clamp(68.0, 98.5);
+    double score = 60.0 + (avgLogLikelihood * 22.0);
+    return score.clamp(15.0, 99.0);
   }
 
   // Helper tokenization for Sentiment Classifiers
@@ -271,8 +271,8 @@ class LocalMlService {
       diffSum += (learnerPitch[i] - referencePitch[i]).abs();
     }
     double avgDiff = diffSum / minLen;
-    double score = 100.0 - (avgDiff * 0.8);
-    return score.clamp(70.0, 99.0);
+    double score = 100.0 - (avgDiff * 1.5);
+    return score.clamp(15.0, 99.0);
   }
 
   // Dynamic Pronunciation Evaluation from audio file path based on Admin Config and Target Phrase

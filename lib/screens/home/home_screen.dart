@@ -18,6 +18,7 @@ import '../../widgets/gamification/streak_rescue_dialog.dart';
 import '../../widgets/common/home_walkthrough_dialog.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../../providers/lesson_provider.dart';
+import '../../models/learning_unit_model.dart';
 import '../../models/lesson_model.dart';
 
 class HomeScreen extends ConsumerStatefulWidget {
@@ -321,8 +322,10 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                               ),
                               const SizedBox(height: 2),
                               Text(
-                                'Quick 10-word daily vocabulary review',
+                                'Quick 10-word daily review',
                                 style: AppTypography.body.copyWith(color: AppColors.forest900),
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
                               ),
                             ],
                           ),
@@ -368,119 +371,156 @@ class _ContinueLearningCard extends ConsumerWidget {
         if (units.isEmpty) {
           return const SizedBox.shrink();
         }
-        final activeUnit = units.first;
-        final lessonsAsync = ref.watch(unitLessonsProvider(activeUnit.id));
 
-        return lessonsAsync.when(
-          skipLoadingOnRefresh: true,
-          data: (lessons) {
-            if (lessons.isEmpty) {
-              return const SizedBox.shrink();
-            }
-            final activeLesson = lessons.firstWhere(
+        LearningUnitModel activeUnit = units.first;
+        List<LessonModel>? activeUnitLessons;
+        LessonModel? activeLesson;
+
+        for (final unit in units) {
+          final lessonsAsync = ref.watch(unitLessonsProvider(unit.id));
+          final lessons = lessonsAsync.value ?? [];
+          if (lessons.isNotEmpty) {
+            final inProgressOrAvailable = lessons.firstWhere(
               (l) => l.status == LessonStatus.inProgress || l.status == LessonStatus.available,
-              orElse: () => lessons.first,
+              orElse: () => lessons.last,
             );
-            final completedCount = lessons.where((l) => l.status == LessonStatus.completed).length;
-            final progressRatio = lessons.isNotEmpty ? completedCount / lessons.length : 0.0;
 
-            return Container(
-              padding: const EdgeInsets.all(AppSpacing.md),
-              decoration: BoxDecoration(
-                gradient: cardGradient,
-                borderRadius: BorderRadius.circular(AppRadius.card),
-                border: cardBorder,
-                boxShadow: [cardShadow],
-              ),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      Expanded(
-                        child: Text(
-                          activeUnit.title.toUpperCase(),
-                          style: AppTypography.labelBold.copyWith(color: AppColors.gold400, fontSize: 11),
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                        ),
-                      ),
-                      Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-                        decoration: BoxDecoration(
-                          color: AppColors.gold500,
-                          borderRadius: BorderRadius.circular(AppRadius.chip),
-                        ),
-                        child: Text(
-                          'Lesson ${activeLesson.lessonOrder} of ${lessons.length}',
-                          style: AppTypography.labelBold.copyWith(color: AppColors.forest900, fontSize: 10),
-                        ),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: AppSpacing.sm),
-                  Text(
-                    activeLesson.title,
-                    style: AppTypography.h2.copyWith(color: Colors.white, fontSize: 20),
-                  ),
-                  const SizedBox(height: AppSpacing.md),
-                  ClipRRect(
-                    borderRadius: BorderRadius.circular(4),
-                    child: LinearProgressIndicator(
-                      value: progressRatio,
-                      backgroundColor: isCustomActive ? const Color(0xFF5C0E1E) : AppColors.forest700,
-                      color: AppColors.gold500,
-                      minHeight: 6,
-                    ),
-                  ),
-                  const SizedBox(height: AppSpacing.md),
-                  BrandButton(
-                    text: 'Continue Lesson',
-                    icon: Icons.play_arrow_rounded,
-                    type: BrandButtonType.gold,
-                    onPressed: () {
-                      final user = ref.read(authStateProvider).value;
-                      final isGuest = user == null || user.id == 'guest';
-                      final isFirstLesson = activeLesson.id == 'lesson_1_1';
+            if (inProgressOrAvailable.status != LessonStatus.completed) {
+              activeUnit = unit;
+              activeUnitLessons = lessons;
+              activeLesson = inProgressOrAvailable;
+              break;
+            } else {
+              activeUnit = unit;
+              activeUnitLessons = lessons;
+              activeLesson = lessons.last;
+            }
+          }
+        }
 
-                      if (isGuest && !isFirstLesson) {
-                        HapticFeedback.mediumImpact();
-                        showGuestLockDialog(
-                          context,
-                          title: 'Lesson Locked for Guests',
-                          message: 'Guests can explore Lesson 1 for free! Sign in or register to unlock the full curriculum, save progress, and earn XP.',
-                        );
-                        return;
-                      }
+        if (activeUnitLessons == null || activeLesson == null) {
+          final lessonsAsync = ref.watch(unitLessonsProvider(activeUnit.id));
+          return lessonsAsync.when(
+            skipLoadingOnRefresh: true,
+            data: (lessons) {
+              if (lessons.isEmpty) return const SizedBox.shrink();
+              final lesson = lessons.firstWhere(
+                (l) => l.status == LessonStatus.inProgress || l.status == LessonStatus.available,
+                orElse: () => lessons.first,
+              );
+              final completedCount = lessons.where((l) => l.status == LessonStatus.completed).length;
+              final progressRatio = lessons.isNotEmpty ? completedCount / lessons.length : 0.0;
+              return _buildCardUI(context, ref, activeUnit, lesson, lessons, progressRatio);
+            },
+            loading: () => _buildLoadingCard(),
+            error: (err, stack) => const SizedBox.shrink(),
+          );
+        }
 
-                      context.push('/lesson/${activeLesson.id}');
-                    },
-                  ),
-                ],
-              ),
-            );
-          },
-          loading: () => Container(
-            height: 140,
-            decoration: BoxDecoration(
-              gradient: cardGradient,
-              borderRadius: BorderRadius.circular(AppRadius.card),
-            ),
-            child: const Center(child: CircularProgressIndicator(color: AppColors.gold500)),
-          ),
-          error: (err, stack) => const SizedBox.shrink(),
-        );
+        final completedCount = activeUnitLessons.where((l) => l.status == LessonStatus.completed).length;
+        final progressRatio = activeUnitLessons.isNotEmpty ? completedCount / activeUnitLessons.length : 0.0;
+
+        return _buildCardUI(context, ref, activeUnit, activeLesson, activeUnitLessons, progressRatio);
       },
-      loading: () => Container(
-        height: 140,
-        decoration: BoxDecoration(
-          gradient: cardGradient,
-          borderRadius: BorderRadius.circular(AppRadius.card),
-        ),
-        child: const Center(child: CircularProgressIndicator(color: AppColors.gold500)),
-      ),
+      loading: () => _buildLoadingCard(),
       error: (err, stack) => const SizedBox.shrink(),
+    );
+  }
+
+  Widget _buildLoadingCard() {
+    return Container(
+      height: 140,
+      decoration: BoxDecoration(
+        gradient: cardGradient,
+        borderRadius: BorderRadius.circular(AppRadius.card),
+      ),
+      child: const Center(child: CircularProgressIndicator(color: AppColors.gold500)),
+    );
+  }
+
+  Widget _buildCardUI(
+    BuildContext context,
+    WidgetRef ref,
+    LearningUnitModel activeUnit,
+    LessonModel activeLesson,
+    List<LessonModel> lessons,
+    double progressRatio,
+  ) {
+    return Container(
+      padding: const EdgeInsets.all(AppSpacing.md),
+      decoration: BoxDecoration(
+        gradient: cardGradient,
+        borderRadius: BorderRadius.circular(AppRadius.card),
+        border: cardBorder,
+        boxShadow: [cardShadow],
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              Expanded(
+                child: Text(
+                  activeUnit.title.toUpperCase(),
+                  style: AppTypography.labelBold.copyWith(color: AppColors.gold400, fontSize: 11),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                ),
+              ),
+              Container(
+                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                decoration: BoxDecoration(
+                  color: AppColors.gold500,
+                  borderRadius: BorderRadius.circular(AppRadius.chip),
+                ),
+                child: Text(
+                  'Lesson ${activeLesson.lessonOrder} of ${lessons.length}',
+                  style: AppTypography.labelBold.copyWith(color: AppColors.forest900, fontSize: 10),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: AppSpacing.sm),
+          Text(
+            activeLesson.title,
+            style: AppTypography.h2.copyWith(color: Colors.white, fontSize: 20),
+          ),
+          const SizedBox(height: AppSpacing.md),
+          ClipRRect(
+            borderRadius: BorderRadius.circular(4),
+            child: LinearProgressIndicator(
+              value: progressRatio,
+              backgroundColor: isCustomActive ? const Color(0xFF5C0E1E) : AppColors.forest700,
+              color: AppColors.gold500,
+              minHeight: 6,
+            ),
+          ),
+          const SizedBox(height: AppSpacing.md),
+          BrandButton(
+            text: 'Continue Lesson',
+            icon: Icons.play_arrow_rounded,
+            type: BrandButtonType.gold,
+            onPressed: () {
+              final user = ref.read(authStateProvider).value;
+              final isGuest = user == null || user.id == 'guest';
+              final isFirstLesson = activeLesson.id == 'lesson_1_1';
+
+              if (isGuest && !isFirstLesson) {
+                HapticFeedback.mediumImpact();
+                showGuestLockDialog(
+                  context,
+                  title: 'Lesson Locked for Guests',
+                  message: 'Guests can explore Lesson 1 for free! Sign in or register to unlock the full curriculum, save progress, and earn XP.',
+                );
+                return;
+              }
+
+              context.push('/lesson/${activeLesson.id}');
+            },
+          ),
+        ],
+      ),
     );
   }
 }

@@ -1,17 +1,24 @@
+import 'dart:math';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_animate/flutter_animate.dart';
 import 'package:go_router/go_router.dart';
 import 'package:confetti/confetti.dart';
 import '../../utils/audio_helper.dart';
 import '../../utils/constants.dart';
 import '../../providers/auth_provider.dart';
+import '../../providers/theme_provider.dart';
 import '../../widgets/common/brand_card.dart';
 import '../../widgets/common/brand_button.dart';
+import '../../widgets/common/brand_filter_chip.dart';
 import '../../widgets/common/lumad_background.dart';
 import '../../widgets/common/lumad_top_navbar.dart';
 import '../../widgets/common/screen_header.dart';
 import '../../widgets/gamification/day_7_mystery_chest_dialog.dart';
+import '../../widgets/gamification/lottie_streak_flame_widget.dart';
+import '../../providers/localization_provider.dart';
+import '../../utils/app_localizations.dart';
 
 class StreakDashboardScreen extends ConsumerStatefulWidget {
   const StreakDashboardScreen({super.key});
@@ -24,6 +31,9 @@ class _StreakDashboardScreenState extends ConsumerState<StreakDashboardScreen> w
   late AnimationController _pulseController;
   late Animation<double> _pulseAnimation;
   late ConfettiController _flameConfettiController;
+  DateTime _selectedMonth = DateTime.now();
+  bool _shieldEquipped = true;
+  String _selectedTab = 'Overview';
 
   @override
   void initState() {
@@ -47,243 +57,55 @@ class _StreakDashboardScreenState extends ConsumerState<StreakDashboardScreen> w
 
   @override
   Widget build(BuildContext context) {
+    final langCode = ref.watch(localizationProvider);
     final user = ref.watch(authStateProvider).value;
     final streak = ref.watch(authStateProvider.select((val) => val.value?.streakDays ?? 0));
     final longestStreak = ref.watch(authStateProvider.select((val) => val.value?.longestStreak ?? streak));
     final inventory = ref.watch(authStateProvider.select((val) => val.value?.inventory ?? []));
     final streakFreezesCount = ref.watch(authStateProvider.select((val) => val.value?.streakFreezes ?? 0));
+    final lastStreakFreezeUsed = ref.watch(authStateProvider.select((val) => val.value?.lastStreakFreezeUsed));
 
     // Flame Tier determination
-    String flameTier = 'New Spark';
-    if (streak >= 30) {
-      flameTier = '30-Day Ancestral Torch';
+    String flameTier = RegionalStrings.get(langCode, 'newSpark');
+    if (streak >= 100) {
+      flameTier = RegionalStrings.get(langCode, 'lumadFlame100');
+    } else if (streak >= 50) {
+      flameTier = RegionalStrings.get(langCode, 'sacredFire50');
+    } else if (streak >= 30) {
+      flameTier = RegionalStrings.get(langCode, 'ancestralTorch30');
     } else if (streak >= 14) {
-      flameTier = '14-Day Blaze';
+      flameTier = RegionalStrings.get(langCode, 'blaze14');
     } else if (streak >= 7) {
-      flameTier = '7-Day Flame';
+      flameTier = RegionalStrings.get(langCode, 'flame7');
     } else if (streak >= 3) {
-      flameTier = '3-Day Spark';
+      flameTier = RegionalStrings.get(langCode, 'spark3');
     }
 
-    // Calendar month generation
-    final now = DateTime.now();
-    final daysInMonth = DateTime(now.year, now.month + 1, 0).day;
-    final firstDayOfWeek = DateTime(now.year, now.month, 1).weekday; // 1 = Mon, 7 = Sun
+    final tabs = [
+      RegionalStrings.get(langCode, 'overview'),
+      RegionalStrings.get(langCode, 'calendarLog'),
+      RegionalStrings.get(langCode, 'milestones'),
+    ];
 
     return Scaffold(
       appBar: const LumadTopNavbar(),
-      body: LumadBackground(
-        child: SafeArea(
-          child: SingleChildScrollView(
-            padding: const EdgeInsets.all(AppSpacing.md),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                const ScreenHeader(title: 'Streak Dashboard'),
-                const SizedBox(height: AppSpacing.xs),
-
-                // Gold Gradient Hero Card with Left Text & Right Fire Icon
-                Container(
-                  width: double.infinity,
-                  padding: const EdgeInsets.all(AppSpacing.lg),
-                  decoration: BoxDecoration(
-                    gradient: const LinearGradient(
-                      colors: [Color(0xFFFFD54F), AppColors.gold500, Color(0xFFFFA000)],
-                      begin: Alignment.topLeft,
-                      end: Alignment.bottomRight,
+      body: Stack(
+        children: [
+          LumadBackground(
+            child: SafeArea(
+              child: SingleChildScrollView(
+                padding: const EdgeInsets.all(AppSpacing.md),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    ScreenHeader(
+                      title: RegionalStrings.get(langCode, 'streakDashboard'),
                     ),
-                    borderRadius: BorderRadius.circular(AppRadius.card),
-                    border: Border.all(color: AppColors.gold700, width: 2),
-                    boxShadow: const [
-                      BoxShadow(
-                        color: Color(0xFFC78C00),
-                        offset: Offset(0, 6),
-                        blurRadius: 0,
-                      ),
-                    ],
-                  ),
-                  child: Row(
-                    crossAxisAlignment: CrossAxisAlignment.center,
-                    children: [
-                      // Left Side: Tier Badge, Counter, Slogan & Personal Best Pill
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Container(
-                              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 5),
-                              decoration: BoxDecoration(
-                                color: AppColors.forest900.withValues(alpha: 0.15),
-                                borderRadius: BorderRadius.circular(20),
-                                border: Border.all(color: AppColors.forest900.withValues(alpha: 0.3), width: 1.5),
-                              ),
-                              child: Text(
-                                flameTier,
-                                style: AppTypography.labelBold.copyWith(
-                                  color: AppColors.forest900,
-                                  fontSize: 12,
-                                ),
-                              ),
-                            ),
-                            const SizedBox(height: AppSpacing.xs),
-                            Text(
-                              '$streak ${streak == 1 ? 'Day' : 'Days'}',
-                              style: AppTypography.displayNumber.copyWith(
-                                color: AppColors.forest900,
-                                fontSize: 40,
-                              ),
-                            ),
-                            const SizedBox(height: 2),
-                            Text(
-                              streak > 0
-                                  ? "You're on a roll! Keep practicing daily!"
-                                  : "Start your streak today by completing a lesson!",
-                              style: AppTypography.body.copyWith(
-                                color: AppColors.forest800,
-                                fontWeight: FontWeight.bold,
-                              ),
-                            ),
-                            const SizedBox(height: AppSpacing.xs),
-                            Text(
-                              'Personal Best: $longestStreak ${longestStreak == 1 ? 'Day' : 'Days'} Consecutive',
-                              style: AppTypography.caption.copyWith(
-                                color: AppColors.forest900,
-                                fontWeight: FontWeight.bold,
-                                fontSize: 11,
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                      const SizedBox(width: AppSpacing.md),
+                    const SizedBox(height: AppSpacing.xs),
 
-                      // Right Side: Pulsing Flame Icon Medallion with Tap-to-Crackle Effect
-                      Stack(
-                        alignment: Alignment.center,
-                        children: [
-                          ConfettiWidget(
-                            confettiController: _flameConfettiController,
-                            blastDirectionality: BlastDirectionality.explosive,
-                            shouldLoop: false,
-                            colors: const [AppColors.gold500, AppColors.terracotta, Colors.orange, Colors.amber, Colors.redAccent],
-                            createParticlePath: (size) {
-                              final path = Path();
-                              path.addOval(Rect.fromCircle(center: Offset.zero, radius: 6));
-                              return path;
-                            },
-                          ),
-                          GestureDetector(
-                            onTap: () {
-                              HapticFeedback.heavyImpact();
-                              _flameConfettiController.play();
-                              try {
-                                AudioHelper.playAudio('https://cdn.pixabay.com/download/audio/2022/03/15/audio_c352a926dc.mp3?filename=campfire-crackle-10884.mp3');
-                              } catch (_) {}
-                              ScaffoldMessenger.of(context).hideCurrentSnackBar();
-                              ScaffoldMessenger.of(context).showSnackBar(
-                                SnackBar(
-                                  content: Text('Crackle! Streak fire burning bright ($streak days)!'),
-                                  duration: const Duration(seconds: 1, milliseconds: 500),
-                                  backgroundColor: AppColors.terracotta,
-                                ),
-                              );
-                            },
-                            child: AnimatedBuilder(
-                              animation: _pulseAnimation,
-                              builder: (context, child) {
-                                return Transform.scale(
-                                  scale: streak > 0 ? _pulseAnimation.value : 1.0,
-                                  child: Container(
-                                    width: 84,
-                                    height: 84,
-                                    decoration: BoxDecoration(
-                                      color: AppColors.forest900.withValues(alpha: 0.12),
-                                      shape: BoxShape.circle,
-                                      border: Border.all(color: AppColors.forest900.withValues(alpha: 0.3), width: 2),
-                                    ),
-                                    child: const Center(
-                                      child: Icon(
-                                        Icons.local_fire_department_rounded,
-                                        color: AppColors.forest900,
-                                        size: 52,
-                                      ),
-                                    ),
-                                  ),
-                                );
-                              },
-                            ),
-                          ),
-                        ],
-                      ),
-                    ],
-                  ),
-                ),
-                const SizedBox(height: AppSpacing.lg),
-
-                // Streak Rescue Mission Card (Shown when streak == 0)
-                if (streak == 0) ...[
-                  Container(
-                    padding: const EdgeInsets.all(AppSpacing.md),
-                    decoration: BoxDecoration(
-                      gradient: const LinearGradient(
-                        colors: [Color(0xFFD32F2F), Color(0xFFC62828), Color(0xFFB71C1C)],
-                        begin: Alignment.topLeft,
-                        end: Alignment.bottomRight,
-                      ),
-                      borderRadius: BorderRadius.circular(AppRadius.card),
-                      border: Border.all(color: const Color(0xFFE57373), width: 2),
-                      boxShadow: const [
-                        BoxShadow(
-                          color: Color(0xFF7F0000),
-                          offset: Offset(0, 4),
-                          blurRadius: 0,
-                        ),
-                      ],
-                    ),
-                    child: Row(
-                      children: [
-                        Container(
-                          padding: const EdgeInsets.all(12),
-                          decoration: BoxDecoration(
-                            color: AppColors.forest900,
-                            shape: BoxShape.circle,
-                            border: Border.all(color: Colors.redAccent, width: 2),
-                          ),
-                          child: const Text('🚨', style: TextStyle(fontSize: 28)),
-                        ),
-                        const SizedBox(width: AppSpacing.md),
-                        Expanded(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text('Streak Rescue Mission!', style: AppTypography.h3.copyWith(color: Colors.white, fontSize: 16)),
-                              const SizedBox(height: 2),
-                              Text(
-                                '24-hour grace window! Complete Revival Quiz to resurrect your streak.',
-                                style: AppTypography.caption.copyWith(color: Colors.white70, fontWeight: FontWeight.bold),
-                              ),
-                            ],
-                          ),
-                        ),
-                        const SizedBox(width: 8),
-                        BrandButton(
-                          text: 'Resurrect',
-                          type: BrandButtonType.gold,
-                          onPressed: () => _showRevivalQuizDialog(context, ref),
-                        ),
-                      ],
-                    ),
-                  ),
-                  const SizedBox(height: AppSpacing.lg),
-                ],
-
-                // Day 7 Streak Mystery Chest Card
-                Builder(
-                  builder: (context) {
-                    final isChestClaimed = inventory.contains('day_7_chest_claimed');
-                    final canClaimChest = streak >= 7 && !isChestClaimed;
-
-                    return Container(
+                    // 1. Interactive Flame Dial Hero Card
+                    Container(
+                      width: double.infinity,
                       padding: const EdgeInsets.all(AppSpacing.md),
                       decoration: BoxDecoration(
                         gradient: const LinearGradient(
@@ -296,365 +118,845 @@ class _StreakDashboardScreenState extends ConsumerState<StreakDashboardScreen> w
                         boxShadow: const [
                           BoxShadow(
                             color: Color(0xFFC78C00),
-                            offset: Offset(0, 4),
+                            offset: Offset(0, 5),
                             blurRadius: 0,
                           ),
                         ],
                       ),
                       child: Row(
+                        crossAxisAlignment: CrossAxisAlignment.center,
                         children: [
-                          Container(
-                            padding: const EdgeInsets.all(12),
-                            decoration: BoxDecoration(
-                              color: AppColors.forest900,
-                              shape: BoxShape.circle,
-                              border: Border.all(color: AppColors.gold400, width: 2),
-                            ),
-                            child: const Text('🎁', style: TextStyle(fontSize: 28)),
-                          ),
-                          const SizedBox(width: AppSpacing.md),
                           Expanded(
                             child: Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
-                                Text('Day 7 Streak Mystery Chest', style: AppTypography.h3.copyWith(color: AppColors.forest900, fontSize: 16)),
-                                const SizedBox(height: 2),
-                                Text(
-                                  isChestClaimed
-                                      ? 'Claimed! Rewards unlocked.'
-                                      : (canClaimChest ? 'Unlocked! Ready to open.' : 'Reach Day 7 streak to open ($streak/7)'),
-                                  style: AppTypography.caption.copyWith(color: AppColors.forest800, fontWeight: FontWeight.bold),
-                                ),
-                              ],
-                            ),
-                          ),
-                          const SizedBox(width: 8),
-                          BrandButton(
-                            text: isChestClaimed ? 'Claimed 🎁' : (canClaimChest ? 'Open 🎁' : '$streak/7'),
-                            type: isChestClaimed
-                                ? BrandButtonType.secondary
-                                : (canClaimChest ? BrandButtonType.primary : BrandButtonType.secondary),
-                            onPressed: isChestClaimed || !canClaimChest ? null : () => showDay7MysteryChestDialog(context, ref),
-                          ),
-                        ],
-                      ),
-                    );
-                  },
-                ),
-                const SizedBox(height: AppSpacing.lg),
-
-                // Milestone Badge Showcase
-                Text('Streak Milestone Badges', style: AppTypography.h3.copyWith(color: Colors.white)),
-                const SizedBox(height: AppSpacing.xs),
-                Text('Tap badges to inspect & celebrate milestones!', style: AppTypography.caption.copyWith(color: AppColors.creamBorder)),
-                const SizedBox(height: AppSpacing.sm),
-                SizedBox(
-                  height: 135,
-                  child: ListView(
-                    scrollDirection: Axis.horizontal,
-                    children: [
-                      _buildMilestoneCard(
-                        context,
-                        title: '3-Day Spark',
-                        target: 3,
-                        current: streak,
-                        icon: '🔥',
-                        desc: 'Maintain a 3-day consecutive learning streak to ignite your Lumad fire.',
-                      ),
-                      const SizedBox(width: 12),
-                      _buildMilestoneCard(
-                        context,
-                        title: '7-Day Flame',
-                        target: 7,
-                        current: streak,
-                        icon: '🌟',
-                        desc: 'A full week of dedication! Unlocks the Day 7 Mystery Chest and glowing flame aura.',
-                      ),
-                      const SizedBox(width: 12),
-                      _buildMilestoneCard(
-                        context,
-                        title: '14-Day Blaze',
-                        target: 14,
-                        current: streak,
-                        icon: '⚡',
-                        desc: 'Two weeks strong! Prove your unwavering commitment to learning.',
-                      ),
-                      const SizedBox(width: 12),
-                      _buildMilestoneCard(
-                        context,
-                        title: '30-Day Torch',
-                        target: 30,
-                        current: streak,
-                        icon: '🌋',
-                        desc: 'The ultimate ancestral torch! 30 days of unyielding linguistic mastery.',
-                      ),
-                    ],
-                  ),
-                ),
-                const SizedBox(height: AppSpacing.lg),
-
-                // Weekly Check-in Bar (7 Tactile 3D Day Badges)
-                BrandCard(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text('This Week\'s Activity', style: AppTypography.h3.copyWith(color: Colors.white)),
-                      const SizedBox(height: AppSpacing.md),
-                      Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceAround,
-                        children: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'].asMap().entries.map((entry) {
-                          final index = entry.key;
-                          final dayName = entry.value;
-                          final dayLetter = dayName[0];
-                          final isActive = index < (streak % 7 == 0 && streak > 0 ? 7 : streak % 7);
-
-                          return GestureDetector(
-                            onTap: () {
-                              HapticFeedback.selectionClick();
-                              ScaffoldMessenger.of(context).hideCurrentSnackBar();
-                              ScaffoldMessenger.of(context).showSnackBar(
-                                SnackBar(
-                                  content: Text(
-                                    isActive
-                                        ? '$dayName completed! Daily streak saved.'
-                                        : '$dayName pending practice.',
-                                  ),
-                                  duration: const Duration(seconds: 1),
-                                  backgroundColor: isActive ? AppColors.semanticGreen : AppColors.forest700,
-                                ),
-                              );
-                            },
-                            child: Column(
-                              children: [
                                 Container(
-                                  width: 38,
-                                  height: 38,
+                                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
                                   decoration: BoxDecoration(
-                                    color: isActive ? AppColors.gold500 : AppColors.forest700,
-                                    shape: BoxShape.circle,
-                                    border: Border.all(
-                                      color: isActive ? AppColors.gold700 : AppColors.forest500,
-                                      width: 2,
-                                    ),
-                                    boxShadow: isActive
-                                        ? const [
-                                            BoxShadow(
-                                              color: Color(0xFFB88500),
-                                              offset: Offset(0, 3),
-                                              blurRadius: 0,
-                                            ),
-                                          ]
-                                        : null,
+                                    color: AppColors.forest900.withValues(alpha: 0.15),
+                                    borderRadius: BorderRadius.circular(20),
+                                    border: Border.all(color: AppColors.forest900.withValues(alpha: 0.3), width: 1.5),
                                   ),
-                                  child: Center(
-                                    child: Icon(
-                                      isActive ? Icons.check_rounded : Icons.remove_rounded,
-                                      color: isActive ? AppColors.forest900 : AppColors.creamText3,
-                                      size: 20,
+                                  child: Text(
+                                    flameTier,
+                                    style: AppTypography.labelBold.copyWith(
+                                      color: AppColors.forest900,
+                                      fontSize: 12,
                                     ),
                                   ),
                                 ),
                                 const SizedBox(height: 6),
                                 Text(
-                                  dayLetter,
-                                  style: AppTypography.labelBold.copyWith(
-                                    color: isActive ? AppColors.gold400 : AppColors.creamBorder,
-                                    fontSize: 12,
+                                  '$streak ${streak == 1 ? 'Day' : 'Days'}',
+                                  style: AppTypography.displayNumber.copyWith(
+                                    color: AppColors.forest900,
+                                    fontSize: 36,
+                                  ),
+                                ),
+                                const SizedBox(height: 2),
+                                Text(
+                                  'Personal Best: $longestStreak Days Consecutive',
+                                  style: AppTypography.caption.copyWith(
+                                    color: AppColors.forest900,
+                                    fontWeight: FontWeight.bold,
+                                    fontSize: 11,
                                   ),
                                 ),
                               ],
                             ),
+                          ),
+                          const SizedBox(width: AppSpacing.md),
+
+                          // Touch-responsive Flame Ring Medallion
+                          GestureDetector(
+                            onTap: () {
+                              HapticFeedback.heavyImpact();
+                              _flameConfettiController.play();
+                              try {
+                                AudioHelper.playAudio('https://cdn.pixabay.com/download/audio/2022/03/15/audio_c352a926dc.mp3?filename=campfire-crackle-10884.mp3');
+                              } catch (_) {}
+                              ScaffoldMessenger.of(context).hideCurrentSnackBar();
+                              ScaffoldMessenger.of(context).showSnackBar(
+                                SnackBar(
+                                  content: Text('Crackle! Streak fire burning bright ($streak days)! 🔥'),
+                                  duration: const Duration(seconds: 1, milliseconds: 500),
+                                  backgroundColor: AppColors.terracotta,
+                                ),
+                              );
+                            },
+                            child: AnimatedBuilder(
+                              animation: _pulseAnimation,
+                              builder: (context, child) {
+                                return Transform.scale(
+                                  scale: streak > 0 ? _pulseAnimation.value : 1.0,
+                                  child: Container(
+                                    width: 82,
+                                    height: 82,
+                                    decoration: BoxDecoration(
+                                      color: AppColors.forest900.withValues(alpha: 0.12),
+                                      shape: BoxShape.circle,
+                                      border: Border.all(color: AppColors.forest900.withValues(alpha: 0.3), width: 2),
+                                      boxShadow: [
+                                        if (streak > 0)
+                                          BoxShadow(
+                                            color: AppColors.terracotta.withValues(alpha: 0.5),
+                                            blurRadius: 12,
+                                            spreadRadius: 2,
+                                          ),
+                                      ],
+                                    ),
+                                    child: Center(
+                                      child: LottieStreakFlameWidget(streakDays: streak),
+                                    ),
+                                  ),
+                                );
+                              },
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    const SizedBox(height: AppSpacing.md),
+
+                    // 2. Tab Filter Switcher
+                    SingleChildScrollView(
+                      scrollDirection: Axis.horizontal,
+                      child: Row(
+                        children: tabs.asMap().entries.map((entry) {
+                          final index = entry.key;
+                          final tab = entry.value;
+                          final internalKey = index == 0 ? 'Overview' : (index == 1 ? 'Calendar Log' : 'Milestones');
+                          final isSelected = _selectedTab == internalKey;
+                          return Padding(
+                            padding: const EdgeInsets.only(right: 8.0),
+                            child: BrandFilterChip(
+                              label: tab,
+                              isSelected: isSelected,
+                              onSelected: (_) {
+                                HapticFeedback.selectionClick();
+                                setState(() => _selectedTab = internalKey);
+                              },
+                            ),
                           );
                         }).toList(),
                       ),
-                    ],
-                  ),
-                ),
-                const SizedBox(height: AppSpacing.lg),
-
-                // Interactive Monthly Calendar View Card
-                BrandCard(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        '${_getMonthName(now.month)} ${now.year} Calendar',
-                        style: AppTypography.h3.copyWith(color: Colors.white),
-                      ),
-                      const SizedBox(height: AppSpacing.md),
-                      // Weekday headers
-                      Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceAround,
-                        children: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun']
-                            .map((d) => Text(d, style: AppTypography.labelBold.copyWith(color: AppColors.creamBorder, fontSize: 11)))
-                            .toList(),
-                      ),
-                      const SizedBox(height: 10),
-                      // Calendar Grid
-                      GridView.builder(
-                        shrinkWrap: true,
-                        physics: const NeverScrollableScrollPhysics(),
-                        gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-                          crossAxisCount: 7,
-                          mainAxisSpacing: 8,
-                          crossAxisSpacing: 8,
-                        ),
-                        itemCount: daysInMonth + firstDayOfWeek - 1,
-                        itemBuilder: (context, index) {
-                          if (index < firstDayOfWeek - 1) {
-                            return const SizedBox.shrink();
-                          }
-                          final dayNum = index - (firstDayOfWeek - 2);
-                          final isPastOrToday = dayNum <= now.day;
-                          final startActiveDay = now.day - streak + 1;
-                          final isActive = isPastOrToday && dayNum >= startActiveDay && dayNum <= now.day;
-
-                          return GestureDetector(
-                            onTap: () {
-                              HapticFeedback.lightImpact();
-                              _showDayInspectorDialog(context, dayNum, isActive, isPastOrToday);
-                            },
-                            child: Container(
-                              decoration: BoxDecoration(
-                                color: isActive
-                                    ? AppColors.gold500
-                                    : (isPastOrToday ? AppColors.forest700 : AppColors.forest900),
-                                shape: BoxShape.circle,
-                                border: Border.all(
-                                  color: isActive ? AppColors.gold700 : AppColors.forest500,
-                                  width: 2,
-                                ),
-                                boxShadow: isActive
-                                    ? const [
-                                        BoxShadow(
-                                          color: Color(0xFFB88500),
-                                          offset: Offset(0, 3),
-                                          blurRadius: 0,
-                                        ),
-                                      ]
-                                    : null,
-                              ),
-                              child: Center(
-                                child: Text(
-                                  '$dayNum',
-                                  style: AppTypography.caption.copyWith(
-                                    color: isActive ? AppColors.forest900 : (isPastOrToday ? Colors.white : AppColors.creamText3),
-                                    fontWeight: FontWeight.bold,
-                                    fontSize: 12,
-                                  ),
-                                ),
-                              ),
-                            ),
-                          );
-                        },
-                      ),
-                    ],
-                  ),
-                ),
-                const SizedBox(height: AppSpacing.lg),
-
-                // Milestone Roadmap Timeline Card
-                BrandCard(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text('Streak Milestones Roadmap', style: AppTypography.h3.copyWith(color: Colors.white)),
-                      const SizedBox(height: AppSpacing.sm),
-                      Text('Unlock ancestral badges and bonus crystals as your streak grows.', style: AppTypography.caption.copyWith(color: AppColors.creamBorder)),
-                      const SizedBox(height: AppSpacing.md),
-                      _buildMilestoneRow(context, '7-Day Streak', 7, streak, '+50 Crystals'),
-                      const Divider(color: AppColors.forest700, height: 24),
-                      _buildMilestoneRow(context, '14-Day Streak', 14, streak, '+100 Crystals'),
-                      const Divider(color: AppColors.forest700, height: 24),
-                      _buildMilestoneRow(context, '30-Day Streak', 30, streak, '+250 Crystals + Regalia'),
-                    ],
-                  ),
-                ),
-                const SizedBox(height: AppSpacing.lg),
-
-                // Streak Freeze & Protection Card (Playful 3D Ice Shield)
-                GestureDetector(
-                  onTap: () => _showStreakFreezeManagementModal(context, ref, user?.streakFreezes ?? streakFreezesCount),
-                  child: Container(
-                    padding: const EdgeInsets.all(AppSpacing.md),
-                    decoration: BoxDecoration(
-                      color: const Color(0xFF0288D1),
-                      borderRadius: BorderRadius.circular(AppRadius.card),
-                      border: Border.all(color: const Color(0xFF01579B), width: 2),
-                      boxShadow: const [
-                        BoxShadow(
-                          color: Color(0xFF003865),
-                          offset: Offset(0, 5),
-                          blurRadius: 0,
-                        ),
-                      ],
                     ),
+                    const SizedBox(height: AppSpacing.md),
+
+                    // 3. Tab Content Switcher
+                    AnimatedSwitcher(
+                      duration: const Duration(milliseconds: 300),
+                      child: _buildTabContent(
+                        context,
+                        streak: streak,
+                        inventory: inventory,
+                        streakFreezesCount: user?.streakFreezes ?? streakFreezesCount,
+                        lastStreakFreezeUsed: lastStreakFreezeUsed,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+
+          // Particle Layer
+          Align(
+            alignment: Alignment.topCenter,
+            child: ConfettiWidget(
+              confettiController: _flameConfettiController,
+              blastDirectionality: BlastDirectionality.explosive,
+              shouldLoop: false,
+              colors: const [AppColors.gold500, AppColors.terracotta, Colors.orange, Colors.amber, Colors.redAccent],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildTabContent(
+    BuildContext context, {
+    required int streak,
+    required List<String> inventory,
+    required int streakFreezesCount,
+    required DateTime? lastStreakFreezeUsed,
+  }) {
+    switch (_selectedTab) {
+      case 'Calendar Log':
+        return _buildCalendarTab(context, streak: streak, lastStreakFreezeUsed: lastStreakFreezeUsed);
+      case 'Milestones':
+        return _buildMilestonesTab(context, streak: streak, inventory: inventory);
+      case 'Overview':
+      default:
+        return _buildOverviewTab(context, streak: streak, inventory: inventory, streakFreezesCount: streakFreezesCount);
+    }
+  }
+
+  // --- TAB 1: OVERVIEW (Interactive Medallion Grid & Weekly Pills) ---
+  Widget _buildOverviewTab(
+    BuildContext context, {
+    required int streak,
+    required List<String> inventory,
+    required int streakFreezesCount,
+  }) {
+    final user = ref.watch(authStateProvider).value;
+    final hasThemePass = user != null && user.inventory.contains('custom_theme_pass');
+    final isCustomActive = hasThemePass && ref.watch(customThemeAccentProvider);
+
+    final cardGradient = LinearGradient(
+      colors: isCustomActive
+          ? [const Color(0xFF7A1429), const Color(0xFFA91D3A), const Color(0xFF380912)]
+          : [const Color(0xFF2E5A36), AppColors.forest500, const Color(0xFF142917)],
+      begin: Alignment.topLeft,
+      end: Alignment.bottomRight,
+    );
+    final cardBorder = Border.all(
+      color: isCustomActive ? const Color(0xFF5C0E1E) : AppColors.forest700,
+      width: 1.0,
+    );
+
+    final isChestClaimed = inventory.contains('day_7_chest_claimed');
+    final canClaimChest = streak >= 7 && !isChestClaimed;
+
+    return Column(
+      key: const ValueKey('tab_overview'),
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        // This Week's Tactile Activity Pills
+        BrandCard(
+          backgroundColor: AppColors.forest800,
+          border: Border.all(color: AppColors.forest700),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text('This Week\'s Practice', style: AppTypography.h3.copyWith(color: Colors.white)),
+              const SizedBox(height: AppSpacing.md),
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceAround,
+                children: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'].asMap().entries.map((entry) {
+                  final index = entry.key;
+                  final dayName = entry.value;
+                  final dayLetter = dayName[0];
+                  final dayWeekday = index + 1;
+                  final now = DateTime.now();
+                  final todayWeekday = now.weekday;
+
+                  final isPastOrToday = dayWeekday <= todayWeekday;
+                  final daysDifferenceFromToday = todayWeekday - dayWeekday;
+                  final isActive = isPastOrToday && daysDifferenceFromToday >= 0 && daysDifferenceFromToday < (streak == 0 ? 0 : streak);
+
+                  return GestureDetector(
+                    onTap: () {
+                      HapticFeedback.selectionClick();
+                      ScaffoldMessenger.of(context).hideCurrentSnackBar();
+                      ScaffoldMessenger.of(context).showSnackBar(
+                        SnackBar(
+                          content: Text(
+                            isActive
+                                ? '$dayName completed! Daily streak active 🔥'
+                                : (isPastOrToday ? '$dayName missed practice.' : '$dayName upcoming practice.'),
+                          ),
+                          duration: const Duration(seconds: 1),
+                          backgroundColor: isActive ? AppColors.semanticGreen : AppColors.forest700,
+                        ),
+                      );
+                    },
                     child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Row(
-                          children: [
-                            Container(
-                              padding: const EdgeInsets.all(10),
-                              decoration: BoxDecoration(
-                                color: Colors.white,
-                                shape: BoxShape.circle,
-                                border: Border.all(color: const Color(0xFF01579B), width: 2),
-                              ),
-                              child: const Icon(Icons.ac_unit_rounded, color: Color(0xFF0288D1), size: 28),
+                        Container(
+                          width: 38,
+                          height: 38,
+                          decoration: BoxDecoration(
+                            color: isActive ? AppColors.gold500 : AppColors.forest700,
+                            shape: BoxShape.circle,
+                            border: Border.all(
+                              color: isActive ? AppColors.gold700 : AppColors.forest500,
+                              width: 2,
                             ),
-                            const SizedBox(width: AppSpacing.md),
-                            Expanded(
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  Text('Streak Freeze Protection', style: AppTypography.h3.copyWith(color: Colors.white)),
-                                  Text('Active Freezes: ${user?.streakFreezes ?? streakFreezesCount} Available (Tap to Manage)', style: AppTypography.caption.copyWith(color: const Color(0xFFE1F5FE))),
-                                ],
-                              ),
+                            boxShadow: isActive
+                                ? const [
+                                    BoxShadow(color: Color(0xFFB88500), offset: Offset(0, 3), blurRadius: 0),
+                                  ]
+                                : null,
+                          ),
+                          child: Center(
+                            child: Icon(
+                              isActive ? Icons.check_rounded : Icons.remove_rounded,
+                              color: isActive ? AppColors.forest900 : AppColors.creamText3,
+                              size: 20,
                             ),
-                            const Icon(Icons.chevron_right, color: Colors.white),
-                          ],
-                        ),
-                        const SizedBox(height: AppSpacing.md),
-                        Row(
-                          children: [
-                            Expanded(
-                              child: BrandButton(
-                                text: 'Inspect & Equip 🧊',
-                                type: BrandButtonType.primary,
-                                onPressed: () => _showStreakFreezeManagementModal(context, ref, user?.streakFreezes ?? streakFreezesCount),
-                              ),
-                            ),
-                            const SizedBox(width: 8),
-                            Expanded(
-                              child: BrandButton(
-                                text: 'Shop 🛒',
-                                type: BrandButtonType.gold,
-                                onPressed: () => context.push('/shop'),
-                              ),
-                            ),
-                          ],
+                          ),
+                        ).animate(target: isActive ? 1 : 0)
+                         .scale(begin: const Offset(0.9, 0.9), end: const Offset(1.05, 1.05), duration: 250.ms),
+                        const SizedBox(height: 6),
+                        Text(
+                          dayLetter,
+                          style: AppTypography.labelBold.copyWith(
+                            color: isActive ? AppColors.gold400 : AppColors.creamBorder,
+                            fontSize: 12,
+                          ),
                         ),
                       ],
                     ),
+                  );
+                }).toList(),
+              ),
+            ],
+          ),
+        ),
+        const SizedBox(height: AppSpacing.md),
+
+        // Streak Rescue Mission Card (Shown when streak == 0)
+        if (streak == 0) ...[
+          Container(
+            padding: const EdgeInsets.all(AppSpacing.md),
+            decoration: BoxDecoration(
+              gradient: const LinearGradient(
+                colors: [Color(0xFFD32F2F), Color(0xFFC62828), Color(0xFFB71C1C)],
+                begin: Alignment.topLeft,
+                end: Alignment.bottomRight,
+              ),
+              borderRadius: BorderRadius.circular(AppRadius.card),
+              border: Border.all(color: const Color(0xFFE57373), width: 2),
+              boxShadow: const [
+                BoxShadow(color: Color(0xFF7F0000), offset: Offset(0, 4), blurRadius: 0),
+              ],
+            ),
+            child: Row(
+              children: [
+                Container(
+                  padding: const EdgeInsets.all(10),
+                  decoration: BoxDecoration(
+                    color: AppColors.forest900,
+                    shape: BoxShape.circle,
+                    border: Border.all(color: Colors.redAccent, width: 2),
                   ),
+                  child: const Text('🚨', style: TextStyle(fontSize: 24)),
+                ),
+                const SizedBox(width: AppSpacing.md),
+                Expanded(
+                  child: Text('Streak Rescue Mission!', style: AppTypography.h3.copyWith(color: Colors.white, fontSize: 15)),
+                ),
+                const SizedBox(width: 8),
+                BrandButton(
+                  text: 'Resurrect',
+                  type: BrandButtonType.gold,
+                  onPressed: () => _showRevivalQuizDialog(context, ref),
                 ),
               ],
             ),
           ),
+          const SizedBox(height: AppSpacing.md),
+        ],
+
+        // 2-Column Action Medallions Grid (Mystery Chest & Freeze Shield)
+        Row(
+          children: [
+            // Left Medallion Tile: Mystery Chest
+            Expanded(
+              child: GestureDetector(
+                onTap: isChestClaimed || !canClaimChest ? null : () => showDay7MysteryChestDialog(context, ref),
+                child: Container(
+                  padding: const EdgeInsets.all(12),
+                  decoration: BoxDecoration(
+                    gradient: const LinearGradient(
+                      colors: [Color(0xFFFFD54F), AppColors.gold500, Color(0xFFFFA000)],
+                      begin: Alignment.topLeft,
+                      end: Alignment.bottomRight,
+                    ),
+                    borderRadius: BorderRadius.circular(AppRadius.card),
+                    border: Border.all(color: AppColors.gold700, width: 1.5),
+                    boxShadow: const [
+                      BoxShadow(color: Color(0xFFC78C00), offset: Offset(0, 3), blurRadius: 0),
+                    ],
+                  ),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        children: [
+                          Container(
+                            padding: const EdgeInsets.all(6),
+                            decoration: BoxDecoration(
+                              color: AppColors.forest900.withValues(alpha: 0.15),
+                              shape: BoxShape.circle,
+                            ),
+                            child: const Text('🎁', style: TextStyle(fontSize: 22)),
+                          ),
+                          Container(
+                            padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                            decoration: BoxDecoration(
+                              color: AppColors.forest900.withValues(alpha: 0.2),
+                              borderRadius: BorderRadius.circular(AppRadius.chip),
+                            ),
+                            child: Text(
+                              isChestClaimed ? 'Claimed' : (canClaimChest ? 'Open!' : '$streak/7'),
+                              style: AppTypography.labelBold.copyWith(color: AppColors.forest900, fontSize: 9),
+                            ),
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: 8),
+                      Text('Day 7 Chest', style: AppTypography.h3.copyWith(color: AppColors.forest900, fontSize: 14)),
+                      Text(
+                        canClaimChest ? 'Tap to Open 🎁' : 'Reach Day 7',
+                        style: AppTypography.caption.copyWith(color: AppColors.forest800, fontWeight: FontWeight.bold, fontSize: 10),
+                      ),
+                    ],
+                  ),
+                ).animate().scale(duration: 200.ms, curve: Curves.easeOutBack),
+              ),
+            ),
+            const SizedBox(width: AppSpacing.sm),
+
+            // Right Medallion Tile: Streak Freeze Shield
+            Expanded(
+              child: GestureDetector(
+                onTap: () => _showStreakFreezeManagementModal(context, ref, streakFreezesCount),
+                child: Container(
+                  padding: const EdgeInsets.all(12),
+                  decoration: BoxDecoration(
+                    gradient: cardGradient,
+                    borderRadius: BorderRadius.circular(AppRadius.card),
+                    border: cardBorder,
+                    boxShadow: [
+                      BoxShadow(
+                        color: isCustomActive ? const Color(0xFF1E0308) : const Color(0xFF0A140B),
+                        offset: const Offset(0, 4),
+                        blurRadius: 0,
+                      ),
+                    ],
+                  ),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        children: [
+                          Container(
+                            padding: const EdgeInsets.all(6),
+                            decoration: BoxDecoration(
+                              color: AppColors.gold500.withValues(alpha: 0.2),
+                              shape: BoxShape.circle,
+                            ),
+                            child: const Icon(Icons.ac_unit_rounded, color: AppColors.gold400, size: 22),
+                          ),
+                          Container(
+                            padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                            decoration: BoxDecoration(
+                              color: AppColors.gold500.withValues(alpha: 0.2),
+                              borderRadius: BorderRadius.circular(AppRadius.chip),
+                            ),
+                            child: Text(
+                              '$streakFreezesCount Shields',
+                              style: AppTypography.labelBold.copyWith(color: AppColors.gold400, fontSize: 9),
+                            ),
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: 8),
+                      Text('Freeze Shield', style: AppTypography.h3.copyWith(color: Colors.white, fontSize: 14)),
+                      Text('Tap to Manage 🧊', style: AppTypography.caption.copyWith(color: AppColors.creamBorder, fontSize: 10)),
+                    ],
+                  ),
+                ).animate().scale(duration: 200.ms, curve: Curves.easeOutBack),
+              ),
+            ),
+          ],
         ),
-      ),
+      ],
+    );
+  }
+
+  // --- TAB 2: CALENDAR LOG ---
+  Widget _buildCalendarTab(
+    BuildContext context, {
+    required int streak,
+    required DateTime? lastStreakFreezeUsed,
+  }) {
+    final displayMonth = _selectedMonth;
+    final daysInMonth = DateTime(displayMonth.year, displayMonth.month + 1, 0).day;
+    final firstDayOfWeek = DateTime(displayMonth.year, displayMonth.month, 1).weekday;
+    final now = DateTime.now();
+
+    final isCurrentOrFutureMonth = (displayMonth.year > now.year) ||
+        (displayMonth.year == now.year && displayMonth.month >= now.month);
+
+    return Column(
+      key: const ValueKey('tab_calendar'),
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        BrandCard(
+          backgroundColor: AppColors.forest800,
+          border: Border.all(color: AppColors.forest700),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  IconButton(
+                    icon: const Icon(Icons.chevron_left, color: Colors.white),
+                    onPressed: () {
+                      setState(() {
+                        _selectedMonth = DateTime(_selectedMonth.year, _selectedMonth.month - 1, 1);
+                      });
+                    },
+                  ),
+                  Text(
+                    '${_getMonthName(_selectedMonth.month)} ${_selectedMonth.year}',
+                    style: AppTypography.h3.copyWith(color: Colors.white),
+                  ),
+                  IconButton(
+                    icon: Icon(
+                      Icons.chevron_right,
+                      color: isCurrentOrFutureMonth ? Colors.white30 : Colors.white,
+                    ),
+                    onPressed: isCurrentOrFutureMonth
+                        ? null
+                        : () {
+                            setState(() {
+                              _selectedMonth = DateTime(_selectedMonth.year, _selectedMonth.month + 1, 1);
+                            });
+                          },
+                  ),
+                ],
+              ),
+              const SizedBox(height: AppSpacing.md),
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceAround,
+                children: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun']
+                    .map((d) => Text(d, style: AppTypography.labelBold.copyWith(color: AppColors.creamBorder, fontSize: 11)))
+                    .toList(),
+              ),
+              const SizedBox(height: 10),
+              GridView.builder(
+                shrinkWrap: true,
+                physics: const NeverScrollableScrollPhysics(),
+                gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+                  crossAxisCount: 7,
+                  mainAxisSpacing: 8,
+                  crossAxisSpacing: 8,
+                ),
+                itemCount: daysInMonth + firstDayOfWeek - 1,
+                itemBuilder: (context, index) {
+                  if (index < firstDayOfWeek - 1) {
+                    return const SizedBox.shrink();
+                  }
+                  final dayNum = index - (firstDayOfWeek - 2);
+                  final date = DateTime(displayMonth.year, displayMonth.month, dayNum);
+                  final todayDate = DateTime(now.year, now.month, now.day);
+
+                  final daysDifference = todayDate.difference(date).inDays;
+                  final isPastOrToday = !date.isAfter(todayDate);
+                  final isActive = isPastOrToday && daysDifference >= 0 && daysDifference < (streak == 0 ? 0 : streak);
+
+                  final isFreezeDateMatch = lastStreakFreezeUsed != null &&
+                      date.year == lastStreakFreezeUsed.year &&
+                      date.month == lastStreakFreezeUsed.month &&
+                      date.day == lastStreakFreezeUsed.day;
+
+                  final isFrozenDay = isFreezeDateMatch ||
+                      (isPastOrToday && !isActive && daysDifference == streak && streak > 0);
+
+                  return GestureDetector(
+                    onTap: () {
+                      HapticFeedback.lightImpact();
+                      _showDayInspectorDialog(context, dayNum, isActive, isFrozenDay, isPastOrToday);
+                    },
+                    child: Container(
+                      decoration: BoxDecoration(
+                        color: isActive
+                            ? AppColors.gold500
+                            : (isFrozenDay
+                                ? const Color(0xFF0288D1)
+                                : (isPastOrToday ? AppColors.forest700 : AppColors.forest900)),
+                        shape: BoxShape.circle,
+                        border: Border.all(
+                          color: isActive
+                              ? AppColors.gold700
+                              : (isFrozenDay ? const Color(0xFF81D4FA) : AppColors.forest500),
+                          width: 2,
+                        ),
+                        boxShadow: (isActive || isFrozenDay)
+                            ? [
+                                BoxShadow(
+                                  color: isActive ? const Color(0xFFB88500) : const Color(0xFF01579B),
+                                  offset: const Offset(0, 3),
+                                  blurRadius: 0,
+                                ),
+                              ]
+                            : null,
+                      ),
+                      child: Center(
+                        child: isFrozenDay
+                            ? const Text('🧊', style: TextStyle(fontSize: 14))
+                            : Text(
+                                '$dayNum',
+                                style: AppTypography.caption.copyWith(
+                                  color: isActive
+                                      ? AppColors.forest900
+                                      : (isPastOrToday ? Colors.white : AppColors.creamText3),
+                                  fontWeight: FontWeight.bold,
+                                  fontSize: 12,
+                                ),
+                              ),
+                      ),
+                    ),
+                  );
+                },
+              ),
+              const SizedBox(height: AppSpacing.md),
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceAround,
+                children: [
+                  _buildLegendItem(AppColors.gold500, 'Active Practice'),
+                  _buildLegendItem(const Color(0xFF0288D1), 'Streak Freeze 🧊'),
+                  _buildLegendItem(AppColors.forest700, 'Missed / Rest'),
+                ],
+              ),
+            ],
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildLegendItem(Color color, String label) {
+    return Row(
+      children: [
+        Container(
+          width: 10,
+          height: 10,
+          decoration: BoxDecoration(color: color, shape: BoxShape.circle),
+        ),
+        const SizedBox(width: 4),
+        Text(label, style: AppTypography.caption.copyWith(color: AppColors.creamBorder, fontSize: 10)),
+      ],
+    );
+  }
+
+  // --- TAB 3: VISUAL CONNECTED MILESTONE SKILL TREE ---
+  Widget _buildMilestonesTab(
+    BuildContext context, {
+    required int streak,
+    required List<String> inventory,
+  }) {
+    final user = ref.watch(authStateProvider).value;
+    final hasThemePass = user != null && user.inventory.contains('custom_theme_pass');
+    final isCustomActive = hasThemePass && ref.watch(customThemeAccentProvider);
+
+    final cardGradient = LinearGradient(
+      colors: isCustomActive
+          ? [const Color(0xFF7A1429), const Color(0xFFA91D3A), const Color(0xFF380912)]
+          : [const Color(0xFF2E5A36), AppColors.forest500, const Color(0xFF142917)],
+      begin: Alignment.topLeft,
+      end: Alignment.bottomRight,
+    );
+    final cardBorder = Border.all(
+      color: isCustomActive ? const Color(0xFF5C0E1E) : AppColors.forest700,
+      width: 1.0,
+    );
+    final cardShadow = BoxShadow(
+      color: isCustomActive ? const Color(0xFF1E0308) : const Color(0xFF0A140B),
+      offset: const Offset(0, 5),
+      blurRadius: 0,
+    );
+
+    final milestones = [
+      {'target': 3, 'title': '3-Day Spark', 'icon': '🔥', 'crystals': 25, 'desc': 'Ignite your daily Lumad streak fire. Reward: 25 Crystals!'},
+      {'target': 7, 'title': '7-Day Flame', 'icon': '🌟', 'crystals': 50, 'desc': 'A full week of dedication! Unlocks the Day 7 Mystery Chest. Reward: 50 Crystals!'},
+      {'target': 14, 'title': '14-Day Blaze', 'icon': '⚡', 'crystals': 100, 'desc': 'Two weeks strong! Unwavering commitment to learning. Reward: 100 Crystals!'},
+      {'target': 30, 'title': '30-Day Torch', 'icon': '🌋', 'crystals': 250, 'desc': 'The ultimate ancestral torch! 30 days of linguistic mastery. Reward: 250 Crystals!'},
+      {'target': 50, 'title': '50-Day Fire', 'icon': '👑', 'crystals': 500, 'desc': '50 days of tribal mastery! Sacred fire burns eternally. Reward: 500 Crystals!'},
+      {'target': 100, 'title': '100-Day Lumad', 'icon': '☀️', 'crystals': 1000, 'desc': '100 days of legendary dedication! Lumad Master badge. Reward: 1000 Crystals!'},
+    ];
+
+    return Column(
+      key: const ValueKey('tab_milestones'),
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text('Streak Milestone Tree', style: AppTypography.h3),
+        const SizedBox(height: 4),
+        Text('Tap any milestone emblem on the path to claim crystal bonuses!', style: AppTypography.caption.copyWith(color: AppColors.creamBorder)),
+        const SizedBox(height: AppSpacing.md),
+
+        ListView.builder(
+          shrinkWrap: true,
+          physics: const NeverScrollableScrollPhysics(),
+          itemCount: milestones.length,
+          itemBuilder: (context, index) {
+            final m = milestones[index];
+            final targetDays = m['target'] as int;
+            final title = m['title'] as String;
+            final icon = m['icon'] as String;
+            final crystals = m['crystals'] as int;
+            final desc = m['desc'] as String;
+
+            final isUnlocked = streak >= targetDays;
+            final isClaimed = inventory.contains('milestone_claimed_$targetDays');
+            final isLast = index == milestones.length - 1;
+
+            return IntrinsicHeight(
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  // Left Column: Connected Visual Node Path Line (Behind Circles)
+                  SizedBox(
+                    width: 50,
+                    child: Stack(
+                      alignment: Alignment.topCenter,
+                      children: [
+                        // Continuous Straight Connecting Path Line
+                        if (!isLast)
+                          Positioned(
+                            top: 24,
+                            bottom: 0,
+                            child: Container(
+                              width: 3,
+                              decoration: BoxDecoration(
+                                color: isUnlocked ? AppColors.gold500 : AppColors.forest700,
+                              ),
+                            ),
+                          ),
+
+                        // Circle Emblem Node (Renders in front of line)
+                        GestureDetector(
+                          onTap: () => _showMilestoneDetails(
+                            context,
+                            title,
+                            targetDays,
+                            streak,
+                            crystals,
+                            icon,
+                            desc,
+                            inventory,
+                          ),
+                          child: Container(
+                            width: 48,
+                            height: 48,
+                            decoration: BoxDecoration(
+                              color: isUnlocked ? AppColors.gold500 : AppColors.forest800,
+                              shape: BoxShape.circle,
+                              border: Border.all(
+                                color: isClaimed ? AppColors.semanticGreen : (isUnlocked ? AppColors.gold700 : AppColors.forest500),
+                                width: 2.5,
+                              ),
+                              boxShadow: [
+                                if (isUnlocked)
+                                  BoxShadow(
+                                    color: AppColors.gold500.withValues(alpha: 0.5),
+                                    blurRadius: 10,
+                                    spreadRadius: 1,
+                                  ),
+                              ],
+                            ),
+                            child: Center(
+                              child: Text(
+                                icon,
+                                style: TextStyle(fontSize: isUnlocked ? 24 : 20),
+                              ),
+                            ),
+                          ),
+                        ).animate(target: isUnlocked ? 1 : 0)
+                         .shimmer(duration: 1800.ms, color: Colors.white70),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(width: AppSpacing.md),
+
+                  // Tile Card
+                  Expanded(
+                    child: Padding(
+                      padding: const EdgeInsets.only(bottom: AppSpacing.md),
+                      child: GestureDetector(
+                        onTap: () => _showMilestoneDetails(
+                          context,
+                          title,
+                          targetDays,
+                          streak,
+                          crystals,
+                          icon,
+                          desc,
+                          inventory,
+                        ),
+                        child: Container(
+                          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+                          decoration: BoxDecoration(
+                            gradient: cardGradient,
+                            borderRadius: BorderRadius.circular(AppRadius.card),
+                            border: cardBorder,
+                            boxShadow: [cardShadow],
+                          ),
+                          child: Row(
+                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                            children: [
+                              Expanded(
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Text(
+                                      title,
+                                      style: AppTypography.labelBold.copyWith(color: Colors.white, fontSize: 14),
+                                    ),
+                                    const SizedBox(height: 2),
+                                    Text(
+                                      isClaimed ? 'Claimed Reward 🎁' : '+$crystals Crystals Bonus 💎',
+                                      style: AppTypography.caption.copyWith(
+                                        color: isClaimed ? AppColors.semanticGreen : AppColors.gold400,
+                                        fontSize: 11,
+                                        fontWeight: FontWeight.bold,
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                              Container(
+                                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                                decoration: BoxDecoration(
+                                  color: (isClaimed
+                                          ? AppColors.semanticGreen
+                                          : (isUnlocked ? AppColors.gold500 : AppColors.forest700))
+                                      .withValues(alpha: 0.3),
+                                  borderRadius: BorderRadius.circular(AppRadius.chip),
+                                  border: Border.all(
+                                    color: isClaimed
+                                        ? AppColors.semanticGreen
+                                        : (isUnlocked ? AppColors.gold500 : AppColors.forest500),
+                                    width: 1,
+                                  ),
+                                ),
+                                child: Text(
+                                  isClaimed ? 'CLAIMED 🎁' : (isUnlocked ? 'CLAIM 💎' : '$streak/$targetDays Days'),
+                                  style: AppTypography.labelBold.copyWith(
+                                    color: isClaimed ? AppColors.semanticGreen : (isUnlocked ? AppColors.gold400 : AppColors.creamText3),
+                                    fontSize: 9,
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            );
+          },
+        ),
+      ],
     );
   }
 
   void _showStreakFreezeManagementModal(BuildContext context, WidgetRef ref, int freezesCount) {
     HapticFeedback.mediumImpact();
-    bool isEquipped = true;
 
     showModalBottomSheet(
       context: context,
-      backgroundColor: const Color(0xFF01579B),
+      backgroundColor: AppColors.forest800,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(AppRadius.modal)),
       ),
@@ -686,15 +988,15 @@ class _StreakDashboardScreenState extends ConsumerState<StreakDashboardScreen> w
                   const SizedBox(height: 4),
                   Text(
                     'Stocked Protections: $freezesCount Available. Equipping shields automatically saves your streak if you miss a day of practice.',
-                    style: AppTypography.body.copyWith(color: const Color(0xFFE1F5FE)),
+                    style: AppTypography.body.copyWith(color: AppColors.creamBorder),
                   ),
                   const SizedBox(height: AppSpacing.lg),
                   Container(
                     padding: const EdgeInsets.all(AppSpacing.md),
                     decoration: BoxDecoration(
-                      color: const Color(0xFF0288D1),
+                      color: AppColors.forest700,
                       borderRadius: BorderRadius.circular(12),
-                      border: Border.all(color: Colors.white24, width: 1.5),
+                      border: Border.all(color: AppColors.gold500, width: 1.5),
                     ),
                     child: Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -704,57 +1006,29 @@ class _StreakDashboardScreenState extends ConsumerState<StreakDashboardScreen> w
                           children: [
                             Text('Shield Defense Status', style: AppTypography.labelBold.copyWith(color: Colors.white)),
                             const SizedBox(height: 2),
-                            Text(isEquipped ? 'Active & Armed' : 'Disarmed', style: AppTypography.caption.copyWith(color: Colors.white70)),
+                            Text(_shieldEquipped ? 'Active & Armed' : 'Disarmed', style: AppTypography.caption.copyWith(color: AppColors.creamBorder)),
                           ],
                         ),
                         Switch(
-                          value: isEquipped,
+                          value: _shieldEquipped,
                           activeThumbColor: AppColors.gold500,
                           onChanged: (val) {
                             HapticFeedback.selectionClick();
-                            setStateModal(() => isEquipped = val);
+                            setState(() => _shieldEquipped = val);
+                            setStateModal(() {});
                           },
                         ),
                       ],
                     ),
                   ),
                   const SizedBox(height: AppSpacing.md),
-                  Row(
-                    children: [
-                      Expanded(
-                        child: BrandButton(
-                          text: 'Test Simulation 🧪',
-                          type: BrandButtonType.secondary,
-                          onPressed: () {
-                            Navigator.of(sheetContext).pop();
-                            HapticFeedback.heavyImpact();
-                            _flameConfettiController.play();
-                            showDialog(
-                              context: context,
-                              builder: (c) => AlertDialog(
-                                backgroundColor: AppColors.forest800,
-                                title: const Text('Shield Test Successful!', style: TextStyle(color: Colors.white)),
-                                content: const Text('Simulation: You missed yesterday! Your active Streak Freeze shield absorbed the impact and protected your streak.', style: TextStyle(color: AppColors.creamBorder)),
-                                actions: [
-                                  BrandButton(text: 'Awesome!', type: BrandButtonType.gold, onPressed: () => Navigator.of(c).pop()),
-                                ],
-                              ),
-                            );
-                          },
-                        ),
-                      ),
-                      const SizedBox(width: AppSpacing.md),
-                      Expanded(
-                        child: BrandButton(
-                          text: 'Gift to Friend 🎁',
-                          type: BrandButtonType.gold,
-                          onPressed: () {
-                            Navigator.of(sheetContext).pop();
-                            _showGiftFreezeDialog(context, ref, freezesCount);
-                          },
-                        ),
-                      ),
-                    ],
+                  BrandButton(
+                    text: 'Gift to Friend 🎁',
+                    type: BrandButtonType.gold,
+                    onPressed: () {
+                      Navigator.of(sheetContext).pop();
+                      _showGiftFreezeDialog(context, ref, freezesCount);
+                    },
                   ),
                   const SizedBox(height: AppSpacing.sm),
                 ],
@@ -769,7 +1043,14 @@ class _StreakDashboardScreenState extends ConsumerState<StreakDashboardScreen> w
   void _showGiftFreezeDialog(BuildContext context, WidgetRef ref, int freezesCount) {
     if (freezesCount <= 0) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('No Streak Freezes available to gift! Buy some in the shop.')),
+        SnackBar(
+          content: const Text('No Streak Freezes available to gift! Buy some in the shop.'),
+          action: SnackBarAction(
+            label: 'Shop',
+            textColor: AppColors.gold400,
+            onPressed: () => context.push('/shop'),
+          ),
+        ),
       );
       return;
     }
@@ -788,23 +1069,21 @@ class _StreakDashboardScreenState extends ConsumerState<StreakDashboardScreen> w
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text('Select a friend from the Leaderboard to gift 1 Streak Freeze:', style: AppTypography.body.copyWith(color: AppColors.creamBorder)),
+              Text('Select a friend from your tribe to gift 1 Streak Freeze:', style: AppTypography.body.copyWith(color: AppColors.creamBorder)),
               const SizedBox(height: AppSpacing.md),
               ...friends.map((friend) => Padding(
                 padding: const EdgeInsets.only(bottom: 8.0),
                 child: InkWell(
-                  onTap: () {
+                  onTap: () async {
                     HapticFeedback.heavyImpact();
                     _flameConfettiController.play();
                     Navigator.of(dialogContext).pop();
 
-                    final authNotifier = ref.read(authStateProvider.notifier);
-                    final currentUser = ref.read(authStateProvider).value;
-                    if (currentUser != null) {
-                      authNotifier.updateUser(currentUser.copyWith(streakFreezes: currentUser.streakFreezes - 1));
-                    }
+                    final messenger = ScaffoldMessenger.of(context);
+                    await ref.read(authStateProvider.notifier).useStreakFreeze();
+                    if (!mounted) return;
 
-                    ScaffoldMessenger.of(context).showSnackBar(
+                    messenger.showSnackBar(
                       SnackBar(
                         content: Text('🎁 Successfully gifted 1 Streak Freeze to $friend!'),
                         backgroundColor: AppColors.semanticGreen,
@@ -840,71 +1119,22 @@ class _StreakDashboardScreenState extends ConsumerState<StreakDashboardScreen> w
       },
     );
   }
-  Widget _buildMilestoneRow(BuildContext context, String title, int targetDays, int currentStreak, String reward) {
-    final isAchieved = currentStreak >= targetDays;
-    final progress = (currentStreak / targetDays).clamp(0.0, 1.0);
 
-    return Row(
-      children: [
-        Container(
-          width: 42,
-          height: 42,
-          decoration: BoxDecoration(
-            color: isAchieved ? AppColors.gold500 : AppColors.forest700,
-            shape: BoxShape.circle,
-            border: Border.all(color: isAchieved ? AppColors.gold700 : AppColors.forest500, width: 2),
-            boxShadow: isAchieved
-                ? const [
-                    BoxShadow(
-                      color: Color(0xFFB88500),
-                      offset: Offset(0, 3),
-                      blurRadius: 0,
-                    ),
-                  ]
-                : null,
-          ),
-          child: Center(
-            child: Icon(
-              isAchieved ? Icons.check_rounded : Icons.lock_rounded,
-              color: isAchieved ? AppColors.forest900 : AppColors.creamText3,
-              size: 22,
-            ),
-          ),
-        ),
-        const SizedBox(width: AppSpacing.md),
-        Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  Text(title, style: AppTypography.labelBold.copyWith(color: Colors.white, fontSize: 14)),
-                  Text(reward, style: AppTypography.xpValue.copyWith(color: AppColors.gold400, fontSize: 12)),
-                ],
-              ),
-              const SizedBox(height: 6),
-              ClipRRect(
-                borderRadius: BorderRadius.circular(6),
-                child: LinearProgressIndicator(
-                  value: progress,
-                  backgroundColor: AppColors.forest700,
-                  color: AppColors.gold500,
-                  minHeight: 8,
-                ),
-              ),
-            ],
-          ),
-        ),
-      ],
-    );
-  }
-
-  void _showMilestoneDetails(BuildContext context, String title, int targetDays, int currentStreak, String icon, String description) {
+  void _showMilestoneDetails(
+    BuildContext context,
+    String title,
+    int targetDays,
+    int currentStreak,
+    int rewardCrystals,
+    String icon,
+    String description,
+    List<String> inventory,
+  ) {
     HapticFeedback.mediumImpact();
     _flameConfettiController.play();
-    
+
     final isUnlocked = currentStreak >= targetDays;
+    final isClaimed = inventory.contains('milestone_claimed_$targetDays');
 
     showModalBottomSheet(
       context: context,
@@ -944,7 +1174,9 @@ class _StreakDashboardScreenState extends ConsumerState<StreakDashboardScreen> w
                   borderRadius: BorderRadius.circular(12),
                 ),
                 child: Text(
-                  isUnlocked ? 'UNLOCKED' : 'LOCKED ($currentStreak/$targetDays Days)',
+                  isClaimed
+                      ? 'CLAIMED 🎁'
+                      : (isUnlocked ? 'UNLOCKED! READY TO CLAIM' : 'LOCKED ($currentStreak/$targetDays Days)'),
                   style: AppTypography.labelBold.copyWith(
                     color: isUnlocked ? AppColors.semanticGreen : AppColors.creamBorder,
                     fontSize: 12,
@@ -959,11 +1191,32 @@ class _StreakDashboardScreenState extends ConsumerState<StreakDashboardScreen> w
               ),
               const SizedBox(height: AppSpacing.lg),
               BrandButton(
-                text: isUnlocked ? 'Celebrate!' : 'Keep Practicing',
-                type: isUnlocked ? BrandButtonType.gold : BrandButtonType.primary,
-                onPressed: () {
-                  Navigator.of(sheetContext).pop();
-                },
+                text: isClaimed
+                    ? 'Claimed 🎁'
+                    : (isUnlocked ? 'Claim $rewardCrystals Crystals 💎' : 'Keep Practicing'),
+                type: isUnlocked && !isClaimed ? BrandButtonType.gold : BrandButtonType.primary,
+                onPressed: isUnlocked && !isClaimed
+                    ? () {
+                        Navigator.of(sheetContext).pop();
+                        final authNotifier = ref.read(authStateProvider.notifier);
+                        final currentUser = ref.read(authStateProvider).value;
+                        if (currentUser != null) {
+                          final updatedInv = List<String>.from(currentUser.inventory)..add('milestone_claimed_$targetDays');
+                          authNotifier.updateUser(currentUser.copyWith(
+                            crystals: currentUser.crystals + rewardCrystals,
+                            inventory: updatedInv,
+                          ));
+                        }
+                        HapticFeedback.heavyImpact();
+                        _flameConfettiController.play();
+                        ScaffoldMessenger.of(context).showSnackBar(
+                          SnackBar(
+                            content: Text('🎉 Claimed $rewardCrystals Crystals for $title!'),
+                            backgroundColor: AppColors.semanticGreen,
+                          ),
+                        );
+                      }
+                    : () => Navigator.of(sheetContext).pop(),
               ),
               const SizedBox(height: AppSpacing.sm),
             ],
@@ -973,70 +1226,33 @@ class _StreakDashboardScreenState extends ConsumerState<StreakDashboardScreen> w
     );
   }
 
-  Widget _buildMilestoneCard(
-    BuildContext context, {
-    required String title,
-    required int target,
-    required int current,
-    required String icon,
-    required String desc,
-  }) {
-    final isUnlocked = current >= target;
-
-    return GestureDetector(
-      onTap: () => _showMilestoneDetails(context, title, target, current, icon, desc),
-      child: Container(
-        width: 110,
-        padding: const EdgeInsets.all(AppSpacing.sm),
-        decoration: BoxDecoration(
-          color: isUnlocked ? AppColors.forest700 : AppColors.forest900.withValues(alpha: 0.6),
-          borderRadius: BorderRadius.circular(AppRadius.card),
-          border: Border.all(
-            color: isUnlocked ? AppColors.gold500 : AppColors.forest700,
-            width: isUnlocked ? 2 : 1,
-          ),
-          boxShadow: isUnlocked
-              ? const [
-                  BoxShadow(
-                    color: Color(0xFF142917),
-                    offset: Offset(0, 4),
-                    blurRadius: 0,
-                  ),
-                ]
-              : null,
-        ),
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            Text(icon, style: TextStyle(fontSize: isUnlocked ? 32 : 28)),
-            const SizedBox(height: 6),
-            Text(
-              title,
-              style: AppTypography.labelBold.copyWith(
-                color: isUnlocked ? Colors.white : AppColors.creamBorder,
-                fontSize: 12,
-              ),
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              textAlign: TextAlign.center,
-            ),
-            const SizedBox(height: 4),
-            Text(
-              isUnlocked ? 'Unlocked' : '$current/$target Days',
-              style: AppTypography.caption.copyWith(
-                color: isUnlocked ? AppColors.gold400 : AppColors.creamBorder,
-                fontSize: 10,
-              ),
-              textAlign: TextAlign.center,
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-
   void _showRevivalQuizDialog(BuildContext context, WidgetRef ref) {
     HapticFeedback.mediumImpact();
+
+    final quizQuestions = [
+      {
+        'question': 'What is the traditional Lumad Higaonon/Manobo greeting for "Good day"?',
+        'options': ['Madyaw na allaw', 'Salamat gid', 'Magandang umaga'],
+        'correctIndex': 0,
+      },
+      {
+        'question': 'In Mansaka & Lumad vocabulary, what does the word "Kaan" mean?',
+        'options': ['Dance', 'Eat', 'Water'],
+        'correctIndex': 1,
+      },
+      {
+        'question': 'Which Lumad term represents a sacred peace pact or tribal agreement?',
+        'options': ['Tampuda / Pakang', 'Singkil', 'Agung'],
+        'correctIndex': 0,
+      },
+      {
+        'question': 'What title is traditionally given to a respected Lumad community elder?',
+        'options': ['Datu / Bae', 'Sultan', 'Rajah'],
+        'correctIndex': 0,
+      },
+    ];
+
+    final randomQuestion = quizQuestions[Random().nextInt(quizQuestions.length)];
     int selectedOption = -1;
     bool answeredCorrectly = false;
 
@@ -1077,15 +1293,16 @@ class _StreakDashboardScreenState extends ConsumerState<StreakDashboardScreen> w
                       border: Border.all(color: AppColors.gold500, width: 1),
                     ),
                     child: Text(
-                      'Q: What is the traditional Lumad Higaonon/Manobo greeting for "Good day"?',
+                      'Q: ${randomQuestion['question']}',
                       style: AppTypography.labelBold.copyWith(color: AppColors.gold400),
                     ),
                   ),
                   const SizedBox(height: AppSpacing.md),
-                  ...['Madyaw na allaw', 'Salamat gid', 'Magandang umaga'].asMap().entries.map((entry) {
+                  ...(randomQuestion['options'] as List<String>).asMap().entries.map((entry) {
                     final index = entry.key;
                     final text = entry.value;
                     final isSelected = selectedOption == index;
+                    final isCorrect = index == randomQuestion['correctIndex'];
 
                     return Padding(
                       padding: const EdgeInsets.only(bottom: 8.0),
@@ -1094,7 +1311,7 @@ class _StreakDashboardScreenState extends ConsumerState<StreakDashboardScreen> w
                           HapticFeedback.selectionClick();
                           setStateModal(() {
                             selectedOption = index;
-                            answeredCorrectly = index == 0;
+                            answeredCorrectly = isCorrect;
                           });
                         },
                         child: Container(
@@ -1147,24 +1364,24 @@ class _StreakDashboardScreenState extends ConsumerState<StreakDashboardScreen> w
                           if (answeredCorrectly) {
                             HapticFeedback.heavyImpact();
                             _flameConfettiController.play();
-                            
+
                             final authNotifier = ref.read(authStateProvider.notifier);
                             final currentUser = ref.read(authStateProvider).value;
                             if (currentUser != null) {
-                              authNotifier.updateUser(currentUser.copyWith(streakDays: 5));
+                              final restoredStreak = currentUser.longestStreak > 0 ? currentUser.longestStreak : 7;
+                              authNotifier.updateUser(currentUser.copyWith(streakDays: restoredStreak));
+                              ScaffoldMessenger.of(context).showSnackBar(
+                                SnackBar(
+                                  content: Text('Streak Resurrected to $restoredStreak Days! Fire is burning again! 🔥'),
+                                  backgroundColor: AppColors.semanticGreen,
+                                ),
+                              );
                             }
-
-                            ScaffoldMessenger.of(context).showSnackBar(
-                              const SnackBar(
-                                content: Text('Streak Resurrected to 5 Days! Fire is burning again!'),
-                                backgroundColor: AppColors.semanticGreen,
-                              ),
-                            );
                           } else {
                             HapticFeedback.vibrate();
                             ScaffoldMessenger.of(context).showSnackBar(
                               const SnackBar(
-                                content: Text('Incorrect! Try again next time or complete a lesson to start a new streak.'),
+                                content: Text('Incorrect! Complete a lesson to reignite your streak.'),
                                 backgroundColor: Colors.red,
                               ),
                             );
@@ -1179,7 +1396,7 @@ class _StreakDashboardScreenState extends ConsumerState<StreakDashboardScreen> w
     );
   }
 
-  void _showDayInspectorDialog(BuildContext context, int dayNum, bool isActive, bool isPastOrToday) {
+  void _showDayInspectorDialog(BuildContext context, int dayNum, bool isActive, bool isFrozenDay, bool isPastOrToday) {
     showDialog(
       context: context,
       builder: (context) => AlertDialog(
@@ -1187,7 +1404,11 @@ class _StreakDashboardScreenState extends ConsumerState<StreakDashboardScreen> w
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppRadius.modal)),
         title: Row(
           children: [
-            const Icon(Icons.calendar_today_rounded, color: AppColors.gold500, size: 24),
+            Icon(
+              isFrozenDay ? Icons.ac_unit_rounded : Icons.calendar_today_rounded,
+              color: isFrozenDay ? const Color(0xFF81D4FA) : AppColors.gold500,
+              size: 24,
+            ),
             const SizedBox(width: 8),
             Text('Day $dayNum Status', style: AppTypography.h3.copyWith(color: Colors.white)),
           ],
@@ -1195,9 +1416,11 @@ class _StreakDashboardScreenState extends ConsumerState<StreakDashboardScreen> w
         content: Text(
           isActive
               ? '✅ Completed practice on Day $dayNum! Streak flame is burning strong.'
-              : (isPastOrToday
-                  ? 'No practice recorded on Day $dayNum (Streak Freeze used or missed).'
-                  : '🔒 Upcoming study day. Keep your future momentum going!'),
+              : (isFrozenDay
+                  ? '🧊 Streak Freeze used on Day $dayNum! Your active shield absorbed the missed practice and protected your streak.'
+                  : (isPastOrToday
+                      ? 'No practice recorded on Day $dayNum.'
+                      : '🔒 Upcoming study day. Keep your future momentum going!')),
           style: AppTypography.body.copyWith(color: AppColors.creamBorder),
         ),
         actions: [

@@ -38,7 +38,32 @@ class _PitchContourWidgetState extends State<PitchContourWidget> {
         ? widget.learnerPitchPoints!
         : defaultLearner;
 
-    final isGreat = widget.score >= 75.0;
+    int stars = 1;
+    if (widget.score >= 90.0) {
+      stars = 5;
+    } else if (widget.score >= 80.0) {
+      stars = 4;
+    } else if (widget.score >= 70.0) {
+      stars = 3;
+    } else if (widget.score >= 55.0) {
+      stars = 2;
+    } else {
+      stars = 1;
+    }
+
+    String starString = '⭐' * stars;
+    String message;
+    if (stars == 5) {
+      message = '🌟 Outstanding! Native-level pronunciation!';
+    } else if (stars == 4) {
+      message = '🌟 Great job! Very close to the native pronunciation!';
+    } else if (stars == 3) {
+      message = '👍 Good effort! Keep practicing to refine your tone.';
+    } else if (stars == 2) {
+      message = '💪 Keep trying! Listen to the native speaker again.';
+    } else {
+      message = '🔄 Needs work. Try speaking louder and clearer.';
+    }
 
     return Container(
       padding: const EdgeInsets.all(AppSpacing.md),
@@ -72,8 +97,8 @@ class _PitchContourWidgetState extends State<PitchContourWidget> {
                 ],
               ),
               Text(
-                isGreat ? '⭐⭐⭐' : '⭐⭐',
-                style: const TextStyle(fontSize: 18),
+                starString,
+                style: const TextStyle(fontSize: 16),
               ),
             ],
           ),
@@ -81,9 +106,7 @@ class _PitchContourWidgetState extends State<PitchContourWidget> {
 
           // Encouraging friendly message
           Text(
-            isGreat
-                ? '🌟 Amazing! Your voice matched the elder perfectly!'
-                : '🗣️ Good try! Listen again and match the rhythm.',
+            message,
             style: AppTypography.body.copyWith(
               color: Colors.white,
               fontWeight: FontWeight.bold,
@@ -124,12 +147,20 @@ class _PitchContourWidgetState extends State<PitchContourWidget> {
             SizedBox(
               height: 90,
               width: double.infinity,
-              child: CustomPaint(
-                painter: _PitchContourPainter(
-                  refPoints: refPoints,
-                  learnerPoints: learnerPoints,
-                  score: widget.score,
-                ),
+              child: TweenAnimationBuilder<double>(
+                tween: Tween<double>(begin: 0.0, end: 1.0),
+                duration: const Duration(milliseconds: 700),
+                curve: Curves.easeOutCubic,
+                builder: (context, animValue, child) {
+                  return CustomPaint(
+                    painter: _PitchContourPainter(
+                      refPoints: refPoints,
+                      learnerPoints: learnerPoints,
+                      score: widget.score,
+                      animProgress: animValue,
+                    ),
+                  );
+                },
               ),
             ),
             const SizedBox(height: 6),
@@ -148,7 +179,7 @@ class _PitchContourWidgetState extends State<PitchContourWidget> {
                     Container(
                       width: 10,
                       height: 2,
-                      color: isGreat ? AppColors.semanticGreen : AppColors.terracotta,
+                      color: widget.score >= 75.0 ? AppColors.semanticGreen : AppColors.terracotta,
                     ),
                     const SizedBox(width: 4),
                     Text('You', style: AppTypography.caption.copyWith(color: Colors.white70, fontSize: 9)),
@@ -184,17 +215,23 @@ class _PitchContourPainter extends CustomPainter {
   final List<double> refPoints;
   final List<double> learnerPoints;
   final double score;
+  final double animProgress;
 
   _PitchContourPainter({
     required this.refPoints,
     required this.learnerPoints,
     required this.score,
+    this.animProgress = 1.0,
   });
 
   @override
   void paint(Canvas canvas, Size size) {
     final double leftPadding = 24.0;
     final double drawWidth = size.width - leftPadding;
+
+    // Clip width dynamically according to animProgress
+    canvas.save();
+    canvas.clipRect(Rect.fromLTWH(0, 0, leftPadding + (drawWidth * animProgress), size.height));
 
     // 1. Draw Pitch Frequency Guidelines (High, Mid, Low)
     final gridPaint = Paint()
@@ -318,11 +355,13 @@ class _PitchContourPainter extends CustomPainter {
         canvas.drawLine(Offset(x, refY), Offset(x, learnerY), warningLinePaint);
       }
     }
+    canvas.restore();
   }
 
   @override
   bool shouldRepaint(covariant _PitchContourPainter oldDelegate) {
     return oldDelegate.score != score ||
+        oldDelegate.animProgress != animProgress ||
         oldDelegate.refPoints != refPoints ||
         oldDelegate.learnerPoints != learnerPoints;
   }

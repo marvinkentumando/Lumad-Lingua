@@ -349,9 +349,20 @@ class _ShopScreenState extends ConsumerState<ShopScreen> {
                 color: AppColors.gold500.withValues(alpha: 0.2),
                 shape: BoxShape.circle,
                 border: Border.all(color: AppColors.gold500, width: 2),
+                boxShadow: [
+                  BoxShadow(
+                    color: AppColors.gold500.withValues(alpha: 0.5),
+                    blurRadius: 16,
+                    spreadRadius: 2,
+                  ),
+                ],
               ),
               child: Icon(_getIconForItem(item), color: AppColors.gold500, size: 40),
-            ),
+            ).animate().scale(duration: 550.ms, curve: Curves.elasticOut)
+             .then()
+             .animate(onPlay: (c) => c.repeat(reverse: true))
+             .scale(begin: const Offset(1.0, 1.0), end: const Offset(1.08, 1.08), duration: 800.ms)
+             .shimmer(duration: 1200.ms, color: AppColors.gold300),
             const SizedBox(height: AppSpacing.md),
             Text('You have successfully acquired "${item.name}"!', style: AppTypography.bodyLarge.copyWith(color: Colors.white), textAlign: TextAlign.center),
             const SizedBox(height: 6),
@@ -486,6 +497,26 @@ class _ShopScreenState extends ConsumerState<ShopScreen> {
         DateTime(user!.lastDailyCrystalClaimDate!.year, user.lastDailyCrystalClaimDate!.month, user.lastDailyCrystalClaimDate!.day)
             .isAtSameMomentAs(DateTime(DateTime.now().year, DateTime.now().month, DateTime.now().day));
 
+    final hasThemePass = user != null && user.inventory.contains('custom_theme_pass');
+    final isCustomActive = hasThemePass && ref.watch(customThemeAccentProvider);
+
+    final cardGradient = LinearGradient(
+      colors: isCustomActive
+          ? [const Color(0xFF7A1429), const Color(0xFFA91D3A), const Color(0xFF380912)]
+          : [const Color(0xFF2E5A36), AppColors.forest500, const Color(0xFF142917)],
+      begin: Alignment.topLeft,
+      end: Alignment.bottomRight,
+    );
+    final cardBorder = Border.all(
+      color: isCustomActive ? const Color(0xFF5C0E1E) : AppColors.forest700,
+      width: 1.0,
+    );
+    final cardShadow = BoxShadow(
+      color: isCustomActive ? const Color(0xFF1E0308) : const Color(0xFF0A140B),
+      offset: const Offset(0, 5),
+      blurRadius: 0,
+    );
+
     return Scaffold(
       appBar: const LumadTopNavbar(),
       body: Stack(
@@ -503,7 +534,6 @@ class _ShopScreenState extends ConsumerState<ShopScreen> {
                     children: [
                       ScreenHeader(
                         title: RegionalStrings.get(langCode, 'shopTitle'),
-                        subtitle: 'Spend crystals on streak freezes, frames, & themes',
                       ),
                       const SizedBox(height: AppSpacing.sm),
 
@@ -540,9 +570,10 @@ class _ShopScreenState extends ConsumerState<ShopScreen> {
                       Container(
                         padding: const EdgeInsets.all(AppSpacing.md),
                         decoration: BoxDecoration(
-                          color: AppColors.forest800,
+                          gradient: cardGradient,
                           borderRadius: BorderRadius.circular(AppRadius.card),
-                          border: Border.all(color: AppColors.gold500, width: 1.5),
+                          border: cardBorder,
+                          boxShadow: [cardShadow],
                         ),
                         child: Row(
                           children: [

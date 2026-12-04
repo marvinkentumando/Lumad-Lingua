@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:go_router/go_router.dart';
+import 'package:flutter_animate/flutter_animate.dart';
 import '../../utils/constants.dart';
 import '../../utils/level_helper.dart';
 import '../../providers/classroom_provider.dart';
@@ -15,6 +16,8 @@ import '../../widgets/gamification/streak_indicator.dart';
 import '../../models/route_args.dart';
 import '../../widgets/common/lumad_background.dart';
 import '../../providers/auth_provider.dart';
+import '../../providers/localization_provider.dart';
+import '../../utils/app_localizations.dart';
 
 class ClassroomDashboardScreen extends ConsumerStatefulWidget {
   final String classId;
@@ -36,41 +39,43 @@ class ClassroomDashboardScreen extends ConsumerStatefulWidget {
 
 class _ClassroomDashboardScreenState extends ConsumerState<ClassroomDashboardScreen> {
   Future<void> _leaveClass(BuildContext context) async {
+    final langCode = ref.read(localizationProvider);
     final confirm = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
         backgroundColor: AppColors.cardColor(context),
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppRadius.modal)),
-        title: Text('Leave Classroom', style: AppTypography.h3.copyWith(color: AppColors.textColor(context))),
-        content: Text('Are you sure you want to leave "${widget.classroomData['name'] ?? 'Classroom'}"?', style: AppTypography.body.copyWith(color: AppColors.textColor(context))),
+        title: Text(RegionalStrings.get(langCode, 'classroomLeave'), style: AppTypography.h3.copyWith(color: AppColors.textColor(context))),
+        content: Text(RegionalStrings.get(langCode, 'leaveClassroomConfirm'), style: AppTypography.body.copyWith(color: AppColors.textColor(context))),
         actions: [
           TextButton(
             onPressed: () => Navigator.of(context).pop(false),
-            child: Text('Cancel', style: AppTypography.body.copyWith(color: AppColors.subtitleColor(context))),
+            child: Text(RegionalStrings.get(langCode, 'close'), style: AppTypography.body.copyWith(color: AppColors.subtitleColor(context))),
           ),
           TextButton(
             onPressed: () => Navigator.of(context).pop(true),
-            child: const Text('Leave', style: TextStyle(color: AppColors.semanticRed, fontWeight: FontWeight.bold)),
+            child: Text(RegionalStrings.get(langCode, 'leave'), style: const TextStyle(color: AppColors.semanticRed, fontWeight: FontWeight.bold)),
           ),
         ],
       ),
     );
+    if (!mounted) return;
 
     if (confirm == true) {
-      final messenger = ScaffoldMessenger.of(context);
       final router = GoRouter.of(context);
+      final messenger = ScaffoldMessenger.of(context);
       try {
         final service = ref.read(classroomServiceProvider);
         await service.leaveClassroom(widget.classId);
         if (!mounted) return;
         router.pop(); // return to profile
         messenger.showSnackBar(
-          const SnackBar(content: Text('Successfully left the classroom.')),
+          SnackBar(content: Text(RegionalStrings.get(langCode, 'successLeftClassroom'))),
         );
       } catch (e) {
         if (!mounted) return;
         messenger.showSnackBar(
-          SnackBar(content: Text('Error leaving classroom: $e')),
+          SnackBar(content: Text('${RegionalStrings.get(langCode, 'errorLeavingClassroom')}$e')),
         );
       }
     }
@@ -78,20 +83,21 @@ class _ClassroomDashboardScreenState extends ConsumerState<ClassroomDashboardScr
 
   void _showStudentDetailsDialog(BuildContext context, Map<String, dynamic> student, int rank) {
     HapticFeedback.lightImpact();
-    final name = student['name'] ?? 'Learner';
+    final langCode = ref.read(localizationProvider);
+    final name = student['name'] ?? RegionalStrings.get(langCode, 'learner');
     final xp = student['totalXp'] ?? 0;
     final streak = student['streakDays'] ?? 0;
     final level = LevelHelper.calculateLevel(xp);
 
-    String rankTitle = 'Mansaka Scholar';
+    String rankTitle = RegionalStrings.get(langCode, 'mansakaScholar');
     if (level < 3) {
-      rankTitle = 'Beginning Learner';
+      rankTitle = RegionalStrings.get(langCode, 'beginningLearner');
     } else if (level < 5) {
-      rankTitle = 'Growing Speaker';
+      rankTitle = RegionalStrings.get(langCode, 'growingSpeaker');
     } else if (level < 8) {
-      rankTitle = 'Confident Communicator';
+      rankTitle = RegionalStrings.get(langCode, 'confidentCommunicator');
     } else if (level < 11) {
-      rankTitle = 'Fluent Achiever';
+      rankTitle = RegionalStrings.get(langCode, 'fluentAchiever');
     }
 
     showDialog(
@@ -181,6 +187,72 @@ class _ClassroomDashboardScreenState extends ConsumerState<ClassroomDashboardScr
     );
   }
 
+  void _showMilestoneChestDialog(BuildContext context, int totalXp, int targetXp, double progress) {
+    HapticFeedback.mediumImpact();
+    final langCode = ref.read(localizationProvider);
+    final isUnlocked = progress >= 1.0;
+
+    showDialog(
+      context: context,
+      builder: (context) => AlertDialog(
+        backgroundColor: AppColors.forest800,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppRadius.modal)),
+        title: Row(
+          children: [
+            Icon(
+              isUnlocked ? Icons.stars_rounded : Icons.card_giftcard_rounded,
+              color: AppColors.gold400,
+              size: 32,
+            ),
+            const SizedBox(width: 8),
+            Expanded(
+              child: Text(
+                isUnlocked ? RegionalStrings.get(langCode, 'classGoalAchieved') : RegionalStrings.get(langCode, 'classMilestoneChest'),
+                style: AppTypography.h3.copyWith(color: Colors.white),
+              ),
+            ),
+          ],
+        ),
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Container(
+              padding: const EdgeInsets.all(20),
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                color: AppColors.gold500.withValues(alpha: 0.2),
+                border: Border.all(color: AppColors.gold500, width: 2),
+              ),
+              child: Text(
+                isUnlocked ? '👑' : '🎁',
+                style: const TextStyle(fontSize: 48),
+              ),
+            ).animate(onPlay: (c) => c.repeat(reverse: true)).scale(
+                  begin: const Offset(0.9, 0.9),
+                  end: const Offset(1.1, 1.1),
+                  duration: 800.ms,
+                ),
+            const SizedBox(height: 16),
+            Text(
+              isUnlocked
+                  ? 'Congratulations! Your class earned $totalXp XP and unlocked the Golden Community Milestone!'
+                  : 'Current Class XP: $totalXp / $targetXp XP.\nKeep completing daily lessons to reach 100%!',
+              style: AppTypography.body.copyWith(color: AppColors.creamText),
+              textAlign: TextAlign.center,
+            ),
+          ],
+        ),
+        actions: [
+          BrandButton(
+            text: isUnlocked ? RegionalStrings.get(langCode, 'claimVictoryGlory') : RegionalStrings.get(langCode, 'close'),
+            type: BrandButtonType.gold,
+            onPressed: () => Navigator.of(context).pop(),
+          ),
+        ],
+      ),
+    );
+  }
+
   /// Robustly fetch students in chunks of 10 to bypass Firestore whereIn limit
   Future<List<Map<String, dynamic>>> _fetchStudents(List<String> ids) async {
     if (ids.isEmpty) return [];
@@ -202,11 +274,12 @@ class _ClassroomDashboardScreenState extends ConsumerState<ClassroomDashboardScr
 
   @override
   Widget build(BuildContext context) {
+    final langCode = ref.watch(localizationProvider);
     final user = ref.watch(authStateProvider).value;
     if (user == null) {
       return Scaffold(
         appBar: AppBar(
-          title: Text('Classroom Dashboard', style: AppTypography.h2.copyWith(color: Colors.white)),
+          title: Text(RegionalStrings.get(langCode, 'classroomDashboard'), style: AppTypography.h2.copyWith(color: Colors.white)),
           backgroundColor: AppColors.forest700,
           iconTheme: const IconThemeData(color: Colors.white),
         ),
@@ -221,16 +294,16 @@ class _ClassroomDashboardScreenState extends ConsumerState<ClassroomDashboardScr
                     children: [
                       const Icon(Icons.school_outlined, size: 64, color: AppColors.gold500),
                       const SizedBox(height: 16),
-                      Text('Classroom Access Locked 🏫', style: AppTypography.h2, textAlign: TextAlign.center),
+                      Text(RegionalStrings.get(langCode, 'classroomAccessLocked'), style: AppTypography.h2, textAlign: TextAlign.center),
                       const SizedBox(height: 8),
                       Text(
-                        'Sign in or register to join educator classrooms, track assignments, and view classroom leaderboards!',
+                        RegionalStrings.get(langCode, 'classroomAccessLockedDesc'),
                         style: AppTypography.body.copyWith(color: AppColors.creamBorder),
                         textAlign: TextAlign.center,
                       ),
                       const SizedBox(height: 20),
                       BrandButton(
-                        text: 'Sign In / Register',
+                        text: RegionalStrings.get(langCode, 'signInRegister'),
                         type: BrandButtonType.gold,
                         onPressed: () => context.push('/login'),
                       ),
@@ -323,43 +396,8 @@ class _ClassroomDashboardScreenState extends ConsumerState<ClassroomDashboardScr
                                   style: AppTypography.h2.copyWith(color: Colors.white, fontSize: 22),
                                 ),
                               ),
-                              // 3D Tactile Copy Join Code Pill Button
-                              GestureDetector(
-                                onTap: () {
-                                  Clipboard.setData(ClipboardData(text: joinCode));
-                                  HapticFeedback.lightImpact();
-                                  ScaffoldMessenger.of(context).hideCurrentSnackBar();
-                                  ScaffoldMessenger.of(context).showSnackBar(
-                                    SnackBar(content: Text('Copied class join code "$joinCode" to clipboard! 📋')),
-                                  );
-                                },
-                                child: Container(
-                                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-                                  decoration: BoxDecoration(
-                                    color: AppColors.gold500,
-                                    borderRadius: BorderRadius.circular(AppRadius.chip),
-                                    border: Border.all(color: AppColors.gold700, width: 1.5),
-                                    boxShadow: const [
-                                      BoxShadow(
-                                        color: Color(0xFFB88500),
-                                        offset: Offset(0, 3),
-                                        blurRadius: 0,
-                                      ),
-                                    ],
-                                  ),
-                                  child: Row(
-                                    mainAxisSize: MainAxisSize.min,
-                                    children: [
-                                      Text(
-                                        'Code: $joinCode',
-                                        style: AppTypography.labelBold.copyWith(color: AppColors.forest900),
-                                      ),
-                                      const SizedBox(width: 4),
-                                      const Icon(Icons.copy_rounded, size: 14, color: AppColors.forest900),
-                                    ],
-                                  ),
-                                ),
-                              ),
+                              // 3D Tactile Copy Join Code Pill Button with Micro-Animation Feedback
+                              _ClassCodeCopyPill(joinCode: joinCode),
                             ],
                           ),
                           const SizedBox(height: 8),
@@ -436,7 +474,7 @@ class _ClassroomDashboardScreenState extends ConsumerState<ClassroomDashboardScr
                     const SizedBox(height: AppSpacing.lg),
 
                     // Learning Statistics Section (Lessons Done & Mastery Rate)
-                    Text('My Classroom Progress', style: AppTypography.h3),
+                    Text('My Learning Journey', style: AppTypography.h3),
                     const SizedBox(height: AppSpacing.sm),
                     progressAsync.when(
                       data: (progress) => Row(
@@ -451,7 +489,7 @@ class _ClassroomDashboardScreenState extends ConsumerState<ClassroomDashboardScr
                                     '${progress.totalLessonsCompleted}',
                                     style: AppTypography.displayNumber.copyWith(color: Colors.white, fontSize: 28),
                                   ),
-                                  Text('Lessons Done', style: AppTypography.caption.copyWith(color: AppColors.creamBorder)),
+                                  Text('Lessons Finished', style: AppTypography.caption.copyWith(color: AppColors.creamBorder)),
                                 ],
                               ),
                             ),
@@ -467,7 +505,7 @@ class _ClassroomDashboardScreenState extends ConsumerState<ClassroomDashboardScr
                                     '${progress.overallMasteryPercentage.toInt()}%',
                                     style: AppTypography.displayNumber.copyWith(color: Colors.white, fontSize: 28),
                                   ),
-                                  Text('Mastery Rate', style: AppTypography.caption.copyWith(color: AppColors.creamBorder)),
+                                  Text('Skills Mastered', style: AppTypography.caption.copyWith(color: AppColors.creamBorder)),
                                 ],
                               ),
                             ),
@@ -483,7 +521,7 @@ class _ClassroomDashboardScreenState extends ConsumerState<ClassroomDashboardScr
                     Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
-                        Text('Class Leaderboard', style: AppTypography.h3),
+                        Text('Classmates & Leaders', style: AppTypography.h3),
                         Chip(
                           label: Text('${studentIds.length} Enrolled', style: AppTypography.labelBold.copyWith(color: AppColors.gold800)),
                           backgroundColor: AppColors.gold100,
@@ -494,15 +532,21 @@ class _ClassroomDashboardScreenState extends ConsumerState<ClassroomDashboardScr
                     const SizedBox(height: AppSpacing.sm),
                     studentIds.isEmpty
                         ? Padding(
-                            padding: const EdgeInsets.symmetric(vertical: 32.0),
-                            child: Center(
+                            padding: const EdgeInsets.symmetric(vertical: AppSpacing.md),
+                            child: BrandCard(
                               child: Column(
                                 children: [
-                                  const Icon(Icons.people_outline, size: 48, color: AppColors.gold500),
-                                  const SizedBox(height: AppSpacing.sm),
-                                  Text('No students enrolled yet', style: AppTypography.h3.copyWith(color: AppColors.textColor(context))),
-                                  const SizedBox(height: 4),
-                                  Text('Share the class code with learners to grow your roster.', style: AppTypography.body.copyWith(color: AppColors.subtitleColor(context)), textAlign: TextAlign.center),
+                                  const Icon(Icons.people_outline, size: 56, color: AppColors.gold500),
+                                  const SizedBox(height: AppSpacing.md),
+                                  Text('No classmates enrolled yet', style: AppTypography.h3.copyWith(color: AppColors.textColor(context))),
+                                  const SizedBox(height: AppSpacing.xs),
+                                  Text(
+                                    'Share your class join code with learners to grow your learning circle.',
+                                    style: AppTypography.body.copyWith(color: AppColors.subtitleColor(context)),
+                                    textAlign: TextAlign.center,
+                                  ),
+                                  const SizedBox(height: AppSpacing.md),
+                                  _ClassCodeCopyPill(joinCode: joinCode),
                                 ],
                               ),
                             ),
@@ -543,13 +587,6 @@ class _ClassroomDashboardScreenState extends ConsumerState<ClassroomDashboardScr
                                 children: [
                                   // Advanced Class Analytics Card
                                   BrandCard(
-                                    backgroundColor: AppColors.cardColor(context),
-                                    border: Border.all(
-                                      color: Theme.of(context).brightness == Brightness.dark
-                                          ? AppColors.gold500
-                                          : AppColors.creamBorder,
-                                      width: 1.5,
-                                    ),
                                     child: Column(
                                       crossAxisAlignment: CrossAxisAlignment.start,
                                       children: [
@@ -558,9 +595,9 @@ class _ClassroomDashboardScreenState extends ConsumerState<ClassroomDashboardScr
                                             const Icon(Icons.analytics, color: AppColors.gold500, size: 20),
                                             const SizedBox(width: 8),
                                             Text(
-                                              'Class Community Analytics',
+                                              'Class Team Scorecard',
                                               style: AppTypography.h3.copyWith(
-                                                color: AppColors.headerColor(context),
+                                                color: Colors.white,
                                                 fontSize: 18,
                                               ),
                                             ),
@@ -573,25 +610,23 @@ class _ClassroomDashboardScreenState extends ConsumerState<ClassroomDashboardScr
                                               child: Container(
                                                 padding: const EdgeInsets.all(10),
                                                 decoration: BoxDecoration(
-                                                  color: Theme.of(context).brightness == Brightness.dark
-                                                      ? AppColors.forest900
-                                                      : AppColors.creamTint,
+                                                  color: AppColors.forest900.withValues(alpha: 0.6),
                                                   borderRadius: BorderRadius.circular(AppRadius.card),
                                                 ),
                                                 child: Column(
                                                   crossAxisAlignment: CrossAxisAlignment.start,
                                                   children: [
                                                     Text(
-                                                      'Total Class XP',
+                                                      'Team Class XP',
                                                       style: AppTypography.caption.copyWith(
-                                                        color: AppColors.subtitleColor(context),
+                                                        color: AppColors.creamBorder,
                                                       ),
                                                     ),
                                                     const SizedBox(height: 4),
                                                     Text(
                                                       '$totalClassXp XP',
                                                       style: AppTypography.labelBold.copyWith(
-                                                        color: AppColors.gold800,
+                                                        color: AppColors.gold400,
                                                         fontSize: 18,
                                                       ),
                                                     ),
@@ -604,25 +639,23 @@ class _ClassroomDashboardScreenState extends ConsumerState<ClassroomDashboardScr
                                               child: Container(
                                                 padding: const EdgeInsets.all(10),
                                                 decoration: BoxDecoration(
-                                                  color: Theme.of(context).brightness == Brightness.dark
-                                                      ? AppColors.forest900
-                                                      : AppColors.creamTint,
+                                                  color: AppColors.forest900.withValues(alpha: 0.6),
                                                   borderRadius: BorderRadius.circular(AppRadius.card),
                                                 ),
                                                 child: Column(
                                                   crossAxisAlignment: CrossAxisAlignment.start,
                                                   children: [
                                                     Text(
-                                                      'Avg Streak',
+                                                      'Class Average Streak',
                                                       style: AppTypography.caption.copyWith(
-                                                        color: AppColors.subtitleColor(context),
+                                                        color: AppColors.creamBorder,
                                                       ),
                                                     ),
                                                     const SizedBox(height: 4),
                                                     Text(
                                                       '${avgStreak.toStringAsFixed(1)} Days',
                                                       style: AppTypography.labelBold.copyWith(
-                                                        color: AppColors.gold800,
+                                                        color: AppColors.gold400,
                                                         fontSize: 18,
                                                       ),
                                                     ),
@@ -640,16 +673,43 @@ class _ClassroomDashboardScreenState extends ConsumerState<ClassroomDashboardScr
                                               mainAxisAlignment: MainAxisAlignment.spaceBetween,
                                               children: [
                                                 Text(
-                                                  'Milestone Goal ($targetXp XP)',
+                                                  'Community Goal ($targetXp XP)',
                                                   style: AppTypography.caption.copyWith(
-                                                    color: AppColors.subtitleColor(context),
+                                                    color: AppColors.creamBorder,
                                                   ),
                                                 ),
-                                                Text(
-                                                  '${(milestoneProgress * 100).toInt()}%',
-                                                  style: AppTypography.labelBold.copyWith(
-                                                    color: AppColors.gold800,
-                                                  ),
+                                                Row(
+                                                  mainAxisSize: MainAxisSize.min,
+                                                  children: [
+                                                    Text(
+                                                      '${(milestoneProgress * 100).toInt()}%',
+                                                      style: AppTypography.labelBold.copyWith(
+                                                        color: AppColors.gold400,
+                                                      ),
+                                                    ),
+                                                    const SizedBox(width: 8),
+                                                    GestureDetector(
+                                                      onTap: () => _showMilestoneChestDialog(context, totalClassXp, targetXp, milestoneProgress),
+                                                      child: Container(
+                                                        padding: const EdgeInsets.all(5),
+                                                        decoration: BoxDecoration(
+                                                          shape: BoxShape.circle,
+                                                          color: milestoneProgress >= 1.0
+                                                              ? AppColors.gold500
+                                                              : AppColors.gold500.withValues(alpha: 0.2),
+                                                          border: Border.all(color: AppColors.gold500, width: 1.5),
+                                                        ),
+                                                        child: Text(
+                                                          milestoneProgress >= 1.0 ? '👑' : '🎁',
+                                                          style: const TextStyle(fontSize: 14),
+                                                        ),
+                                                      ).animate(onPlay: (c) => c.repeat(reverse: true)).scale(
+                                                            begin: const Offset(0.9, 0.9),
+                                                            end: const Offset(1.18, 1.18),
+                                                            duration: 700.ms,
+                                                          ),
+                                                    ),
+                                                  ],
                                                 ),
                                               ],
                                             ),
@@ -659,9 +719,7 @@ class _ClassroomDashboardScreenState extends ConsumerState<ClassroomDashboardScr
                                               child: LinearProgressIndicator(
                                                 value: milestoneProgress,
                                                 minHeight: 10,
-                                                backgroundColor: Theme.of(context).brightness == Brightness.dark
-                                                    ? AppColors.forest900
-                                                    : AppColors.creamBorder,
+                                                backgroundColor: AppColors.forest900,
                                                 valueColor: const AlwaysStoppedAnimation<Color>(AppColors.gold500),
                                               ),
                                             ),
@@ -672,7 +730,7 @@ class _ClassroomDashboardScreenState extends ConsumerState<ClassroomDashboardScr
                                   ),
                                   const SizedBox(height: AppSpacing.md),
 
-                                  // Class Top 3 Podium Card
+                                  // Class Top 3 Podium Card with Shimmer & Sparkles
                                   BrandCard(
                                     backgroundColor: AppColors.gold500,
                                     border: Border.all(color: AppColors.gold700, width: 1.5),
@@ -680,12 +738,21 @@ class _ClassroomDashboardScreenState extends ConsumerState<ClassroomDashboardScr
                                       style: const TextStyle(color: AppColors.forest900),
                                       child: Column(
                                         children: [
-                                          Text(
-                                            'CLASS CHAMPIONS',
-                                            style: AppTypography.labelBold.copyWith(
-                                              color: AppColors.forest900,
-                                              letterSpacing: 1.2,
-                                            ),
+                                          Row(
+                                            mainAxisAlignment: MainAxisAlignment.center,
+                                            children: [
+                                              const Text('✨', style: TextStyle(fontSize: 16)),
+                                              const SizedBox(width: 4),
+                                              Text(
+                                                'TOP CLASSMATES',
+                                                style: AppTypography.labelBold.copyWith(
+                                                  color: AppColors.forest900,
+                                                  letterSpacing: 1.2,
+                                                ),
+                                              ),
+                                              const SizedBox(width: 4),
+                                              const Text('✨', style: TextStyle(fontSize: 16)),
+                                            ],
                                           ),
                                           const SizedBox(height: AppSpacing.md),
                                           Row(
@@ -700,7 +767,7 @@ class _ClassroomDashboardScreenState extends ConsumerState<ClassroomDashboardScr
                                         ],
                                       ),
                                     ),
-                                  ),
+                                  ).animate().fadeIn(duration: 400.ms).shimmer(duration: 1400.ms, color: Colors.white24),
                                   const SizedBox(height: AppSpacing.md),
 
                                   // Remaining Roster (#4 and beyond)
@@ -796,20 +863,44 @@ class _ClassroomDashboardScreenState extends ConsumerState<ClassroomDashboardScr
     final name = student['name'] ?? 'Learner';
     final xp = student['totalXp'] ?? 0;
     final medalEmoji = rank == 1 ? '🥇' : (rank == 2 ? '🥈' : '🥉');
+    final delayMs = rank == 1 ? 300 : (rank == 2 ? 100 : 200);
 
-    return GestureDetector(
+    Widget content = GestureDetector(
       onTap: () => _showStudentDetailsDialog(context, student, rank),
       child: Column(
         mainAxisAlignment: MainAxisAlignment.end,
         children: [
-          Text(medalEmoji, style: const TextStyle(fontSize: 24)),
+          Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              if (rank == 1) const Text('✨', style: TextStyle(fontSize: 14)),
+              Text(medalEmoji, style: TextStyle(fontSize: rank == 1 ? 28 : 22)),
+              if (rank == 1) const Text('✨', style: TextStyle(fontSize: 14)),
+            ],
+          ),
           const SizedBox(height: 4),
-          CircleAvatar(
-            radius: rank == 1 ? 28 : 22,
-            backgroundColor: badgeColor,
-            child: Text(
-              name.isNotEmpty ? name.substring(0, 1).toUpperCase() : 'L',
-              style: AppTypography.displayNumber.copyWith(color: Colors.white, fontSize: 18),
+          Container(
+            padding: EdgeInsets.all(rank == 1 ? 3 : 0),
+            decoration: BoxDecoration(
+              shape: BoxShape.circle,
+              border: rank == 1 ? Border.all(color: AppColors.forest900, width: 2) : null,
+              boxShadow: rank == 1
+                  ? [
+                      BoxShadow(
+                        color: AppColors.forest900.withValues(alpha: 0.3),
+                        blurRadius: 8,
+                        spreadRadius: 2,
+                      ),
+                    ]
+                  : null,
+            ),
+            child: CircleAvatar(
+              radius: rank == 1 ? 28 : 22,
+              backgroundColor: badgeColor,
+              child: Text(
+                name.isNotEmpty ? name.substring(0, 1).toUpperCase() : 'L',
+                style: AppTypography.displayNumber.copyWith(color: Colors.white, fontSize: 18),
+              ),
             ),
           ),
           const SizedBox(height: 6),
@@ -817,7 +908,11 @@ class _ClassroomDashboardScreenState extends ConsumerState<ClassroomDashboardScr
             width: 82,
             child: Text(
               name,
-              style: AppTypography.lessonTitle.copyWith(color: AppColors.forest900, fontSize: 13),
+              style: AppTypography.lessonTitle.copyWith(
+                color: AppColors.forest900,
+                fontSize: 13,
+                fontWeight: rank == 1 ? FontWeight.w900 : FontWeight.bold,
+              ),
               textAlign: TextAlign.center,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
@@ -829,6 +924,103 @@ class _ClassroomDashboardScreenState extends ConsumerState<ClassroomDashboardScr
             style: AppTypography.xpValue.copyWith(color: AppColors.forest900),
           ),
         ],
+      ),
+    );
+
+    return content
+        .animate()
+        .slideY(begin: 0.5, end: 0, duration: 600.ms, delay: Duration(milliseconds: delayMs), curve: Curves.elasticOut)
+        .fadeIn(duration: 350.ms, delay: Duration(milliseconds: delayMs));
+  }
+}
+
+/// 3D Tactile Copy Join Code Pill Button with Spring Feedback & Checkmark State
+class _ClassCodeCopyPill extends StatefulWidget {
+  final String joinCode;
+
+  const _ClassCodeCopyPill({required this.joinCode});
+
+  @override
+  State<_ClassCodeCopyPill> createState() => _ClassCodeCopyPillState();
+}
+
+class _ClassCodeCopyPillState extends State<_ClassCodeCopyPill> {
+  bool _copied = false;
+  bool _pressed = false;
+
+  void _handleCopy() {
+    Clipboard.setData(ClipboardData(text: widget.joinCode));
+    HapticFeedback.lightImpact();
+    setState(() {
+      _copied = true;
+      _pressed = true;
+    });
+
+    ScaffoldMessenger.of(context).hideCurrentSnackBar();
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(content: Text('Copied class join code "${widget.joinCode}" to clipboard! 📋')),
+    );
+
+    Future.delayed(const Duration(milliseconds: 150), () {
+      if (mounted) setState(() => _pressed = false);
+    });
+
+    Future.delayed(const Duration(seconds: 2), () {
+      if (mounted) setState(() => _copied = false);
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return GestureDetector(
+      onTapDown: (_) => setState(() => _pressed = true),
+      onTapCancel: () => setState(() => _pressed = false),
+      onTap: _handleCopy,
+      child: AnimatedScale(
+        scale: _pressed ? 0.92 : 1.0,
+        duration: const Duration(milliseconds: 120),
+        curve: Curves.easeOutBack,
+        child: AnimatedContainer(
+          duration: const Duration(milliseconds: 250),
+          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+          decoration: BoxDecoration(
+            color: _copied ? AppColors.semanticGreen : AppColors.gold500,
+            borderRadius: BorderRadius.circular(AppRadius.chip),
+            border: Border.all(
+              color: _copied ? AppColors.semanticGreen : AppColors.gold700,
+              width: 1.5,
+            ),
+            boxShadow: [
+              BoxShadow(
+                color: _copied ? AppColors.semanticGreen.withValues(alpha: 0.6) : const Color(0xFFB88500),
+                offset: const Offset(0, 3),
+                blurRadius: 0,
+              ),
+            ],
+          ),
+          child: AnimatedSwitcher(
+            duration: const Duration(milliseconds: 200),
+            transitionBuilder: (child, anim) => ScaleTransition(scale: anim, child: child),
+            child: Row(
+              key: ValueKey(_copied),
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text(
+                  _copied ? 'Copied!' : 'Code: ${widget.joinCode}',
+                  style: AppTypography.labelBold.copyWith(
+                    color: _copied ? Colors.white : AppColors.forest900,
+                  ),
+                ),
+                const SizedBox(width: 4),
+                Icon(
+                  _copied ? Icons.check_circle_rounded : Icons.copy_rounded,
+                  size: 14,
+                  color: _copied ? Colors.white : AppColors.forest900,
+                ),
+              ],
+            ),
+          ),
+        ),
       ),
     );
   }

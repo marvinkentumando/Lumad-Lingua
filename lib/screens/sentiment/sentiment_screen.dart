@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../utils/constants.dart';
+import '../../utils/app_localizations.dart';
+import '../../providers/localization_provider.dart';
 import '../../models/sentiment_model.dart';
 import '../../repositories/sentiment_repository.dart';
 import '../../widgets/common/brand_button.dart';
@@ -85,9 +87,11 @@ class _SentimentScreenState extends ConsumerState<SentimentScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final langCode = ref.watch(localizationProvider);
+
     return Scaffold(
       appBar: AppBar(
-        title: Text('Sentence Emotion Checker', style: AppTypography.h2.copyWith(color: Colors.white)),
+        title: Text(RegionalStrings.get(langCode, 'sentimentTitle'), style: AppTypography.h2.copyWith(color: Colors.white)),
         backgroundColor: AppColors.forest700,
         iconTheme: const IconThemeData(color: Colors.white),
       ),
@@ -106,7 +110,7 @@ class _SentimentScreenState extends ConsumerState<SentimentScreen> {
                       const SizedBox(width: AppSpacing.md),
                       Expanded(
                         child: Text(
-                          'Discover the emotion, tone, and feeling hidden inside Mansaka expressions!',
+                          RegionalStrings.get(langCode, 'sentimentSubtitle'),
                           style: AppTypography.bodyLarge.copyWith(color: Colors.white),
                         ),
                       ),
@@ -116,7 +120,7 @@ class _SentimentScreenState extends ConsumerState<SentimentScreen> {
                 const SizedBox(height: AppSpacing.lg),
 
                 // Preset Selector
-                Text('Sample Expressions to Try', style: AppTypography.h3),
+                Text(RegionalStrings.get(langCode, 'sampleExpressions'), style: AppTypography.h3),
                 const SizedBox(height: AppSpacing.xs),
                 SizedBox(
                   height: 48,
@@ -145,7 +149,7 @@ class _SentimentScreenState extends ConsumerState<SentimentScreen> {
                 const SizedBox(height: AppSpacing.lg),
 
                 // Input Field
-                Text('Mansaka Text Input', style: AppTypography.h3),
+                Text(RegionalStrings.get(langCode, 'mansakaTextInput'), style: AppTypography.h3),
                 const SizedBox(height: AppSpacing.xs),
                 TextField(
                   controller: _textController,
@@ -158,7 +162,7 @@ class _SentimentScreenState extends ConsumerState<SentimentScreen> {
                 const SizedBox(height: AppSpacing.md),
 
                 BrandButton(
-                  text: 'Check Sentence Tone',
+                  text: RegionalStrings.get(langCode, 'submitSentiment'),
                   icon: Icons.psychology,
                   type: BrandButtonType.gold,
                   isLoading: _isLoading,
@@ -167,7 +171,7 @@ class _SentimentScreenState extends ConsumerState<SentimentScreen> {
 
                 if (_result != null) ...[
                   const SizedBox(height: AppSpacing.xl),
-                  Text('Emotion Result', style: AppTypography.h3),
+                  Text(RegionalStrings.get(langCode, 'emotionResult'), style: AppTypography.h3),
                   const SizedBox(height: AppSpacing.sm),
                   BrandCard(
                     child: Column(
@@ -178,7 +182,7 @@ class _SentimentScreenState extends ConsumerState<SentimentScreen> {
                           children: [
                             Expanded(
                               child: Text(
-                                'Sentence Mood:',
+                                RegionalStrings.get(langCode, 'sentenceMood'),
                                 style: AppTypography.labelBold.copyWith(color: Colors.white, fontSize: 16),
                                 overflow: TextOverflow.ellipsis,
                               ),

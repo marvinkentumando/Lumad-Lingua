@@ -25,31 +25,37 @@ class BrandFilterChip extends ConsumerWidget {
         AudioHelper.playSfx(AudioHelper.sfxClick, enabled: ref.read(soundEffectsProvider));
         onSelected(!isSelected);
       },
-      child: AnimatedContainer(
-        duration: const Duration(milliseconds: 150),
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-        decoration: BoxDecoration(
-          color: isSelected ? AppColors.gold500 : AppColors.cardColor(context),
-          borderRadius: BorderRadius.circular(AppRadius.chip),
-          border: Border.all(
-            color: isSelected ? AppColors.gold700 : AppColors.creamBorder,
-            width: isSelected ? 1.5 : 1.0,
+      child: AnimatedScale(
+        scale: isSelected ? 1.04 : 1.0,
+        duration: const Duration(milliseconds: 200),
+        curve: Curves.easeOutBack,
+        child: AnimatedContainer(
+          duration: const Duration(milliseconds: 200),
+          curve: Curves.easeOutCubic,
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+          decoration: BoxDecoration(
+            color: isSelected ? AppColors.gold500 : AppColors.cardColor(context),
+            borderRadius: BorderRadius.circular(AppRadius.chip),
+            border: Border.all(
+              color: isSelected ? AppColors.gold700 : AppColors.creamBorder,
+              width: isSelected ? 1.5 : 1.0,
+            ),
+            boxShadow: isSelected
+                ? const [
+                    BoxShadow(
+                      color: Color(0xFFC78C00),
+                      offset: Offset(0, 2),
+                      blurRadius: 0,
+                    ),
+                  ]
+                : null,
           ),
-          boxShadow: isSelected
-              ? const [
-                  BoxShadow(
-                    color: Color(0xFFC78C00),
-                    offset: Offset(0, 2),
-                    blurRadius: 0,
-                  ),
-                ]
-              : null,
-        ),
-        child: Text(
-          label,
-          style: AppTypography.labelBold.copyWith(
-            color: isSelected ? AppColors.forest900 : AppColors.textColor(context),
-            fontSize: 13,
+          child: Text(
+            label,
+            style: AppTypography.labelBold.copyWith(
+              color: isSelected ? AppColors.forest900 : AppColors.textColor(context),
+              fontSize: 13,
+            ),
           ),
         ),
       ),

@@ -65,6 +65,12 @@ class NotificationHistoryNotifier extends Notifier<List<AppNotification>> {
     await _saveNotifications(updated);
   }
 
+  Future<void> deleteNotification(String id) async {
+    final updated = state.where((n) => n.id != id).toList();
+    state = updated;
+    await _saveNotifications(updated);
+  }
+
   Future<void> markAllAsRead() async {
     final updated = state.map((n) => n.copyWith(isRead: true)).toList();
     state = updated;

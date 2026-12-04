@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import '../../utils/constants.dart';
+import '../../utils/app_localizations.dart';
+import '../../providers/localization_provider.dart';
 import '../../utils/validators.dart';
 import '../../providers/auth_provider.dart';
 import '../../widgets/common/brand_button.dart';
@@ -27,7 +29,7 @@ class _ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen> {
     super.dispose();
   }
 
-  void _submit() async {
+  void _submit(String langCode) async {
     if (_formKey.currentState?.validate() ?? false) {
       setState(() => _isLoading = true);
       final email = _emailController.text.trim();
@@ -42,8 +44,8 @@ class _ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen> {
         if (!success) {
           ScaffoldMessenger.of(context).clearSnackBars();
           ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(
-              content: Text('Failed to send reset email. Please verify if the email is registered.'),
+            SnackBar(
+              content: Text(RegionalStrings.get(langCode, 'failedSendReset')),
               backgroundColor: AppColors.semanticRed,
             ),
           );
@@ -54,9 +56,11 @@ class _ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final langCode = ref.watch(localizationProvider);
+
     return Scaffold(
       appBar: AppBar(
-        title: Text('Reset Password', style: AppTypography.h2.copyWith(color: Colors.white)),
+        title: Text(RegionalStrings.get(langCode, 'resetPassword'), style: AppTypography.h2.copyWith(color: Colors.white)),
         backgroundColor: AppColors.forest700,
         elevation: 0,
       ),
@@ -71,13 +75,13 @@ class _ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen> {
                 children: [
                   const SizedBox(height: AppSpacing.lg),
                   Text(
-                    'Forgot your password?',
+                    RegionalStrings.get(langCode, 'forgotYourPassword'),
                     style: AppTypography.h1ExtraBold.copyWith(color: AppColors.textColor(context), fontSize: 26),
                     textAlign: TextAlign.center,
                   ),
                   const SizedBox(height: AppSpacing.sm),
                   Text(
-                    'Enter your account email address below and we will send password reset instructions.',
+                    RegionalStrings.get(langCode, 'forgotPasswordInstruction'),
                     style: AppTypography.body.copyWith(color: AppColors.subtitleColor(context)),
                     textAlign: TextAlign.center,
                   ),
@@ -100,7 +104,7 @@ class _ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen> {
                                 const SizedBox(width: AppSpacing.sm),
                                 Expanded(
                                   child: Text(
-                                    'Password reset instructions sent to your email!',
+                                    RegionalStrings.get(langCode, 'resetEmailSent'),
                                     style: AppTypography.bodyLarge.copyWith(color: Colors.white, fontWeight: FontWeight.bold),
                                   ),
                                 ),
@@ -108,7 +112,7 @@ class _ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen> {
                             ),
                           )
                         else ...[
-                          Text('Email Address', style: AppTypography.labelBold.copyWith(color: Colors.white)),
+                          Text(RegionalStrings.get(langCode, 'emailAddress'), style: AppTypography.labelBold.copyWith(color: Colors.white)),
                           const SizedBox(height: AppSpacing.xs),
                           TextFormField(
                             controller: _emailController,
@@ -116,7 +120,7 @@ class _ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen> {
                             keyboardType: TextInputType.emailAddress,
                             style: AppTypography.bodyLarge.copyWith(color: AppColors.forest900),
                             decoration: InputDecoration(
-                              hintText: 'Enter your email',
+                              hintText: RegionalStrings.get(langCode, 'emailHint'),
                               hintStyle: AppTypography.body.copyWith(color: AppColors.creamText3),
                               prefixIcon: const Icon(Icons.email_outlined, color: AppColors.forest500),
                               filled: true,
@@ -137,10 +141,10 @@ class _ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen> {
                           ),
                           const SizedBox(height: AppSpacing.xl),
                           BrandButton(
-                            text: 'Send Reset Instructions',
+                            text: RegionalStrings.get(langCode, 'sendResetInstructions'),
                             type: BrandButtonType.gold,
                             isLoading: _isLoading,
-                            onPressed: _submit,
+                            onPressed: () => _submit(langCode),
                           ),
                         ],
                       ],
@@ -150,7 +154,7 @@ class _ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen> {
                   Center(
                     child: TextButton(
                       onPressed: () => context.pop(),
-                      child: Text('Back to Login', style: AppTypography.labelBold.copyWith(color: AppColors.gold500)),
+                      child: Text(RegionalStrings.get(langCode, 'backToLogin'), style: AppTypography.labelBold.copyWith(color: AppColors.gold500)),
                     ),
                   ),
                 ],

@@ -15,6 +15,9 @@ import '../../widgets/common/lumad_top_navbar.dart';
 import '../../widgets/common/screen_header.dart';
 import '../../widgets/common/lumad_background.dart';
 import '../../widgets/common/guest_lock_dialog.dart';
+import '../../widgets/arena/radar_scanner_widget.dart';
+import '../../providers/localization_provider.dart';
+import '../../utils/app_localizations.dart';
 
 class DuelLobbyScreen extends ConsumerStatefulWidget {
   const DuelLobbyScreen({super.key});
@@ -62,12 +65,13 @@ class _DuelLobbyScreenState extends ConsumerState<DuelLobbyScreen> {
   }
 
   Future<void> _startMatchmaking() async {
+    final langCode = ref.read(localizationProvider);
     final user = ref.read(authStateProvider).value;
     if (user == null) {
       showGuestLockDialog(
         context,
-        title: 'Arena Locked',
-        message: 'Join the Arena and duel learners live! Sign in to enter multiplayer battles.',
+        title: RegionalStrings.get(langCode, 'arenaLocked'),
+        message: RegionalStrings.get(langCode, 'arenaLockedMessage'),
       );
       return;
     }
@@ -135,12 +139,13 @@ class _DuelLobbyScreenState extends ConsumerState<DuelLobbyScreen> {
   }
 
   void _showCreateRoomModal() async {
+    final langCode = ref.read(localizationProvider);
     final user = ref.read(authStateProvider).value;
     if (user == null) {
       showGuestLockDialog(
         context,
-        title: 'Arena Locked',
-        message: 'Join the Arena and duel learners live! Sign in to enter multiplayer battles.',
+        title: RegionalStrings.get(langCode, 'arenaLocked'),
+        message: RegionalStrings.get(langCode, 'arenaLockedMessage'),
       );
       return;
     }
@@ -182,7 +187,7 @@ class _DuelLobbyScreenState extends ConsumerState<DuelLobbyScreen> {
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  Text('Private Friend Room Code', style: AppTypography.h3.copyWith(color: Colors.white)),
+                  Text(RegionalStrings.get(langCode, 'privateFriendRoomCode'), style: AppTypography.h3.copyWith(color: Colors.white)),
                   IconButton(
                     icon: const Icon(Icons.close, color: AppColors.creamBorder),
                     onPressed: () {
@@ -194,13 +199,13 @@ class _DuelLobbyScreenState extends ConsumerState<DuelLobbyScreen> {
                 ],
               ),
               const SizedBox(height: AppSpacing.sm),
-              Text('Share this code with your classmate to battle directly:', style: AppTypography.body.copyWith(color: AppColors.creamBorder)),
+              Text(RegionalStrings.get(langCode, 'shareCodeDesc'), style: AppTypography.body.copyWith(color: AppColors.creamBorder)),
               const SizedBox(height: AppSpacing.md),
               GestureDetector(
                 onTap: () {
                   Clipboard.setData(ClipboardData(text: roomCode));
                   ScaffoldMessenger.of(context).showSnackBar(
-                    SnackBar(content: Text('Room code "$roomCode" copied to clipboard! 📋')),
+                    SnackBar(content: Text('${RegionalStrings.get(langCode, 'roomCodeCopied')} "$roomCode"')),
                   );
                 },
                 child: Container(
@@ -226,7 +231,7 @@ class _DuelLobbyScreenState extends ConsumerState<DuelLobbyScreen> {
                 children: [
                   const SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2, color: AppColors.gold500)),
                   const SizedBox(width: 8),
-                  Text('Waiting for classmate to enter code...', style: AppTypography.caption.copyWith(color: Colors.white70)),
+                  Text(RegionalStrings.get(langCode, 'waitingForClassmate'), style: AppTypography.caption.copyWith(color: Colors.white70)),
                 ],
               ),
             ],
@@ -239,12 +244,13 @@ class _DuelLobbyScreenState extends ConsumerState<DuelLobbyScreen> {
   }
 
   void _showJoinRoomModal() {
+    final langCode = ref.read(localizationProvider);
     final user = ref.read(authStateProvider).value;
     if (user == null) {
       showGuestLockDialog(
         context,
-        title: 'Arena Locked',
-        message: 'Join the Arena and duel learners live! Sign in to enter multiplayer battles.',
+        title: RegionalStrings.get(langCode, 'arenaLocked'),
+        message: RegionalStrings.get(langCode, 'arenaLockedMessage'),
       );
       return;
     }
@@ -268,9 +274,9 @@ class _DuelLobbyScreenState extends ConsumerState<DuelLobbyScreen> {
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text('Enter Friend Room Code', style: AppTypography.h3.copyWith(color: Colors.white)),
+              Text(RegionalStrings.get(langCode, 'enterFriendRoomCode'), style: AppTypography.h3.copyWith(color: Colors.white)),
               const SizedBox(height: 4),
-              Text('Enter the 6-character room code from your classmate (e.g. DUEL-942):', style: AppTypography.body.copyWith(color: AppColors.creamBorder)),
+              Text(RegionalStrings.get(langCode, 'enterRoomCodeInstruction'), style: AppTypography.body.copyWith(color: AppColors.creamBorder)),
               const SizedBox(height: AppSpacing.md),
               TextField(
                 controller: codeController,
@@ -289,7 +295,7 @@ class _DuelLobbyScreenState extends ConsumerState<DuelLobbyScreen> {
               ),
               const SizedBox(height: AppSpacing.lg),
               BrandButton(
-                text: 'Join Room & Start Duel',
+                text: RegionalStrings.get(langCode, 'joinRoomAndStartDuel'),
                 type: BrandButtonType.gold,
                 isLoading: isJoining,
                 onPressed: () async {
@@ -326,6 +332,7 @@ class _DuelLobbyScreenState extends ConsumerState<DuelLobbyScreen> {
   }
 
   void _showNoOpponentDialog() {
+    final langCode = ref.read(localizationProvider);
     final user = ref.read(authStateProvider).value;
     final userName = user?.name ?? 'Learner';
     final service = ref.read(duelServiceProvider);
@@ -342,7 +349,7 @@ class _DuelLobbyScreenState extends ConsumerState<DuelLobbyScreen> {
             const SizedBox(width: 8),
             Expanded(
               child: Text(
-                'No Opponent Found',
+                RegionalStrings.get(langCode, 'noOpponentFound'),
                 style: AppTypography.h3.copyWith(color: AppColors.textColor(context)),
               ),
             ),
@@ -353,12 +360,12 @@ class _DuelLobbyScreenState extends ConsumerState<DuelLobbyScreen> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
-              'No active human players connected within 20 seconds.',
+              RegionalStrings.get(langCode, 'noHumanPlayersFound'),
               style: AppTypography.bodyLarge.copyWith(color: AppColors.textColor(context)),
             ),
             const SizedBox(height: 8),
             Text(
-              'Would you like to battle against the AI Rival (Bot) or try searching again?',
+              RegionalStrings.get(langCode, 'playAiRivalPrompt'),
               style: AppTypography.body.copyWith(color: AppColors.subtitleColor(context)),
             ),
           ],
@@ -368,7 +375,7 @@ class _DuelLobbyScreenState extends ConsumerState<DuelLobbyScreen> {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               BrandButton(
-                text: 'Play against AI Rival (Bot)',
+                text: RegionalStrings.get(langCode, 'playAgainstAiRival'),
                 icon: Icons.smart_toy,
                 type: BrandButtonType.gold,
                 onPressed: () async {
@@ -383,7 +390,7 @@ class _DuelLobbyScreenState extends ConsumerState<DuelLobbyScreen> {
               ),
               const SizedBox(height: AppSpacing.xs),
               BrandButton(
-                text: 'Search Again (20s)',
+                text: RegionalStrings.get(langCode, 'searchAgain'),
                 icon: Icons.refresh,
                 type: BrandButtonType.secondary,
                 onPressed: () {
@@ -394,7 +401,7 @@ class _DuelLobbyScreenState extends ConsumerState<DuelLobbyScreen> {
               const SizedBox(height: 4),
               TextButton(
                 onPressed: () => Navigator.of(dialogContext).pop(),
-                child: Text('Cancel', style: AppTypography.body.copyWith(color: AppColors.subtitleColor(context))),
+                child: Text(RegionalStrings.get(langCode, 'close'), style: AppTypography.body.copyWith(color: AppColors.subtitleColor(context))),
               ),
             ],
           ),
@@ -405,6 +412,8 @@ class _DuelLobbyScreenState extends ConsumerState<DuelLobbyScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final langCode = ref.watch(localizationProvider);
+
     return Scaffold(
       appBar: const LumadTopNavbar(),
       body: LumadBackground(
@@ -414,118 +423,52 @@ class _DuelLobbyScreenState extends ConsumerState<DuelLobbyScreen> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.center,
               children: [
-                const ScreenHeader(
-                  title: 'Lingua Duels Arena',
-                  subtitle: 'Compete in real-time rapid-fire Mansaka vocabulary battles',
+                ScreenHeader(
+                  title: RegionalStrings.get(langCode, 'battleArena'),
                 ),
-                const SizedBox(height: AppSpacing.lg),
+                const SizedBox(height: AppSpacing.md),
 
                 // Hero Arena Banner
                 BrandCard(
                   backgroundColor: AppColors.gold500,
-                  child: Column(
-                    children: [
-                      const Icon(Icons.flash_on, color: AppColors.forest900, size: 64),
-                      const SizedBox(height: 8),
-                      Text(
-                        'PLAYER VS PLAYER ARENA',
-                        style: AppTypography.h2ExtraBold.copyWith(
-                          color: AppColors.forest900,
-                          fontSize: 22,
-                          letterSpacing: 1.2,
-                        ),
-                        textAlign: TextAlign.center,
-                      ),
-                      const SizedBox(height: 8),
-                      Text(
-                        'Test your speed and knowledge in live rapid-fire Mansaka vocabulary and cultural trivia showdowns!',
-                        textAlign: TextAlign.center,
-                        style: AppTypography.bodyLarge.copyWith(color: AppColors.forest800),
-                      ),
-                    ],
-                  ),
-                ).animate().slideX(begin: -0.4, end: 0).fadeIn(duration: 500.ms),
-                const SizedBox(height: AppSpacing.xl),
-
-                if (_isSearching) ...[
-                  const CircularProgressIndicator(color: AppColors.gold500)
-                      .animate(onPlay: (c) => c.repeat(reverse: true))
-                      .scale(begin: const Offset(0.9, 0.9), end: const Offset(1.1, 1.1), duration: 800.ms),
-                  const SizedBox(height: AppSpacing.md),
-                  Text(
-                    'Searching for a rival learner in Mindanao...',
-                    style: AppTypography.h3.copyWith(color: AppColors.creamText),
-                    textAlign: TextAlign.center,
-                  ),
-                  const SizedBox(height: 8),
-                  Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-                    decoration: BoxDecoration(
-                      color: AppColors.gold500.withValues(alpha: 0.2),
-                      borderRadius: BorderRadius.circular(20),
-                      border: Border.all(color: AppColors.gold500),
-                    ),
-                    child: Row(
-                      mainAxisSize: MainAxisSize.min,
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(vertical: 8.0),
+                    child: Column(
                       children: [
-                        const Icon(Icons.timer, color: AppColors.gold400, size: 18),
-                        const SizedBox(width: 6),
+                        const Icon(Icons.flash_on, color: AppColors.forest900, size: 48),
+                        const SizedBox(height: 6),
                         Text(
-                          'Countdown: 00:${_searchTimeLeft.toString().padLeft(2, '0')}',
-                          style: AppTypography.labelBold.copyWith(color: AppColors.gold400, fontSize: 16),
+                          'PLAYER VS PLAYER ARENA',
+                          style: AppTypography.h2ExtraBold.copyWith(
+                            color: AppColors.forest900,
+                            fontSize: 18,
+                            letterSpacing: 1.2,
+                          ),
+                          textAlign: TextAlign.center,
                         ),
                       ],
                     ),
                   ),
-                  const SizedBox(height: 6),
-                  Text(
-                    'Searching live human opponents for 20 seconds...',
-                    style: AppTypography.caption.copyWith(color: AppColors.creamBorder),
+                ).animate().slideX(begin: -0.4, end: 0).fadeIn(duration: 500.ms),
+                const SizedBox(height: AppSpacing.lg),
+
+                if (_isSearching) ...[
+                  RadarScannerWidget(
+                    searchTimeLeft: _searchTimeLeft,
+                    onCancel: _cancelMatchmaking,
                   ),
                   const SizedBox(height: AppSpacing.lg),
                   BrandButton(
-                    text: 'Cancel Search',
+                    text: RegionalStrings.get(langCode, 'cancelSearch'),
                     type: BrandButtonType.secondary,
                     onPressed: _cancelMatchmaking,
                   ),
                 ] else ...[
-                  // Rewards Summary Banner
-                  BrandCard(
-                    child: Row(
-                      children: [
-                        Container(
-                          padding: const EdgeInsets.all(12),
-                          decoration: BoxDecoration(
-                            color: AppColors.gold500,
-                            borderRadius: BorderRadius.circular(AppRadius.chip),
-                          ),
-                          child: const Icon(Icons.emoji_events, color: AppColors.forest900, size: 28),
-                        ),
-                        const SizedBox(width: AppSpacing.md),
-                        Expanded(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text(
-                                'Victory Rewards',
-                                style: AppTypography.h3.copyWith(color: Colors.white, fontSize: 16),
-                              ),
-                              const SizedBox(height: 2),
-                              Text(
-                                '+150 XP • +25 Crystals • Streak Credit',
-                                style: AppTypography.labelBold.copyWith(color: AppColors.gold400, fontSize: 13),
-                              ),
-                            ],
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                  const SizedBox(height: AppSpacing.lg),
+
 
                   // Public Matchmaking Button
                   BrandButton(
-                    text: 'Find Opponent & Enter Battle',
+                    text: RegionalStrings.get(langCode, 'findOpponentAndEnterBattle'),
                     type: BrandButtonType.gold,
                     icon: Icons.sports_kabaddi,
                     onPressed: _startMatchmaking,
@@ -537,7 +480,7 @@ class _DuelLobbyScreenState extends ConsumerState<DuelLobbyScreen> {
                     children: [
                       Expanded(
                         child: BrandButton(
-                          text: 'Create Room Code',
+                          text: RegionalStrings.get(langCode, 'createRoomCode'),
                           type: BrandButtonType.secondary,
                           icon: Icons.qr_code,
                           onPressed: _showCreateRoomModal,
@@ -546,7 +489,7 @@ class _DuelLobbyScreenState extends ConsumerState<DuelLobbyScreen> {
                       const SizedBox(width: AppSpacing.xs),
                       Expanded(
                         child: BrandButton(
-                          text: 'Join Room Code',
+                          text: RegionalStrings.get(langCode, 'joinRoomCode'),
                           type: BrandButtonType.secondary,
                           icon: Icons.meeting_room,
                           onPressed: _showJoinRoomModal,

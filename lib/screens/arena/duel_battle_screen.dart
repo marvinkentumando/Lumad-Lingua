@@ -15,6 +15,11 @@ import '../../providers/duel_provider.dart';
 import '../../widgets/common/app_card.dart';
 import '../../widgets/common/brand_button.dart';
 import '../../widgets/common/lumad_background.dart';
+import '../../widgets/arena/vs_splash_overlay.dart';
+import '../../widgets/arena/tug_of_war_bar.dart';
+import '../../widgets/arena/slash_effect_overlay.dart';
+import '../../providers/localization_provider.dart';
+import '../../utils/app_localizations.dart';
 
 class DuelBattleScreen extends ConsumerStatefulWidget {
   final String sessionId;
@@ -38,6 +43,12 @@ class _DuelBattleScreenState extends ConsumerState<DuelBattleScreen> {
   bool _hasAnswered = false;
   int? _selectedOption;
 
+  bool _showVsSplash = true;
+  bool _showSlashEffect = false;
+  String _slashTitle = 'SPEED STREAK! ⚡';
+  String _slashSubtitle = 'Lightning Fast Strike! Extra Momentum!';
+  int _speedStreakCount = 0;
+
   @override
   void initState() {
     super.initState();
@@ -51,32 +62,33 @@ class _DuelBattleScreenState extends ConsumerState<DuelBattleScreen> {
   }
 
   Future<bool> _confirmForfeitMatch() async {
+    final langCode = ref.read(localizationProvider);
     final session = ref.read(duelSessionStreamProvider(widget.sessionId)).value;
     if (session == null || session.status == 'completed') return true;
 
     final confirm = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
-        backgroundColor: AppColors.cardColor(context),
+        backgroundColor: AppColors.forest800,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppRadius.modal)),
         title: Row(
           children: [
             const Icon(Icons.warning_amber_rounded, color: AppColors.semanticRed, size: 28),
             const SizedBox(width: 8),
-            Text('Forfeit Battle?', style: AppTypography.h3.copyWith(color: AppColors.textColor(context))),
+            Text(RegionalStrings.get(langCode, 'forfeitBattle'), style: AppTypography.h3.copyWith(color: Colors.white)),
           ],
         ),
         content: Text(
-          'Leaving mid-battle will forfeit the match and exit the Arena.',
-          style: AppTypography.body.copyWith(color: AppColors.textColor(context)),
+          RegionalStrings.get(langCode, 'forfeitMessage'),
+          style: AppTypography.body.copyWith(color: AppColors.creamBorder),
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.of(context).pop(false),
-            child: Text('Stay & Fight', style: AppTypography.body.copyWith(color: AppColors.subtitleColor(context))),
+            child: Text(RegionalStrings.get(langCode, 'stayAndFight'), style: AppTypography.body.copyWith(color: AppColors.creamText3)),
           ),
           BrandButton(
-            text: 'Forfeit Match',
+            text: RegionalStrings.get(langCode, 'forfeitMatch'),
             type: BrandButtonType.primary,
             onPressed: () => Navigator.of(context).pop(true),
           ),
@@ -114,22 +126,25 @@ class _DuelBattleScreenState extends ConsumerState<DuelBattleScreen> {
     HapticFeedback.mediumImpact();
 
     final responseTimeMs = DateTime.now().millisecondsSinceEpoch - _startTimeMs;
+    final langCode = ref.read(localizationProvider);
 
     setState(() {
       _hasAnswered = true;
       _selectedOption = optionIndex;
     });
 
-    if (isCorrect && responseTimeMs < 3000) {
-      if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text('Lightning Fast! Speed Bonus Awarded!'),
-            backgroundColor: AppColors.gold500,
-            duration: Duration(milliseconds: 1200),
-          ),
-        );
+    if (isCorrect) {
+      if (responseTimeMs < 3500) {
+        _speedStreakCount++;
+        _slashTitle = _speedStreakCount > 1
+            ? '${_speedStreakCount}x ${RegionalStrings.get(langCode, 'speedStreak')}'
+            : RegionalStrings.get(langCode, 'lightningStrike');
+        _slashSubtitle = RegionalStrings.get(langCode, 'speedBonusAwarded');
+        _showSlashEffect = true;
+        HapticFeedback.heavyImpact();
       }
+    } else {
+      _speedStreakCount = 0;
     }
 
     final service = ref.read(duelServiceProvider);
@@ -161,6 +176,7 @@ class _DuelBattleScreenState extends ConsumerState<DuelBattleScreen> {
   }
 
   Future<void> _finishMatch(DuelSessionModel? session, bool isPlayer1) async {
+    final langCode = ref.read(localizationProvider);
     final user = ref.read(authStateProvider).value;
     final service = ref.read(duelServiceProvider);
 
@@ -189,12 +205,14 @@ class _DuelBattleScreenState extends ConsumerState<DuelBattleScreen> {
         context: context,
         barrierDismissible: false,
         builder: (context) => AlertDialog(
+          backgroundColor: AppColors.forest800,
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppRadius.modal)),
           title: Row(
             children: [
               Icon(isWinner ? Icons.emoji_events : Icons.sentiment_dissatisfied,
                   color: isWinner ? AppColors.gold500 : Colors.grey, size: 32),
               const SizedBox(width: 8),
-              Text(isWinner ? 'VICTORY!' : 'DEFEAT', style: AppTypography.h2.copyWith(color: isWinner ? AppColors.gold500 : Colors.grey)),
+              Text(isWinner ? RegionalStrings.get(langCode, 'victory') : RegionalStrings.get(langCode, 'defeat'), style: AppTypography.h2.copyWith(color: isWinner ? AppColors.gold500 : Colors.grey)),
             ],
           ),
           content: Column(
@@ -203,9 +221,9 @@ class _DuelBattleScreenState extends ConsumerState<DuelBattleScreen> {
             children: [
               Text(
                 isWinner
-                    ? 'Congratulations! You dominated the Arena and preserved the Mansaka heritage!'
-                    : 'Good effort! Review vocabulary and challenge your rival again.',
-                style: AppTypography.body.copyWith(color: AppColors.textColor(context)),
+                    ? RegionalStrings.get(langCode, 'victoryDesc')
+                    : RegionalStrings.get(langCode, 'defeatDesc'),
+                style: AppTypography.body.copyWith(color: AppColors.creamBorder),
               ),
               const SizedBox(height: AppSpacing.md),
               Container(
@@ -220,25 +238,19 @@ class _DuelBattleScreenState extends ConsumerState<DuelBattleScreen> {
                     Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
-                        Text('Your Score:', style: AppTypography.labelBold.copyWith(color: AppColors.textColor(context))),
-                        Text('$myScore pts', style: AppTypography.labelBold.copyWith(color: AppColors.semanticGreen)),
+                        Text(RegionalStrings.get(langCode, 'yourScore'), style: AppTypography.labelBold.copyWith(color: Colors.white)),
+                        Text('$myScore ${RegionalStrings.get(langCode, 'pts')}', style: AppTypography.labelBold.copyWith(color: AppColors.semanticGreen)),
                       ],
                     ),
                     const SizedBox(height: 4),
                     Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
-                        Text('Rival Score:', style: AppTypography.labelBold.copyWith(color: AppColors.textColor(context))),
-                        Text('$rivalScore pts', style: AppTypography.labelBold.copyWith(color: Colors.grey)),
+                        Text(RegionalStrings.get(langCode, 'rivalScore'), style: AppTypography.labelBold.copyWith(color: Colors.white70)),
+                        Text('$rivalScore ${RegionalStrings.get(langCode, 'pts')}', style: AppTypography.labelBold.copyWith(color: Colors.grey)),
                       ],
                     ),
-                    if (isWinner) ...[
-                      const Divider(),
-                      Text(
-                        'Rewards: +150 XP • +25 Crystals',
-                        style: AppTypography.labelBold.copyWith(color: AppColors.gold500, fontSize: 13),
-                      ),
-                    ],
+
                   ],
                 ),
               ),
@@ -249,7 +261,7 @@ class _DuelBattleScreenState extends ConsumerState<DuelBattleScreen> {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 BrandButton(
-                  text: 'Request Rematch',
+                  text: RegionalStrings.get(langCode, 'requestRematch'),
                   type: BrandButtonType.gold,
                   onPressed: () async {
                     Navigator.of(context).pop();
@@ -270,7 +282,7 @@ class _DuelBattleScreenState extends ConsumerState<DuelBattleScreen> {
                   children: [
                     Expanded(
                       child: BrandButton(
-                        text: 'Arena Lobby',
+                        text: RegionalStrings.get(langCode, 'arenaLobby'),
                         type: BrandButtonType.secondary,
                         onPressed: () {
                           Navigator.of(context).pop();
@@ -281,7 +293,7 @@ class _DuelBattleScreenState extends ConsumerState<DuelBattleScreen> {
                     const SizedBox(width: 8),
                     Expanded(
                       child: BrandButton(
-                        text: 'Home',
+                        text: RegionalStrings.get(langCode, 'home'),
                         type: BrandButtonType.secondary,
                         onPressed: () {
                           Navigator.of(context).pop();
@@ -301,6 +313,7 @@ class _DuelBattleScreenState extends ConsumerState<DuelBattleScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final langCode = ref.watch(localizationProvider);
     final sessionAsync = ref.watch(duelSessionStreamProvider(widget.sessionId));
 
     return PopScope(
@@ -315,7 +328,7 @@ class _DuelBattleScreenState extends ConsumerState<DuelBattleScreen> {
       },
       child: Scaffold(
         appBar: AppBar(
-          title: Text('Battle Arena', style: AppTypography.h3.copyWith(color: Colors.white)),
+          title: Text(RegionalStrings.get(langCode, 'battleArena'), style: AppTypography.h3.copyWith(color: Colors.white)),
           automaticallyImplyLeading: false,
           backgroundColor: Colors.transparent,
           elevation: 0,
@@ -325,7 +338,7 @@ class _DuelBattleScreenState extends ConsumerState<DuelBattleScreen> {
           child: sessionAsync.when(
             data: (session) {
               if (session == null) {
-                return Center(child: Text('Session not found.', style: AppTypography.body));
+                return Center(child: Text(RegionalStrings.get(langCode, 'sessionNotFound'), style: AppTypography.body));
               }
 
               final user = ref.watch(authStateProvider).value;
@@ -342,179 +355,154 @@ class _DuelBattleScreenState extends ConsumerState<DuelBattleScreen> {
               final currentRound = session.currentRound.clamp(0, session.questions.isEmpty ? 0 : session.questions.length - 1);
               final question = session.questions.isNotEmpty ? session.questions[currentRound] : null;
 
-              return SafeArea(
-                child: Padding(
-                  padding: const EdgeInsets.all(AppSpacing.md),
-                  child: Column(
-                    children: [
-                      // Health & Score Header
-                      Row(
+              return Stack(
+                children: [
+                  SafeArea(
+                    child: Padding(
+                      padding: const EdgeInsets.all(AppSpacing.md),
+                      child: Column(
                         children: [
-                          // Player 1 (You)
-                          Expanded(
-                            child: AppCard(
-                              padding: const EdgeInsets.all(8),
-                              child: Column(
-                                children: [
-                                  Text(myName, style: AppTypography.labelBold.copyWith(fontSize: 13)),
-                                  const SizedBox(height: 4),
-                                  TweenAnimationBuilder<double>(
-                                    tween: Tween<double>(begin: 0.0, end: myHp / 100),
-                                    duration: const Duration(milliseconds: 500),
-                                    curve: Curves.easeOutCubic,
-                                    builder: (context, value, child) {
-                                      return LinearProgressIndicator(
-                                        value: value,
-                                        backgroundColor: AppColors.progressTrack,
-                                        color: AppColors.semanticGreen,
-                                        minHeight: 8,
-                                        borderRadius: BorderRadius.circular(4),
-                                      );
-                                    },
-                                  ),
-                                  const SizedBox(height: 4),
-                                  Text('$myScore pts', style: AppTypography.caption.copyWith(fontWeight: FontWeight.bold, color: AppColors.gold500)),
-                                ],
+                          // Real-Time Tug-of-War Score & HP Bar
+                          DuelTugOfWarBar(
+                            player1Name: myName,
+                            player1Score: myScore,
+                            player1Hp: myHp,
+                            player2Name: rivalName,
+                            player2Score: rivalScore,
+                            player2Hp: rivalHp,
+                          ),
+                          const SizedBox(height: AppSpacing.md),
+
+                          // Round Timer & Counter
+                          Row(
+                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                            children: [
+                              Text(
+                                '${RegionalStrings.get(langCode, 'roundOf')} ${currentRound + 1} of ${session.questions.length}',
+                                style: AppTypography.labelBold.copyWith(color: Colors.white),
                               ),
-                            ),
-                          ),
-                          Padding(
-                            padding: const EdgeInsets.symmetric(horizontal: 8.0),
-                            child: Text('VS', style: AppTypography.h3.copyWith(color: AppColors.coralRed)),
-                          ),
-                          // Player 2 (Rival)
-                          Expanded(
-                            child: AppCard(
-                              padding: const EdgeInsets.all(8),
-                              child: Column(
-                                children: [
-                                  Text(rivalName, style: AppTypography.labelBold.copyWith(fontSize: 13)),
-                                  const SizedBox(height: 4),
-                                  TweenAnimationBuilder<double>(
-                                    tween: Tween<double>(begin: 0.0, end: rivalHp / 100),
-                                    duration: const Duration(milliseconds: 500),
-                                    curve: Curves.easeOutCubic,
-                                    builder: (context, value, child) {
-                                      return LinearProgressIndicator(
-                                        value: value,
-                                        backgroundColor: AppColors.progressTrack,
-                                        color: AppColors.coralRed,
-                                        minHeight: 8,
-                                        borderRadius: BorderRadius.circular(4),
-                                      );
-                                    },
-                                  ),
-                                  const SizedBox(height: 4),
-                                  Text('$rivalScore pts', style: AppTypography.caption.copyWith(fontWeight: FontWeight.bold, color: AppColors.gold500)),
-                                ],
-                              ),
-                            ),
-                          ),
-                        ],
-                      ),
-                      const SizedBox(height: AppSpacing.md),
-
-                      // Round Timer & Counter
-                      Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                        children: [
-                          Text('Round ${currentRound + 1} of ${session.questions.length}', style: AppTypography.labelBold.copyWith(color: AppColors.textColor(context))),
-                          Container(
-                            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
-                            decoration: BoxDecoration(
-                              color: _timeLeft <= 3 ? AppColors.semanticRed : AppColors.gold500,
-                              borderRadius: BorderRadius.circular(AppRadius.chip),
-                            ),
-                            child: Text(
-                              '00:${_timeLeft.toString().padLeft(2, '0')}',
-                              style: AppTypography.labelBold.copyWith(color: Colors.white, fontSize: 13),
-                            ),
-                          ),
-                        ],
-                      ),
-                      const SizedBox(height: AppSpacing.md),
-
-                      // Trivia Question Card
-                      if (question != null) ...[
-                        AppCard(
-                          child: SizedBox(
-                            width: double.infinity,
-                            child: Column(
-                              children: [
-                                Text(
-                                  question.questionText,
-                                  style: AppTypography.h3.copyWith(color: AppColors.textColor(context)),
-                                  textAlign: TextAlign.center,
-                                ),
-                              ],
-                            ),
-                          ),
-                        ),
-                        const SizedBox(height: AppSpacing.lg),
-
-                        // Options Grid/List
-                        Expanded(
-                          child: ListView.separated(
-                            itemCount: question.options.length,
-                            separatorBuilder: (context, index) => const SizedBox(height: 10),
-                            itemBuilder: (context, index) {
-                              final option = question.options[index];
-                              final isCorrect = index == question.correctOptionIndex;
-                              final isSelected = _selectedOption == index;
-
-                              Color optionColor = AppColors.cardColor(context);
-                              if (_hasAnswered) {
-                                if (isSelected) {
-                                  optionColor = isCorrect ? AppColors.semanticGreen : AppColors.semanticRed;
-                                } else if (isCorrect) {
-                                  optionColor = AppColors.semanticGreen.withValues(alpha: 0.3);
-                                }
-                              }
-
-                              Widget optionCard = Container(
-                                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
+                              Container(
+                                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
                                 decoration: BoxDecoration(
-                                  color: optionColor,
-                                  borderRadius: BorderRadius.circular(AppRadius.card),
-                                  border: Border.all(
-                                    color: isSelected ? AppColors.gold500 : AppColors.border,
-                                    width: 2,
-                                  ),
+                                  color: _timeLeft <= 3 ? AppColors.semanticRed : AppColors.gold500,
+                                  borderRadius: BorderRadius.circular(AppRadius.chip),
                                 ),
                                 child: Text(
-                                  option,
-                                  style: AppTypography.bodyLarge.copyWith(
-                                    fontWeight: FontWeight.bold,
-                                    color: _hasAnswered && isSelected ? Colors.white : AppColors.textColor(context),
-                                  ),
-                                  textAlign: TextAlign.center,
+                                  '00:${_timeLeft.toString().padLeft(2, '0')}',
+                                  style: AppTypography.labelBold.copyWith(color: AppColors.forest900, fontSize: 13),
                                 ),
-                              );
-
-                              if (_hasAnswered && isSelected) {
-                                if (isCorrect) {
-                                  optionCard = optionCard
-                                      .animate()
-                                      .scale(begin: const Offset(0.96, 0.96), end: const Offset(1.03, 1.03), duration: 250.ms, curve: Curves.easeOutBack);
-                                } else {
-                                  optionCard = optionCard
-                                      .animate()
-                                      .shake(hz: 4, offset: const Offset(6, 0), duration: 350.ms);
-                                }
-                              }
-
-                              return InkWell(
-                                onTap: _hasAnswered ? null : () => _submitAnswer(index, isCorrect),
-                                borderRadius: BorderRadius.circular(AppRadius.card),
-                                child: optionCard,
-                              );
-                            },
+                              ),
+                            ],
                           ),
-                        ),
-                      ],
-                    ],
+                          const SizedBox(height: AppSpacing.md),
+
+                          // Trivia Question Card
+                          if (question != null) ...[
+                            AppCard(
+                              child: SizedBox(
+                                width: double.infinity,
+                                child: Column(
+                                  children: [
+                                    Text(
+                                      question.questionText,
+                                      style: AppTypography.h2.copyWith(color: Colors.white, fontSize: 20),
+                                      textAlign: TextAlign.center,
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            ),
+                            const SizedBox(height: AppSpacing.lg),
+
+                            // Options Grid/List
+                            Expanded(
+                              child: ListView.separated(
+                                itemCount: question.options.length,
+                                separatorBuilder: (context, index) => const SizedBox(height: 10),
+                                itemBuilder: (context, index) {
+                                  final option = question.options[index];
+                                  final isCorrect = index == question.correctOptionIndex;
+                                  final isSelected = _selectedOption == index;
+
+                                  Color optionColor = AppColors.forest800;
+                                  if (_hasAnswered) {
+                                    if (isSelected) {
+                                      optionColor = isCorrect ? AppColors.semanticGreen : AppColors.semanticRed;
+                                    } else if (isCorrect) {
+                                      optionColor = AppColors.semanticGreen.withValues(alpha: 0.3);
+                                    }
+                                  }
+
+                                  Widget optionCard = Container(
+                                    padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
+                                    decoration: BoxDecoration(
+                                      color: optionColor,
+                                      borderRadius: BorderRadius.circular(AppRadius.card),
+                                      border: Border.all(
+                                        color: isSelected ? AppColors.gold500 : AppColors.forest700,
+                                        width: 2,
+                                      ),
+                                    ),
+                                    child: Text(
+                                      option,
+                                      style: AppTypography.bodyLarge.copyWith(
+                                        fontWeight: FontWeight.bold,
+                                        color: Colors.white,
+                                      ),
+                                      textAlign: TextAlign.center,
+                                    ),
+                                  );
+
+                                  if (_hasAnswered && isSelected) {
+                                    if (isCorrect) {
+                                      optionCard = optionCard
+                                          .animate()
+                                          .scale(begin: const Offset(0.96, 0.96), end: const Offset(1.03, 1.03), duration: 250.ms, curve: Curves.easeOutBack);
+                                    } else {
+                                      optionCard = optionCard
+                                          .animate()
+                                          .shake(hz: 4, offset: const Offset(6, 0), duration: 350.ms);
+                                    }
+                                  }
+
+                                  return InkWell(
+                                    onTap: _hasAnswered ? null : () => _submitAnswer(index, isCorrect),
+                                    borderRadius: BorderRadius.circular(AppRadius.card),
+                                    child: optionCard,
+                                  );
+                                },
+                              ),
+                            ),
+                          ],
+                        ],
+                      ),
+                    ),
                   ),
-                ),
+
+                  // Speed Streak Slash Effect Overlay
+                  if (_showSlashEffect)
+                    SlashEffectOverlay(
+                      title: _slashTitle,
+                      subtitle: _slashSubtitle,
+                      onFinished: () {
+                        if (mounted) {
+                          setState(() => _showSlashEffect = false);
+                        }
+                      },
+                    ),
+
+                  // Dramatic VS Splash Overlay on Match Start
+                  if (_showVsSplash)
+                    DuelVsSplashOverlay(
+                      player1Name: myName,
+                      player2Name: rivalName,
+                      onDismissed: () {
+                        if (mounted) {
+                          setState(() => _showVsSplash = false);
+                        }
+                      },
+                    ),
+                ],
               );
             },
             loading: () => const Center(child: CircularProgressIndicator(color: AppColors.gold500)),
