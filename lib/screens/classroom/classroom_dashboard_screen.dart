@@ -5,10 +5,6 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:go_router/go_router.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import '../../utils/constants.dart';
-import '../../utils/level_helper.dart';
-import '../../providers/classroom_provider.dart';
-import '../../providers/progress_provider.dart';
-import '../../widgets/common/app_card.dart';
 import '../../widgets/common/brand_button.dart';
 import '../../widgets/common/brand_card.dart';
 import '../../widgets/gamification/xp_badge.dart';
@@ -16,8 +12,11 @@ import '../../widgets/gamification/streak_indicator.dart';
 import '../../models/route_args.dart';
 import '../../widgets/common/lumad_background.dart';
 import '../../providers/auth_provider.dart';
+import '../../providers/classroom_provider.dart';
 import '../../providers/localization_provider.dart';
+import '../../providers/progress_provider.dart';
 import '../../utils/app_localizations.dart';
+import '../../utils/level_helper.dart';
 import '../../widgets/common/lumad_skeleton.dart';
 
 class ClassroomDashboardScreen extends ConsumerStatefulWidget {
@@ -41,6 +40,8 @@ class ClassroomDashboardScreen extends ConsumerStatefulWidget {
 class _ClassroomDashboardScreenState extends ConsumerState<ClassroomDashboardScreen> {
   Future<void> _leaveClass(BuildContext context) async {
     final langCode = ref.read(localizationProvider);
+    final messenger = ScaffoldMessenger.of(context);
+    final router = GoRouter.of(context);
     final confirm = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
@@ -67,15 +68,12 @@ class _ClassroomDashboardScreenState extends ConsumerState<ClassroomDashboardScr
         final service = ref.read(classroomServiceProvider);
         await service.leaveClassroom(widget.classId);
         if (!mounted) return;
-        final router = GoRouter.of(context);
-        final messenger = ScaffoldMessenger.of(context);
         router.pop(); // return to profile
         messenger.showSnackBar(
           SnackBar(content: Text(RegionalStrings.get(langCode, 'successLeftClassroom'))),
         );
       } catch (e) {
         if (!mounted) return;
-        final messenger = ScaffoldMessenger.of(context);
         messenger.showSnackBar(
           SnackBar(content: Text('${RegionalStrings.get(langCode, 'errorLeavingClassroom')}$e')),
         );
@@ -446,28 +444,27 @@ class _ClassroomDashboardScreenState extends ConsumerState<ClassroomDashboardScr
                     ),
                     const SizedBox(height: AppSpacing.md),
 
-                    // Class Announcements / Focus Card (New Addition)
+                    // Class Announcements / Ribbon
                     Container(
                       width: double.infinity,
-                      padding: const EdgeInsets.all(AppSpacing.md),
+                      padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md, vertical: 12),
                       decoration: BoxDecoration(
-                        color: AppColors.forest800,
-                        borderRadius: BorderRadius.circular(AppRadius.card),
-                        border: Border.all(color: AppColors.gold500, width: 1.0),
+                        color: AppColors.gold500.withValues(alpha: 0.12),
+                        borderRadius: BorderRadius.circular(AppRadius.md),
+                        border: const Border(
+                          left: BorderSide(color: AppColors.gold500, width: 4.0),
+                        ),
                       ),
                       child: Row(
-                        crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          const Icon(Icons.campaign, color: AppColors.gold500, size: 24),
-                          const SizedBox(width: 12),
+                          const Icon(Icons.campaign_rounded, color: AppColors.gold400, size: 22),
+                          const SizedBox(width: 10),
                           Expanded(
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Text('Class Announcement', style: AppTypography.labelBold.copyWith(color: AppColors.gold400)),
-                                const SizedBox(height: 4),
-                                Text(announcement, style: AppTypography.body.copyWith(color: Colors.white, fontSize: 13)),
-                              ],
+                            child: Text(
+                              announcement,
+                              style: AppTypography.body.copyWith(color: Colors.white, fontSize: 13),
+                              maxLines: 2,
+                              overflow: TextOverflow.ellipsis,
                             ),
                           ),
                         ],
@@ -475,44 +472,59 @@ class _ClassroomDashboardScreenState extends ConsumerState<ClassroomDashboardScr
                     ),
                     const SizedBox(height: AppSpacing.lg),
 
-                    // Learning Statistics Section (Lessons Done & Mastery Rate)
+                    // Learning Statistics Section (Unboxed Inline Metrics)
                     Text('My Learning Journey', style: AppTypography.h3),
                     const SizedBox(height: AppSpacing.sm),
                     progressAsync.when(
-                      data: (progress) => Row(
-                        children: [
-                          Expanded(
-                            child: AppCard(
-                              child: Column(
+                      data: (progress) => Container(
+                        padding: const EdgeInsets.symmetric(vertical: 14, horizontal: 16),
+                        decoration: BoxDecoration(
+                          color: AppColors.forest800.withValues(alpha: 0.5),
+                          borderRadius: BorderRadius.circular(AppRadius.card),
+                        ),
+                        child: Row(
+                          children: [
+                            Expanded(
+                              child: Row(
+                                mainAxisAlignment: MainAxisAlignment.center,
                                 children: [
-                                  const Icon(Icons.check_circle_outline, color: AppColors.gold500, size: 32),
-                                  const SizedBox(height: 8),
-                                  Text(
-                                    '${progress.totalLessonsCompleted}',
-                                    style: AppTypography.displayNumber.copyWith(color: Colors.white, fontSize: 28),
+                                  const Icon(Icons.check_circle_outline, color: AppColors.gold500, size: 28),
+                                  const SizedBox(width: 12),
+                                  Column(
+                                    crossAxisAlignment: CrossAxisAlignment.start,
+                                    children: [
+                                      Text(
+                                        '${progress.totalLessonsCompleted}',
+                                        style: AppTypography.displayNumber.copyWith(color: Colors.white, fontSize: 22),
+                                      ),
+                                      Text('Lessons Finished', style: AppTypography.caption.copyWith(color: AppColors.creamBorder)),
+                                    ],
                                   ),
-                                  Text('Lessons Finished', style: AppTypography.caption.copyWith(color: AppColors.creamBorder)),
                                 ],
                               ),
                             ),
-                          ),
-                          const SizedBox(width: AppSpacing.md),
-                          Expanded(
-                            child: AppCard(
-                              child: Column(
+                            Container(width: 1, height: 36, color: AppColors.forest700),
+                            Expanded(
+                              child: Row(
+                                mainAxisAlignment: MainAxisAlignment.center,
                                 children: [
-                                  const Icon(Icons.star_outline, color: AppColors.gold500, size: 32),
-                                  const SizedBox(height: 8),
-                                  Text(
-                                    '${progress.overallMasteryPercentage.toInt()}%',
-                                    style: AppTypography.displayNumber.copyWith(color: Colors.white, fontSize: 28),
+                                  const Icon(Icons.star_outline, color: AppColors.gold500, size: 28),
+                                  const SizedBox(width: 12),
+                                  Column(
+                                    crossAxisAlignment: CrossAxisAlignment.start,
+                                    children: [
+                                      Text(
+                                        '${progress.overallMasteryPercentage.toInt()}%',
+                                        style: AppTypography.displayNumber.copyWith(color: Colors.white, fontSize: 22),
+                                      ),
+                                      Text('Skills Mastered', style: AppTypography.caption.copyWith(color: AppColors.creamBorder)),
+                                    ],
                                   ),
-                                  Text('Skills Mastered', style: AppTypography.caption.copyWith(color: AppColors.creamBorder)),
                                 ],
                               ),
                             ),
-                          ),
-                        ],
+                          ],
+                        ),
                       ),
                       loading: () => const LumadCardSkeleton(),
                       error: (e, _) => Text('Error loading stats: $e', style: const TextStyle(color: AppColors.semanticRed)),
@@ -582,14 +594,14 @@ class _ClassroomDashboardScreenState extends ConsumerState<ClassroomDashboardScr
 
                               return Column(
                                 children: [
-                                  // Advanced Class Analytics Card
+                                  // Advanced Class Analytics Panel (Unnested Sub-boxes)
                                   BrandCard(
                                     child: Column(
                                       crossAxisAlignment: CrossAxisAlignment.start,
                                       children: [
                                         Row(
                                           children: [
-                                            const Icon(Icons.analytics, color: AppColors.gold500, size: 20),
+                                            const Icon(Icons.analytics_rounded, color: AppColors.gold500, size: 20),
                                             const SizedBox(width: 8),
                                             Text(
                                               'Class Team Scorecard',
@@ -604,51 +616,41 @@ class _ClassroomDashboardScreenState extends ConsumerState<ClassroomDashboardScr
                                         Row(
                                           children: [
                                             Expanded(
-                                              child: Container(
-                                                padding: const EdgeInsets.all(10),
-                                                decoration: BoxDecoration(
-                                                  color: AppColors.forest900.withValues(alpha: 0.6),
-                                                  borderRadius: BorderRadius.circular(AppRadius.card),
-                                                ),
-                                                child: Column(
-                                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                                  children: [
-                                                    Text(
-                                                      'Team Class XP',
-                                                      style: AppTypography.caption.copyWith(
-                                                        color: AppColors.creamBorder,
-                                                      ),
+                                              child: Column(
+                                                crossAxisAlignment: CrossAxisAlignment.start,
+                                                children: [
+                                                  Text(
+                                                    'Team Class XP',
+                                                    style: AppTypography.caption.copyWith(
+                                                      color: AppColors.creamBorder,
                                                     ),
-                                                    const SizedBox(height: 4),
-                                                    Text(
-                                                      '$totalClassXp XP',
-                                                      style: AppTypography.labelBold.copyWith(
-                                                        color: AppColors.gold400,
-                                                        fontSize: 18,
-                                                      ),
+                                                  ),
+                                                  const SizedBox(height: 2),
+                                                  Text(
+                                                    '$totalClassXp XP',
+                                                    style: AppTypography.labelBold.copyWith(
+                                                      color: AppColors.gold400,
+                                                      fontSize: 18,
                                                     ),
-                                                  ],
-                                                ),
+                                                  ),
+                                                ],
                                               ),
                                             ),
+                                            Container(width: 1, height: 32, color: AppColors.forest700),
                                             const SizedBox(width: AppSpacing.sm),
                                             Expanded(
-                                              child: Container(
-                                                padding: const EdgeInsets.all(10),
-                                                decoration: BoxDecoration(
-                                                  color: AppColors.forest900.withValues(alpha: 0.6),
-                                                  borderRadius: BorderRadius.circular(AppRadius.card),
-                                                ),
+                                              child: Padding(
+                                                padding: const EdgeInsets.only(left: AppSpacing.sm),
                                                 child: Column(
                                                   crossAxisAlignment: CrossAxisAlignment.start,
                                                   children: [
                                                     Text(
-                                                      'Class Average Streak',
+                                                      'Class Avg Streak',
                                                       style: AppTypography.caption.copyWith(
                                                         color: AppColors.creamBorder,
                                                       ),
                                                     ),
-                                                    const SizedBox(height: 4),
+                                                    const SizedBox(height: 2),
                                                     Text(
                                                       '${avgStreak.toStringAsFixed(1)} Days',
                                                       style: AppTypography.labelBold.copyWith(
@@ -725,121 +727,125 @@ class _ClassroomDashboardScreenState extends ConsumerState<ClassroomDashboardScr
                                       ],
                                     ),
                                   ),
-                                  const SizedBox(height: AppSpacing.md),
+                                  const SizedBox(height: AppSpacing.lg),
 
-                                  // Class Top 3 Podium Card with Shimmer & Sparkles
-                                  BrandCard(
-                                    backgroundColor: AppColors.gold500,
-                                    border: Border.all(color: AppColors.gold700, width: 1.5),
-                                    child: DefaultTextStyle(
-                                      style: const TextStyle(color: AppColors.forest900),
-                                      child: Column(
-                                        children: [
-                                          Row(
-                                            mainAxisAlignment: MainAxisAlignment.center,
-                                            children: [
-                                              const Text('✨', style: TextStyle(fontSize: 16)),
-                                              const SizedBox(width: 4),
-                                              Text(
-                                                'TOP CLASSMATES',
-                                                style: AppTypography.labelBold.copyWith(
-                                                  color: AppColors.forest900,
-                                                  letterSpacing: 1.2,
-                                                ),
+                                  // Class Top 3 Podium Section (Unboxed Ambient Podium)
+                                  Container(
+                                    padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 8),
+                                    child: Column(
+                                      children: [
+                                        Row(
+                                          mainAxisAlignment: MainAxisAlignment.center,
+                                          children: [
+                                            const Text('✨', style: TextStyle(fontSize: 14)),
+                                            const SizedBox(width: 6),
+                                            Text(
+                                              'TOP CLASSMATES',
+                                              style: AppTypography.labelBold.copyWith(
+                                                color: AppColors.gold400,
+                                                letterSpacing: 1.4,
+                                                fontSize: 13,
                                               ),
-                                              const SizedBox(width: 4),
-                                              const Text('✨', style: TextStyle(fontSize: 16)),
-                                            ],
-                                          ),
-                                          const SizedBox(height: AppSpacing.md),
-                                          Row(
-                                            mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-                                            crossAxisAlignment: CrossAxisAlignment.end,
-                                            children: [
-                                              if (top2 != null) _buildPodiumUser(context, top2, 2, AppColors.forest700),
-                                              if (top1 != null) _buildPodiumUser(context, top1, 1, AppColors.forest900),
-                                              if (top3 != null) _buildPodiumUser(context, top3, 3, AppColors.forest700),
-                                            ],
-                                          ),
-                                        ],
-                                      ),
+                                            ),
+                                            const SizedBox(width: 6),
+                                            const Text('✨', style: TextStyle(fontSize: 14)),
+                                          ],
+                                        ),
+                                        const SizedBox(height: AppSpacing.md),
+                                        Row(
+                                          mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                                          crossAxisAlignment: CrossAxisAlignment.end,
+                                          children: [
+                                            if (top2 != null) _buildPodiumUser(context, top2, 2, AppColors.forest700),
+                                            if (top1 != null) _buildPodiumUser(context, top1, 1, AppColors.gold500),
+                                            if (top3 != null) _buildPodiumUser(context, top3, 3, AppColors.forest700),
+                                          ],
+                                        ),
+                                      ],
                                     ),
-                                  ).animate().fadeIn(duration: 400.ms).shimmer(duration: 1400.ms, color: Colors.white24),
+                                  ).animate().fadeIn(duration: 400.ms),
                                   const SizedBox(height: AppSpacing.md),
 
-                                  // Remaining Roster (#4 and beyond)
+                                  // Remaining Roster (#4 and beyond) - Unboxed List Rows
                                   if (rest.isNotEmpty)
-                                    ListView.separated(
-                                      shrinkWrap: true,
-                                      physics: const NeverScrollableScrollPhysics(),
-                                      itemCount: rest.length,
-                                      separatorBuilder: (_, index) => const SizedBox(height: 8),
-                                      itemBuilder: (context, index) {
-                                        final student = rest[index];
-                                        final name = student['name'] ?? 'Learner';
-                                        final xp = student['totalXp'] ?? 0;
-                                        final streak = student['streakDays'] ?? 0;
-                                        final rank = index + 4;
+                                    Container(
+                                      decoration: BoxDecoration(
+                                        color: AppColors.forest800.withValues(alpha: 0.4),
+                                        borderRadius: BorderRadius.circular(AppRadius.card),
+                                      ),
+                                      child: ListView.separated(
+                                        shrinkWrap: true,
+                                        physics: const NeverScrollableScrollPhysics(),
+                                        itemCount: rest.length,
+                                        separatorBuilder: (_, index) => Divider(
+                                          height: 1,
+                                          thickness: 1,
+                                          color: AppColors.forest700.withValues(alpha: 0.4),
+                                          indent: 16,
+                                          endIndent: 16,
+                                        ),
+                                        itemBuilder: (context, index) {
+                                          final student = rest[index];
+                                          final name = student['name'] ?? 'Learner';
+                                          final xp = student['totalXp'] ?? 0;
+                                          final streak = student['streakDays'] ?? 0;
+                                          final rank = index + 4;
 
-                                        return AppCard(
-                                          backgroundColor: AppColors.cardColor(context),
-                                          border: Border.all(
-                                            color: Theme.of(context).brightness == Brightness.dark
-                                                ? AppColors.forest700
-                                                : AppColors.creamBorder,
-                                          ),
-                                          onTap: () => _showStudentDetailsDialog(context, student, rank),
-                                          child: Row(
-                                            children: [
-                                              Container(
-                                                width: 36,
-                                                height: 36,
-                                                decoration: BoxDecoration(
-                                                  color: Theme.of(context).brightness == Brightness.dark
-                                                      ? AppColors.forest700
-                                                      : AppColors.gold200,
-                                                  shape: BoxShape.circle,
-                                                ),
-                                                child: Center(
-                                                  child: Text(
-                                                    '#$rank',
-                                                    style: AppTypography.mono.copyWith(
-                                                      color: Theme.of(context).brightness == Brightness.dark
-                                                          ? Colors.white
-                                                          : AppColors.forest900,
-                                                      fontWeight: FontWeight.bold,
+                                          return InkWell(
+                                            onTap: () => _showStudentDetailsDialog(context, student, rank),
+                                            borderRadius: BorderRadius.circular(AppRadius.card),
+                                            child: Padding(
+                                              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+                                              child: Row(
+                                                children: [
+                                                  Container(
+                                                    width: 32,
+                                                    height: 32,
+                                                    decoration: BoxDecoration(
+                                                      color: AppColors.forest700,
+                                                      shape: BoxShape.circle,
                                                     ),
-                                                  ),
-                                                ),
-                                              ),
-                                              const SizedBox(width: AppSpacing.md),
-                                              Expanded(
-                                                child: Column(
-                                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                                  children: [
-                                                    Text(
-                                                      name,
-                                                      style: AppTypography.lessonTitle.copyWith(
-                                                        color: AppColors.textColor(context),
-                                                        fontSize: 16,
+                                                    child: Center(
+                                                      child: Text(
+                                                        '#$rank',
+                                                        style: AppTypography.mono.copyWith(
+                                                          color: AppColors.creamBorder,
+                                                          fontSize: 12,
+                                                          fontWeight: FontWeight.bold,
+                                                        ),
                                                       ),
                                                     ),
-                                                    const SizedBox(height: 4),
-                                                    Row(
+                                                  ),
+                                                  const SizedBox(width: AppSpacing.md),
+                                                  Expanded(
+                                                    child: Column(
+                                                      crossAxisAlignment: CrossAxisAlignment.start,
                                                       children: [
-                                                        StreakIndicator(streakDays: streak),
-                                                        const SizedBox(width: 8),
-                                                        XPBadge(xp: xp),
+                                                        Text(
+                                                          name,
+                                                          style: AppTypography.lessonTitle.copyWith(
+                                                            color: Colors.white,
+                                                            fontSize: 15,
+                                                          ),
+                                                        ),
+                                                        const SizedBox(height: 2),
+                                                        Row(
+                                                          children: [
+                                                            StreakIndicator(streakDays: streak),
+                                                            const SizedBox(width: 8),
+                                                            XPBadge(xp: xp),
+                                                          ],
+                                                        ),
                                                       ],
                                                     ),
-                                                  ],
-                                                ),
+                                                  ),
+                                                  Icon(Icons.chevron_right_rounded, color: AppColors.subtitleColor(context), size: 20),
+                                                ],
                                               ),
-                                              Icon(Icons.chevron_right_rounded, color: AppColors.subtitleColor(context)),
-                                            ],
-                                          ),
-                                        );
-                                      },
+                                            ),
+                                          );
+                                        },
+                                      ),
                                     ),
                                 ],
                               );
@@ -880,11 +886,11 @@ class _ClassroomDashboardScreenState extends ConsumerState<ClassroomDashboardScr
             padding: EdgeInsets.all(rank == 1 ? 3 : 0),
             decoration: BoxDecoration(
               shape: BoxShape.circle,
-              border: rank == 1 ? Border.all(color: AppColors.forest900, width: 2) : null,
+              border: rank == 1 ? Border.all(color: AppColors.gold400, width: 2) : null,
               boxShadow: rank == 1
                   ? [
                       BoxShadow(
-                        color: AppColors.forest900.withValues(alpha: 0.3),
+                        color: AppColors.gold500.withValues(alpha: 0.3),
                         blurRadius: 8,
                         spreadRadius: 2,
                       ),
@@ -896,7 +902,10 @@ class _ClassroomDashboardScreenState extends ConsumerState<ClassroomDashboardScr
               backgroundColor: badgeColor,
               child: Text(
                 name.isNotEmpty ? name.substring(0, 1).toUpperCase() : 'L',
-                style: AppTypography.displayNumber.copyWith(color: Colors.white, fontSize: 18),
+                style: AppTypography.displayNumber.copyWith(
+                  color: rank == 1 ? AppColors.forest900 : Colors.white,
+                  fontSize: 18,
+                ),
               ),
             ),
           ),
@@ -906,7 +915,7 @@ class _ClassroomDashboardScreenState extends ConsumerState<ClassroomDashboardScr
             child: Text(
               name,
               style: AppTypography.lessonTitle.copyWith(
-                color: AppColors.forest900,
+                color: Colors.white,
                 fontSize: 13,
                 fontWeight: rank == 1 ? FontWeight.w900 : FontWeight.bold,
               ),
@@ -918,7 +927,7 @@ class _ClassroomDashboardScreenState extends ConsumerState<ClassroomDashboardScr
           const SizedBox(height: 2),
           Text(
             '$xp XP',
-            style: AppTypography.xpValue.copyWith(color: AppColors.forest900),
+            style: AppTypography.xpValue.copyWith(color: AppColors.gold400),
           ),
         ],
       ),

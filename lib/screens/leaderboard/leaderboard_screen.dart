@@ -24,9 +24,9 @@ import '../../widgets/common/lumad_background.dart';
 
 ImageProvider? getAvatarImage(String? url) {
   if (url == null || url.isEmpty) return null;
+  if (url.startsWith('http://') || url.startsWith('https://')) return NetworkImage(url);
   if (url.startsWith('assets/')) return AssetImage(url);
-  if (url.startsWith('/') || url.contains(':')) return FileImage(File(url));
-  return NetworkImage(url);
+  return FileImage(File(url));
 }
 
 class LeaderboardScreen extends ConsumerStatefulWidget {

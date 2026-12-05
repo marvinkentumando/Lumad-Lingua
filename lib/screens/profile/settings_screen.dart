@@ -76,7 +76,6 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
     final isDarkMode = themeMode == ThemeMode.dark;
     final isElderMode = ref.watch(elderModeProvider);
     final currentLang = ref.watch(localizationProvider);
-    final currentPattern = ref.watch(backgroundPatternProvider);
     final culturalSkin = ref.watch(culturalThemeProvider);
     final soundEffects = ref.watch(soundEffectsProvider);
     final hapticFeedback = ref.watch(hapticFeedbackProvider);
@@ -222,7 +221,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
 
             const SizedBox(height: AppSpacing.lg),
             Text(
-              'Cultural Textile Theme Skins',
+              'Cultural Theme Presets',
               style: AppTypography.labelBold.copyWith(color: AppColors.subtitleColor(context), fontSize: 13),
             ),
             const SizedBox(height: AppSpacing.xs),
@@ -230,69 +229,53 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
               child: Column(
                 children: [
                   ListTile(
-                    title: Text('Lumad Ancestral Forest', style: AppTypography.bodyLarge.copyWith(color: Colors.white, fontWeight: FontWeight.bold)),
-                    subtitle: Text('Traditional Mindanao Higaonon & Manobo forest greens', style: AppTypography.caption.copyWith(color: AppColors.creamBorder)),
-                    trailing: culturalSkin == CulturalThemeSkin.lumadForest ? const Icon(Icons.check_circle, color: AppColors.gold500) : null,
+                    title: Text('Ancestral Forest Green', style: AppTypography.bodyLarge.copyWith(color: Colors.white, fontWeight: FontWeight.bold)),
+                    subtitle: Text('Deep mountain foliage & gold accents', style: AppTypography.caption.copyWith(color: AppColors.creamBorder)),
+                    trailing: culturalSkin == CulturalThemeSkin.ancestralForest ? const Icon(Icons.check_circle, color: AppColors.gold500) : null,
                     onTap: () {
-                      ref.read(culturalThemeProvider.notifier).setThemeSkin(CulturalThemeSkin.lumadForest);
-                      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Lumad Ancestral Forest theme applied!')));
+                      ref.read(culturalThemeProvider.notifier).setThemeSkin(CulturalThemeSkin.ancestralForest);
+                      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Ancestral Forest Green theme applied!')));
                     },
                   ),
                   const Divider(color: AppColors.forest700),
                   ListTile(
-                    title: Text('T\'boli T\'nalak Weave', style: AppTypography.bodyLarge.copyWith(color: Colors.white, fontWeight: FontWeight.bold)),
-                    subtitle: Text('Sacred crimson red and earth brown dreamweaver motifs', style: AppTypography.caption.copyWith(color: AppColors.creamBorder)),
-                    trailing: culturalSkin == CulturalThemeSkin.tnalakWeave ? const Icon(Icons.check_circle, color: AppColors.gold500) : null,
+                    title: Text('Earthy Abaca Weave', style: AppTypography.bodyLarge.copyWith(color: Colors.white, fontWeight: FontWeight.bold)),
+                    subtitle: Text('Sacred red & natural earth-fiber motifs', style: AppTypography.caption.copyWith(color: AppColors.creamBorder)),
+                    trailing: culturalSkin == CulturalThemeSkin.abacaWeave ? const Icon(Icons.check_circle, color: AppColors.gold500) : null,
                     onTap: () {
-                      ref.read(culturalThemeProvider.notifier).setThemeSkin(CulturalThemeSkin.tnalakWeave);
-                      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('T\'boli T\'nalak Weave theme applied!')));
+                      ref.read(culturalThemeProvider.notifier).setThemeSkin(CulturalThemeSkin.abacaWeave);
+                      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Earthy Abaca Weave theme applied!')));
                     },
                   ),
                   const Divider(color: AppColors.forest700),
                   ListTile(
-                    title: Text('Ilocano Inabel Motif', style: AppTypography.bodyLarge.copyWith(color: Colors.white, fontWeight: FontWeight.bold)),
-                    subtitle: Text('Northern indigo blue and deep teal geometric weaves', style: AppTypography.caption.copyWith(color: AppColors.creamBorder)),
-                    trailing: culturalSkin == CulturalThemeSkin.inabelMotif ? const Icon(Icons.check_circle, color: AppColors.gold500) : null,
+                    title: Text('Indigo Geometric Weave', style: AppTypography.bodyLarge.copyWith(color: Colors.white, fontWeight: FontWeight.bold)),
+                    subtitle: Text('Deep indigo blue & teal geometric patterns', style: AppTypography.caption.copyWith(color: AppColors.creamBorder)),
+                    trailing: culturalSkin == CulturalThemeSkin.indigoGeometric ? const Icon(Icons.check_circle, color: AppColors.gold500) : null,
                     onTap: () {
-                      ref.read(culturalThemeProvider.notifier).setThemeSkin(CulturalThemeSkin.inabelMotif);
-                      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Ilocano Inabel Motif theme applied!')));
+                      ref.read(culturalThemeProvider.notifier).setThemeSkin(CulturalThemeSkin.indigoGeometric);
+                      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Indigo Geometric Weave theme applied!')));
                     },
-                  ),
-                ],
-              ),
-            ),
-
-            const SizedBox(height: AppSpacing.lg),
-            Text(
-              'Tribal Background Pattern',
-              style: AppTypography.labelBold.copyWith(color: AppColors.subtitleColor(context), fontSize: 13),
-            ),
-            const SizedBox(height: AppSpacing.xs),
-            AppCard(
-              child: Column(
-                children: [
-                  ListTile(
-                    title: Text('Lumad Woven Waves', style: AppTypography.bodyLarge.copyWith(color: Colors.white, fontWeight: FontWeight.bold)),
-                    trailing: currentPattern == 'woven_waves' ? const Icon(Icons.check_circle, color: AppColors.gold500) : null,
-                    onTap: () => ref.read(backgroundPatternProvider.notifier).setPattern('woven_waves'),
-                  ),
-                  const Divider(color: AppColors.forest700),
-                  ListTile(
-                    title: Text('Tribal Chevron Geometry', style: AppTypography.bodyLarge.copyWith(color: Colors.white, fontWeight: FontWeight.bold)),
-                    trailing: currentPattern == 'tribal_geom' ? const Icon(Icons.check_circle, color: AppColors.gold500) : null,
-                    onTap: () => ref.read(backgroundPatternProvider.notifier).setPattern('tribal_geom'),
                   ),
                   const Divider(color: AppColors.forest700),
                   ListTile(
                     title: Text('Royal Crimson & Gold', style: AppTypography.bodyLarge.copyWith(color: Colors.white, fontWeight: FontWeight.bold)),
-                    trailing: currentPattern == 'royal_crimson' ? const Icon(Icons.check_circle, color: AppColors.gold500) : null,
-                    onTap: () => ref.read(backgroundPatternProvider.notifier).setPattern('royal_crimson'),
+                    subtitle: Text('Majestic crimson gradient with gold accents', style: AppTypography.caption.copyWith(color: AppColors.creamBorder)),
+                    trailing: culturalSkin == CulturalThemeSkin.royalCrimson ? const Icon(Icons.check_circle, color: AppColors.gold500) : null,
+                    onTap: () {
+                      ref.read(culturalThemeProvider.notifier).setThemeSkin(CulturalThemeSkin.royalCrimson);
+                      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Royal Crimson & Gold theme applied!')));
+                    },
                   ),
                   const Divider(color: AppColors.forest700),
                   ListTile(
                     title: Text('Solid Forest Gradient', style: AppTypography.bodyLarge.copyWith(color: Colors.white, fontWeight: FontWeight.bold)),
-                    trailing: currentPattern == 'solid_forest' ? const Icon(Icons.check_circle, color: AppColors.gold500) : null,
-                    onTap: () => ref.read(backgroundPatternProvider.notifier).setPattern('solid_forest'),
+                    subtitle: Text('Clean minimalist ancestral green gradient', style: AppTypography.caption.copyWith(color: AppColors.creamBorder)),
+                    trailing: culturalSkin == CulturalThemeSkin.solidForest ? const Icon(Icons.check_circle, color: AppColors.gold500) : null,
+                    onTap: () {
+                      ref.read(culturalThemeProvider.notifier).setThemeSkin(CulturalThemeSkin.solidForest);
+                      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Solid Forest Gradient theme applied!')));
+                    },
                   ),
                 ],
               ),

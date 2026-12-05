@@ -13,42 +13,48 @@ class LumadBackground extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final isCustomActive = ref.watch(customThemeAccentProvider);
-    final pattern = ref.watch(backgroundPatternProvider);
     final culturalSkin = ref.watch(culturalThemeProvider);
 
     List<Color> gradientColors;
     CustomPainter? painter;
 
-    if (culturalSkin == CulturalThemeSkin.tnalakWeave) {
-      gradientColors = isDark
-          ? [const Color(0xFF4A0E17), const Color(0xFF2A0D0E)]
-          : [const Color(0xFFFBE9E7), const Color(0xFFD7CCC8)];
-      painter = MansakaPatternPainter(isDark: isDark);
-    } else if (culturalSkin == CulturalThemeSkin.inabelMotif) {
-      gradientColors = isDark
-          ? [const Color(0xFF0D1B2A), const Color(0xFF001F29)]
-          : [const Color(0xFFE8F4F8), const Color(0xFFC5E1A5)];
-      painter = TribalChevronPainter(isDark: isDark);
-    } else {
-      if (pattern == 'royal_crimson') {
+    switch (culturalSkin) {
+      case CulturalThemeSkin.abacaWeave:
+        gradientColors = isDark
+            ? [const Color(0xFF4A0E17), const Color(0xFF2A0D0E)]
+            : [const Color(0xFFFBE9E7), const Color(0xFFD7CCC8)];
+        painter = MansakaPatternPainter(isDark: isDark);
+        break;
+      case CulturalThemeSkin.indigoGeometric:
+        gradientColors = isDark
+            ? [const Color(0xFF0D1B2A), const Color(0xFF001F29)]
+            : [const Color(0xFFE8F4F8), const Color(0xFFC5E1A5)];
+        painter = TribalChevronPainter(isDark: isDark);
+        break;
+      case CulturalThemeSkin.royalCrimson:
         gradientColors = isDark
             ? [const Color(0xFF4A0E17), const Color(0xFF1A0205)]
             : [const Color(0xFFFFD1DC), const Color(0xFFE8929E)];
-      } else if (isCustomActive) {
+        painter = null;
+        break;
+      case CulturalThemeSkin.solidForest:
         gradientColors = isDark
-            ? [const Color(0xFF2A080C), const Color(0xFF0F0204)]
-            : [const Color(0xFFFFF0F3), const Color(0xFFF7D9DE)];
-      } else {
-        gradientColors = isDark
-            ? [const Color(0xFF12421D), const Color(0xFF1D5B2C), const Color(0xFF0C2B13)]
-            : [const Color(0xFFFEF8ED), const Color(0xFFF1E2C8)];
-      }
-
-      if (pattern == 'woven_waves') {
+            ? [const Color(0xFF12421D), const Color(0xFF0C2B13)]
+            : [const Color(0xFFFEF8ED), const Color(0xFFE2D4B5)];
+        painter = null;
+        break;
+      case CulturalThemeSkin.ancestralForest:
+        if (isCustomActive) {
+          gradientColors = isDark
+              ? [const Color(0xFF2A080C), const Color(0xFF0F0204)]
+              : [const Color(0xFFFFF0F3), const Color(0xFFF7D9DE)];
+        } else {
+          gradientColors = isDark
+              ? [const Color(0xFF12421D), const Color(0xFF1D5B2C), const Color(0xFF0C2B13)]
+              : [const Color(0xFFFEF8ED), const Color(0xFFF1E2C8)];
+        }
         painter = MansakaPatternPainter(isDark: isDark);
-      } else if (pattern == 'tribal_geom') {
-        painter = TribalChevronPainter(isDark: isDark);
-      }
+        break;
     }
 
     final innerChild = Column(

@@ -2,9 +2,11 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 enum CulturalThemeSkin {
-  lumadForest, // Ancestral Green & Gold (Mindanao Higaonon/Manobo)
-  tnalakWeave, // Crimson Red & Earth Brown (T'boli Dreamweaver)
-  inabelMotif, // Indigo Blue & Bright Gold (Ilocano Inabel Weave)
+  ancestralForest, // Ancestral Forest Green & Gold (Woven Waves)
+  abacaWeave,      // Earthy Abaca Crimson & Earth Brown Weave
+  indigoGeometric, // Indigo Blue & Teal Geometric Motif
+  royalCrimson,    // Royal Crimson & Gold Gradient
+  solidForest,     // Clean Minimalist Forest Gradient
 }
 
 class ThemeModeNotifier extends Notifier<ThemeMode> {
@@ -32,17 +34,25 @@ class ElderModeNotifier extends Notifier<bool> {
 
 class BackgroundPatternNotifier extends Notifier<String> {
   @override
-  String build() => 'woven_waves'; // 'woven_waves', 'tribal_geom', 'solid_forest', 'royal_crimson'
+  String build() => 'woven_waves';
 
   void setPattern(String pattern) {
     state = pattern;
-    ref.read(culturalThemeProvider.notifier).setThemeSkin(CulturalThemeSkin.lumadForest);
+    if (pattern == 'woven_waves') {
+      ref.read(culturalThemeProvider.notifier).setThemeSkin(CulturalThemeSkin.ancestralForest);
+    } else if (pattern == 'tribal_geom') {
+      ref.read(culturalThemeProvider.notifier).setThemeSkin(CulturalThemeSkin.indigoGeometric);
+    } else if (pattern == 'royal_crimson') {
+      ref.read(culturalThemeProvider.notifier).setThemeSkin(CulturalThemeSkin.royalCrimson);
+    } else if (pattern == 'solid_forest') {
+      ref.read(culturalThemeProvider.notifier).setThemeSkin(CulturalThemeSkin.solidForest);
+    }
   }
 }
 
 class CulturalThemeNotifier extends Notifier<CulturalThemeSkin> {
   @override
-  CulturalThemeSkin build() => CulturalThemeSkin.lumadForest;
+  CulturalThemeSkin build() => CulturalThemeSkin.ancestralForest;
 
   void setThemeSkin(CulturalThemeSkin skin) {
     state = skin;

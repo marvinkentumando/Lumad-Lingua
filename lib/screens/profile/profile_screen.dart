@@ -22,9 +22,9 @@ import '../../widgets/common/lumad_skeleton.dart';
 
 ImageProvider? getAvatarImage(String? url) {
   if (url == null || url.isEmpty) return null;
+  if (url.startsWith('http://') || url.startsWith('https://')) return NetworkImage(url);
   if (url.startsWith('assets/')) return AssetImage(url);
-  if (url.startsWith('/') || url.contains(':')) return FileImage(File(url));
-  return NetworkImage(url);
+  return FileImage(File(url));
 }
 
 class ProfileScreen extends ConsumerStatefulWidget {
@@ -406,7 +406,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                     final file = File(newUrl);
                     if (await file.exists()) {
                       final fileName = '${user.id}_avatar_${DateTime.now().millisecondsSinceEpoch}.jpg';
-                      const bucketName = 'learner_attempts';
+                      const bucketName = 'images';
                       await client.storage.from(bucketName).upload(
                             fileName,
                             file,
