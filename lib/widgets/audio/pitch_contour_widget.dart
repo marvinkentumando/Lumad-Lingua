@@ -4,7 +4,7 @@ import '../../utils/constants.dart';
 class PitchContourWidget extends StatefulWidget {
   final List<double>? learnerPitchPoints;
   final List<double>? referencePitchPoints;
-  final double score;
+  final double? score;
   final String? phraseTitle;
   final int? earnedXp;
   final int? earnedCrystals;
@@ -13,7 +13,7 @@ class PitchContourWidget extends StatefulWidget {
     super.key,
     this.learnerPitchPoints,
     this.referencePitchPoints,
-    this.score = 85.0,
+    this.score,
     this.phraseTitle,
     this.earnedXp,
     this.earnedCrystals,
@@ -38,31 +38,36 @@ class _PitchContourWidgetState extends State<PitchContourWidget> {
         ? widget.learnerPitchPoints!
         : defaultLearner;
 
-    int stars = 1;
-    if (widget.score >= 90.0) {
-      stars = 5;
-    } else if (widget.score >= 80.0) {
-      stars = 4;
-    } else if (widget.score >= 70.0) {
-      stars = 3;
-    } else if (widget.score >= 55.0) {
-      stars = 2;
-    } else {
-      stars = 1;
-    }
+    final actualScore = widget.score;
+    String starString = '🔒 Locked';
+    String message = '🎤 Tap microphone below and record speech to evaluate pronunciation.';
 
-    String starString = '⭐' * stars;
-    String message;
-    if (stars == 5) {
-      message = '🌟 Outstanding! Native-level pronunciation!';
-    } else if (stars == 4) {
-      message = '🌟 Great job! Very close to the native pronunciation!';
-    } else if (stars == 3) {
-      message = '👍 Good effort! Keep practicing to refine your tone.';
-    } else if (stars == 2) {
-      message = '💪 Keep trying! Listen to the native speaker again.';
-    } else {
-      message = '🔄 Needs work. Try speaking louder and clearer.';
+    if (actualScore != null) {
+      int stars = 1;
+      if (actualScore >= 90.0) {
+        stars = 5;
+      } else if (actualScore >= 80.0) {
+        stars = 4;
+      } else if (actualScore >= 70.0) {
+        stars = 3;
+      } else if (actualScore >= 55.0) {
+        stars = 2;
+      } else {
+        stars = 1;
+      }
+
+      starString = '⭐' * stars;
+      if (stars == 5) {
+        message = '🌟 Outstanding! Native-level pronunciation!';
+      } else if (stars == 4) {
+        message = '🌟 Great job! Very close to native pronunciation!';
+      } else if (stars == 3) {
+        message = '👍 Good effort! Keep practicing to refine your tone.';
+      } else if (stars == 2) {
+        message = '💪 Keep trying! Listen to native speaker again.';
+      } else {
+        message = '🔄 Needs work. Try speaking louder and clearer.';
+      }
     }
 
     return Container(
@@ -156,7 +161,7 @@ class _PitchContourWidgetState extends State<PitchContourWidget> {
                     painter: _PitchContourPainter(
                       refPoints: refPoints,
                       learnerPoints: learnerPoints,
-                      score: widget.score,
+                      score: widget.score ?? 85.0,
                       animProgress: animValue,
                     ),
                   );
@@ -179,7 +184,7 @@ class _PitchContourWidgetState extends State<PitchContourWidget> {
                     Container(
                       width: 10,
                       height: 2,
-                      color: widget.score >= 75.0 ? AppColors.semanticGreen : AppColors.terracotta,
+                      color: (widget.score ?? 0.0) >= 75.0 ? AppColors.semanticGreen : AppColors.terracotta,
                     ),
                     const SizedBox(width: 4),
                     Text('You', style: AppTypography.caption.copyWith(color: Colors.white70, fontSize: 9)),

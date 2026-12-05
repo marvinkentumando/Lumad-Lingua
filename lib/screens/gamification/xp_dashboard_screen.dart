@@ -35,7 +35,7 @@ class XpDashboardScreen extends ConsumerWidget {
     // Student-centered rank titles
     String studentRank = 'Beginning Learner';
     if (level >= 26) {
-      studentRank = 'Lumad Grand Elder';
+      studentRank = 'Lumad Elder';
     } else if (level >= 21) {
       studentRank = 'Agong Guardian';
     } else if (level >= 16) {
@@ -56,11 +56,11 @@ class XpDashboardScreen extends ConsumerWidget {
       {'target': 3, 'title': 'Growing Speaker', 'icon': '🌱', 'crystals': 50, 'desc': 'Unlocks community badge and basic speaker privileges.'},
       {'target': 5, 'title': 'Lingua Duels Arena', 'icon': '⚔️', 'crystals': 100, 'desc': 'Unlocks PvP Trivia Battles and multiplayer practice.'},
       {'target': 8, 'title': 'Fluent Achiever', 'icon': '🌟', 'crystals': 250, 'desc': 'Unlocks golden profile emblem and advanced vocabulary.'},
-      {'target': 11, 'title': 'Mansaka Scholar Regalia', 'icon': '👑', 'crystals': 500, 'desc': 'Unlocks ancestral scholar crown and exclusive lore.'},
+      {'target': 11, 'title': 'Mansaka Regalia', 'icon': '👑', 'crystals': 500, 'desc': 'Unlocks ancestral scholar crown and exclusive lore.'},
       {'target': 15, 'title': 'Lumad Master', 'icon': '🔥', 'crystals': 1000, 'desc': 'Ultimate mastery of Lumad lingua and heritage.'},
       {'target': 20, 'title': 'Bangkaw Warrior', 'icon': '🛡️', 'crystals': 1500, 'desc': 'Unlocks sacred warrior shield avatar frame & battle insignia.'},
       {'target': 25, 'title': 'Agong Guardian', 'icon': '🛎️', 'crystals': 2000, 'desc': 'Unlocks ancestral bronze ceremonial gong sound effects & frame.'},
-      {'target': 30, 'title': 'Lumad Grand Elder', 'icon': '☀️', 'crystals': 3000, 'desc': 'Ultimate grand elder title representing supreme preservation of Mansaka culture.'},
+      {'target': 30, 'title': 'Lumad Elder', 'icon': '☀️', 'crystals': 3000, 'desc': 'Ultimate grand elder title representing supreme preservation of Mansaka culture.'},
     ];
 
     return Scaffold(
@@ -311,13 +311,18 @@ class XpDashboardScreen extends ConsumerWidget {
                                           Row(
                                             mainAxisAlignment: MainAxisAlignment.spaceBetween,
                                             children: [
-                                              Text(
-                                                'Level $targetLevel: $title',
-                                                style: AppTypography.labelBold.copyWith(
-                                                  color: isUnlocked ? Colors.white : AppColors.creamText3,
-                                                  fontSize: 13,
+                                              Expanded(
+                                                child: Text(
+                                                  'Level $targetLevel: $title',
+                                                  style: AppTypography.labelBold.copyWith(
+                                                    color: isUnlocked ? Colors.white : AppColors.creamText3,
+                                                    fontSize: 13,
+                                                  ),
+                                                  maxLines: 1,
+                                                  overflow: TextOverflow.ellipsis,
                                                 ),
                                               ),
+                                              const SizedBox(width: 8),
                                               Container(
                                                 padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
                                                 decoration: BoxDecoration(

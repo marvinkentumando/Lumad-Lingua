@@ -17,7 +17,6 @@ import '../../utils/audio_helper.dart';
 import '../../widgets/common/brand_button.dart';
 import '../../widgets/common/brand_card.dart';
 import '../../widgets/common/lumad_background.dart';
-import '../../widgets/common/screen_header.dart';
 
 class DailyFlashcardsScreen extends ConsumerStatefulWidget {
   const DailyFlashcardsScreen({super.key});
@@ -352,8 +351,20 @@ class _DailyFlashcardsScreenState extends ConsumerState<DailyFlashcardsScreen>
             padding: const EdgeInsets.all(AppSpacing.lg),
             child: Column(
               children: [
-                ScreenHeader(
-                  title: 'Card ${_currentIndex + 1} of ${_dailyWords.length}',
+                Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                  decoration: BoxDecoration(
+                    color: AppColors.gold500.withValues(alpha: 0.2),
+                    borderRadius: BorderRadius.circular(20),
+                    border: Border.all(color: AppColors.gold500.withValues(alpha: 0.4)),
+                  ),
+                  child: Text(
+                    'Card ${_currentIndex + 1} of ${_dailyWords.length}',
+                    style: AppTypography.labelBold.copyWith(
+                      color: AppColors.gold400,
+                      fontSize: 14,
+                    ),
+                  ),
                 ),
                 const SizedBox(height: AppSpacing.lg),
 

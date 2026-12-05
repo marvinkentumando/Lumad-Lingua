@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import '../../utils/constants.dart';
 import '../../utils/app_localizations.dart';
 import '../../providers/localization_provider.dart';
@@ -113,6 +114,63 @@ class _SentimentScreenState extends ConsumerState<SentimentScreen> {
                           RegionalStrings.get(langCode, 'sentimentSubtitle'),
                           style: AppTypography.bodyLarge.copyWith(color: Colors.white),
                         ),
+                      ),
+                    ],
+                  ),
+                ),
+                const SizedBox(height: AppSpacing.md),
+
+                // Interactive Sentiment Quiz Banner
+                Container(
+                  padding: const EdgeInsets.all(AppSpacing.md),
+                  decoration: BoxDecoration(
+                    gradient: const LinearGradient(
+                      colors: [Color(0xFFFFD54F), AppColors.gold500, Color(0xFFFFA000)],
+                      begin: Alignment.topLeft,
+                      end: Alignment.bottomRight,
+                    ),
+                    borderRadius: BorderRadius.circular(AppRadius.card),
+                    border: Border.all(color: AppColors.gold700, width: 2),
+                    boxShadow: const [
+                      BoxShadow(
+                        color: Color(0xFFC78C00),
+                        offset: Offset(0, 4),
+                        blurRadius: 0,
+                      ),
+                    ],
+                  ),
+                  child: Row(
+                    children: [
+                      Container(
+                        padding: const EdgeInsets.all(10),
+                        decoration: BoxDecoration(
+                          color: AppColors.forest900,
+                          borderRadius: BorderRadius.circular(12),
+                        ),
+                        child: const Icon(Icons.psychology, color: AppColors.gold500, size: 28),
+                      ),
+                      const SizedBox(width: AppSpacing.md),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              'Sentiment Quiz Challenge 🎯',
+                              style: AppTypography.h3.copyWith(color: AppColors.forest900, fontSize: 16),
+                            ),
+                            const SizedBox(height: 2),
+                            Text(
+                              'Test your ability to recognize emotion in Mansaka phrases & earn XP!',
+                              style: AppTypography.caption.copyWith(color: AppColors.forest800, fontWeight: FontWeight.bold),
+                            ),
+                          ],
+                        ),
+                      ),
+                      const SizedBox(width: 8),
+                      BrandButton(
+                        text: 'Play 🎯',
+                        type: BrandButtonType.primary,
+                        onPressed: () => context.push('/sentiment-quiz'),
                       ),
                     ],
                   ),

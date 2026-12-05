@@ -596,8 +596,11 @@ class _PronunciationScreenState extends ConsumerState<PronunciationScreen> {
                           const SizedBox(width: 8),
                           Expanded(
                             child: Text(
-                              'Your Recording Preview',
-                              style: AppTypography.labelBold.copyWith(color: Colors.white),
+                              RegionalStrings.get(langCode, 'yourRecordingPreview'),
+                              style: AppTypography.h3.copyWith(
+                                color: Colors.white,
+                                fontSize: 16,
+                              ),
                             ),
                           ),
                           IconButton(

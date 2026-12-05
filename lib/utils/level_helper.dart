@@ -45,6 +45,6 @@ class LevelHelper {
     if (level <= 15) return 'Lumad Master';
     if (level <= 20) return 'Bangkaw Warrior';
     if (level <= 25) return 'Agong Guardian';
-    return 'Lumad Grand Elder';
+    return 'Lumad Elder';
   }
 }

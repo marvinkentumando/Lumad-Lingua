@@ -20,6 +20,7 @@ import '../screens/dictionary/dictionary_screen.dart';
 import '../screens/dictionary/word_details_screen.dart';
 import '../screens/pronunciation/pronunciation_screen.dart';
 import '../screens/sentiment/sentiment_screen.dart';
+import '../screens/sentiment/sentiment_quiz_screen.dart';
 import '../screens/achievements/achievements_screen.dart';
 import '../screens/profile/profile_screen.dart';
 import '../screens/profile/settings_screen.dart';
@@ -131,6 +132,10 @@ final appRouter = GoRouter(
     GoRoute(
       path: '/sentiment',
       builder: (context, state) => const SentimentScreen(),
+    ),
+    GoRoute(
+      path: '/sentiment-quiz',
+      builder: (context, state) => const SentimentQuizScreen(),
     ),
     GoRoute(
       path: '/achievements',

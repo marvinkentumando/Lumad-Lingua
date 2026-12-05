@@ -63,22 +63,40 @@ class ActivityModel {
     final parsedOptions = (json['options'] as List<dynamic>?)?.map((e) => e as String).toList();
     final parsedWordsToArrange = (json['wordsToArrange'] as List<dynamic>?)?.map((e) => e as String).toList() ?? parsedOptions;
 
+    final parsedType = ActivityType.values.firstWhere(
+      (e) => e.name == json['type'],
+      orElse: () => ActivityType.multipleChoice,
+    );
+
+    List<MatchingPair>? parsedMatchingPairs;
+    if (json['matchingPairs'] != null) {
+      parsedMatchingPairs = (json['matchingPairs'] as List<dynamic>?)
+          ?.map((e) => MatchingPair.fromJson(Map<String, dynamic>.from(e as Map)))
+          .toList();
+    } else if (parsedType == ActivityType.wordMatching && parsedOptions != null) {
+      parsedMatchingPairs = parsedOptions.map((str) {
+        if (str.contains('=')) {
+          final parts = str.split('=');
+          return MatchingPair(
+            mansaka: parts[0].trim(),
+            english: parts.sublist(1).join('=').trim(),
+          );
+        }
+        return MatchingPair(mansaka: str.trim(), english: str.trim());
+      }).toList();
+    }
+
     return ActivityModel(
       id: documentId ?? json['id'] as String? ?? '',
       lessonId: json['lessonId'] as String? ?? '',
-      type: ActivityType.values.firstWhere(
-        (e) => e.name == json['type'],
-        orElse: () => ActivityType.multipleChoice,
-      ),
+      type: parsedType,
       questionText: json['questionText'] as String? ?? '',
       audioAssetPath: json['audioAssetPath'] as String? ?? json['audioPath'] as String?,
       targetMansaka: json['targetMansaka'] as String?,
       targetEnglish: json['targetEnglish'] as String?,
       options: parsedOptions,
       correctOptionIndex: json['correctOptionIndex'] as int?,
-      matchingPairs: (json['matchingPairs'] as List<dynamic>?)
-          ?.map((e) => MatchingPair.fromJson(Map<String, dynamic>.from(e as Map)))
-          .toList(),
+      matchingPairs: parsedMatchingPairs,
       wordsToArrange: parsedWordsToArrange,
       correctArrangement: (json['correctArrangement'] as List<dynamic>?)?.map((e) => e as String).toList(),
       xpReward: json['xpReward'] as int? ?? 10,
