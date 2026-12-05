@@ -75,11 +75,15 @@ class AchievementModel {
       id: json['id'] as String? ?? '',
       title: json['title'] as String? ?? '',
       description: json['description'] as String? ?? '',
-      iconName: json['iconName'] as String? ?? json['iconAsset'] as String? ?? '🏆',
-      targetValue: json['targetValue'] as int? ?? json['xpRequirement'] as int? ?? 100,
+      iconName:
+          json['iconName'] as String? ?? json['iconAsset'] as String? ?? '🏆',
+      targetValue:
+          json['targetValue'] as int? ?? json['xpRequirement'] as int? ?? 100,
       criteriaType: json['criteriaType'] as String? ?? 'xp',
       isUnlocked: json['isUnlocked'] as bool? ?? false,
-      unlockedAt: json['unlockedAt'] != null ? DateTime.tryParse(json['unlockedAt'] as String) : null,
+      unlockedAt: json['unlockedAt'] != null
+          ? DateTime.tryParse(json['unlockedAt'] as String)
+          : null,
       progressRatio: (json['progressRatio'] as num?)?.toDouble() ?? 0.0,
     );
   }

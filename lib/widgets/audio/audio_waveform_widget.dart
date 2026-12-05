@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+
 import '../../utils/constants.dart';
 
 class AudioWaveformWidget extends StatefulWidget {
@@ -18,24 +19,49 @@ class AudioWaveformWidget extends StatefulWidget {
 class _AudioWaveformWidgetState extends State<AudioWaveformWidget> {
   @override
   Widget build(BuildContext context) {
-    final baseHeights = (widget.amplitudes != null && widget.amplitudes!.isNotEmpty)
+    final baseHeights =
+        (widget.amplitudes != null && widget.amplitudes!.isNotEmpty)
         ? widget.amplitudes!
         : (widget.isRecording
-            ? List.filled(24, 15.0)
-            : [10.0, 18.0, 28.0, 20.0, 14.0, 22.0, 32.0, 24.0, 16.0, 26.0, 34.0, 18.0, 12.0, 22.0, 30.0, 16.0, 20.0, 28.0, 14.0, 22.0, 26.0, 18.0, 12.0, 16.0]);
+              ? List.filled(24, 15.0)
+              : [
+                  10.0,
+                  18.0,
+                  28.0,
+                  20.0,
+                  14.0,
+                  22.0,
+                  32.0,
+                  24.0,
+                  16.0,
+                  26.0,
+                  34.0,
+                  18.0,
+                  12.0,
+                  22.0,
+                  30.0,
+                  16.0,
+                  20.0,
+                  28.0,
+                  14.0,
+                  22.0,
+                  26.0,
+                  18.0,
+                  12.0,
+                  16.0,
+                ]);
 
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md, vertical: 14),
+      padding: const EdgeInsets.symmetric(
+        horizontal: AppSpacing.md,
+        vertical: 14,
+      ),
       decoration: BoxDecoration(
         color: AppColors.creamSurface,
         borderRadius: BorderRadius.circular(AppRadius.card),
         border: Border.all(color: AppColors.creamBorder, width: 1.0),
         boxShadow: const [
-          BoxShadow(
-            color: Colors.black12,
-            offset: Offset(0, 2),
-            blurRadius: 4,
-          ),
+          BoxShadow(color: Colors.black12, offset: Offset(0, 2), blurRadius: 4),
         ],
       ),
       child: SingleChildScrollView(

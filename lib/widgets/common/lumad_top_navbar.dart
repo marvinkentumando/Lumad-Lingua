@@ -1,8 +1,10 @@
 import 'dart:io';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+
 import '../../utils/constants.dart';
 import '../../utils/app_localizations.dart';
 import '../../providers/auth_provider.dart';
@@ -15,7 +17,9 @@ import '../gamification/streak_indicator.dart';
 
 ImageProvider? getAvatarImage(String? url) {
   if (url == null || url.isEmpty) return null;
-  if (url.startsWith('http://') || url.startsWith('https://')) return NetworkImage(url);
+  if (url.startsWith('http://') || url.startsWith('https://')) {
+    return NetworkImage(url);
+  }
   if (url.startsWith('assets/')) return AssetImage(url);
   return FileImage(File(url));
 }
@@ -24,11 +28,7 @@ class LumadTopNavbar extends ConsumerWidget implements PreferredSizeWidget {
   final String? title;
   final bool showGreeting;
 
-  const LumadTopNavbar({
-    super.key,
-    this.title,
-    this.showGreeting = false,
-  });
+  const LumadTopNavbar({super.key, this.title, this.showGreeting = false});
 
   @override
   Size get preferredSize => const Size.fromHeight(kToolbarHeight);
@@ -39,8 +39,12 @@ class LumadTopNavbar extends ConsumerWidget implements PreferredSizeWidget {
     final isCustomActive = ref.watch(customThemeAccentProvider);
     final langCode = ref.watch(localizationProvider);
     final notifications = ref.watch(notificationHistoryProvider);
-    final unreadCount = notifications.where((AppNotification n) => !n.isRead).length;
-    final navbarBg = isCustomActive ? const Color(0xFF5C0E1E) : AppColors.forest800;
+    final unreadCount = notifications
+        .where((AppNotification n) => !n.isRead)
+        .length;
+    final navbarBg = isCustomActive
+        ? const Color(0xFF5C0E1E)
+        : AppColors.forest800;
     final hasFrame = user?.equippedFrame != null;
 
     return AppBar(
@@ -58,32 +62,58 @@ class LumadTopNavbar extends ConsumerWidget implements PreferredSizeWidget {
                 GestureDetector(
                   onTap: () {
                     ScaffoldMessenger.of(context).showSnackBar(
-                      const SnackBar(content: Text('⚡ 2X XP Booster Active! All completed lessons earn double XP.')),
+                      const SnackBar(
+                        content: Text(
+                          '⚡ 2X XP Booster Active! All completed lessons earn double XP.',
+                        ),
+                      ),
                     );
                   },
-                  child: Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-                    decoration: BoxDecoration(
-                      color: AppColors.gold500,
-                      borderRadius: BorderRadius.circular(AppRadius.chip),
-                      boxShadow: const [
-                        BoxShadow(color: AppColors.gold700, blurRadius: 4, offset: Offset(0, 2)),
-                      ],
-                    ),
-                    child: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        const Icon(Icons.bolt, color: AppColors.forest900, size: 16),
-                        const SizedBox(width: 2),
-                        Text(
-                          '2X',
-                          style: AppTypography.labelBold.copyWith(color: AppColors.forest900, fontSize: 11),
-                        ),
-                      ],
-                    ),
-                  ).animate(onPlay: (c) => c.repeat(reverse: true))
-                   .shimmer(duration: 1200.ms, color: Colors.white70)
-                   .scale(begin: const Offset(0.96, 0.96), end: const Offset(1.04, 1.04), duration: 800.ms),
+                  child:
+                      Container(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 8,
+                              vertical: 4,
+                            ),
+                            decoration: BoxDecoration(
+                              color: AppColors.gold500,
+                              borderRadius: BorderRadius.circular(
+                                AppRadius.chip,
+                              ),
+                              boxShadow: const [
+                                BoxShadow(
+                                  color: AppColors.gold700,
+                                  blurRadius: 4,
+                                  offset: Offset(0, 2),
+                                ),
+                              ],
+                            ),
+                            child: Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                const Icon(
+                                  Icons.bolt,
+                                  color: AppColors.forest900,
+                                  size: 16,
+                                ),
+                                const SizedBox(width: 2),
+                                Text(
+                                  '2X',
+                                  style: AppTypography.labelBold.copyWith(
+                                    color: AppColors.forest900,
+                                    fontSize: 11,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          )
+                          .animate(onPlay: (c) => c.repeat(reverse: true))
+                          .shimmer(duration: 1200.ms, color: Colors.white70)
+                          .scale(
+                            begin: const Offset(0.96, 0.96),
+                            end: const Offset(1.04, 1.04),
+                            duration: 800.ms,
+                          ),
                 ),
                 const SizedBox(width: 8),
               ],
@@ -95,11 +125,17 @@ class LumadTopNavbar extends ConsumerWidget implements PreferredSizeWidget {
               GestureDetector(
                 onTap: () => context.push('/shop'),
                 child: Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 10,
+                    vertical: 5,
+                  ),
                   decoration: BoxDecoration(
                     color: AppColors.gold500.withValues(alpha: 0.18),
                     borderRadius: BorderRadius.circular(20),
-                    border: Border.all(color: AppColors.gold500.withValues(alpha: 0.5), width: 1.2),
+                    border: Border.all(
+                      color: AppColors.gold500.withValues(alpha: 0.5),
+                      width: 1.2,
+                    ),
                     boxShadow: [
                       BoxShadow(
                         color: Colors.black.withValues(alpha: 0.15),
@@ -111,11 +147,18 @@ class LumadTopNavbar extends ConsumerWidget implements PreferredSizeWidget {
                   child: Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      const Icon(Icons.diamond, color: AppColors.gold400, size: 18),
+                      const Icon(
+                        Icons.diamond,
+                        color: AppColors.gold400,
+                        size: 18,
+                      ),
                       const SizedBox(width: 4),
                       Text(
                         '${user?.crystals ?? 0}',
-                        style: AppTypography.labelBold.copyWith(color: AppColors.gold400, fontSize: 13),
+                        style: AppTypography.labelBold.copyWith(
+                          color: AppColors.gold400,
+                          fontSize: 13,
+                        ),
                       ),
                     ],
                   ),
@@ -125,37 +168,54 @@ class LumadTopNavbar extends ConsumerWidget implements PreferredSizeWidget {
               Stack(
                 children: [
                   IconButton(
-                    icon: const Icon(Icons.notifications_outlined, color: Colors.white, size: 22),
+                    icon: const Icon(
+                      Icons.notifications_outlined,
+                      color: Colors.white,
+                      size: 22,
+                    ),
                     onPressed: () => context.push('/notifications'),
-                    tooltip: RegionalStrings.get(langCode, 'notificationsTitle'),
-                    constraints: const BoxConstraints(minWidth: 36, minHeight: 36),
+                    tooltip: RegionalStrings.get(
+                      langCode,
+                      'notificationsTitle',
+                    ),
+                    constraints: const BoxConstraints(
+                      minWidth: 36,
+                      minHeight: 36,
+                    ),
                     padding: EdgeInsets.zero,
                   ),
                   if (unreadCount > 0)
                     Positioned(
                       right: 2,
                       top: 2,
-                      child: Container(
-                        padding: const EdgeInsets.all(3),
-                        decoration: const BoxDecoration(
-                          color: AppColors.semanticRed,
-                          shape: BoxShape.circle,
-                        ),
-                        constraints: const BoxConstraints(
-                          minWidth: 14,
-                          minHeight: 14,
-                        ),
-                        child: Text(
-                          '$unreadCount',
-                          style: const TextStyle(
-                            color: Colors.white,
-                            fontSize: 9,
-                            fontWeight: FontWeight.bold,
-                          ),
-                          textAlign: TextAlign.center,
-                        ),
-                      ).animate(onPlay: (c) => c.repeat(reverse: true))
-                       .scale(begin: const Offset(0.9, 0.9), end: const Offset(1.15, 1.15), duration: 700.ms, curve: Curves.easeInOut),
+                      child:
+                          Container(
+                                padding: const EdgeInsets.all(3),
+                                decoration: const BoxDecoration(
+                                  color: AppColors.semanticRed,
+                                  shape: BoxShape.circle,
+                                ),
+                                constraints: const BoxConstraints(
+                                  minWidth: 14,
+                                  minHeight: 14,
+                                ),
+                                child: Text(
+                                  '$unreadCount',
+                                  style: const TextStyle(
+                                    color: Colors.white,
+                                    fontSize: 9,
+                                    fontWeight: FontWeight.bold,
+                                  ),
+                                  textAlign: TextAlign.center,
+                                ),
+                              )
+                              .animate(onPlay: (c) => c.repeat(reverse: true))
+                              .scale(
+                                begin: const Offset(0.9, 0.9),
+                                end: const Offset(1.15, 1.15),
+                                duration: 700.ms,
+                                curve: Curves.easeInOut,
+                              ),
                     ),
                 ],
               ),
@@ -167,13 +227,19 @@ class LumadTopNavbar extends ConsumerWidget implements PreferredSizeWidget {
                   decoration: hasFrame
                       ? BoxDecoration(
                           shape: BoxShape.circle,
-                          gradient: AppColors.getFrameGradient(user?.equippedFrame),
-                          border: AppColors.getFrameGradient(user?.equippedFrame) == null
+                          gradient: AppColors.getFrameGradient(
+                            user?.equippedFrame,
+                          ),
+                          border:
+                              AppColors.getFrameGradient(user?.equippedFrame) ==
+                                  null
                               ? Border.all(color: AppColors.gold500, width: 2.0)
                               : null,
                           boxShadow: [
                             BoxShadow(
-                              color: AppColors.getFrameShadowColor(user?.equippedFrame).withValues(alpha: 0.6),
+                              color: AppColors.getFrameShadowColor(
+                                user?.equippedFrame,
+                              ).withValues(alpha: 0.6),
                               blurRadius: 4,
                               spreadRadius: 0.5,
                             ),
@@ -184,7 +250,10 @@ class LumadTopNavbar extends ConsumerWidget implements PreferredSizeWidget {
                     radius: 17,
                     backgroundColor: AppColors.gold500,
                     backgroundImage: getAvatarImage(user?.avatarUrl),
-                    child: (user == null || user.avatarUrl == null || user.avatarUrl!.isEmpty)
+                    child:
+                        (user == null ||
+                            user.avatarUrl == null ||
+                            user.avatarUrl!.isEmpty)
                         ? Text(
                             (user != null && user.name.isNotEmpty)
                                 ? user.name.substring(0, 1).toUpperCase()

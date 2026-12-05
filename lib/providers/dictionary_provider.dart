@@ -1,4 +1,5 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+
 import '../models/vocabulary_model.dart';
 import '../repositories/dictionary_repository.dart';
 import '../repositories/firestore_dictionary_repository.dart';
@@ -41,9 +42,10 @@ class DictionaryFilterNotifier extends Notifier<DictionaryFilterState> {
   }
 }
 
-final dictionaryFilterProvider = NotifierProvider<DictionaryFilterNotifier, DictionaryFilterState>(() {
-  return DictionaryFilterNotifier();
-});
+final dictionaryFilterProvider =
+    NotifierProvider<DictionaryFilterNotifier, DictionaryFilterState>(() {
+      return DictionaryFilterNotifier();
+    });
 
 // Backward compatibility providers
 final searchQueryProvider = Provider<String>((ref) {
@@ -87,7 +89,8 @@ class DictionaryPaginationState {
   }
 }
 
-class DictionaryPaginationNotifier extends AsyncNotifier<DictionaryPaginationState> {
+class DictionaryPaginationNotifier
+    extends AsyncNotifier<DictionaryPaginationState> {
   static const int pageSize = 50;
 
   @override
@@ -100,7 +103,9 @@ class DictionaryPaginationNotifier extends AsyncNotifier<DictionaryPaginationSta
     final repo = ref.watch(dictionaryRepositoryProvider);
     final filter = ref.watch(dictionaryFilterProvider);
 
-    final current = reset ? const DictionaryPaginationState() : (state.value ?? const DictionaryPaginationState());
+    final current = reset
+        ? const DictionaryPaginationState()
+        : (state.value ?? const DictionaryPaginationState());
     final offset = reset ? 0 : current.offset;
 
     if (filter.selectedCategory == 'Saved') {
@@ -108,9 +113,19 @@ class DictionaryPaginationNotifier extends AsyncNotifier<DictionaryPaginationSta
       var savedWords = savedMap.values.toList();
       if (filter.searchQuery.isNotEmpty) {
         final q = filter.searchQuery.toLowerCase();
-        savedWords = savedWords.where((w) => w.headword.toLowerCase().contains(q) || w.translation.toLowerCase().contains(q)).toList();
+        savedWords = savedWords
+            .where(
+              (w) =>
+                  w.headword.toLowerCase().contains(q) ||
+                  w.translation.toLowerCase().contains(q),
+            )
+            .toList();
       }
-      return DictionaryPaginationState(words: savedWords, hasMore: false, offset: savedWords.length);
+      return DictionaryPaginationState(
+        words: savedWords,
+        hasMore: false,
+        offset: savedWords.length,
+      );
     }
 
     final newWords = await repo.getVocabularyPaged(
@@ -132,9 +147,17 @@ class DictionaryPaginationNotifier extends AsyncNotifier<DictionaryPaginationSta
   }
 
   Future<void> loadMore() async {
-    if (state.isLoading || (state.value?.isLoadingMore ?? false) || !(state.value?.hasMore ?? true)) return;
+    if (state.isLoading ||
+        (state.value?.isLoadingMore ?? false) ||
+        !(state.value?.hasMore ?? true)) {
+      return;
+    }
 
-    state = AsyncData((state.value ?? const DictionaryPaginationState()).copyWith(isLoadingMore: true));
+    state = AsyncData(
+      (state.value ?? const DictionaryPaginationState()).copyWith(
+        isLoadingMore: true,
+      ),
+    );
 
     try {
       final nextState = await _fetchPage(reset: false);
@@ -150,16 +173,24 @@ class DictionaryPaginationNotifier extends AsyncNotifier<DictionaryPaginationSta
   }
 }
 
-final dictionaryPaginationProvider = AsyncNotifierProvider<DictionaryPaginationNotifier, DictionaryPaginationState>(() {
-  return DictionaryPaginationNotifier();
-});
+final dictionaryPaginationProvider =
+    AsyncNotifierProvider<
+      DictionaryPaginationNotifier,
+      DictionaryPaginationState
+    >(() {
+      return DictionaryPaginationNotifier();
+    });
 
-final dictionaryListProvider = FutureProvider<List<VocabularyModel>>((ref) async {
+final dictionaryListProvider = FutureProvider<List<VocabularyModel>>((
+  ref,
+) async {
   final repo = ref.watch(dictionaryRepositoryProvider);
   return repo.getVocabulary();
 });
 
-final dictionarySearchResultsProvider = FutureProvider<List<VocabularyModel>>((ref) async {
+final dictionarySearchResultsProvider = FutureProvider<List<VocabularyModel>>((
+  ref,
+) async {
   final pagedState = ref.watch(dictionaryPaginationProvider);
   return pagedState.value?.words ?? [];
 });

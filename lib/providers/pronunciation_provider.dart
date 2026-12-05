@@ -1,4 +1,5 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+
 import '../services/local_cache_service.dart';
 
 class PronunciationAttempt {
@@ -15,11 +16,11 @@ class PronunciationAttempt {
   });
 
   Map<String, dynamic> toJson() => {
-        'phrase': phrase,
-        'score': score,
-        'timestamp': timestamp.toIso8601String(),
-        'audioPath': audioPath,
-      };
+    'phrase': phrase,
+    'score': score,
+    'timestamp': timestamp.toIso8601String(),
+    'audioPath': audioPath,
+  };
 
   factory PronunciationAttempt.fromJson(Map<String, dynamic> json) =>
       PronunciationAttempt(
@@ -80,7 +81,9 @@ class PronunciationNotifier extends Notifier<PronunciationState> {
   Future<void> _loadHistoryAsync() async {
     try {
       await _cacheService.init();
-      final cachedList = _cacheService.getCachedJsonList('pronunciation_history');
+      final cachedList = _cacheService.getCachedJsonList(
+        'pronunciation_history',
+      );
       if (cachedList != null && cachedList.isNotEmpty) {
         final loadedHistory = cachedList
             .map((json) => PronunciationAttempt.fromJson(json))
@@ -134,6 +137,7 @@ class PronunciationNotifier extends Notifier<PronunciationState> {
   }
 }
 
-final pronunciationProvider = NotifierProvider<PronunciationNotifier, PronunciationState>(() {
-  return PronunciationNotifier();
-});
+final pronunciationProvider =
+    NotifierProvider<PronunciationNotifier, PronunciationState>(() {
+      return PronunciationNotifier();
+    });

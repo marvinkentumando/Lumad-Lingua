@@ -33,24 +33,36 @@ class UserProgressModel {
       userId: userId ?? this.userId,
       lessonStars: lessonStars ?? this.lessonStars,
       completedLessonIds: completedLessonIds ?? this.completedLessonIds,
-      totalLessonsCompleted: totalLessonsCompleted ?? this.totalLessonsCompleted,
-      overallMasteryPercentage: overallMasteryPercentage ?? this.overallMasteryPercentage,
-      totalPronunciationsPracticed: totalPronunciationsPracticed ?? this.totalPronunciationsPracticed,
-      totalDictionarySearches: totalDictionarySearches ?? this.totalDictionarySearches,
+      totalLessonsCompleted:
+          totalLessonsCompleted ?? this.totalLessonsCompleted,
+      overallMasteryPercentage:
+          overallMasteryPercentage ?? this.overallMasteryPercentage,
+      totalPronunciationsPracticed:
+          totalPronunciationsPracticed ?? this.totalPronunciationsPracticed,
+      totalDictionarySearches:
+          totalDictionarySearches ?? this.totalDictionarySearches,
       totalDuelsWon: totalDuelsWon ?? this.totalDuelsWon,
     );
   }
 
   factory UserProgressModel.fromJson(Map<String, dynamic> json) {
     final rawStars = json['lessonStars'] as Map<String, dynamic>? ?? {};
-    final Map<String, int> starsMap = rawStars.map((key, value) => MapEntry(key, (value as num).toInt()));
+    final Map<String, int> starsMap = rawStars.map(
+      (key, value) => MapEntry(key, (value as num).toInt()),
+    );
     return UserProgressModel(
       userId: json['userId'] as String? ?? '',
       lessonStars: starsMap,
-      completedLessonIds: (json['completedLessonIds'] as List<dynamic>?)?.map((e) => e as String).toList() ?? [],
+      completedLessonIds:
+          (json['completedLessonIds'] as List<dynamic>?)
+              ?.map((e) => e as String)
+              .toList() ??
+          [],
       totalLessonsCompleted: json['totalLessonsCompleted'] as int? ?? 0,
-      overallMasteryPercentage: (json['overallMasteryPercentage'] as num?)?.toDouble() ?? 0.0,
-      totalPronunciationsPracticed: json['totalPronunciationsPracticed'] as int? ?? 0,
+      overallMasteryPercentage:
+          (json['overallMasteryPercentage'] as num?)?.toDouble() ?? 0.0,
+      totalPronunciationsPracticed:
+          json['totalPronunciationsPracticed'] as int? ?? 0,
       totalDictionarySearches: json['totalDictionarySearches'] as int? ?? 0,
       totalDuelsWon: json['totalDuelsWon'] as int? ?? 0,
     );

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+
 import '../../utils/constants.dart';
 import '../../providers/auth_provider.dart';
 import '../../providers/theme_provider.dart';
@@ -17,7 +18,9 @@ import '../../widgets/dictionary/word_of_the_day_card.dart';
 import '../../widgets/common/guest_lock_dialog.dart';
 import '../../widgets/gamification/streak_rescue_dialog.dart';
 import '../../widgets/common/home_walkthrough_dialog.dart';
+
 import 'package:shared_preferences/shared_preferences.dart';
+
 import '../../providers/lesson_provider.dart';
 import '../../models/learning_unit_model.dart';
 import '../../models/lesson_model.dart';
@@ -41,7 +44,8 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
         showStreakRescueDialog(context, rescuedDays: rescuedDays);
       } else {
         final prefs = await SharedPreferences.getInstance();
-        final hasSeenWalkthrough = prefs.getBool('has_seen_core_features_walkthrough') ?? false;
+        final hasSeenWalkthrough =
+            prefs.getBool('has_seen_core_features_walkthrough') ?? false;
         if (!hasSeenWalkthrough && mounted) {
           showDialog(
             context: context,
@@ -61,13 +65,18 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
   @override
   Widget build(BuildContext context) {
     final user = ref.watch(authStateProvider).value;
-    final hasThemePass = user != null && user.inventory.contains('custom_theme_pass');
+    final hasThemePass =
+        user != null && user.inventory.contains('custom_theme_pass');
     final isCustomActive = hasThemePass && ref.watch(customThemeAccentProvider);
     final langCode = ref.watch(localizationProvider);
 
     final cardGradient = LinearGradient(
       colors: isCustomActive
-          ? [const Color(0xFF7A1429), const Color(0xFFA91D3A), const Color(0xFF380912)]
+          ? [
+              const Color(0xFF7A1429),
+              const Color(0xFFA91D3A),
+              const Color(0xFF380912),
+            ]
           : [const Color(0xFF2E5A36), AppColors.forest500, Color(0xFF142917)],
       begin: Alignment.topLeft,
       end: Alignment.bottomRight,
@@ -92,69 +101,84 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 // Madyaw na allaw Greeting Banner Card with Dynamic Theme Accent Support
-                SizedBox(
+                Container(
                   width: double.infinity,
-                  height: 165,
-                  child: Container(
-                    decoration: BoxDecoration(
-                      gradient: cardGradient,
-                      borderRadius: BorderRadius.circular(AppRadius.card),
-                      border: cardBorder,
-                      boxShadow: [cardShadow],
-                    ),
-                    child: ClipRRect(
-                      borderRadius: BorderRadius.circular(AppRadius.card),
-                      child: Stack(
-                        children: [
-                          Positioned(
-                            right: 18,
-                            bottom: 0,
-                            top: 0,
-                            child: SizedBox(
-                              width: 170,
-                              child: Image.asset(
-                                'assets/images/lumad_waves.gif',
-                                fit: BoxFit.contain,
-                                alignment: Alignment.centerRight,
-                                errorBuilder: (context, error, stackTrace) => const Center(
-                                  child: Icon(
-                                    Icons.waving_hand,
-                                    color: AppColors.gold500,
-                                    size: 64,
+                  constraints: const BoxConstraints(minHeight: 165),
+                  decoration: BoxDecoration(
+                    gradient: cardGradient,
+                    borderRadius: BorderRadius.circular(AppRadius.card),
+                    border: cardBorder,
+                    boxShadow: [cardShadow],
+                  ),
+                  child: ClipRRect(
+                    borderRadius: BorderRadius.circular(AppRadius.card),
+                    child: Stack(
+                      children: [
+                        Positioned(
+                          right: 18,
+                          bottom: 0,
+                          top: 0,
+                          child: SizedBox(
+                            width: 170,
+                            child: Image.asset(
+                              'assets/images/lumad_waves.gif',
+                              fit: BoxFit.contain,
+                              alignment: Alignment.centerRight,
+                              errorBuilder: (context, error, stackTrace) =>
+                                  const Center(
+                                    child: Icon(
+                                      Icons.waving_hand,
+                                      color: AppColors.gold500,
+                                      size: 64,
+                                    ),
                                   ),
+                            ),
+                          ),
+                        ),
+                        Padding(
+                          padding: const EdgeInsets.fromLTRB(
+                            AppSpacing.md,
+                            AppSpacing.md,
+                            145,
+                            AppSpacing.md,
+                          ),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            children: [
+                              Text(
+                                RegionalStrings.get(langCode, 'greeting'),
+                                style: AppTypography.bodyLarge.copyWith(
+                                  color: AppColors.gold400,
+                                ),
+                                maxLines: 1,
+                                overflow: TextOverflow.visible,
+                              ),
+                              const SizedBox(height: 4),
+                              Text(
+                                user != null
+                                    ? '${user.firstName}!'
+                                    : 'Learner!',
+                                style: AppTypography.h1ExtraBold.copyWith(
+                                  color: Colors.white,
+                                  fontSize: 24,
+                                ),
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                              ),
+                              const SizedBox(height: 6),
+                              Text(
+                                user != null
+                                    ? 'Level ${user.level} Learner'
+                                    : 'Exploring as Guest',
+                                style: AppTypography.caption.copyWith(
+                                  color: AppColors.creamBorder,
                                 ),
                               ),
-                            ),
+                            ],
                           ),
-                          Padding(
-                            padding: const EdgeInsets.fromLTRB(AppSpacing.md, AppSpacing.md, 145, AppSpacing.md),
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              mainAxisAlignment: MainAxisAlignment.center,
-                              children: [
-                                Text(
-                                  RegionalStrings.get(langCode, 'greeting'),
-                                  style: AppTypography.bodyLarge.copyWith(color: AppColors.gold400),
-                                  maxLines: 1,
-                                  overflow: TextOverflow.visible,
-                                ),
-                                const SizedBox(height: 4),
-                                Text(
-                                  user != null ? '${user.firstName}!' : 'Learner!',
-                                  style: AppTypography.h1ExtraBold.copyWith(color: Colors.white, fontSize: 24),
-                                  maxLines: 1,
-                                  overflow: TextOverflow.ellipsis,
-                                ),
-                                const SizedBox(height: 6),
-                                Text(
-                                  user != null ? 'Level ${user.level} Learner' : 'Exploring as Guest',
-                                  style: AppTypography.caption.copyWith(color: AppColors.creamBorder),
-                                ),
-                              ],
-                            ),
-                          ),
-                        ],
-                      ),
+                        ),
+                      ],
                     ),
                   ),
                 ),
@@ -185,17 +209,26 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                         onTap: () => context.push('/pronunciation'),
                         child: Column(
                           children: [
-                            const Icon(Icons.mic, size: 36, color: AppColors.gold500),
+                            const Icon(
+                              Icons.mic,
+                              size: 36,
+                              color: AppColors.gold500,
+                            ),
                             const SizedBox(height: 8),
                             Text(
                               'Pronunciation',
                               textAlign: TextAlign.center,
-                              style: AppTypography.labelBold.copyWith(color: Colors.white, fontSize: 14),
+                              style: AppTypography.labelBold.copyWith(
+                                color: Colors.white,
+                                fontSize: 14,
+                              ),
                             ),
                             const SizedBox(height: 2),
                             Text(
                               'Audio Practice',
-                              style: AppTypography.caption.copyWith(color: AppColors.creamBorder),
+                              style: AppTypography.caption.copyWith(
+                                color: AppColors.creamBorder,
+                              ),
                             ),
                           ],
                         ),
@@ -207,17 +240,26 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                         onTap: () => context.push('/sentiment'),
                         child: Column(
                           children: [
-                            const Icon(Icons.analytics_outlined, size: 36, color: AppColors.gold500),
+                            const Icon(
+                              Icons.analytics_outlined,
+                              size: 36,
+                              color: AppColors.gold500,
+                            ),
                             const SizedBox(height: 8),
                             Text(
                               'Sentiment Lab',
                               textAlign: TextAlign.center,
-                              style: AppTypography.labelBold.copyWith(color: Colors.white, fontSize: 14),
+                              style: AppTypography.labelBold.copyWith(
+                                color: Colors.white,
+                                fontSize: 14,
+                              ),
                             ),
                             const SizedBox(height: 2),
                             Text(
                               'Research Tool',
-                              style: AppTypography.caption.copyWith(color: AppColors.creamBorder),
+                              style: AppTypography.caption.copyWith(
+                                color: AppColors.creamBorder,
+                              ),
                             ),
                           ],
                         ),
@@ -244,7 +286,11 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                     padding: const EdgeInsets.all(AppSpacing.md),
                     decoration: BoxDecoration(
                       gradient: const LinearGradient(
-                        colors: [Color(0xFFFFD54F), AppColors.gold500, Color(0xFFFFA000)],
+                        colors: [
+                          Color(0xFFFFD54F),
+                          AppColors.gold500,
+                          Color(0xFFFFA000),
+                        ],
                         begin: Alignment.topLeft,
                         end: Alignment.bottomRight,
                       ),
@@ -262,7 +308,11 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                       style: const TextStyle(color: AppColors.forest900),
                       child: Row(
                         children: [
-                          const Icon(Icons.flash_on, size: 40, color: AppColors.forest900),
+                          const Icon(
+                            Icons.flash_on,
+                            size: 40,
+                            color: AppColors.forest900,
+                          ),
                           const SizedBox(width: AppSpacing.md),
                           Expanded(
                             child: Column(
@@ -270,17 +320,24 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                               children: [
                                 Text(
                                   'Lingua Duels Arena (PvP)',
-                                  style: AppTypography.h3.copyWith(color: AppColors.forest900),
+                                  style: AppTypography.h3.copyWith(
+                                    color: AppColors.forest900,
+                                  ),
                                 ),
                                 const SizedBox(height: 2),
                                 Text(
                                   'Compete in rapid-fire trivia duels',
-                                  style: AppTypography.body.copyWith(color: AppColors.forest800),
+                                  style: AppTypography.body.copyWith(
+                                    color: AppColors.forest800,
+                                  ),
                                 ),
                               ],
                             ),
                           ),
-                          const Icon(Icons.chevron_right, color: AppColors.forest900),
+                          const Icon(
+                            Icons.chevron_right,
+                            color: AppColors.forest900,
+                          ),
                         ],
                       ),
                     ),
@@ -329,7 +386,11 @@ class _ContinueLearningCard extends ConsumerWidget {
     );
   }
 
-  Widget _buildUnitsContent(BuildContext context, WidgetRef ref, List<LearningUnitModel> units) {
+  Widget _buildUnitsContent(
+    BuildContext context,
+    WidgetRef ref,
+    List<LearningUnitModel> units,
+  ) {
     if (units.isEmpty) {
       return const SizedBox.shrink();
     }
@@ -343,7 +404,9 @@ class _ContinueLearningCard extends ConsumerWidget {
       final lessons = lessonsAsync.value ?? [];
       if (lessons.isNotEmpty) {
         final inProgressOrAvailable = lessons.firstWhere(
-          (l) => l.status == LessonStatus.inProgress || l.status == LessonStatus.available,
+          (l) =>
+              l.status == LessonStatus.inProgress ||
+              l.status == LessonStatus.available,
           orElse: () => lessons.last,
         );
 
@@ -366,12 +429,25 @@ class _ContinueLearningCard extends ConsumerWidget {
         final lessons = lessonsAsync.requireValue;
         if (lessons.isEmpty) return const SizedBox.shrink();
         final lesson = lessons.firstWhere(
-          (l) => l.status == LessonStatus.inProgress || l.status == LessonStatus.available,
+          (l) =>
+              l.status == LessonStatus.inProgress ||
+              l.status == LessonStatus.available,
           orElse: () => lessons.first,
         );
-        final completedCount = lessons.where((l) => l.status == LessonStatus.completed).length;
-        final progressRatio = lessons.isNotEmpty ? completedCount / lessons.length : 0.0;
-        return _buildCardUI(context, ref, activeUnit, lesson, lessons, progressRatio);
+        final completedCount = lessons
+            .where((l) => l.status == LessonStatus.completed)
+            .length;
+        final progressRatio = lessons.isNotEmpty
+            ? completedCount / lessons.length
+            : 0.0;
+        return _buildCardUI(
+          context,
+          ref,
+          activeUnit,
+          lesson,
+          lessons,
+          progressRatio,
+        );
       }
       return lessonsAsync.when(
         skipLoadingOnReload: true,
@@ -379,22 +455,46 @@ class _ContinueLearningCard extends ConsumerWidget {
         data: (lessons) {
           if (lessons.isEmpty) return const SizedBox.shrink();
           final lesson = lessons.firstWhere(
-            (l) => l.status == LessonStatus.inProgress || l.status == LessonStatus.available,
+            (l) =>
+                l.status == LessonStatus.inProgress ||
+                l.status == LessonStatus.available,
             orElse: () => lessons.first,
           );
-          final completedCount = lessons.where((l) => l.status == LessonStatus.completed).length;
-          final progressRatio = lessons.isNotEmpty ? completedCount / lessons.length : 0.0;
-          return _buildCardUI(context, ref, activeUnit, lesson, lessons, progressRatio);
+          final completedCount = lessons
+              .where((l) => l.status == LessonStatus.completed)
+              .length;
+          final progressRatio = lessons.isNotEmpty
+              ? completedCount / lessons.length
+              : 0.0;
+          return _buildCardUI(
+            context,
+            ref,
+            activeUnit,
+            lesson,
+            lessons,
+            progressRatio,
+          );
         },
         loading: () => _buildLoadingCard(),
         error: (err, stack) => const SizedBox.shrink(),
       );
     }
 
-    final completedCount = activeUnitLessons.where((l) => l.status == LessonStatus.completed).length;
-    final progressRatio = activeUnitLessons.isNotEmpty ? completedCount / activeUnitLessons.length : 0.0;
+    final completedCount = activeUnitLessons
+        .where((l) => l.status == LessonStatus.completed)
+        .length;
+    final progressRatio = activeUnitLessons.isNotEmpty
+        ? completedCount / activeUnitLessons.length
+        : 0.0;
 
-    return _buildCardUI(context, ref, activeUnit, activeLesson, activeUnitLessons, progressRatio);
+    return _buildCardUI(
+      context,
+      ref,
+      activeUnit,
+      activeLesson,
+      activeUnitLessons,
+      progressRatio,
+    );
   }
 
   Widget _buildLoadingCard() {
@@ -446,7 +546,10 @@ class _ContinueLearningCard extends ConsumerWidget {
               Expanded(
                 child: Text(
                   activeUnit.title.toUpperCase(),
-                  style: AppTypography.labelBold.copyWith(color: AppColors.gold400, fontSize: 11),
+                  style: AppTypography.labelBold.copyWith(
+                    color: AppColors.gold400,
+                    fontSize: 11,
+                  ),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                 ),
@@ -459,7 +562,10 @@ class _ContinueLearningCard extends ConsumerWidget {
                 ),
                 child: Text(
                   'Lesson ${activeLesson.lessonOrder} of ${lessons.length}',
-                  style: AppTypography.labelBold.copyWith(color: AppColors.forest900, fontSize: 10),
+                  style: AppTypography.labelBold.copyWith(
+                    color: AppColors.forest900,
+                    fontSize: 10,
+                  ),
                 ),
               ),
             ],
@@ -474,7 +580,9 @@ class _ContinueLearningCard extends ConsumerWidget {
             borderRadius: BorderRadius.circular(4),
             child: LinearProgressIndicator(
               value: progressRatio,
-              backgroundColor: isCustomActive ? const Color(0xFF5C0E1E) : AppColors.forest700,
+              backgroundColor: isCustomActive
+                  ? const Color(0xFF5C0E1E)
+                  : AppColors.forest700,
               color: AppColors.gold500,
               minHeight: 6,
             ),

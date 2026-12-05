@@ -25,7 +25,10 @@ class MockProgressRepository implements ProgressRepository {
   }
 
   @override
-  Future<void> updateUserProgress(String userId, UserProgressModel progress) async {
+  Future<void> updateUserProgress(
+    String userId,
+    UserProgressModel progress,
+  ) async {
     await Future.delayed(const Duration(milliseconds: 100));
     _progress = progress;
   }

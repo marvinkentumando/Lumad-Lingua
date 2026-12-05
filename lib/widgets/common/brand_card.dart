@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+
 import '../../config/theme/app_colors.dart';
 import '../../config/theme/app_radius.dart';
 import '../../config/theme/app_spacing.dart';
@@ -33,9 +34,14 @@ class BrandCard extends ConsumerWidget {
     final lipColor = isGoldCard
         ? const Color(0xFFC78C00)
         : (isCustomActive ? const Color(0xFF1E0308) : const Color(0xFF0A140B));
-    final cardBorder = border ??
+    final cardBorder =
+        border ??
         Border.all(
-          color: isGoldCard ? AppColors.gold700 : (isCustomActive ? const Color(0xFF5C0E1E) : AppColors.forest700),
+          color: isGoldCard
+              ? AppColors.gold700
+              : (isCustomActive
+                    ? const Color(0xFF5C0E1E)
+                    : AppColors.forest700),
           width: isGoldCard ? 1.5 : 1.0,
         );
 
@@ -44,19 +50,31 @@ class BrandCard extends ConsumerWidget {
         color: isGoldCard ? null : backgroundColor,
         gradient: isGoldCard
             ? const LinearGradient(
-                colors: [Color(0xFFFFD54F), AppColors.gold500, Color(0xFFFFA000)],
+                colors: [
+                  Color(0xFFFFD54F),
+                  AppColors.gold500,
+                  Color(0xFFFFA000),
+                ],
                 begin: Alignment.topLeft,
                 end: Alignment.bottomRight,
               )
             : (backgroundColor != null
-                ? null
-                : LinearGradient(
-                    colors: isCustomActive
-                        ? [const Color(0xFF7A1429), const Color(0xFFA91D3A), const Color(0xFF380912)]
-                        : [const Color(0xFF1B5A2C), const Color(0xFF144722), const Color(0xFF0F3A1A)],
-                    begin: Alignment.topCenter,
-                    end: Alignment.bottomCenter,
-                  )),
+                  ? null
+                  : LinearGradient(
+                      colors: isCustomActive
+                          ? [
+                              const Color(0xFF7A1429),
+                              const Color(0xFFA91D3A),
+                              const Color(0xFF380912),
+                            ]
+                          : [
+                              const Color(0xFF1B5A2C),
+                              const Color(0xFF144722),
+                              const Color(0xFF0F3A1A),
+                            ],
+                      begin: Alignment.topCenter,
+                      end: Alignment.bottomCenter,
+                    )),
         borderRadius: BorderRadius.circular(r),
         border: cardBorder,
         boxShadow: [
@@ -72,10 +90,7 @@ class BrandCard extends ConsumerWidget {
         borderRadius: BorderRadius.circular(r),
         child: Material(
           color: Colors.transparent,
-          child: Padding(
-            padding: padding,
-            child: child,
-          ),
+          child: Padding(padding: padding, child: child),
         ),
       ),
     );
@@ -94,9 +109,6 @@ class BrandCard extends ConsumerWidget {
       );
     }
 
-    return Semantics(
-      container: true,
-      child: container,
-    );
+    return Semantics(container: true, child: container);
   }
 }

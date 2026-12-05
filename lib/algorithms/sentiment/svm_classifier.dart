@@ -15,8 +15,27 @@ class SvmClassifier {
     final tokens = _tokenize(text);
     double score = 0.0;
 
-    final positiveKeywords = {'madyaw', 'marayaw', 'salamat', 'maayo', 'gayod', 'tinuod', 'mauswagon', 'kalinaw', 'amigo'};
-    final negativeKeywords = {'samok', 'gubat', 'pait', 'buang', 'masakit', 'way', 'kasubo', 'away'};
+    final positiveKeywords = {
+      'madyaw',
+      'marayaw',
+      'salamat',
+      'maayo',
+      'gayod',
+      'tinuod',
+      'mauswagon',
+      'kalinaw',
+      'amigo',
+    };
+    final negativeKeywords = {
+      'samok',
+      'gubat',
+      'pait',
+      'buang',
+      'masakit',
+      'way',
+      'kasubo',
+      'away',
+    };
 
     for (var word in positiveKeywords) {
       if (tokens.contains(word)) score += 0.75;

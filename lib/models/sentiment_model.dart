@@ -1,4 +1,5 @@
 enum SentimentLabel { positive, neutral, negative }
+
 enum LanguageClassification { mansaka, mixed, notMansaka }
 
 class SentimentAnalysisResult {

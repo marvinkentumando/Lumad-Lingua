@@ -2,22 +2,26 @@ class VocabularyExample {
   final String mansaka;
   final String english;
 
-  const VocabularyExample({
-    required this.mansaka,
-    required this.english,
-  });
+  const VocabularyExample({required this.mansaka, required this.english});
 
   factory VocabularyExample.fromJson(Map<String, dynamic> json) {
     return VocabularyExample(
-      mansaka: json['mansaka'] as String? ?? json['mansakaWord'] as String? ?? json['sentence'] as String? ?? json['mansakaSentence'] as String? ?? '',
-      english: json['english'] as String? ?? json['englishTranslation'] as String? ?? json['translation'] as String? ?? json['englishSentence'] as String? ?? '',
+      mansaka:
+          json['mansaka'] as String? ??
+          json['mansakaWord'] as String? ??
+          json['sentence'] as String? ??
+          json['mansakaSentence'] as String? ??
+          '',
+      english:
+          json['english'] as String? ??
+          json['englishTranslation'] as String? ??
+          json['translation'] as String? ??
+          json['englishSentence'] as String? ??
+          '',
     );
   }
 
-  Map<String, dynamic> toJson() => {
-    'mansaka': mansaka,
-    'english': english,
-  };
+  Map<String, dynamic> toJson() => {'mansaka': mansaka, 'english': english};
 }
 
 class VocabularyModel {
@@ -42,8 +46,10 @@ class VocabularyModel {
   });
 
   // Backward compatibility getters
-  String get exampleSentence => examples.isNotEmpty ? examples.first.mansaka : '';
-  String get exampleTranslation => examples.isNotEmpty ? examples.first.english : '';
+  String get exampleSentence =>
+      examples.isNotEmpty ? examples.first.mansaka : '';
+  String get exampleTranslation =>
+      examples.isNotEmpty ? examples.first.english : '';
 
   /// Resolves Supabase storage paths, full HTTPS URLs, and local asset paths
   String? get resolvedAudioUrl {
@@ -75,35 +81,76 @@ class VocabularyModel {
 
     // Fallback to single example fields if examples list is empty
     if (parsedExamples.isEmpty) {
-      String exMansaka = json['exampleSentenceMansaka'] as String? ?? json['exampleSentence'] as String? ?? '';
-      String exEnglish = json['exampleSentenceEnglish'] as String? ?? json['exampleTranslation'] as String? ?? '';
+      String exMansaka =
+          json['exampleSentenceMansaka'] as String? ??
+          json['exampleSentence'] as String? ??
+          '';
+      String exEnglish =
+          json['exampleSentenceEnglish'] as String? ??
+          json['exampleTranslation'] as String? ??
+          '';
       if (exMansaka.isNotEmpty || exEnglish.isNotEmpty) {
-        parsedExamples.add(VocabularyExample(mansaka: exMansaka, english: exEnglish));
+        parsedExamples.add(
+          VocabularyExample(mansaka: exMansaka, english: exEnglish),
+        );
       }
     }
 
     // Resolve audioUrl from flat fields OR audioRecordings array
-    String? resolvedAudioUrl = json['audioUrl'] as String? ?? json['audio_url'] as String? ?? json['audioPath'] as String?;
+    String? resolvedAudioUrl =
+        json['audioUrl'] as String? ??
+        json['audio_url'] as String? ??
+        json['audioPath'] as String?;
     final audioRecordings = json['audioRecordings'] as List<dynamic>?;
-    if ((resolvedAudioUrl == null || resolvedAudioUrl.isEmpty) && audioRecordings != null && audioRecordings.isNotEmpty) {
+    if ((resolvedAudioUrl == null || resolvedAudioUrl.isEmpty) &&
+        audioRecordings != null &&
+        audioRecordings.isNotEmpty) {
       final primary = audioRecordings.firstWhere(
-        (rec) => rec is Map<String, dynamic> && (rec['isPrimary'] == true || rec['is_primary'] == true),
+        (rec) =>
+            rec is Map<String, dynamic> &&
+            (rec['isPrimary'] == true || rec['is_primary'] == true),
         orElse: () => audioRecordings.first,
       );
       if (primary is Map<String, dynamic>) {
-        resolvedAudioUrl = primary['path'] as String? ?? primary['url'] as String? ?? primary['audioUrl'] as String?;
+        resolvedAudioUrl =
+            primary['path'] as String? ??
+            primary['url'] as String? ??
+            primary['audioUrl'] as String?;
       }
     }
 
     return VocabularyModel(
       id: json['id'] as String? ?? json['wordId'] as String? ?? '',
-      headword: json['mansakaWord'] as String? ?? json['headword'] as String? ?? json['word'] as String? ?? json['term'] as String? ?? json['mansaka'] as String? ?? json['title'] as String? ?? '',
-      translation: json['englishTranslation'] as String? ?? json['translation'] as String? ?? json['english'] as String? ?? json['meaning'] as String? ?? json['definition'] as String? ?? '',
-      partOfSpeech: json['partOfSpeech'] as String? ?? json['part_of_speech'] as String? ?? json['pos'] as String? ?? 'Noun',
+      headword:
+          json['mansakaWord'] as String? ??
+          json['headword'] as String? ??
+          json['word'] as String? ??
+          json['term'] as String? ??
+          json['mansaka'] as String? ??
+          json['title'] as String? ??
+          '',
+      translation:
+          json['englishTranslation'] as String? ??
+          json['translation'] as String? ??
+          json['english'] as String? ??
+          json['meaning'] as String? ??
+          json['definition'] as String? ??
+          '',
+      partOfSpeech:
+          json['partOfSpeech'] as String? ??
+          json['part_of_speech'] as String? ??
+          json['pos'] as String? ??
+          'Noun',
       examples: parsedExamples,
       audioUrl: resolvedAudioUrl,
-      pronunciation: json['pronunciation'] as String? ?? json['phonetic'] as String? ?? json['ipa'] as String?,
-      notes: json['notes'] as String? ?? json['note'] as String? ?? json['culturalNote'] as String?,
+      pronunciation:
+          json['pronunciation'] as String? ??
+          json['phonetic'] as String? ??
+          json['ipa'] as String?,
+      notes:
+          json['notes'] as String? ??
+          json['note'] as String? ??
+          json['culturalNote'] as String?,
     );
   }
 

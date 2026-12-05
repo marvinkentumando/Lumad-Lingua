@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:go_router/go_router.dart';
 import 'package:confetti/confetti.dart';
+
 import '../../utils/constants.dart';
 import '../../models/daily_quest_model.dart';
 import '../../models/route_args.dart';
@@ -32,11 +33,15 @@ class _LessonResultScreenState extends ConsumerState<LessonResultScreen> {
   @override
   void initState() {
     super.initState();
-    _confettiController = ConfettiController(duration: const Duration(seconds: 3));
+    _confettiController = ConfettiController(
+      duration: const Duration(seconds: 3),
+    );
     _confettiController.play();
 
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      ref.read(dailyQuestsProvider.notifier).incrementProgress(QuestType.lesson);
+      ref
+          .read(dailyQuestsProvider.notifier)
+          .incrementProgress(QuestType.lesson);
 
       final authNotifier = ref.read(authStateProvider.notifier);
       final newLevel = authNotifier.pendingLevelUp;
@@ -72,31 +77,43 @@ class _LessonResultScreenState extends ConsumerState<LessonResultScreen> {
                   children: [
                     // Animated Trophy Celebration
                     Container(
-                      padding: const EdgeInsets.all(24),
-                      decoration: BoxDecoration(
-                        color: AppColors.gold500.withValues(alpha: 0.2),
-                        shape: BoxShape.circle,
-                        border: Border.all(color: AppColors.gold500, width: 2.5),
-                      ),
-                      child: const Icon(
-                        Icons.emoji_events,
-                        size: 72,
-                        color: AppColors.gold500,
-                      ),
-                    ).animate(onPlay: (c) => c.repeat(reverse: true))
-                     .scale(begin: const Offset(0.95, 0.95), end: const Offset(1.08, 1.08), duration: 1000.ms)
-                     .shimmer(duration: 1800.ms, color: Colors.white),
+                          padding: const EdgeInsets.all(24),
+                          decoration: BoxDecoration(
+                            color: AppColors.gold500.withValues(alpha: 0.2),
+                            shape: BoxShape.circle,
+                            border: Border.all(
+                              color: AppColors.gold500,
+                              width: 2.5,
+                            ),
+                          ),
+                          child: const Icon(
+                            Icons.emoji_events,
+                            size: 72,
+                            color: AppColors.gold500,
+                          ),
+                        )
+                        .animate(onPlay: (c) => c.repeat(reverse: true))
+                        .scale(
+                          begin: const Offset(0.95, 0.95),
+                          end: const Offset(1.08, 1.08),
+                          duration: 1000.ms,
+                        )
+                        .shimmer(duration: 1800.ms, color: Colors.white),
                     const SizedBox(height: AppSpacing.md),
                     Text(
                       'Madyaw! Great Job!',
-                      style: AppTypography.h1ExtraBold.copyWith(color: AppColors.textColor(context)),
+                      style: AppTypography.h1ExtraBold.copyWith(
+                        color: AppColors.textColor(context),
+                      ),
                       textAlign: TextAlign.center,
                     ),
                     const SizedBox(height: 4),
                     Text(
                       'You successfully completed the lesson and preserved Mansaka heritage!',
                       textAlign: TextAlign.center,
-                      style: AppTypography.bodyLarge.copyWith(color: AppColors.subtitleColor(context)),
+                      style: AppTypography.bodyLarge.copyWith(
+                        color: AppColors.subtitleColor(context),
+                      ),
                     ),
                     const SizedBox(height: AppSpacing.lg),
 
@@ -105,11 +122,16 @@ class _LessonResultScreenState extends ConsumerState<LessonResultScreen> {
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: List.generate(
                         3,
-                        (index) => Icon(
-                          index < stars ? Icons.star : Icons.star_border,
-                          size: 42,
-                          color: AppColors.gold500,
-                        ).animate().scale(delay: Duration(milliseconds: index * 200), duration: 400.ms, curve: Curves.elasticOut),
+                        (index) =>
+                            Icon(
+                              index < stars ? Icons.star : Icons.star_border,
+                              size: 42,
+                              color: AppColors.gold500,
+                            ).animate().scale(
+                              delay: Duration(milliseconds: index * 200),
+                              duration: 400.ms,
+                              curve: Curves.elasticOut,
+                            ),
                       ),
                     ),
                     const SizedBox(height: AppSpacing.lg),
@@ -122,33 +144,69 @@ class _LessonResultScreenState extends ConsumerState<LessonResultScreen> {
                         children: [
                           Column(
                             children: [
-                              const Icon(Icons.bolt, color: AppColors.forest900, size: 28),
+                              const Icon(
+                                Icons.bolt,
+                                color: AppColors.forest900,
+                                size: 28,
+                              ),
                               const SizedBox(height: 4),
                               TweenAnimationBuilder<int>(
                                 tween: IntTween(begin: 0, end: earnedXp),
                                 duration: const Duration(milliseconds: 1000),
                                 curve: Curves.easeOutCubic,
                                 builder: (context, value, child) {
-                                  return Text('+$value', style: AppTypography.displayNumber.copyWith(color: AppColors.forest900, fontSize: 22));
+                                  return Text(
+                                    '+$value',
+                                    style: AppTypography.displayNumber.copyWith(
+                                      color: AppColors.forest900,
+                                      fontSize: 22,
+                                    ),
+                                  );
                                 },
                               ),
-                              Text('XP Earned', style: AppTypography.caption.copyWith(color: AppColors.forest800, fontWeight: FontWeight.bold)),
+                              Text(
+                                'XP Earned',
+                                style: AppTypography.caption.copyWith(
+                                  color: AppColors.forest800,
+                                  fontWeight: FontWeight.bold,
+                                ),
+                              ),
                             ],
                           ),
-                          Container(height: 40, width: 1, color: AppColors.forest900.withValues(alpha: 0.2)),
+                          Container(
+                            height: 40,
+                            width: 1,
+                            color: AppColors.forest900.withValues(alpha: 0.2),
+                          ),
                           Column(
                             children: [
-                              const Icon(Icons.diamond, color: AppColors.forest900, size: 28),
+                              const Icon(
+                                Icons.diamond,
+                                color: AppColors.forest900,
+                                size: 28,
+                              ),
                               const SizedBox(height: 4),
                               TweenAnimationBuilder<int>(
                                 tween: IntTween(begin: 0, end: crystalsEarned),
                                 duration: const Duration(milliseconds: 1200),
                                 curve: Curves.easeOutCubic,
                                 builder: (context, value, child) {
-                                  return Text('+$value', style: AppTypography.displayNumber.copyWith(color: AppColors.forest900, fontSize: 22));
+                                  return Text(
+                                    '+$value',
+                                    style: AppTypography.displayNumber.copyWith(
+                                      color: AppColors.forest900,
+                                      fontSize: 22,
+                                    ),
+                                  );
                                 },
                               ),
-                              Text('Crystals', style: AppTypography.caption.copyWith(color: AppColors.forest800, fontWeight: FontWeight.bold)),
+                              Text(
+                                'Crystals',
+                                style: AppTypography.caption.copyWith(
+                                  color: AppColors.forest800,
+                                  fontWeight: FontWeight.bold,
+                                ),
+                              ),
                             ],
                           ),
                         ],

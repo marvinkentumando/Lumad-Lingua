@@ -1,5 +1,6 @@
 import 'package:flutter/foundation.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
+
 import '../config/app_config.dart';
 import '../models/user_model.dart';
 import '../models/learning_unit_model.dart';
@@ -10,6 +11,7 @@ import '../models/achievement_model.dart';
 import '../models/vocabulary_model.dart';
 import '../data/mock_vocabulary.dart';
 import '../data/mock_achievements.dart';
+import '../data/mock_lessons.dart';
 import 'offline_sync_service.dart';
 import 'local_cache_service.dart';
 
@@ -17,7 +19,7 @@ class FirestoreService {
   final FirebaseFirestore _firestore;
 
   FirestoreService({FirebaseFirestore? firestore})
-      : _firestore = firestore ?? FirebaseFirestore.instance;
+    : _firestore = firestore ?? FirebaseFirestore.instance;
 
   // Collection References
   CollectionReference<Map<String, dynamic>> get _usersCol =>
@@ -56,61 +58,98 @@ class FirestoreService {
   }
 
   /// Shared helper to evaluate unit unlock status consistently (M7 fix)
-  Future<bool> _isUnitUnlocked(LearningUnitModel unit, List<LearningUnitModel> allUnits, String? userId) async {
+  Future<bool> _isUnitUnlocked(
+    LearningUnitModel unit,
+    List<LearningUnitModel> allUnits,
+    String? userId,
+  ) async {
     if (unit.unitNumber == 1) return true;
     final index = allUnits.indexOf(unit);
     if (index <= 0) return true;
     final prevUnit = allUnits[index - 1];
-    final prevLessons = await getLessonsForUnitInternal(prevUnit.id, userId: userId);
-    return prevLessons.isNotEmpty && prevLessons.every((l) => l.status == LessonStatus.completed);
+    final prevLessons = await getLessonsForUnitInternal(
+      prevUnit.id,
+      userId: userId,
+    );
+    return prevLessons.isNotEmpty &&
+        prevLessons.every((l) => l.status == LessonStatus.completed);
   }
 
-  // --- Units & Lessons (Directly from Firebase) ---
+  // --- Units & Lessons (Directly from Firebase with local/offline fallback) ---
   Future<List<LearningUnitModel>> getUnits({String? userId}) async {
+    List<LearningUnitModel> units = [];
     try {
       final snapshot = await _unitsCol.get();
-      var units = snapshot.docs.map((d) => LearningUnitModel.fromJson(d.data(), documentId: d.id)).toList();
-      units.sort((a, b) => a.unitNumber.compareTo(b.unitNumber));
-
-      if (userId == null || userId.isEmpty) {
-        return units.map((u) => u.copyWith(isUnlocked: u.unitNumber == 1)).toList();
+      units = snapshot.docs
+          .map((d) => LearningUnitModel.fromJson(d.data(), documentId: d.id))
+          .toList();
+      if (units.isNotEmpty) {
+        await LocalCacheService().cacheJsonList(
+          'cached_units',
+          units.map((u) => u.toJson()).toList(),
+        );
       }
-
-      List<LearningUnitModel> evaluated = [];
-      for (final unit in units) {
-        final unlocked = await _isUnitUnlocked(unit, units, userId);
-        evaluated.add(unit.copyWith(isUnlocked: unlocked));
-      }
-      return evaluated;
     } catch (e) {
-      debugPrint('Error fetching units: $e');
-      return [];
+      debugPrint(
+        'Error fetching units from Firestore: $e. Falling back to local cache/mock units.',
+      );
     }
+
+    if (units.isEmpty) {
+      final cached = LocalCacheService().getCachedJsonList('cached_units');
+      if (cached != null && cached.isNotEmpty) {
+        units = cached.map((j) => LearningUnitModel.fromJson(j)).toList();
+      } else {
+        units = List.from(mockUnits);
+      }
+    }
+
+    units.sort((a, b) => a.unitNumber.compareTo(b.unitNumber));
+
+    if (userId == null || userId.isEmpty) {
+      return units
+          .map((u) => u.copyWith(isUnlocked: u.unitNumber == 1))
+          .toList();
+    }
+
+    List<LearningUnitModel> evaluated = [];
+    for (final unit in units) {
+      final unlocked = await _isUnitUnlocked(unit, units, userId);
+      evaluated.add(unit.copyWith(isUnlocked: unlocked));
+    }
+    return evaluated;
   }
 
-  Future<List<LessonModel>> getLessonsForUnitInternal(String unitId, {String? userId}) async {
+  Future<List<LessonModel>> getLessonsForUnitInternal(
+    String unitId, {
+    String? userId,
+  }) async {
+    List<LessonModel> baseLessons = [];
     try {
       // Query by unitId without requiring a Firestore composite index
       final snapshot = await _lessonsCol
           .where('unitId', isEqualTo: unitId)
           .get();
-      List<LessonModel> baseLessons = snapshot.docs
+      baseLessons = snapshot.docs
           .map((d) => LessonModel.fromJson(d.data(), documentId: d.id))
           .toList();
 
-      // Flexible fallback: if empty, fetch all lessons and match loosely (handles unitId naming/formatting discrepancies)
+      // Flexible fallback: if empty, fetch all lessons and match loosely
       if (baseLessons.isEmpty) {
         final allSnapshot = await _lessonsCol.get();
         baseLessons = allSnapshot.docs
             .map((d) => LessonModel.fromJson(d.data(), documentId: d.id))
-            .where((l) => 
-                l.unitId == unitId || 
-                l.unitId.toLowerCase() == unitId.toLowerCase() || 
-                l.unitId.replaceAll('unit_', '') == unitId.replaceAll('unit_', ''))
+            .where(
+              (l) =>
+                  l.unitId == unitId ||
+                  l.unitId.toLowerCase() == unitId.toLowerCase() ||
+                  l.unitId.replaceAll('unit_', '') ==
+                      unitId.replaceAll('unit_', ''),
+            )
             .toList();
       }
 
-      // Ultimate fallback: if still empty, use all available lessons in collection so content always shows
+      // Ultimate fallback: if still empty, use all available lessons in collection
       if (baseLessons.isEmpty) {
         final allSnapshot = await _lessonsCol.get();
         baseLessons = allSnapshot.docs
@@ -118,111 +157,214 @@ class FirestoreService {
             .toList();
       }
 
-      // Sort by lessonOrder in-memory
-      baseLessons.sort((a, b) => a.lessonOrder.compareTo(b.lessonOrder));
-
-      if (userId == null || userId.isEmpty) {
-        return baseLessons.map((lesson) {
-          final lessonIndex = baseLessons.indexOf(lesson);
-          if (lessonIndex == 0) {
-            return lesson.copyWith(status: LessonStatus.available);
-          }
-          return lesson.copyWith(status: LessonStatus.locked);
-        }).toList();
+      if (baseLessons.isNotEmpty) {
+        await LocalCacheService().cacheJsonList(
+          'cached_lessons_$unitId',
+          baseLessons.map((l) => l.toJson()).toList(),
+        );
       }
+    } catch (e) {
+      debugPrint(
+        'Error fetching lessons for unit $unitId from Firestore: $e. Falling back to local cache/mock lessons.',
+      );
+    }
 
-      // Merge with user progress locally
-      final userProgress = await getUserProgress(userId);
-      final userModel = await getUser(userId);
-      final completedIds = userProgress?.completedLessonIds ?? [];
-      final lessonStars = userProgress?.lessonStars ?? {};
-      final currentLessonId = userModel?.currentLessonId;
+    if (baseLessons.isEmpty) {
+      final cached = LocalCacheService().getCachedJsonList(
+        'cached_lessons_$unitId',
+      );
+      if (cached != null && cached.isNotEmpty) {
+        baseLessons = cached.map((j) => LessonModel.fromJson(j)).toList();
+      } else {
+        baseLessons = mockLessons
+            .where(
+              (l) =>
+                  l.unitId == unitId ||
+                  l.unitId.toLowerCase() == unitId.toLowerCase() ||
+                  l.unitId.replaceAll('unit_', '') ==
+                      unitId.replaceAll('unit_', ''),
+            )
+            .toList();
+        if (baseLessons.isEmpty) {
+          baseLessons = List.from(mockLessons);
+        }
+      }
+    }
 
+    // Sort by lessonOrder in-memory
+    baseLessons.sort((a, b) => a.lessonOrder.compareTo(b.lessonOrder));
+
+    if (userId == null || userId.isEmpty) {
       return baseLessons.map((lesson) {
         final lessonIndex = baseLessons.indexOf(lesson);
-        if (completedIds.contains(lesson.id)) {
-          return lesson.copyWith(
-            status: LessonStatus.completed,
-            starsEarned: lessonStars[lesson.id] ?? 3,
-          );
-        } else if (lesson.id == currentLessonId) {
-          return lesson.copyWith(status: LessonStatus.inProgress);
-        } else if (lessonIndex == 0) {
+        if (lessonIndex == 0) {
+          return lesson.copyWith(status: LessonStatus.available);
+        }
+        return lesson.copyWith(status: LessonStatus.locked);
+      }).toList();
+    }
+
+    // Merge with user progress locally
+    final userProgress = await getUserProgress(userId);
+    final userModel = await getUser(userId);
+    final completedIds = userProgress?.completedLessonIds ?? [];
+    final lessonStars = userProgress?.lessonStars ?? {};
+    final currentLessonId = userModel?.currentLessonId;
+
+    return baseLessons.map((lesson) {
+      final lessonIndex = baseLessons.indexOf(lesson);
+      if (completedIds.contains(lesson.id)) {
+        return lesson.copyWith(
+          status: LessonStatus.completed,
+          starsEarned: lessonStars[lesson.id] ?? 3,
+        );
+      } else if (lesson.id == currentLessonId) {
+        return lesson.copyWith(status: LessonStatus.inProgress);
+      } else if (lessonIndex == 0) {
+        return lesson.copyWith(status: LessonStatus.available);
+      } else {
+        final prevLesson = baseLessons[lessonIndex - 1];
+        if (completedIds.contains(prevLesson.id)) {
           return lesson.copyWith(status: LessonStatus.available);
         } else {
-          final prevLesson = baseLessons[lessonIndex - 1];
-          if (completedIds.contains(prevLesson.id)) {
-            return lesson.copyWith(status: LessonStatus.available);
-          } else {
-            return lesson.copyWith(status: LessonStatus.locked);
-          }
+          return lesson.copyWith(status: LessonStatus.locked);
         }
-      }).toList();
-    } catch (e) {
-      debugPrint('Error fetching lessons for unit $unitId: $e');
-      return [];
-    }
+      }
+    }).toList();
   }
 
-  Future<List<LessonModel>> getLessonsForUnit(String unitId, {String? userId}) async {
+  Future<List<LessonModel>> getLessonsForUnit(
+    String unitId, {
+    String? userId,
+  }) async {
     if (userId != null && userId.isNotEmpty) {
       final units = await getUnits(userId: userId);
-      final unit = units.firstWhere((u) => u.id == unitId || u.unitNumber.toString() == unitId.replaceAll('unit_', ''), orElse: () => units.first);
+      final unit = units.firstWhere(
+        (u) =>
+            u.id == unitId ||
+            u.unitNumber.toString() == unitId.replaceAll('unit_', ''),
+        orElse: () => units.first,
+      );
       if (!unit.isUnlocked) {
         final base = await getLessonsForUnitInternal(unitId, userId: userId);
-        return base.map((l) => l.copyWith(status: LessonStatus.locked)).toList();
+        return base
+            .map((l) => l.copyWith(status: LessonStatus.locked))
+            .toList();
       }
     }
     return await getLessonsForUnitInternal(unitId, userId: userId);
   }
 
   Future<List<ActivityModel>> getActivitiesForLesson(String lessonId) async {
+    List<ActivityModel> activities = [];
     try {
       final snapshot = await _activitiesCol
           .where('lessonId', isEqualTo: lessonId)
           .get();
-      return snapshot.docs.map((d) => ActivityModel.fromJson(d.data(), documentId: d.id)).toList();
+      activities = snapshot.docs
+          .map((d) => ActivityModel.fromJson(d.data(), documentId: d.id))
+          .toList();
+      if (activities.isNotEmpty) {
+        await LocalCacheService().cacheJsonList(
+          'cached_activities_$lessonId',
+          activities.map((a) => a.toJson()).toList(),
+        );
+      }
     } catch (e) {
-      return [];
+      debugPrint('Error fetching activities for lesson $lessonId: $e');
+    }
+
+    if (activities.isEmpty) {
+      final cached = LocalCacheService().getCachedJsonList(
+        'cached_activities_$lessonId',
+      );
+      if (cached != null && cached.isNotEmpty) {
+        activities = cached.map((j) => ActivityModel.fromJson(j)).toList();
+      } else {
+        activities = mockLesson1Activities
+            .where(
+              (a) =>
+                  a.lessonId == lessonId ||
+                  a.lessonId.toLowerCase() == lessonId.toLowerCase(),
+            )
+            .toList();
+        if (activities.isEmpty) {
+          activities = List.from(mockLesson1Activities);
+        }
+      }
+    }
+
+    return activities;
+  }
+
+  // --- Real-Time Streams for Units, Lessons, and Activities (.snapshots() with fallback) ---
+  Stream<List<LearningUnitModel>> watchUnits({String? userId}) async* {
+    try {
+      yield* _unitsCol.orderBy('unitNumber').snapshots().asyncMap((
+        snapshot,
+      ) async {
+        var units = snapshot.docs
+            .map((d) => LearningUnitModel.fromJson(d.data(), documentId: d.id))
+            .toList();
+
+        if (userId == null || userId.isEmpty) {
+          return units
+              .map((u) => u.copyWith(isUnlocked: u.unitNumber == 1))
+              .toList();
+        }
+
+        final evaluated = await Future.wait(
+          units.map((unit) async {
+            final unlocked = await _isUnitUnlocked(unit, units, userId);
+            return unit.copyWith(isUnlocked: unlocked);
+          }),
+        );
+
+        return evaluated;
+      });
+    } catch (e) {
+      final units = await getUnits(userId: userId);
+      yield units;
     }
   }
 
-  // --- Real-Time Streams for Units, Lessons, and Activities (.snapshots()) ---
-  Stream<List<LearningUnitModel>> watchUnits({String? userId}) async* {
-    yield* _unitsCol.orderBy('unitNumber').snapshots().asyncMap((snapshot) async {
-      var units = snapshot.docs.map((d) => LearningUnitModel.fromJson(d.data(), documentId: d.id)).toList();
-
-      if (userId == null || userId.isEmpty) {
-        return units.map((u) => u.copyWith(isUnlocked: u.unitNumber == 1)).toList();
-      }
-
-      final evaluated = await Future.wait(units.map((unit) async {
-        final unlocked = await _isUnitUnlocked(unit, units, userId);
-        return unit.copyWith(isUnlocked: unlocked);
-      }));
-
-      return evaluated;
-    });
-  }
-
-  Stream<List<LessonModel>> watchLessonsForUnit(String unitId, {String? userId}) async* {
-    yield* _lessonsCol.snapshots().asyncMap((snapshot) async {
-      return await getLessonsForUnit(unitId, userId: userId);
-    });
+  Stream<List<LessonModel>> watchLessonsForUnit(
+    String unitId, {
+    String? userId,
+  }) async* {
+    try {
+      yield* _lessonsCol.snapshots().asyncMap((snapshot) async {
+        return await getLessonsForUnit(unitId, userId: userId);
+      });
+    } catch (e) {
+      final lessons = await getLessonsForUnit(unitId, userId: userId);
+      yield lessons;
+    }
   }
 
   Stream<List<ActivityModel>> watchActivitiesForLesson(String lessonId) {
     try {
-      return _activitiesCol.where('lessonId', isEqualTo: lessonId).snapshots().map((snapshot) {
-        return snapshot.docs.map((d) => ActivityModel.fromJson(d.data(), documentId: d.id)).toList();
-      });
+      return _activitiesCol
+          .where('lessonId', isEqualTo: lessonId)
+          .snapshots()
+          .map((snapshot) {
+            return snapshot.docs
+                .map((d) => ActivityModel.fromJson(d.data(), documentId: d.id))
+                .toList();
+          });
     } catch (_) {
-      return Stream.value([]);
+      return Stream.fromFuture(getActivitiesForLesson(lessonId));
     }
   }
 
   /// Updates learner progress in `user_progress/{userId}` and XP in `users/{userId}` atomically via Firestore transaction
-  Future<void> updateLessonProgress(String userId, String lessonId, int starsEarned, {int xpEarned = 50, int totalLessonsCount = 12}) async {
+  Future<void> updateLessonProgress(
+    String userId,
+    String lessonId,
+    int starsEarned, {
+    int xpEarned = 50,
+    int totalLessonsCount = 12,
+  }) async {
     final validStars = starsEarned.clamp(1, 3);
     try {
       await _firestore.runTransaction((transaction) async {
@@ -232,11 +374,14 @@ class FirestoreService {
         final progressSnapshot = await transaction.get(progressDocRef);
         final userSnapshot = await transaction.get(userDocRef);
 
-        final currentProgress = progressSnapshot.exists && progressSnapshot.data() != null
+        final currentProgress =
+            progressSnapshot.exists && progressSnapshot.data() != null
             ? UserProgressModel.fromJson(progressSnapshot.data()!)
             : UserProgressModel(userId: userId);
 
-        final updatedCompletedIds = List<String>.from(currentProgress.completedLessonIds);
+        final updatedCompletedIds = List<String>.from(
+          currentProgress.completedLessonIds,
+        );
         if (!updatedCompletedIds.contains(lessonId)) {
           updatedCompletedIds.add(lessonId);
         }
@@ -248,7 +393,12 @@ class FirestoreService {
         }
 
         final totalCompleted = updatedCompletedIds.length;
-        final overallMastery = ((totalCompleted / (totalLessonsCount > 0 ? totalLessonsCount : 1)) * 100).round().clamp(0, 100);
+        final overallMastery =
+            ((totalCompleted /
+                        (totalLessonsCount > 0 ? totalLessonsCount : 1)) *
+                    100)
+                .round()
+                .clamp(0, 100);
 
         final updatedProgress = currentProgress.copyWith(
           userId: userId,
@@ -258,13 +408,21 @@ class FirestoreService {
           overallMasteryPercentage: overallMastery.toDouble(),
         );
 
-        transaction.set(progressDocRef, updatedProgress.toJson(), SetOptions(merge: true));
+        transaction.set(
+          progressDocRef,
+          updatedProgress.toJson(),
+          SetOptions(merge: true),
+        );
 
         if (userSnapshot.exists && userSnapshot.data() != null) {
-          final currentXp = (userSnapshot.data()!['totalXp'] as num?)?.toInt() ?? 0;
-          final inventory = List<String>.from(userSnapshot.data()!['inventory'] ?? []);
+          final currentXp =
+              (userSnapshot.data()!['totalXp'] as num?)?.toInt() ?? 0;
+          final inventory = List<String>.from(
+            userSnapshot.data()!['inventory'] ?? [],
+          );
           final updates = <String, dynamic>{'totalXp': currentXp + xpEarned};
-          if (DateTime.now().hour >= 21 && !inventory.contains('night_owl_unlocked')) {
+          if (DateTime.now().hour >= 21 &&
+              !inventory.contains('night_owl_unlocked')) {
             inventory.add('night_owl_unlocked');
             updates['inventory'] = inventory;
           }
@@ -319,9 +477,14 @@ class FirestoreService {
     }
   }
 
-  Future<void> updateUserProgress(String userId, UserProgressModel progress) async {
+  Future<void> updateUserProgress(
+    String userId,
+    UserProgressModel progress,
+  ) async {
     try {
-      await _progressCol.doc(userId).set(progress.toJson(), SetOptions(merge: true));
+      await _progressCol
+          .doc(userId)
+          .set(progress.toJson(), SetOptions(merge: true));
     } catch (_) {}
   }
 
@@ -347,7 +510,9 @@ class FirestoreService {
   }
 
   // --- Vocabulary ---
-  Future<List<VocabularyModel>> getVocabulary({bool forceRefresh = false}) async {
+  Future<List<VocabularyModel>> getVocabulary({
+    bool forceRefresh = false,
+  }) async {
     try {
       if (!forceRefresh) {
         final cached = LocalCacheService().getCachedJsonList('vocabulary');
@@ -364,7 +529,10 @@ class FirestoreService {
           return VocabularyModel.fromJson(data);
         }).toList();
 
-        await LocalCacheService().cacheJsonList('vocabulary', list.map((w) => w.toJson()).toList());
+        await LocalCacheService().cacheJsonList(
+          'vocabulary',
+          list.map((w) => w.toJson()).toList(),
+        );
         return list;
       }
       return AppConfig.isMockBackend ? mockVocabularyList : [];
@@ -383,16 +551,30 @@ class FirestoreService {
       final list = await getVocabulary();
       if (query.isEmpty) return list;
       final q = query.toLowerCase();
-      return list.where((w) => w.headword.toLowerCase().contains(q) || w.translation.toLowerCase().contains(q)).toList();
+      return list
+          .where(
+            (w) =>
+                w.headword.toLowerCase().contains(q) ||
+                w.translation.toLowerCase().contains(q),
+          )
+          .toList();
     } catch (e) {
       debugPrint('Firestore searchVocabulary error: $e');
       final cached = LocalCacheService().getCachedJsonList('vocabulary');
       var list = (cached != null && cached.isNotEmpty)
           ? cached.map((json) => VocabularyModel.fromJson(json)).toList()
-          : (AppConfig.isMockBackend ? mockVocabularyList : <VocabularyModel>[]);
+          : (AppConfig.isMockBackend
+                ? mockVocabularyList
+                : <VocabularyModel>[]);
       if (query.isEmpty) return list;
       final q = query.toLowerCase();
-      return list.where((w) => w.headword.toLowerCase().contains(q) || w.translation.toLowerCase().contains(q)).toList();
+      return list
+          .where(
+            (w) =>
+                w.headword.toLowerCase().contains(q) ||
+                w.translation.toLowerCase().contains(q),
+          )
+          .toList();
     }
   }
 
@@ -423,7 +605,11 @@ class FirestoreService {
     }
   }
 
-  Future<void> recordShopPurchase(String userId, String itemId, int cost) async {
+  Future<void> recordShopPurchase(
+    String userId,
+    String itemId,
+    int cost,
+  ) async {
     try {
       await _usersCol.doc(userId).update({
         'crystals': FieldValue.increment(-cost),
@@ -434,7 +620,10 @@ class FirestoreService {
     }
   }
 
-  Future<void> updateUserProfile(String userId, Map<String, dynamic> profileData) async {
+  Future<void> updateUserProfile(
+    String userId,
+    Map<String, dynamic> profileData,
+  ) async {
     try {
       await _usersCol.doc(userId).set(profileData, SetOptions(merge: true));
     } catch (e) {
@@ -444,9 +633,13 @@ class FirestoreService {
 
   Future<void> completeQuest(String userId, String questId) async {
     try {
-      await _usersCol.doc(userId).collection('completed_quests').doc(questId).set({
-        'completedAt': FieldValue.serverTimestamp(),
-      }, SetOptions(merge: true));
+      await _usersCol
+          .doc(userId)
+          .collection('completed_quests')
+          .doc(questId)
+          .set({
+            'completedAt': FieldValue.serverTimestamp(),
+          }, SetOptions(merge: true));
     } catch (e) {
       debugPrint('Firestore completeQuest error: $e');
     }

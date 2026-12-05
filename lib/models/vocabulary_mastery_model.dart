@@ -1,9 +1,4 @@
-enum VocabularyState {
-  newWord,
-  learning,
-  practicing,
-  mastered,
-}
+enum VocabularyState { newWord, learning, practicing, mastered }
 
 class VocabularyMasteryModel {
   final String wordId;

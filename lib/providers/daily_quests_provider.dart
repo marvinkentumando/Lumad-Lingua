@@ -1,6 +1,8 @@
 import 'dart:convert';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+
 import '../models/daily_quest_model.dart';
 import 'auth_provider.dart';
 
@@ -136,7 +138,8 @@ class DailyQuestsNotifier extends Notifier<List<DailyQuestModel>> {
           final current = currentStateMap[q.id];
           if (savedData.containsKey(q.id)) {
             final fromSaved = DailyQuestModel.fromJson(q, savedData[q.id]!);
-            final mergedCount = (fromSaved.currentCount > (current?.currentCount ?? 0))
+            final mergedCount =
+                (fromSaved.currentCount > (current?.currentCount ?? 0))
                 ? fromSaved.currentCount
                 : (current?.currentCount ?? fromSaved.currentCount);
             return fromSaved.copyWith(
@@ -168,7 +171,9 @@ class DailyQuestsNotifier extends Notifier<List<DailyQuestModel>> {
     final updated = state.map((q) {
       if (q.type == type && !q.isClaimed && q.currentCount < q.targetCount) {
         changed = true;
-        return q.copyWith(currentCount: (q.currentCount + amount).clamp(0, q.targetCount));
+        return q.copyWith(
+          currentCount: (q.currentCount + amount).clamp(0, q.targetCount),
+        );
       }
       return q;
     }).toList();
@@ -190,7 +195,10 @@ class DailyQuestsNotifier extends Notifier<List<DailyQuestModel>> {
     final user = ref.read(authStateProvider).value;
     if (user != null) {
       final authNotifier = ref.read(authStateProvider.notifier);
-      authNotifier.grantRewards(xp: quest.xpReward, crystals: quest.crystalReward);
+      authNotifier.grantRewards(
+        xp: quest.xpReward,
+        crystals: quest.crystalReward,
+      );
     }
 
     final updated = List<DailyQuestModel>.from(state);
@@ -202,6 +210,7 @@ class DailyQuestsNotifier extends Notifier<List<DailyQuestModel>> {
   }
 }
 
-final dailyQuestsProvider = NotifierProvider<DailyQuestsNotifier, List<DailyQuestModel>>(() {
-  return DailyQuestsNotifier();
-});
+final dailyQuestsProvider =
+    NotifierProvider<DailyQuestsNotifier, List<DailyQuestModel>>(() {
+      return DailyQuestsNotifier();
+    });

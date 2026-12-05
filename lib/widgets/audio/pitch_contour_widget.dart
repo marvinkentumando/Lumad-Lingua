@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+
 import '../../utils/constants.dart';
 
 class PitchContourWidget extends StatefulWidget {
@@ -28,19 +29,50 @@ class _PitchContourWidgetState extends State<PitchContourWidget> {
 
   @override
   Widget build(BuildContext context) {
-    final defaultRef = const [30.0, 45.0, 60.0, 75.0, 65.0, 50.0, 40.0, 55.0, 70.0, 80.0, 60.0, 35.0];
-    final defaultLearner = const [28.0, 42.0, 58.0, 72.0, 62.0, 48.0, 42.0, 52.0, 68.0, 78.0, 58.0, 32.0];
+    final defaultRef = const [
+      30.0,
+      45.0,
+      60.0,
+      75.0,
+      65.0,
+      50.0,
+      40.0,
+      55.0,
+      70.0,
+      80.0,
+      60.0,
+      35.0,
+    ];
+    final defaultLearner = const [
+      28.0,
+      42.0,
+      58.0,
+      72.0,
+      62.0,
+      48.0,
+      42.0,
+      52.0,
+      68.0,
+      78.0,
+      58.0,
+      32.0,
+    ];
 
-    final refPoints = (widget.referencePitchPoints != null && widget.referencePitchPoints!.isNotEmpty)
+    final refPoints =
+        (widget.referencePitchPoints != null &&
+            widget.referencePitchPoints!.isNotEmpty)
         ? widget.referencePitchPoints!
         : defaultRef;
-    final learnerPoints = (widget.learnerPitchPoints != null && widget.learnerPitchPoints!.isNotEmpty)
+    final learnerPoints =
+        (widget.learnerPitchPoints != null &&
+            widget.learnerPitchPoints!.isNotEmpty)
         ? widget.learnerPitchPoints!
         : defaultLearner;
 
     final actualScore = widget.score;
     String starString = '🔒 Locked';
-    String message = '🎤 Tap microphone below and record speech to evaluate pronunciation.';
+    String message =
+        '🎤 Tap microphone below and record speech to evaluate pronunciation.';
 
     if (actualScore != null) {
       int stars = 1;
@@ -75,13 +107,12 @@ class _PitchContourWidgetState extends State<PitchContourWidget> {
       decoration: BoxDecoration(
         color: AppColors.forest900,
         borderRadius: BorderRadius.circular(AppRadius.card),
-        border: Border.all(color: AppColors.gold500.withValues(alpha: 0.6), width: 1.5),
+        border: Border.all(
+          color: AppColors.gold500.withValues(alpha: 0.6),
+          width: 1.5,
+        ),
         boxShadow: const [
-          BoxShadow(
-            color: Colors.black26,
-            blurRadius: 6,
-            offset: Offset(0, 3),
-          ),
+          BoxShadow(color: Colors.black26, blurRadius: 6, offset: Offset(0, 3)),
         ],
       ),
       child: Column(
@@ -93,18 +124,22 @@ class _PitchContourWidgetState extends State<PitchContourWidget> {
             children: [
               Row(
                 children: [
-                  const Icon(Icons.star_rounded, color: AppColors.gold400, size: 22),
+                  const Icon(
+                    Icons.star_rounded,
+                    color: AppColors.gold400,
+                    size: 22,
+                  ),
                   const SizedBox(width: 6),
                   Text(
                     'Pronunciation Star',
-                    style: AppTypography.h3.copyWith(color: AppColors.gold400, fontSize: 16),
+                    style: AppTypography.h3.copyWith(
+                      color: AppColors.gold400,
+                      fontSize: 16,
+                    ),
                   ),
                 ],
               ),
-              Text(
-                starString,
-                style: const TextStyle(fontSize: 16),
-              ),
+              Text(starString, style: const TextStyle(fontSize: 16)),
             ],
           ),
           const SizedBox(height: 8),
@@ -131,13 +166,19 @@ class _PitchContourWidgetState extends State<PitchContourWidget> {
                 });
               },
               icon: Icon(
-                _showAdvancedGraph ? Icons.visibility_off : Icons.show_chart_rounded,
+                _showAdvancedGraph
+                    ? Icons.visibility_off
+                    : Icons.show_chart_rounded,
                 size: 14,
                 color: AppColors.gold400,
               ),
               label: Text(
                 _showAdvancedGraph ? 'Hide Graph' : 'View Graph',
-                style: const TextStyle(color: AppColors.gold400, fontSize: 11, fontWeight: FontWeight.bold),
+                style: const TextStyle(
+                  color: AppColors.gold400,
+                  fontSize: 11,
+                  fontWeight: FontWeight.bold,
+                ),
               ),
               style: TextButton.styleFrom(
                 padding: EdgeInsets.zero,
@@ -176,7 +217,13 @@ class _PitchContourWidgetState extends State<PitchContourWidget> {
                   children: [
                     Container(width: 10, height: 2, color: AppColors.gold500),
                     const SizedBox(width: 4),
-                    Text('Elder', style: AppTypography.caption.copyWith(color: AppColors.gold400, fontSize: 9)),
+                    Text(
+                      'Elder',
+                      style: AppTypography.caption.copyWith(
+                        color: AppColors.gold400,
+                        fontSize: 9,
+                      ),
+                    ),
                   ],
                 ),
                 Row(
@@ -184,10 +231,18 @@ class _PitchContourWidgetState extends State<PitchContourWidget> {
                     Container(
                       width: 10,
                       height: 2,
-                      color: (widget.score ?? 0.0) >= 75.0 ? AppColors.semanticGreen : AppColors.terracotta,
+                      color: (widget.score ?? 0.0) >= 75.0
+                          ? AppColors.semanticGreen
+                          : AppColors.terracotta,
                     ),
                     const SizedBox(width: 4),
-                    Text('You', style: AppTypography.caption.copyWith(color: Colors.white70, fontSize: 9)),
+                    Text(
+                      'You',
+                      style: AppTypography.caption.copyWith(
+                        color: Colors.white70,
+                        fontSize: 9,
+                      ),
+                    ),
                   ],
                 ),
               ],
@@ -202,11 +257,23 @@ class _PitchContourWidgetState extends State<PitchContourWidget> {
               children: [
                 const Icon(Icons.bolt, color: AppColors.gold500, size: 22),
                 const SizedBox(width: 4),
-                Text('+${widget.earnedXp} XP', style: AppTypography.labelBold.copyWith(color: Colors.white, fontSize: 15)),
+                Text(
+                  '+${widget.earnedXp} XP',
+                  style: AppTypography.labelBold.copyWith(
+                    color: Colors.white,
+                    fontSize: 15,
+                  ),
+                ),
                 const SizedBox(width: 24),
                 const Icon(Icons.diamond, color: AppColors.gold500, size: 22),
                 const SizedBox(width: 4),
-                Text('+${widget.earnedCrystals} Crystals', style: AppTypography.labelBold.copyWith(color: Colors.white, fontSize: 15)),
+                Text(
+                  '+${widget.earnedCrystals} Crystals',
+                  style: AppTypography.labelBold.copyWith(
+                    color: Colors.white,
+                    fontSize: 15,
+                  ),
+                ),
               ],
             ),
           ],
@@ -236,7 +303,14 @@ class _PitchContourPainter extends CustomPainter {
 
     // Clip width dynamically according to animProgress
     canvas.save();
-    canvas.clipRect(Rect.fromLTWH(0, 0, leftPadding + (drawWidth * animProgress), size.height));
+    canvas.clipRect(
+      Rect.fromLTWH(
+        0,
+        0,
+        leftPadding + (drawWidth * animProgress),
+        size.height,
+      ),
+    );
 
     // 1. Draw Pitch Frequency Guidelines (High, Mid, Low)
     final gridPaint = Paint()
@@ -266,7 +340,13 @@ class _PitchContourPainter extends CustomPainter {
 
     for (int i = 0; i < refPoints.length; i++) {
       final x = leftPadding + (i * stepX);
-      final y = size.height - 10.0 - (refPoints[i] / 100.0 * (size.height - 20.0)).clamp(5.0, size.height - 15.0);
+      final y =
+          size.height -
+          10.0 -
+          (refPoints[i] / 100.0 * (size.height - 20.0)).clamp(
+            5.0,
+            size.height - 15.0,
+          );
 
       if (i == 0) {
         refPath.moveTo(x, y);
@@ -282,7 +362,10 @@ class _PitchContourPainter extends CustomPainter {
     // Fill area under reference curve
     final refFillPaint = Paint()
       ..shader = LinearGradient(
-        colors: [AppColors.gold500.withValues(alpha: 0.18), AppColors.gold500.withValues(alpha: 0.0)],
+        colors: [
+          AppColors.gold500.withValues(alpha: 0.18),
+          AppColors.gold500.withValues(alpha: 0.0),
+        ],
         begin: Alignment.topCenter,
         end: Alignment.bottomCenter,
       ).createShader(Rect.fromLTWH(leftPadding, 0, drawWidth, size.height));
@@ -303,11 +386,19 @@ class _PitchContourPainter extends CustomPainter {
 
     learnerFillPath.moveTo(leftPadding, size.height);
 
-    final Color learnerColor = score >= 75.0 ? AppColors.semanticGreen : AppColors.terracotta;
+    final Color learnerColor = score >= 75.0
+        ? AppColors.semanticGreen
+        : AppColors.terracotta;
 
     for (int i = 0; i < learnerPoints.length; i++) {
       final x = leftPadding + (i * learnerStepX);
-      final y = size.height - 10.0 - (learnerPoints[i] / 100.0 * (size.height - 20.0)).clamp(5.0, size.height - 15.0);
+      final y =
+          size.height -
+          10.0 -
+          (learnerPoints[i] / 100.0 * (size.height - 20.0)).clamp(
+            5.0,
+            size.height - 15.0,
+          );
 
       if (i == 0) {
         learnerPath.moveTo(x, y);
@@ -323,7 +414,10 @@ class _PitchContourPainter extends CustomPainter {
     // Fill area under learner curve
     final learnerFillPaint = Paint()
       ..shader = LinearGradient(
-        colors: [learnerColor.withValues(alpha: 0.22), learnerColor.withValues(alpha: 0.0)],
+        colors: [
+          learnerColor.withValues(alpha: 0.22),
+          learnerColor.withValues(alpha: 0.0),
+        ],
         begin: Alignment.topCenter,
         end: Alignment.bottomCenter,
       ).createShader(Rect.fromLTWH(leftPadding, 0, drawWidth, size.height));
@@ -338,11 +432,25 @@ class _PitchContourPainter extends CustomPainter {
     canvas.drawPath(learnerPath, learnerPaint);
 
     // 4. Draw Syllable Alignment Dots
-    final int evalCount = refPoints.length < learnerPoints.length ? refPoints.length : learnerPoints.length;
+    final int evalCount = refPoints.length < learnerPoints.length
+        ? refPoints.length
+        : learnerPoints.length;
     for (int i = 0; i < evalCount; i++) {
       final x = leftPadding + (i * stepX);
-      final refY = size.height - 10.0 - (refPoints[i] / 100.0 * (size.height - 20.0)).clamp(5.0, size.height - 15.0);
-      final learnerY = size.height - 10.0 - (learnerPoints[i] / 100.0 * (size.height - 20.0)).clamp(5.0, size.height - 15.0);
+      final refY =
+          size.height -
+          10.0 -
+          (refPoints[i] / 100.0 * (size.height - 20.0)).clamp(
+            5.0,
+            size.height - 15.0,
+          );
+      final learnerY =
+          size.height -
+          10.0 -
+          (learnerPoints[i] / 100.0 * (size.height - 20.0)).clamp(
+            5.0,
+            size.height - 15.0,
+          );
 
       final double diffPercent = (refPoints[i] - learnerPoints[i]).abs();
       final bool isMatched = diffPercent <= 14.0;

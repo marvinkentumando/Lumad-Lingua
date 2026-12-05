@@ -1,4 +1,5 @@
 import 'dart:math';
+
 import '../../models/sentiment_model.dart';
 
 class LogisticRegressionClassifier {
@@ -16,8 +17,27 @@ class LogisticRegressionClassifier {
     final tokens = _tokenize(text);
     double z = 0.0;
 
-    final positiveKeywords = {'madyaw', 'marayaw', 'salamat', 'maayo', 'gayod', 'tinuod', 'mauswagon', 'kalinaw', 'amigo'};
-    final negativeKeywords = {'samok', 'gubat', 'pait', 'buang', 'masakit', 'way', 'kasubo', 'away'};
+    final positiveKeywords = {
+      'madyaw',
+      'marayaw',
+      'salamat',
+      'maayo',
+      'gayod',
+      'tinuod',
+      'mauswagon',
+      'kalinaw',
+      'amigo',
+    };
+    final negativeKeywords = {
+      'samok',
+      'gubat',
+      'pait',
+      'buang',
+      'masakit',
+      'way',
+      'kasubo',
+      'away',
+    };
 
     for (var word in positiveKeywords) {
       if (tokens.contains(word)) z += 1.2;
@@ -28,7 +48,9 @@ class LogisticRegressionClassifier {
 
     double probPos = 1.0 / (1.0 + exp(-z));
     return {
-      'sentiment': probPos >= 0.5 ? SentimentLabel.positive : (probPos < 0.4 ? SentimentLabel.negative : SentimentLabel.neutral),
+      'sentiment': probPos >= 0.5
+          ? SentimentLabel.positive
+          : (probPos < 0.4 ? SentimentLabel.negative : SentimentLabel.neutral),
       'confidence': max(probPos, 1.0 - probPos),
     };
   }

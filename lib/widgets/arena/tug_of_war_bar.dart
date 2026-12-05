@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_animate/flutter_animate.dart';
+
 import '../../config/theme/app_colors.dart';
 import '../../config/theme/app_typography.dart';
 import '../../config/theme/app_radius.dart';
@@ -44,7 +45,10 @@ class DuelTugOfWarBar extends StatelessWidget {
       decoration: BoxDecoration(
         color: AppColors.cardColor(context).withValues(alpha: 0.9),
         borderRadius: BorderRadius.circular(AppRadius.card),
-        border: Border.all(color: AppColors.gold500.withValues(alpha: 0.5), width: 1.5),
+        border: Border.all(
+          color: AppColors.gold500.withValues(alpha: 0.5),
+          width: 1.5,
+        ),
         boxShadow: [
           BoxShadow(
             color: Colors.black.withValues(alpha: 0.25),
@@ -148,7 +152,10 @@ class DuelTugOfWarBar extends StatelessWidget {
           LayoutBuilder(
             builder: (context, constraints) {
               final trackWidth = constraints.maxWidth;
-              final markerPosition = (trackWidth * p1Ratio).clamp(16.0, trackWidth - 16.0);
+              final markerPosition = (trackWidth * p1Ratio).clamp(
+                16.0,
+                trackWidth - 16.0,
+              );
 
               return SizedBox(
                 height: 24,
@@ -168,11 +175,16 @@ class DuelTugOfWarBar extends StatelessWidget {
                             height: 14,
                             decoration: BoxDecoration(
                               gradient: const LinearGradient(
-                                colors: [AppColors.forest800, AppColors.semanticGreen],
+                                colors: [
+                                  AppColors.forest800,
+                                  AppColors.semanticGreen,
+                                ],
                               ),
                               boxShadow: [
                                 BoxShadow(
-                                  color: AppColors.semanticGreen.withValues(alpha: 0.6),
+                                  color: AppColors.semanticGreen.withValues(
+                                    alpha: 0.6,
+                                  ),
                                   blurRadius: 6,
                                 ),
                               ],
@@ -186,11 +198,16 @@ class DuelTugOfWarBar extends StatelessWidget {
                             height: 14,
                             decoration: BoxDecoration(
                               gradient: const LinearGradient(
-                                colors: [AppColors.coralRed, AppColors.forest900],
+                                colors: [
+                                  AppColors.coralRed,
+                                  AppColors.forest900,
+                                ],
                               ),
                               boxShadow: [
                                 BoxShadow(
-                                  color: AppColors.coralRed.withValues(alpha: 0.6),
+                                  color: AppColors.coralRed.withValues(
+                                    alpha: 0.6,
+                                  ),
                                   blurRadius: 6,
                                 ),
                               ],
@@ -205,33 +222,41 @@ class DuelTugOfWarBar extends StatelessWidget {
                       duration: const Duration(milliseconds: 600),
                       curve: Curves.elasticOut,
                       left: markerPosition - 16,
-                      child: Container(
-                        width: 32,
-                        height: 32,
-                        decoration: BoxDecoration(
-                          shape: BoxShape.circle,
-                          color: AppColors.gold500,
-                          border: Border.all(color: Colors.white, width: 2),
-                          boxShadow: [
-                            BoxShadow(
-                              color: AppColors.gold500.withValues(alpha: 0.8),
-                              blurRadius: 10,
-                              spreadRadius: 2,
-                            ),
-                          ],
-                        ),
-                        child: const Center(
-                          child: Icon(
-                            Icons.sports_kabaddi,
-                            color: AppColors.forest900,
-                            size: 18,
-                          ),
-                        ),
-                      ).animate(onPlay: (c) => c.repeat(reverse: true)).scale(
-                            begin: const Offset(0.95, 0.95),
-                            end: const Offset(1.08, 1.08),
-                            duration: 800.ms,
-                          ),
+                      child:
+                          Container(
+                                width: 32,
+                                height: 32,
+                                decoration: BoxDecoration(
+                                  shape: BoxShape.circle,
+                                  color: AppColors.gold500,
+                                  border: Border.all(
+                                    color: Colors.white,
+                                    width: 2,
+                                  ),
+                                  boxShadow: [
+                                    BoxShadow(
+                                      color: AppColors.gold500.withValues(
+                                        alpha: 0.8,
+                                      ),
+                                      blurRadius: 10,
+                                      spreadRadius: 2,
+                                    ),
+                                  ],
+                                ),
+                                child: const Center(
+                                  child: Icon(
+                                    Icons.sports_kabaddi,
+                                    color: AppColors.forest900,
+                                    size: 18,
+                                  ),
+                                ),
+                              )
+                              .animate(onPlay: (c) => c.repeat(reverse: true))
+                              .scale(
+                                begin: const Offset(0.95, 0.95),
+                                end: const Offset(1.08, 1.08),
+                                duration: 800.ms,
+                              ),
                     ),
                   ],
                 ),
@@ -246,11 +271,17 @@ class DuelTugOfWarBar extends StatelessWidget {
             children: [
               Text(
                 'HP: $player1Hp/100',
-                style: AppTypography.caption.copyWith(color: AppColors.semanticGreen, fontWeight: FontWeight.bold),
+                style: AppTypography.caption.copyWith(
+                  color: AppColors.semanticGreen,
+                  fontWeight: FontWeight.bold,
+                ),
               ),
               Text(
                 'HP: $player2Hp/100',
-                style: AppTypography.caption.copyWith(color: AppColors.coralRed, fontWeight: FontWeight.bold),
+                style: AppTypography.caption.copyWith(
+                  color: AppColors.coralRed,
+                  fontWeight: FontWeight.bold,
+                ),
               ),
             ],
           ),

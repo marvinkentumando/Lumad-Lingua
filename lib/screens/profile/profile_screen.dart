@@ -1,9 +1,11 @@
 import 'dart:io';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
+
 import '../../utils/constants.dart';
 import '../../models/user_model.dart';
 import '../../models/route_args.dart';
@@ -22,7 +24,9 @@ import '../../widgets/common/lumad_skeleton.dart';
 
 ImageProvider? getAvatarImage(String? url) {
   if (url == null || url.isEmpty) return null;
-  if (url.startsWith('http://') || url.startsWith('https://')) return NetworkImage(url);
+  if (url.startsWith('http://') || url.startsWith('https://')) {
+    return NetworkImage(url);
+  }
   if (url.startsWith('assets/')) return AssetImage(url);
   return FileImage(File(url));
 }
@@ -56,7 +60,9 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
       isScrollControlled: true,
       backgroundColor: AppColors.cardColor(context),
       shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(AppRadius.modal)),
+        borderRadius: BorderRadius.vertical(
+          top: Radius.circular(AppRadius.modal),
+        ),
       ),
       builder: (bottomSheetContext) {
         final langCode = ref.watch(localizationProvider);
@@ -66,28 +72,52 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
               left: AppSpacing.md,
               right: AppSpacing.md,
               top: AppSpacing.md,
-              bottom: MediaQuery.of(bottomSheetContext).viewInsets.bottom + AppSpacing.md,
+              bottom:
+                  MediaQuery.of(bottomSheetContext).viewInsets.bottom +
+                  AppSpacing.md,
             ),
             child: Column(
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(RegionalStrings.get(langCode, 'joinClassroom'), style: AppTypography.h2.copyWith(color: AppColors.headerColor(bottomSheetContext))),
+                Text(
+                  RegionalStrings.get(langCode, 'joinClassroom'),
+                  style: AppTypography.h2.copyWith(
+                    color: AppColors.headerColor(bottomSheetContext),
+                  ),
+                ),
                 const SizedBox(height: 4),
-                Text(RegionalStrings.get(langCode, 'enterClassCode'), style: AppTypography.body.copyWith(color: AppColors.subtitleColor(bottomSheetContext))),
+                Text(
+                  RegionalStrings.get(langCode, 'enterClassCode'),
+                  style: AppTypography.body.copyWith(
+                    color: AppColors.subtitleColor(bottomSheetContext),
+                  ),
+                ),
                 const SizedBox(height: AppSpacing.md),
                 TextField(
                   controller: _joinCodeController,
                   textCapitalization: TextCapitalization.characters,
-                  style: AppTypography.mono.copyWith(color: AppColors.creamText, fontWeight: FontWeight.bold),
+                  style: AppTypography.mono.copyWith(
+                    color: AppColors.creamText,
+                    fontWeight: FontWeight.bold,
+                  ),
                   decoration: InputDecoration(
                     hintText: 'CLASS-CODE',
-                    hintStyle: AppTypography.mono.copyWith(color: AppColors.creamText3),
+                    hintStyle: AppTypography.mono.copyWith(
+                      color: AppColors.creamText3,
+                    ),
                   ),
                 ),
                 if (_errorMessage != null) ...[
                   const SizedBox(height: 8),
-                  Text(_errorMessage!, style: const TextStyle(color: AppColors.semanticRed, fontSize: 12, fontWeight: FontWeight.bold)),
+                  Text(
+                    _errorMessage!,
+                    style: const TextStyle(
+                      color: AppColors.semanticRed,
+                      fontSize: 12,
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
                 ],
                 const SizedBox(height: AppSpacing.lg),
                 BrandButton(
@@ -97,7 +127,12 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                   onPressed: () async {
                     final code = _joinCodeController.text.trim();
                     if (code.isEmpty) {
-                      setModalState(() => _errorMessage = RegionalStrings.get(langCode, 'enterValidCode'));
+                      setModalState(
+                        () => _errorMessage = RegionalStrings.get(
+                          langCode,
+                          'enterValidCode',
+                        ),
+                      );
                       return;
                     }
                     setModalState(() => _isJoining = true);
@@ -107,13 +142,20 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                       if (bottomSheetContext.mounted && context.mounted) {
                         Navigator.of(bottomSheetContext).pop();
                         ScaffoldMessenger.of(context).showSnackBar(
-                          SnackBar(content: Text('Successfully joined "${result['name'] ?? 'Classroom'}"!')),
+                          SnackBar(
+                            content: Text(
+                              'Successfully joined "${result['name'] ?? 'Classroom'}"!',
+                            ),
+                          ),
                         );
                       }
                     } catch (e) {
                       setModalState(() {
                         _isJoining = false;
-                        _errorMessage = e.toString().replaceFirst('Exception: ', '');
+                        _errorMessage = e.toString().replaceFirst(
+                          'Exception: ',
+                          '',
+                        );
                       });
                     }
                   },
@@ -126,13 +168,19 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
     );
   }
 
-  void _showEditProfileOptionsModal(BuildContext context, String currentName, String? currentAvatarUrl) {
+  void _showEditProfileOptionsModal(
+    BuildContext context,
+    String currentName,
+    String? currentAvatarUrl,
+  ) {
     final user = ref.read(authStateProvider).value;
     showModalBottomSheet(
       context: context,
       backgroundColor: AppColors.cardColor(context),
       shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(AppRadius.modal)),
+        borderRadius: BorderRadius.vertical(
+          top: Radius.circular(AppRadius.modal),
+        ),
       ),
       builder: (modalContext) => Padding(
         padding: const EdgeInsets.all(AppSpacing.lg),
@@ -140,33 +188,75 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text('Edit Profile Options', style: AppTypography.h3.copyWith(color: AppColors.headerColor(context))),
+            Text(
+              'Edit Profile Options',
+              style: AppTypography.h3.copyWith(
+                color: AppColors.headerColor(context),
+              ),
+            ),
             const SizedBox(height: AppSpacing.md),
             ListTile(
               leading: const Icon(Icons.edit, color: AppColors.gold500),
-              title: Text('Edit Display Name', style: AppTypography.bodyLarge.copyWith(color: AppColors.textColor(context))),
-              subtitle: Text(currentName, style: AppTypography.caption.copyWith(color: AppColors.subtitleColor(context))),
+              title: Text(
+                'Edit Display Name',
+                style: AppTypography.bodyLarge.copyWith(
+                  color: AppColors.textColor(context),
+                ),
+              ),
+              subtitle: Text(
+                currentName,
+                style: AppTypography.caption.copyWith(
+                  color: AppColors.subtitleColor(context),
+                ),
+              ),
               onTap: () {
                 Navigator.pop(modalContext);
                 _showEditProfileDialog(currentName);
               },
             ),
-            Divider(color: AppColors.subtitleColor(context).withValues(alpha: 0.2)),
+            Divider(
+              color: AppColors.subtitleColor(context).withValues(alpha: 0.2),
+            ),
             ListTile(
               leading: const Icon(Icons.camera_alt, color: AppColors.gold500),
-              title: Text('Change Profile Picture', style: AppTypography.bodyLarge.copyWith(color: AppColors.textColor(context))),
-              subtitle: Text('Upload or select avatar image', style: AppTypography.caption.copyWith(color: AppColors.subtitleColor(context))),
+              title: Text(
+                'Change Profile Picture',
+                style: AppTypography.bodyLarge.copyWith(
+                  color: AppColors.textColor(context),
+                ),
+              ),
+              subtitle: Text(
+                'Upload or select avatar image',
+                style: AppTypography.caption.copyWith(
+                  color: AppColors.subtitleColor(context),
+                ),
+              ),
               onTap: () {
                 Navigator.pop(modalContext);
                 _showEditAvatarDialog(currentAvatarUrl);
               },
             ),
             if (user != null) ...[
-              Divider(color: AppColors.subtitleColor(context).withValues(alpha: 0.2)),
+              Divider(
+                color: AppColors.subtitleColor(context).withValues(alpha: 0.2),
+              ),
               ListTile(
-                leading: const Icon(Icons.filter_vintage, color: AppColors.gold500),
-                title: Text('Equip Frame & Badges', style: AppTypography.bodyLarge.copyWith(color: AppColors.textColor(context))),
-                subtitle: Text('Manage unlocked frames & weaving badges', style: AppTypography.caption.copyWith(color: AppColors.subtitleColor(context))),
+                leading: const Icon(
+                  Icons.filter_vintage,
+                  color: AppColors.gold500,
+                ),
+                title: Text(
+                  'Equip Frame & Badges',
+                  style: AppTypography.bodyLarge.copyWith(
+                    color: AppColors.textColor(context),
+                  ),
+                ),
+                subtitle: Text(
+                  'Manage unlocked frames & weaving badges',
+                  style: AppTypography.caption.copyWith(
+                    color: AppColors.subtitleColor(context),
+                  ),
+                ),
                 onTap: () {
                   Navigator.pop(modalContext);
                   _showEquipFrameDialog(user);
@@ -184,7 +274,10 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
       {'id': 'frame_golden_weave', 'name': 'Golden Ancestral Weave Frame'},
       {'id': 'frame_datu_crest', 'name': 'Datu Tribal Crest Border'},
       {'id': 'frame_dagmay_woven', 'name': 'Dagmay Woven Regalia'},
-      {'id': 'frame_paratina_silver', 'name': 'Paratina Silver Chest Disc Frame'},
+      {
+        'id': 'frame_paratina_silver',
+        'name': 'Paratina Silver Chest Disc Frame',
+      },
       {'id': 'frame_gimbal_drum', 'name': 'Gimbal Deerskin Drum Frame'},
       {'id': 'frame_davao_gold', 'name': 'Davao de Oro Gold Valley Frame'},
       {'id': 'frame_agong_bronze', 'name': 'Agong Bronze Ceremonial Gong'},
@@ -193,23 +286,36 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
       {'id': 'badge_inabal_weave', 'name': 'Inabal Weave Pin 🧵'},
       {'id': 'badge_dagmay_pattern', 'name': 'Dagmay Pattern Badge 🪡'},
       {'id': 'badge_kudlong_lute', 'name': 'Kudlong Boat Lute Pin 🪕'},
-      {'id': 'badge_badtadj_embroidered', 'name': 'Badtadj Embroidered Top Badge 🧶'},
+      {
+        'id': 'badge_badtadj_embroidered',
+        'name': 'Badtadj Embroidered Top Badge 🧶',
+      },
     ];
 
     showDialog(
       context: context,
       builder: (context) => AlertDialog(
         backgroundColor: AppColors.forest800,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppRadius.modal)),
-        title: Text('Equip Frame & Badges', style: AppTypography.h3.copyWith(color: Colors.white)),
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(AppRadius.modal),
+        ),
+        title: Text(
+          'Equip Frame & Badges',
+          style: AppTypography.h3.copyWith(color: Colors.white),
+        ),
         content: SizedBox(
           width: double.maxFinite,
           child: ListView(
             shrinkWrap: true,
             children: [
               ListTile(
-                title: Text('Default (No Frame)', style: AppTypography.bodyLarge.copyWith(color: Colors.white)),
-                trailing: user.equippedFrame == null ? const Icon(Icons.check, color: AppColors.gold500) : null,
+                title: Text(
+                  'Default (No Frame)',
+                  style: AppTypography.bodyLarge.copyWith(color: Colors.white),
+                ),
+                trailing: user.equippedFrame == null
+                    ? const Icon(Icons.check, color: AppColors.gold500)
+                    : null,
                 onTap: () async {
                   await ref.read(authStateProvider.notifier).equipFrame(null);
                   if (context.mounted) Navigator.of(context).pop();
@@ -223,28 +329,48 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                   title: Text(
                     frame['name']!,
                     style: AppTypography.bodyLarge.copyWith(
-                      color: isOwned ? Colors.white : AppColors.creamBorder.withValues(alpha: 0.5),
+                      color: isOwned
+                          ? Colors.white
+                          : AppColors.creamBorder.withValues(alpha: 0.5),
                     ),
                   ),
                   subtitle: Text(
                     isOwned ? 'Unlocked' : 'Locked (Purchase in Crystal Shop)',
                     style: AppTypography.caption.copyWith(
-                      color: isOwned ? AppColors.gold400 : AppColors.semanticRed.withValues(alpha: 0.8),
+                      color: isOwned
+                          ? AppColors.gold400
+                          : AppColors.semanticRed.withValues(alpha: 0.8),
                     ),
                   ),
                   trailing: isEquipped
                       ? const Icon(Icons.check_circle, color: AppColors.gold500)
                       : isOwned
-                          ? const Text('Equip', style: TextStyle(color: AppColors.gold500, fontWeight: FontWeight.bold))
-                          : const Icon(Icons.lock, size: 16, color: AppColors.creamBorder),
+                      ? const Text(
+                          'Equip',
+                          style: TextStyle(
+                            color: AppColors.gold500,
+                            fontWeight: FontWeight.bold,
+                          ),
+                        )
+                      : const Icon(
+                          Icons.lock,
+                          size: 16,
+                          color: AppColors.creamBorder,
+                        ),
                   onTap: isOwned
                       ? () async {
-                          await ref.read(authStateProvider.notifier).equipFrame(frame['id']);
+                          await ref
+                              .read(authStateProvider.notifier)
+                              .equipFrame(frame['id']);
                           if (context.mounted) Navigator.of(context).pop();
                         }
                       : () {
                           ScaffoldMessenger.of(context).showSnackBar(
-                            const SnackBar(content: Text('Purchase this frame in the Crystal Shop first!')),
+                            const SnackBar(
+                              content: Text(
+                                'Purchase this frame in the Crystal Shop first!',
+                              ),
+                            ),
                           );
                         },
                 );
@@ -287,7 +413,9 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                 final user = ref.read(authStateProvider).value;
                 if (user != null) {
                   final updated = user.copyWith(name: newName);
-                  await ref.read(authStateProvider.notifier).updateUser(updated);
+                  await ref
+                      .read(authStateProvider.notifier)
+                      .updateUser(updated);
                 }
               }
               if (context.mounted) Navigator.of(context).pop();
@@ -299,7 +427,9 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
   }
 
   void _showEditAvatarDialog(String? currentAvatarUrl) {
-    final avatarController = TextEditingController(text: currentAvatarUrl ?? '');
+    final avatarController = TextEditingController(
+      text: currentAvatarUrl ?? '',
+    );
     final List<String> characterAssets = [
       'assets/images/lumad_character.png',
       'assets/images/lumad_character (1).png',
@@ -313,23 +443,30 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
       context: context,
       builder: (dialogContext) => StatefulBuilder(
         builder: (dialogContext, setDialogState) => AlertDialog(
-          title: Text('Profile Photo & Lumad Characters', style: AppTypography.h3),
+          title: Text(
+            'Profile Photo & Lumad Characters',
+            style: AppTypography.h3,
+          ),
           content: SingleChildScrollView(
             child: Column(
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text('Select pre-made Lumad Character:', style: AppTypography.labelBold),
+                Text(
+                  'Select pre-made Lumad Character:',
+                  style: AppTypography.labelBold,
+                ),
                 const SizedBox(height: 8),
                 SizedBox(
                   height: 180,
                   width: 300,
                   child: GridView.builder(
-                    gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-                      crossAxisCount: 3,
-                      crossAxisSpacing: 8,
-                      mainAxisSpacing: 8,
-                    ),
+                    gridDelegate:
+                        const SliverGridDelegateWithFixedCrossAxisCount(
+                          crossAxisCount: 3,
+                          crossAxisSpacing: 8,
+                          mainAxisSpacing: 8,
+                        ),
                     itemCount: characterAssets.length,
                     itemBuilder: (context, index) {
                       final assetPath = characterAssets[index];
@@ -343,7 +480,9 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                         child: Container(
                           decoration: BoxDecoration(
                             border: Border.all(
-                              color: isSelected ? AppColors.gold500 : Colors.transparent,
+                              color: isSelected
+                                  ? AppColors.gold500
+                                  : Colors.transparent,
                               width: 3,
                             ),
                             borderRadius: BorderRadius.circular(12),
@@ -353,7 +492,8 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                             child: Image.asset(
                               assetPath,
                               fit: BoxFit.cover,
-                              errorBuilder: (context, error, stackTrace) => const Icon(Icons.person, size: 32),
+                              errorBuilder: (context, error, stackTrace) =>
+                                  const Icon(Icons.person, size: 32),
                             ),
                           ),
                         ),
@@ -367,23 +507,35 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                   child: OutlinedButton.icon(
                     onPressed: () async {
                       final picker = ImagePicker();
-                      final image = await picker.pickImage(source: ImageSource.gallery);
+                      final image = await picker.pickImage(
+                        source: ImageSource.gallery,
+                      );
                       if (image != null) {
                         setDialogState(() {
                           avatarController.text = image.path;
                         });
                       }
                     },
-                    icon: const Icon(Icons.photo_library, color: AppColors.gold500),
+                    icon: const Icon(
+                      Icons.photo_library,
+                      color: AppColors.gold500,
+                    ),
                     label: const Text('Upload Image from Gallery'),
                     style: OutlinedButton.styleFrom(
                       side: const BorderSide(color: AppColors.gold500),
                     ),
                   ),
                 ),
-                if (avatarController.text.isNotEmpty && !characterAssets.contains(avatarController.text) && !avatarController.text.startsWith('assets/')) ...[
+                if (avatarController.text.isNotEmpty &&
+                    !characterAssets.contains(avatarController.text) &&
+                    !avatarController.text.startsWith('assets/')) ...[
                   const SizedBox(height: 8),
-                  Text('Selected file: ${avatarController.text.split('/').last}', style: AppTypography.caption.copyWith(color: AppColors.gold400)),
+                  Text(
+                    'Selected file: ${avatarController.text.split('/').last}',
+                    style: AppTypography.caption.copyWith(
+                      color: AppColors.gold400,
+                    ),
+                  ),
                 ],
               ],
             ),
@@ -400,31 +552,45 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                 String newUrl = avatarController.text.trim();
                 final user = ref.read(authStateProvider).value;
 
-                if (user != null && newUrl.isNotEmpty && !newUrl.startsWith('assets/') && !newUrl.startsWith('http')) {
+                if (user != null &&
+                    newUrl.isNotEmpty &&
+                    !newUrl.startsWith('assets/') &&
+                    !newUrl.startsWith('http')) {
                   try {
                     final client = Supabase.instance.client;
                     final file = File(newUrl);
                     if (await file.exists()) {
-                      final fileName = '${user.id}_avatar_${DateTime.now().millisecondsSinceEpoch}.jpg';
+                      final fileName =
+                          '${user.id}_avatar_${DateTime.now().millisecondsSinceEpoch}.jpg';
                       const bucketName = 'images';
-                      await client.storage.from(bucketName).upload(
+                      await client.storage
+                          .from(bucketName)
+                          .upload(
                             fileName,
                             file,
                             fileOptions: const FileOptions(upsert: true),
                           );
-                      final publicUrl = client.storage.from(bucketName).getPublicUrl(fileName);
+                      final publicUrl = client.storage
+                          .from(bucketName)
+                          .getPublicUrl(fileName);
                       if (publicUrl.isNotEmpty) {
                         newUrl = publicUrl;
                       }
                     }
                   } catch (e) {
-                    debugPrint('Supabase avatar upload error (using local path): $e');
+                    debugPrint(
+                      'Supabase avatar upload error (using local path): $e',
+                    );
                   }
                 }
 
                 if (user != null) {
-                  final updated = user.copyWith(avatarUrl: newUrl.isNotEmpty ? newUrl : null);
-                  await ref.read(authStateProvider.notifier).updateUser(updated);
+                  final updated = user.copyWith(
+                    avatarUrl: newUrl.isNotEmpty ? newUrl : null,
+                  );
+                  await ref
+                      .read(authStateProvider.notifier)
+                      .updateUser(updated);
                 }
                 if (dialogContext.mounted) Navigator.of(dialogContext).pop();
               },
@@ -454,13 +620,23 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                   child: Column(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      const Icon(Icons.person_off_rounded, size: 64, color: AppColors.gold500),
+                      const Icon(
+                        Icons.person_off_rounded,
+                        size: 64,
+                        color: AppColors.gold500,
+                      ),
                       const SizedBox(height: 16),
-                      Text('Profile Locked', style: AppTypography.h2.copyWith(color: Colors.white), textAlign: TextAlign.center),
+                      Text(
+                        'Profile Locked',
+                        style: AppTypography.h2.copyWith(color: Colors.white),
+                        textAlign: TextAlign.center,
+                      ),
                       const SizedBox(height: 8),
                       Text(
                         'Sign in or create a free account to view your profile, track stats, and customize your avatar!',
-                        style: AppTypography.body.copyWith(color: AppColors.creamBorder),
+                        style: AppTypography.body.copyWith(
+                          color: AppColors.creamBorder,
+                        ),
                         textAlign: TextAlign.center,
                       ),
                       const SizedBox(height: 24),
@@ -493,467 +669,727 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
       appBar: const LumadTopNavbar(),
       body: LumadBackground(
         child: SafeArea(
-        child: SingleChildScrollView(
-          padding: const EdgeInsets.all(AppSpacing.md),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              // Flush User Header (Larger Avatar Circle, Equipped Frame, Clean Stats Readout)
-              Padding(
-                padding: const EdgeInsets.symmetric(vertical: AppSpacing.md),
-                child: Column(
-                  children: [
-                    Center(
-                      child: Container(
-                        padding: (user.equippedFrame != null) ? const EdgeInsets.all(5) : EdgeInsets.zero,
-                        decoration: BoxDecoration(
-                          shape: BoxShape.circle,
-                          gradient: AppColors.getFrameGradient(user.equippedFrame),
-                          border: user.equippedFrame != null && AppColors.getFrameGradient(user.equippedFrame) == null
-                              ? Border.all(color: AppColors.gold500, width: 5.0)
-                              : null,
-                          boxShadow: [
-                            BoxShadow(
-                              color: AppColors.getFrameShadowColor(user.equippedFrame).withValues(alpha: 0.6),
-                              offset: const Offset(0, 4),
-                              blurRadius: (user.equippedFrame != null) ? 10 : 0,
-                            ),
-                          ],
-                        ),
+          child: SingleChildScrollView(
+            padding: const EdgeInsets.all(AppSpacing.md),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                // Flush User Header (Larger Avatar Circle, Equipped Frame, Clean Stats Readout)
+                Padding(
+                  padding: const EdgeInsets.symmetric(vertical: AppSpacing.md),
+                  child: Column(
+                    children: [
+                      Center(
                         child: Container(
-                          padding: user.equippedFrame != null ? const EdgeInsets.all(3) : EdgeInsets.zero,
-                          decoration: const BoxDecoration(
+                          padding: (user.equippedFrame != null)
+                              ? const EdgeInsets.all(5)
+                              : EdgeInsets.zero,
+                          decoration: BoxDecoration(
                             shape: BoxShape.circle,
-                            color: AppColors.creamSurface,
-                          ),
-                          child: CircleAvatar(
-                            radius: 72,
-                            backgroundColor: AppColors.forest500,
-                            backgroundImage: getAvatarImage(user.avatarUrl),
-                            child: (user.avatarUrl == null || user.avatarUrl!.isEmpty)
-                                ? Text(
-                                    user.name.isNotEmpty ? user.name.substring(0, 1).toUpperCase() : 'L',
-                                    style: AppTypography.displayBold.copyWith(color: Colors.white, fontSize: 52),
+                            gradient: AppColors.getFrameGradient(
+                              user.equippedFrame,
+                            ),
+                            border:
+                                user.equippedFrame != null &&
+                                    AppColors.getFrameGradient(
+                                          user.equippedFrame,
+                                        ) ==
+                                        null
+                                ? Border.all(
+                                    color: AppColors.gold500,
+                                    width: 5.0,
                                   )
                                 : null,
+                            boxShadow: [
+                              BoxShadow(
+                                color: AppColors.getFrameShadowColor(
+                                  user.equippedFrame,
+                                ).withValues(alpha: 0.6),
+                                offset: const Offset(0, 4),
+                                blurRadius: (user.equippedFrame != null)
+                                    ? 10
+                                    : 0,
+                              ),
+                            ],
+                          ),
+                          child: Container(
+                            padding: user.equippedFrame != null
+                                ? const EdgeInsets.all(3)
+                                : EdgeInsets.zero,
+                            decoration: const BoxDecoration(
+                              shape: BoxShape.circle,
+                              color: AppColors.creamSurface,
+                            ),
+                            child: CircleAvatar(
+                              radius: 72,
+                              backgroundColor: AppColors.forest500,
+                              backgroundImage: getAvatarImage(user.avatarUrl),
+                              child:
+                                  (user.avatarUrl == null ||
+                                      user.avatarUrl!.isEmpty)
+                                  ? Text(
+                                      user.name.isNotEmpty
+                                          ? user.name
+                                                .substring(0, 1)
+                                                .toUpperCase()
+                                          : 'L',
+                                      style: AppTypography.displayBold.copyWith(
+                                        color: Colors.white,
+                                        fontSize: 52,
+                                      ),
+                                    )
+                                  : null,
+                            ),
                           ),
                         ),
                       ),
-                    ),
-                    const SizedBox(height: AppSpacing.sm),
-                    Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
-                      child: Text(
-                        user.name + (user.equippedFrame == 'badge_inabal_weave' ? ' 🧵' : user.equippedFrame == 'badge_dagmay_pattern' ? ' 🪡' : user.equippedFrame == 'badge_kudlong_lute' ? ' 🪕' : user.equippedFrame == 'badge_badtadj_embroidered' ? ' 🧶' : ''),
-                        style: AppTypography.h2.copyWith(color: AppColors.textColor(context)),
-                        textAlign: TextAlign.center,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
+                      const SizedBox(height: AppSpacing.sm),
+                      Padding(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: AppSpacing.md,
+                        ),
+                        child: Text(
+                          user.name +
+                              (user.equippedFrame == 'badge_inabal_weave'
+                                  ? ' 🧵'
+                                  : user.equippedFrame == 'badge_dagmay_pattern'
+                                  ? ' 🪡'
+                                  : user.equippedFrame == 'badge_kudlong_lute'
+                                  ? ' 🪕'
+                                  : user.equippedFrame ==
+                                        'badge_badtadj_embroidered'
+                                  ? ' 🧶'
+                                  : ''),
+                          style: AppTypography.h2.copyWith(
+                            color: AppColors.textColor(context),
+                          ),
+                          textAlign: TextAlign.center,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                        ),
                       ),
-                    ),
-                    const SizedBox(height: 2),
-                    Text(
-                      user.email,
-                      style: AppTypography.mono.copyWith(color: AppColors.subtitleColor(context)),
-                    ),
-                    const SizedBox(height: AppSpacing.md),
-                    // Statistical Readout Row (Streak, Total XP, & Streak Freezes)
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-                      children: [
-                        Expanded(
-                          child: GestureDetector(
-                            onTap: () => context.push('/streak'),
-                            child: Row(
-                              mainAxisAlignment: MainAxisAlignment.center,
-                              children: [
-                                const Icon(Icons.local_fire_department, color: AppColors.terracotta, size: 20),
-                                const SizedBox(width: 4),
-                                Flexible(
-                                  child: Column(
-                                    crossAxisAlignment: CrossAxisAlignment.start,
-                                    children: [
-                                      Text(
-                                        '${user.streakDays} ${user.streakDays == 1 ? 'Day' : 'Days'}',
-                                        style: AppTypography.mono.copyWith(color: isDark ? Colors.white : AppColors.forest900, fontWeight: FontWeight.bold, fontSize: 14),
-                                        overflow: TextOverflow.ellipsis,
-                                      ),
-                                      Text('Streak', style: AppTypography.caption.copyWith(color: isDark ? AppColors.creamBorder : AppColors.forest700, fontSize: 10)),
-                                    ],
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ),
+                      const SizedBox(height: 2),
+                      Text(
+                        user.email,
+                        style: AppTypography.mono.copyWith(
+                          color: AppColors.subtitleColor(context),
                         ),
-                        Container(
-                          height: 24,
-                          width: 1,
-                          color: isDark ? AppColors.creamBorder.withValues(alpha: 0.4) : AppColors.forest700.withValues(alpha: 0.3),
-                          margin: const EdgeInsets.symmetric(horizontal: 4),
-                        ),
-                        Expanded(
-                          child: GestureDetector(
-                            onTap: () => context.push('/xp'),
-                            child: Row(
-                              mainAxisAlignment: MainAxisAlignment.center,
-                              children: [
-                                const Icon(Icons.bolt, color: AppColors.gold500, size: 20),
-                                const SizedBox(width: 4),
-                                Flexible(
-                                  child: Column(
-                                    crossAxisAlignment: CrossAxisAlignment.start,
-                                    children: [
-                                      Text(
-                                        '${user.totalXp} XP',
-                                        style: AppTypography.mono.copyWith(color: isDark ? Colors.white : AppColors.forest900, fontWeight: FontWeight.bold, fontSize: 14),
-                                        overflow: TextOverflow.ellipsis,
-                                      ),
-                                      Text('Total XP', style: AppTypography.caption.copyWith(color: isDark ? AppColors.creamBorder : AppColors.forest700, fontSize: 10)),
-                                    ],
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ),
-                        ),
-                        Container(
-                          height: 24,
-                          width: 1,
-                          color: isDark ? AppColors.creamBorder.withValues(alpha: 0.4) : AppColors.forest700.withValues(alpha: 0.3),
-                          margin: const EdgeInsets.symmetric(horizontal: 4),
-                        ),
-                        Expanded(
-                          child: GestureDetector(
-                            onTap: () => context.push('/shop'),
-                            child: Row(
-                              mainAxisAlignment: MainAxisAlignment.center,
-                              children: [
-                                const Icon(Icons.diamond, color: AppColors.gold500, size: 20),
-                                const SizedBox(width: 4),
-                                Flexible(
-                                  child: Column(
-                                    crossAxisAlignment: CrossAxisAlignment.start,
-                                    children: [
-                                      Text(
-                                        '${user.crystals}',
-                                        style: AppTypography.mono.copyWith(color: isDark ? Colors.white : AppColors.forest900, fontWeight: FontWeight.bold, fontSize: 14),
-                                        overflow: TextOverflow.ellipsis,
-                                      ),
-                                      Text('Crystals', style: AppTypography.caption.copyWith(color: isDark ? AppColors.creamBorder : AppColors.forest700, fontSize: 10)),
-                                    ],
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ),
-                        ),
-                      ],
-                    ),
-                  ],
-                ),
-              ),
-              const SizedBox(height: AppSpacing.lg),
-
-              // Recent Achievements Showcase (Dynamic from achievementsProvider)
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  Text('Recent Achievements', style: AppTypography.h3),
-                  TextButton(
-                    onPressed: () => context.push('/achievements'),
-                    child: Text('View All', style: AppTypography.labelBold.copyWith(color: AppColors.gold500)),
-                  ),
-                ],
-              ),
-              const SizedBox(height: AppSpacing.xs),
-              achievementsAsync.when(
-                data: (achievements) {
-                  final unlockedList = achievements.where((a) => a.isUnlocked).toList();
-                  if (unlockedList.isEmpty) {
-                    return BrandCard(
-                      onTap: () => context.push('/achievements'),
-                      child: Row(
+                      ),
+                      const SizedBox(height: AppSpacing.md),
+                      // Statistical Readout Row (Streak, Total XP, & Streak Freezes)
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceEvenly,
                         children: [
-                          const CircleAvatar(
-                            backgroundColor: AppColors.forest700,
-                            child: Icon(Icons.emoji_events, color: AppColors.gold500, size: 24),
-                          ),
-                          const SizedBox(width: AppSpacing.md),
                           Expanded(
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Text('No Trophies Unlocked Yet', style: AppTypography.h3.copyWith(color: Colors.white, fontSize: 14)),
-                                Text('Complete lessons & build streaks to earn your first badge!', style: AppTypography.caption.copyWith(color: AppColors.creamBorder, fontSize: 11)),
-                              ],
-                            ),
-                          ),
-                          const Icon(Icons.chevron_right, color: AppColors.gold500),
-                        ],
-                      ),
-                    );
-                  }
-
-                  final previewList = unlockedList.take(3).toList();
-
-                  return Row(
-                    children: previewList.map((ach) {
-                      return Expanded(
-                        child: Padding(
-                          padding: const EdgeInsets.symmetric(horizontal: 4.0),
-                          child: SizedBox(
-                            height: 115,
-                            child: BrandCard(
-                              backgroundColor: AppColors.gold500,
-                              onTap: () => context.push('/achievements'),
-                              child: Column(
+                            child: GestureDetector(
+                              onTap: () => context.push('/streak'),
+                              child: Row(
                                 mainAxisAlignment: MainAxisAlignment.center,
                                 children: [
-                                  Text(ach.resolvedEmoji, style: const TextStyle(fontSize: 26)),
-                                  const SizedBox(height: 4),
-                                  Text(
-                                    ach.title,
-                                    style: AppTypography.labelBold.copyWith(fontSize: 11, color: AppColors.forest900),
-                                    textAlign: TextAlign.center,
-                                    maxLines: 1,
-                                    overflow: TextOverflow.ellipsis,
+                                  const Icon(
+                                    Icons.local_fire_department,
+                                    color: AppColors.terracotta,
+                                    size: 20,
                                   ),
-                                  Text(
-                                    ach.isUnlocked ? 'Unlocked' : '${(ach.progressRatio * 100).toInt()}%',
-                                    style: AppTypography.caption.copyWith(
-                                      fontSize: 10,
-                                      color: AppColors.forest800,
+                                  const SizedBox(width: 4),
+                                  Flexible(
+                                    child: Column(
+                                      crossAxisAlignment:
+                                          CrossAxisAlignment.start,
+                                      children: [
+                                        Text(
+                                          '${user.streakDays} ${user.streakDays == 1 ? 'Day' : 'Days'}',
+                                          style: AppTypography.mono.copyWith(
+                                            color: isDark
+                                                ? Colors.white
+                                                : AppColors.forest900,
+                                            fontWeight: FontWeight.bold,
+                                            fontSize: 14,
+                                          ),
+                                          overflow: TextOverflow.ellipsis,
+                                        ),
+                                        Text(
+                                          'Streak',
+                                          style: AppTypography.caption.copyWith(
+                                            color: isDark
+                                                ? AppColors.creamBorder
+                                                : AppColors.forest700,
+                                            fontSize: 10,
+                                          ),
+                                        ),
+                                      ],
                                     ),
                                   ),
                                 ],
                               ),
                             ),
                           ),
+                          Container(
+                            height: 24,
+                            width: 1,
+                            color: isDark
+                                ? AppColors.creamBorder.withValues(alpha: 0.4)
+                                : AppColors.forest700.withValues(alpha: 0.3),
+                            margin: const EdgeInsets.symmetric(horizontal: 4),
+                          ),
+                          Expanded(
+                            child: GestureDetector(
+                              onTap: () => context.push('/xp'),
+                              child: Row(
+                                mainAxisAlignment: MainAxisAlignment.center,
+                                children: [
+                                  const Icon(
+                                    Icons.bolt,
+                                    color: AppColors.gold500,
+                                    size: 20,
+                                  ),
+                                  const SizedBox(width: 4),
+                                  Flexible(
+                                    child: Column(
+                                      crossAxisAlignment:
+                                          CrossAxisAlignment.start,
+                                      children: [
+                                        Text(
+                                          '${user.totalXp} XP',
+                                          style: AppTypography.mono.copyWith(
+                                            color: isDark
+                                                ? Colors.white
+                                                : AppColors.forest900,
+                                            fontWeight: FontWeight.bold,
+                                            fontSize: 14,
+                                          ),
+                                          overflow: TextOverflow.ellipsis,
+                                        ),
+                                        Text(
+                                          'Total XP',
+                                          style: AppTypography.caption.copyWith(
+                                            color: isDark
+                                                ? AppColors.creamBorder
+                                                : AppColors.forest700,
+                                            fontSize: 10,
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ),
+                          Container(
+                            height: 24,
+                            width: 1,
+                            color: isDark
+                                ? AppColors.creamBorder.withValues(alpha: 0.4)
+                                : AppColors.forest700.withValues(alpha: 0.3),
+                            margin: const EdgeInsets.symmetric(horizontal: 4),
+                          ),
+                          Expanded(
+                            child: GestureDetector(
+                              onTap: () => context.push('/shop'),
+                              child: Row(
+                                mainAxisAlignment: MainAxisAlignment.center,
+                                children: [
+                                  const Icon(
+                                    Icons.diamond,
+                                    color: AppColors.gold500,
+                                    size: 20,
+                                  ),
+                                  const SizedBox(width: 4),
+                                  Flexible(
+                                    child: Column(
+                                      crossAxisAlignment:
+                                          CrossAxisAlignment.start,
+                                      children: [
+                                        Text(
+                                          '${user.crystals}',
+                                          style: AppTypography.mono.copyWith(
+                                            color: isDark
+                                                ? Colors.white
+                                                : AppColors.forest900,
+                                            fontWeight: FontWeight.bold,
+                                            fontSize: 14,
+                                          ),
+                                          overflow: TextOverflow.ellipsis,
+                                        ),
+                                        Text(
+                                          'Crystals',
+                                          style: AppTypography.caption.copyWith(
+                                            color: isDark
+                                                ? AppColors.creamBorder
+                                                : AppColors.forest700,
+                                            fontSize: 10,
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ],
+                  ),
+                ),
+                const SizedBox(height: AppSpacing.lg),
+
+                // Recent Achievements Showcase (Dynamic from achievementsProvider)
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    Text('Recent Achievements', style: AppTypography.h3),
+                    TextButton(
+                      onPressed: () => context.push('/achievements'),
+                      child: Text(
+                        'View All',
+                        style: AppTypography.labelBold.copyWith(
+                          color: AppColors.gold500,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: AppSpacing.xs),
+                achievementsAsync.when(
+                  data: (achievements) {
+                    final unlockedList = achievements
+                        .where((a) => a.isUnlocked)
+                        .toList();
+                    if (unlockedList.isEmpty) {
+                      return BrandCard(
+                        onTap: () => context.push('/achievements'),
+                        child: Row(
+                          children: [
+                            const CircleAvatar(
+                              backgroundColor: AppColors.forest700,
+                              child: Icon(
+                                Icons.emoji_events,
+                                color: AppColors.gold500,
+                                size: 24,
+                              ),
+                            ),
+                            const SizedBox(width: AppSpacing.md),
+                            Expanded(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text(
+                                    'No Trophies Unlocked Yet',
+                                    style: AppTypography.h3.copyWith(
+                                      color: Colors.white,
+                                      fontSize: 14,
+                                    ),
+                                  ),
+                                  Text(
+                                    'Complete lessons & build streaks to earn your first badge!',
+                                    style: AppTypography.caption.copyWith(
+                                      color: AppColors.creamBorder,
+                                      fontSize: 11,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                            const Icon(
+                              Icons.chevron_right,
+                              color: AppColors.gold500,
+                            ),
+                          ],
                         ),
                       );
-                    }).toList(),
-                  );
-                },
-                loading: () => const Center(child: Padding(padding: EdgeInsets.all(8.0), child: LinearProgressIndicator(color: AppColors.gold500))),
-                error: (err, stack) => const SizedBox.shrink(),
-              ),
-              const SizedBox(height: AppSpacing.lg),
+                    }
 
-              // Journey Management Section & Classroom Shortcut Button Card
-              Text('Journey Management', style: AppTypography.h3),
-              const SizedBox(height: AppSpacing.sm),
+                    final previewList = unlockedList.take(3).toList();
 
-              // Dedicated Edit Profile & Avatar Card
-              AppCard(
-                onTap: isGuest
-                    ? () => showGuestLockDialog(
+                    return Row(
+                      children: previewList.map((ach) {
+                        return Expanded(
+                          child: Padding(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 4.0,
+                            ),
+                            child: SizedBox(
+                              height: 115,
+                              child: BrandCard(
+                                backgroundColor: AppColors.gold500,
+                                onTap: () => context.push('/achievements'),
+                                child: Column(
+                                  mainAxisAlignment: MainAxisAlignment.center,
+                                  children: [
+                                    Text(
+                                      ach.resolvedEmoji,
+                                      style: const TextStyle(fontSize: 26),
+                                    ),
+                                    const SizedBox(height: 4),
+                                    Text(
+                                      ach.title,
+                                      style: AppTypography.labelBold.copyWith(
+                                        fontSize: 11,
+                                        color: AppColors.forest900,
+                                      ),
+                                      textAlign: TextAlign.center,
+                                      maxLines: 1,
+                                      overflow: TextOverflow.ellipsis,
+                                    ),
+                                    Text(
+                                      ach.isUnlocked
+                                          ? 'Unlocked'
+                                          : '${(ach.progressRatio * 100).toInt()}%',
+                                      style: AppTypography.caption.copyWith(
+                                        fontSize: 10,
+                                        color: AppColors.forest800,
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            ),
+                          ),
+                        );
+                      }).toList(),
+                    );
+                  },
+                  loading: () => const Center(
+                    child: Padding(
+                      padding: EdgeInsets.all(8.0),
+                      child: LinearProgressIndicator(color: AppColors.gold500),
+                    ),
+                  ),
+                  error: (err, stack) => const SizedBox.shrink(),
+                ),
+                const SizedBox(height: AppSpacing.lg),
+
+                // Journey Management Section & Classroom Shortcut Button Card
+                Text('Journey Management', style: AppTypography.h3),
+                const SizedBox(height: AppSpacing.sm),
+
+                // Dedicated Edit Profile & Avatar Card
+                AppCard(
+                  onTap: isGuest
+                      ? () => showGuestLockDialog(
                           context,
                           title: 'Profile Customization Locked 🔒',
                           message: 'Guests cannot customize profile display names or upload avatar photos.',
                         )
-                    : () => _showEditProfileOptionsModal(context, user.name, user.avatarUrl),
-                child: Row(
-                  children: [
-                    const Icon(Icons.manage_accounts_rounded, color: AppColors.gold500, size: 32),
-                    const SizedBox(width: AppSpacing.md),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text('Edit Profile & Avatar', style: AppTypography.h3.copyWith(color: Colors.white)),
-                          Text('Update your display name and profile picture', style: AppTypography.caption.copyWith(color: AppColors.creamBorder)),
-                        ],
+                      : () => _showEditProfileOptionsModal(
+                          context,
+                          user.name,
+                          user.avatarUrl,
+                        ),
+                  child: Row(
+                    children: [
+                      const Icon(
+                        Icons.manage_accounts_rounded,
+                        color: AppColors.gold500,
+                        size: 32,
                       ),
-                    ),
-                    const Icon(Icons.chevron_right, color: AppColors.gold500),
-                  ],
+                      const SizedBox(width: AppSpacing.md),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              'Edit Profile & Avatar',
+                              style: AppTypography.h3.copyWith(
+                                color: Colors.white,
+                              ),
+                            ),
+                            Text(
+                              'Update your display name and profile picture',
+                              style: AppTypography.caption.copyWith(
+                                color: AppColors.creamBorder,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                      const Icon(Icons.chevron_right, color: AppColors.gold500),
+                    ],
+                  ),
                 ),
-              ),
-              const SizedBox(height: AppSpacing.md),
-              classroomsAsync.when(
-                data: (snapshot) {
-                  final docs = snapshot.docs;
-                  final isEnrolled = docs.isNotEmpty;
+                const SizedBox(height: AppSpacing.md),
+                classroomsAsync.when(
+                  data: (snapshot) {
+                    final docs = snapshot.docs;
+                    final isEnrolled = docs.isNotEmpty;
 
-                  if (isEnrolled) {
-                    final doc = docs.first;
-                    final data = doc.data();
-                    final className = data['name'] ?? 'Classroom';
-                    final school = data['schoolOrCenter'] ?? 'School / Center';
-                    final rawSy = (data['schoolYear'] as String?)?.trim();
-                    final schoolYear = (rawSy != null && rawSy.isNotEmpty) ? rawSy : null;
+                    if (isEnrolled) {
+                      final doc = docs.first;
+                      final data = doc.data();
+                      final className = data['name'] ?? 'Classroom';
+                      final school =
+                          data['schoolOrCenter'] ?? 'School / Center';
+                      final rawSy = (data['schoolYear'] as String?)?.trim();
+                      final schoolYear = (rawSy != null && rawSy.isNotEmpty)
+                          ? rawSy
+                          : null;
 
+                      return BrandCard(
+                        onTap: () {
+                          context.push(
+                            '/classroom/dashboard',
+                            extra: ClassroomDashboardArgs(
+                              classId: doc.id,
+                              classroomData: data,
+                            ),
+                          );
+                        },
+                        child: Row(
+                          children: [
+                            const Icon(
+                              Icons.school,
+                              size: 32,
+                              color: AppColors.gold500,
+                            ),
+                            const SizedBox(width: AppSpacing.md),
+                            Expanded(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text(
+                                    className,
+                                    style: AppTypography.h3.copyWith(
+                                      color: Colors.white,
+                                    ),
+                                  ),
+                                  Text(
+                                    schoolYear != null
+                                        ? 'School / Center: $school • $schoolYear'
+                                        : 'School / Center: $school',
+                                    style: AppTypography.caption.copyWith(
+                                      color: AppColors.creamBorder,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                            const Icon(
+                              Icons.chevron_right,
+                              color: AppColors.gold500,
+                            ),
+                          ],
+                        ),
+                      );
+                    }
+
+                    // Not Enrolled: Join Classroom Button Card
                     return BrandCard(
-                      onTap: () {
-                        context.push('/classroom/dashboard', extra: ClassroomDashboardArgs(
-                          classId: doc.id,
-                          classroomData: data,
-                        ));
-                      },
+                      onTap: isGuest
+                          ? () => showGuestLockDialog(
+                              context,
+                              title: 'Educator Classroom Locked 🔒',
+                              message: 'Guests cannot join teacher classrooms or submit assignments to rosters.',
+                            )
+                          : () => _showJoinClassroomModal(context),
                       child: Row(
                         children: [
-                          const Icon(Icons.school, size: 32, color: AppColors.gold500),
+                          const Icon(
+                            Icons.school,
+                            size: 32,
+                            color: AppColors.gold500,
+                          ),
                           const SizedBox(width: AppSpacing.md),
                           Expanded(
                             child: Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
-                                Text(className, style: AppTypography.h3.copyWith(color: Colors.white)),
                                 Text(
-                                  schoolYear != null ? 'School / Center: $school • $schoolYear' : 'School / Center: $school',
-                                  style: AppTypography.caption.copyWith(color: AppColors.creamBorder),
+                                  'Join a Classroom',
+                                  style: AppTypography.h3.copyWith(
+                                    color: Colors.white,
+                                  ),
+                                ),
+                                Text(
+                                  'Connect with your educator & classmates',
+                                  style: AppTypography.caption.copyWith(
+                                    color: AppColors.creamBorder,
+                                  ),
                                 ),
                               ],
                             ),
                           ),
-                          const Icon(Icons.chevron_right, color: AppColors.gold500),
+                          const Icon(
+                            Icons.chevron_right,
+                            color: AppColors.gold500,
+                          ),
                         ],
                       ),
                     );
-                  }
+                  },
+                  loading: () => const LumadCardSkeleton(),
+                  error: (e, _) => Text(
+                    'Error loading classroom: $e',
+                    style: const TextStyle(color: AppColors.semanticRed),
+                  ),
+                ),
+                const SizedBox(height: AppSpacing.md),
 
-                  // Not Enrolled: Join Classroom Button Card
-                  return BrandCard(
-                    onTap: isGuest
-                        ? () => showGuestLockDialog(
-                              context,
-                              title: 'Educator Classroom Locked 🔒',
-                              message: 'Guests cannot join teacher classrooms or submit assignments to rosters.',
-                            )
-                        : () => _showJoinClassroomModal(context),
-                    child: Row(
-                      children: [
-                        const Icon(Icons.school, size: 32, color: AppColors.gold500),
-                        const SizedBox(width: AppSpacing.md),
-                        Expanded(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text('Join a Classroom', style: AppTypography.h3.copyWith(color: Colors.white)),
-                              Text('Connect with your educator & classmates', style: AppTypography.caption.copyWith(color: AppColors.creamBorder)),
-                            ],
-                          ),
+                // Crystal Shop Shortcut
+                BrandCard(
+                  onTap: () => context.push('/shop'),
+                  child: Row(
+                    children: [
+                      const Icon(
+                        Icons.diamond,
+                        size: 32,
+                        color: AppColors.gold500,
+                      ),
+                      const SizedBox(width: AppSpacing.md),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              'Crystal Shop',
+                              style: AppTypography.h3.copyWith(
+                                color: Colors.white,
+                              ),
+                            ),
+                            Text(
+                              'Spend crystals on power-ups & avatar frames',
+                              style: AppTypography.caption.copyWith(
+                                color: AppColors.creamBorder,
+                              ),
+                            ),
+                          ],
                         ),
-                        const Icon(Icons.chevron_right, color: AppColors.gold500),
-                      ],
-                    ),
-                  );
-                },
-                loading: () => const LumadCardSkeleton(),
-                error: (e, _) => Text('Error loading classroom: $e', style: const TextStyle(color: AppColors.semanticRed)),
-              ),
-              const SizedBox(height: AppSpacing.md),
-
-              // Crystal Shop Shortcut
-              BrandCard(
-                onTap: () => context.push('/shop'),
-                child: Row(
-                  children: [
-                    const Icon(Icons.diamond, size: 32, color: AppColors.gold500),
-                    const SizedBox(width: AppSpacing.md),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text('Crystal Shop', style: AppTypography.h3.copyWith(color: Colors.white)),
-                          Text('Spend crystals on power-ups & avatar frames', style: AppTypography.caption.copyWith(color: AppColors.creamBorder)),
-                        ],
                       ),
-                    ),
-                    const Icon(Icons.chevron_right, color: AppColors.gold500),
-                  ],
+                      const Icon(Icons.chevron_right, color: AppColors.gold500),
+                    ],
+                  ),
                 ),
-              ),
-              const SizedBox(height: AppSpacing.md),
+                const SizedBox(height: AppSpacing.md),
 
-              // Global Leaderboard Shortcut
-              AppCard(
-                onTap: () => context.push('/leaderboard'),
-                child: Row(
-                  children: [
-                    const Icon(Icons.leaderboard, color: AppColors.gold500, size: 32),
-                    const SizedBox(width: AppSpacing.md),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text('Global Leaderboard', style: AppTypography.h3.copyWith(color: Colors.white)),
-                          Text('See top Mansaka learners worldwide', style: AppTypography.caption.copyWith(color: AppColors.creamBorder)),
-                        ],
+                // Global Leaderboard Shortcut
+                AppCard(
+                  onTap: () => context.push('/leaderboard'),
+                  child: Row(
+                    children: [
+                      const Icon(
+                        Icons.leaderboard,
+                        color: AppColors.gold500,
+                        size: 32,
                       ),
-                    ),
-                    const Icon(Icons.chevron_right, color: AppColors.gold500),
-                  ],
-                ),
-              ),
-              const SizedBox(height: AppSpacing.md),
-
-              // Settings Shortcut
-              AppCard(
-                onTap: () => context.push('/settings'),
-                child: Row(
-                  children: [
-                    const Icon(Icons.settings_outlined, color: AppColors.gold500, size: 32),
-                    const SizedBox(width: AppSpacing.md),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text('App Settings', style: AppTypography.h3.copyWith(color: Colors.white)),
-                          Text('Preferences, audio & notifications', style: AppTypography.caption.copyWith(color: AppColors.creamBorder)),
-                        ],
+                      const SizedBox(width: AppSpacing.md),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              'Global Leaderboard',
+                              style: AppTypography.h3.copyWith(
+                                color: Colors.white,
+                              ),
+                            ),
+                            Text(
+                              'See top Mansaka learners worldwide',
+                              style: AppTypography.caption.copyWith(
+                                color: AppColors.creamBorder,
+                              ),
+                            ),
+                          ],
+                        ),
                       ),
-                    ),
-                    const Icon(Icons.chevron_right, color: AppColors.gold500),
-                  ],
+                      const Icon(Icons.chevron_right, color: AppColors.gold500),
+                    ],
+                  ),
                 ),
-              ),
-              const SizedBox(height: AppSpacing.md),
+                const SizedBox(height: AppSpacing.md),
 
-              // Auth Button
-              BrandButton(
-                text: isGuest ? 'Sign In / Register' : 'Sign Out',
-                type: isGuest ? BrandButtonType.primary : BrandButtonType.secondary,
-                onPressed: () async {
-                  if (isGuest) {
-                    context.push('/login');
-                  } else {
-                    final confirm = await showDialog<bool>(
-                      context: context,
-                      builder: (context) => AlertDialog(
-                        title: Text('Sign Out', style: AppTypography.h3),
-                        content: Text('Are you sure you want to sign out?', style: AppTypography.body),
-                        actions: [
-                          TextButton(
-                            onPressed: () => Navigator.of(context).pop(false),
-                            child: const Text('Cancel'),
+                // Settings Shortcut
+                AppCard(
+                  onTap: () => context.push('/settings'),
+                  child: Row(
+                    children: [
+                      const Icon(
+                        Icons.settings_outlined,
+                        color: AppColors.gold500,
+                        size: 32,
+                      ),
+                      const SizedBox(width: AppSpacing.md),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              'App Settings',
+                              style: AppTypography.h3.copyWith(
+                                color: Colors.white,
+                              ),
+                            ),
+                            Text(
+                              'Preferences, audio & notifications',
+                              style: AppTypography.caption.copyWith(
+                                color: AppColors.creamBorder,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                      const Icon(Icons.chevron_right, color: AppColors.gold500),
+                    ],
+                  ),
+                ),
+                const SizedBox(height: AppSpacing.md),
+
+                // Auth Button
+                BrandButton(
+                  text: isGuest ? 'Sign In / Register' : 'Sign Out',
+                  type: isGuest
+                      ? BrandButtonType.primary
+                      : BrandButtonType.secondary,
+                  onPressed: () async {
+                    if (isGuest) {
+                      context.push('/login');
+                    } else {
+                      final confirm = await showDialog<bool>(
+                        context: context,
+                        builder: (context) => AlertDialog(
+                          title: Text('Sign Out', style: AppTypography.h3),
+                          content: Text(
+                            'Are you sure you want to sign out?',
+                            style: AppTypography.body,
                           ),
-                          TextButton(
-                            onPressed: () => Navigator.of(context).pop(true),
-                            child: const Text('Sign Out', style: TextStyle(color: AppColors.semanticRed, fontWeight: FontWeight.bold)),
-                          ),
-                        ],
-                      ),
-                    );
+                          actions: [
+                            TextButton(
+                              onPressed: () => Navigator.of(context).pop(false),
+                              child: const Text('Cancel'),
+                            ),
+                            TextButton(
+                              onPressed: () => Navigator.of(context).pop(true),
+                              child: const Text(
+                                'Sign Out',
+                                style: TextStyle(
+                                  color: AppColors.semanticRed,
+                                  fontWeight: FontWeight.bold,
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                      );
 
-                    if (confirm == true) {
-                      await ref.read(authStateProvider.notifier).logout();
-                      if (context.mounted) {
-                        ScaffoldMessenger.of(context).showSnackBar(
-                          const SnackBar(content: Text('Successfully signed out. 👋')),
-                        );
-                        context.go('/login');
+                      if (confirm == true) {
+                        await ref.read(authStateProvider.notifier).logout();
+                        if (context.mounted) {
+                          ScaffoldMessenger.of(context).showSnackBar(
+                            const SnackBar(
+                              content: Text('Successfully signed out. 👋'),
+                            ),
+                          );
+                          context.go('/login');
+                        }
                       }
                     }
-                  }
-                },
-              ),
-            ],
+                  },
+                ),
+              ],
+            ),
           ),
         ),
       ),
-    ),
-  );
+    );
   }
 }

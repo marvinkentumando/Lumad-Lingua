@@ -1,4 +1,5 @@
 import 'dart:math';
+
 import '../../models/sentiment_model.dart';
 
 class NaiveBayesClassifier {
@@ -17,8 +18,27 @@ class NaiveBayesClassifier {
     double posScore = 0.1;
     double negScore = 0.1;
 
-    final positiveKeywords = {'madyaw', 'marayaw', 'salamat', 'maayo', 'gayod', 'tinuod', 'mauswagon', 'kalinaw', 'amigo'};
-    final negativeKeywords = {'samok', 'gubat', 'pait', 'buang', 'masakit', 'way', 'kasubo', 'away'};
+    final positiveKeywords = {
+      'madyaw',
+      'marayaw',
+      'salamat',
+      'maayo',
+      'gayod',
+      'tinuod',
+      'mauswagon',
+      'kalinaw',
+      'amigo',
+    };
+    final negativeKeywords = {
+      'samok',
+      'gubat',
+      'pait',
+      'buang',
+      'masakit',
+      'way',
+      'kasubo',
+      'away',
+    };
 
     for (var word in positiveKeywords) {
       if (tokens.contains(word)) posScore += 1.8;
@@ -30,7 +50,9 @@ class NaiveBayesClassifier {
     double total = posScore + negScore;
     double probPos = posScore / total;
     return {
-      'sentiment': probPos >= 0.55 ? SentimentLabel.positive : (probPos < 0.45 ? SentimentLabel.negative : SentimentLabel.neutral),
+      'sentiment': probPos >= 0.55
+          ? SentimentLabel.positive
+          : (probPos < 0.45 ? SentimentLabel.negative : SentimentLabel.neutral),
       'confidence': max(probPos, 1.0 - probPos),
     };
   }

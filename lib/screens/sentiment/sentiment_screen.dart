@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+
 import '../../utils/constants.dart';
 import '../../utils/app_localizations.dart';
 import '../../providers/localization_provider.dart';
@@ -57,7 +58,9 @@ class _SentimentScreenState extends ConsumerState<SentimentScreen> {
     final rawText = _textController.text.trim();
     if (rawText.isEmpty) return;
 
-    final queryText = rawText.length > 500 ? rawText.substring(0, 500) : rawText;
+    final queryText = rawText.length > 500
+        ? rawText.substring(0, 500)
+        : rawText;
 
     HapticFeedback.mediumImpact();
     setState(() => _isLoading = true);
@@ -74,7 +77,11 @@ class _SentimentScreenState extends ConsumerState<SentimentScreen> {
     } catch (e) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Could not check sentence emotion. Please try again.')),
+          const SnackBar(
+            content: Text(
+              'Could not check sentence emotion. Please try again.',
+            ),
+          ),
         );
       }
     } finally {
@@ -92,7 +99,10 @@ class _SentimentScreenState extends ConsumerState<SentimentScreen> {
 
     return Scaffold(
       appBar: AppBar(
-        title: Text(RegionalStrings.get(langCode, 'sentimentTitle'), style: AppTypography.h2.copyWith(color: Colors.white)),
+        title: Text(
+          RegionalStrings.get(langCode, 'sentimentTitle'),
+          style: AppTypography.h2.copyWith(color: Colors.white),
+        ),
         backgroundColor: AppColors.forest700,
         iconTheme: const IconThemeData(color: Colors.white),
       ),
@@ -107,12 +117,18 @@ class _SentimentScreenState extends ConsumerState<SentimentScreen> {
                 BrandCard(
                   child: Row(
                     children: [
-                      const Icon(Icons.emoji_emotions_outlined, color: AppColors.gold500, size: 36),
+                      const Icon(
+                        Icons.emoji_emotions_outlined,
+                        color: AppColors.gold500,
+                        size: 36,
+                      ),
                       const SizedBox(width: AppSpacing.md),
                       Expanded(
                         child: Text(
                           RegionalStrings.get(langCode, 'sentimentSubtitle'),
-                          style: AppTypography.bodyLarge.copyWith(color: Colors.white),
+                          style: AppTypography.bodyLarge.copyWith(
+                            color: Colors.white,
+                          ),
                         ),
                       ),
                     ],
@@ -125,7 +141,11 @@ class _SentimentScreenState extends ConsumerState<SentimentScreen> {
                   padding: const EdgeInsets.all(AppSpacing.md),
                   decoration: BoxDecoration(
                     gradient: const LinearGradient(
-                      colors: [Color(0xFFFFD54F), AppColors.gold500, Color(0xFFFFA000)],
+                      colors: [
+                        Color(0xFFFFD54F),
+                        AppColors.gold500,
+                        Color(0xFFFFA000),
+                      ],
                       begin: Alignment.topLeft,
                       end: Alignment.bottomRight,
                     ),
@@ -147,7 +167,11 @@ class _SentimentScreenState extends ConsumerState<SentimentScreen> {
                           color: AppColors.forest900,
                           borderRadius: BorderRadius.circular(12),
                         ),
-                        child: const Icon(Icons.psychology, color: AppColors.gold500, size: 28),
+                        child: const Icon(
+                          Icons.psychology,
+                          color: AppColors.gold500,
+                          size: 28,
+                        ),
                       ),
                       const SizedBox(width: AppSpacing.md),
                       Expanded(
@@ -156,12 +180,18 @@ class _SentimentScreenState extends ConsumerState<SentimentScreen> {
                           children: [
                             Text(
                               'Sentiment Quiz Challenge 🎯',
-                              style: AppTypography.h3.copyWith(color: AppColors.forest900, fontSize: 16),
+                              style: AppTypography.h3.copyWith(
+                                color: AppColors.forest900,
+                                fontSize: 16,
+                              ),
                             ),
                             const SizedBox(height: 2),
                             Text(
                               'Test your ability to recognize emotion in Mansaka phrases & earn XP!',
-                              style: AppTypography.caption.copyWith(color: AppColors.forest800, fontWeight: FontWeight.bold),
+                              style: AppTypography.caption.copyWith(
+                                color: AppColors.forest800,
+                                fontWeight: FontWeight.bold,
+                              ),
                             ),
                           ],
                         ),
@@ -178,7 +208,10 @@ class _SentimentScreenState extends ConsumerState<SentimentScreen> {
                 const SizedBox(height: AppSpacing.lg),
 
                 // Preset Selector
-                Text(RegionalStrings.get(langCode, 'sampleExpressions'), style: AppTypography.h3),
+                Text(
+                  RegionalStrings.get(langCode, 'sampleExpressions'),
+                  style: AppTypography.h3,
+                ),
                 const SizedBox(height: AppSpacing.xs),
                 SizedBox(
                   height: 48,
@@ -190,9 +223,20 @@ class _SentimentScreenState extends ConsumerState<SentimentScreen> {
                       return Padding(
                         padding: const EdgeInsets.only(right: 8.0),
                         child: ActionChip(
-                          label: Text(preset['label']!, style: AppTypography.labelBold.copyWith(color: AppColors.textColor(context), fontSize: 12)),
+                          label: Text(
+                            preset['label']!,
+                            style: AppTypography.labelBold.copyWith(
+                              color: AppColors.textColor(context),
+                              fontSize: 12,
+                            ),
+                          ),
                           backgroundColor: AppColors.cardColor(context),
-                          side: BorderSide(color: Theme.of(context).brightness == Brightness.dark ? AppColors.forest700 : AppColors.creamBorder),
+                          side: BorderSide(
+                            color:
+                                Theme.of(context).brightness == Brightness.dark
+                                ? AppColors.forest700
+                                : AppColors.creamBorder,
+                          ),
                           onPressed: () {
                             HapticFeedback.selectionClick();
                             setState(() {
@@ -207,12 +251,17 @@ class _SentimentScreenState extends ConsumerState<SentimentScreen> {
                 const SizedBox(height: AppSpacing.lg),
 
                 // Input Field
-                Text(RegionalStrings.get(langCode, 'mansakaTextInput'), style: AppTypography.h3),
+                Text(
+                  RegionalStrings.get(langCode, 'mansakaTextInput'),
+                  style: AppTypography.h3,
+                ),
                 const SizedBox(height: AppSpacing.xs),
                 TextField(
                   controller: _textController,
                   maxLines: 3,
-                  style: AppTypography.bodyLarge.copyWith(color: AppColors.textColor(context)),
+                  style: AppTypography.bodyLarge.copyWith(
+                    color: AppColors.textColor(context),
+                  ),
                   decoration: const InputDecoration(
                     hintText: 'Type or select a sample Mansaka sentence...',
                   ),
@@ -229,7 +278,10 @@ class _SentimentScreenState extends ConsumerState<SentimentScreen> {
 
                 if (_result != null) ...[
                   const SizedBox(height: AppSpacing.xl),
-                  Text(RegionalStrings.get(langCode, 'emotionResult'), style: AppTypography.h3),
+                  Text(
+                    RegionalStrings.get(langCode, 'emotionResult'),
+                    style: AppTypography.h3,
+                  ),
                   const SizedBox(height: AppSpacing.sm),
                   BrandCard(
                     child: Column(
@@ -241,7 +293,10 @@ class _SentimentScreenState extends ConsumerState<SentimentScreen> {
                             Expanded(
                               child: Text(
                                 RegionalStrings.get(langCode, 'sentenceMood'),
-                                style: AppTypography.labelBold.copyWith(color: Colors.white, fontSize: 16),
+                                style: AppTypography.labelBold.copyWith(
+                                  color: Colors.white,
+                                  fontSize: 16,
+                                ),
                                 overflow: TextOverflow.ellipsis,
                               ),
                             ),
@@ -255,7 +310,10 @@ class _SentimentScreenState extends ConsumerState<SentimentScreen> {
                         const SizedBox(height: 12),
                         Text(
                           _getSentimentExplanation(_result!.sentiment),
-                          style: AppTypography.bodyLarge.copyWith(color: AppColors.creamBorder, fontStyle: FontStyle.italic),
+                          style: AppTypography.bodyLarge.copyWith(
+                            color: AppColors.creamBorder,
+                            fontStyle: FontStyle.italic,
+                          ),
                         ),
                       ],
                     ),

@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:flutter_animate/flutter_animate.dart';
+
 import '../../utils/constants.dart';
 import '../../models/learning_unit_model.dart';
 import '../../models/lesson_model.dart';
@@ -35,11 +36,26 @@ class LearningPathScreen extends ConsumerWidget {
                 child: Column(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
-                    const Icon(Icons.school_outlined, size: 64, color: AppColors.gold500),
+                    const Icon(
+                      Icons.school_outlined,
+                      size: 64,
+                      color: AppColors.gold500,
+                    ),
                     const SizedBox(height: AppSpacing.md),
-                    Text(RegionalStrings.get(langCode, 'noUnits'), style: AppTypography.h3.copyWith(color: AppColors.textColor(context))),
+                    Text(
+                      RegionalStrings.get(langCode, 'noUnits'),
+                      style: AppTypography.h3.copyWith(
+                        color: AppColors.textColor(context),
+                      ),
+                    ),
                     const SizedBox(height: 4),
-                    Text(RegionalStrings.get(langCode, 'noUnitsSubtitle'), style: AppTypography.body.copyWith(color: AppColors.subtitleColor(context)), textAlign: TextAlign.center),
+                    Text(
+                      RegionalStrings.get(langCode, 'noUnitsSubtitle'),
+                      style: AppTypography.body.copyWith(
+                        color: AppColors.subtitleColor(context),
+                      ),
+                      textAlign: TextAlign.center,
+                    ),
                   ],
                 ),
               ),
@@ -60,9 +76,7 @@ class LearningPathScreen extends ConsumerWidget {
     if (unitsAsync.hasValue) {
       return Scaffold(
         appBar: const LumadTopNavbar(),
-        body: LumadBackground(
-          child: buildContent(unitsAsync.requireValue),
-        ),
+        body: LumadBackground(child: buildContent(unitsAsync.requireValue)),
       );
     }
 
@@ -102,8 +116,14 @@ class _UnitPathSectionState extends ConsumerState<_UnitPathSection> {
     _isExpanded = widget.unit.unitNumber == 1;
   }
 
-  void _showUnitRewardDialog(BuildContext context, WidgetRef ref, List<LessonModel> lessons) {
-    final allCompleted = lessons.isNotEmpty && lessons.every((l) => l.status == LessonStatus.completed);
+  void _showUnitRewardDialog(
+    BuildContext context,
+    WidgetRef ref,
+    List<LessonModel> lessons,
+  ) {
+    final allCompleted =
+        lessons.isNotEmpty &&
+        lessons.every((l) => l.status == LessonStatus.completed);
     final user = ref.read(authStateProvider).value;
     final chestKey = 'unit_${widget.unit.id}_chest_claimed';
     final isClaimed = user?.inventory.contains(chestKey) ?? false;
@@ -116,7 +136,10 @@ class _UnitPathSectionState extends ConsumerState<_UnitPathSection> {
           children: [
             const Icon(Icons.auto_awesome, color: AppColors.gold500, size: 28),
             const SizedBox(width: 8),
-            Text('Unit ${widget.unit.unitNumber} Reward Chest', style: AppTypography.h3),
+            Text(
+              'Unit ${widget.unit.unitNumber} Reward Chest',
+              style: AppTypography.h3,
+            ),
           ],
         ),
         content: Column(
@@ -127,8 +150,8 @@ class _UnitPathSectionState extends ConsumerState<_UnitPathSection> {
               isClaimed
                   ? 'You have already claimed the reward chest for "${widget.unit.title}". Great job!'
                   : (allCompleted
-                      ? 'Congratulations! You have completed all lessons in "${widget.unit.title}". Claim your Ancestral Treasure Chest containing +100 Bonus XP and +50 Crystals!'
-                      : 'Complete all lessons in "${widget.unit.title}" to unlock and claim the Ancestral Treasure Chest!'),
+                        ? 'Congratulations! You have completed all lessons in "${widget.unit.title}". Claim your Ancestral Treasure Chest containing +100 Bonus XP and +50 Crystals!'
+                        : 'Complete all lessons in "${widget.unit.title}" to unlock and claim the Ancestral Treasure Chest!'),
               style: AppTypography.body,
             ),
             const SizedBox(height: AppSpacing.md),
@@ -144,14 +167,22 @@ class _UnitPathSectionState extends ConsumerState<_UnitPathSection> {
                 children: [
                   Row(
                     children: [
-                      const Icon(Icons.bolt, color: AppColors.gold800, size: 20),
+                      const Icon(
+                        Icons.bolt,
+                        color: AppColors.gold800,
+                        size: 20,
+                      ),
                       const SizedBox(width: 4),
                       Text('+100 XP', style: AppTypography.xpValue),
                     ],
                   ),
                   Row(
                     children: [
-                      const Icon(Icons.diamond, color: AppColors.gold800, size: 20),
+                      const Icon(
+                        Icons.diamond,
+                        color: AppColors.gold800,
+                        size: 20,
+                      ),
                       const SizedBox(width: 4),
                       Text('+50 Crystals', style: AppTypography.xpValue),
                     ],
@@ -163,8 +194,16 @@ class _UnitPathSectionState extends ConsumerState<_UnitPathSection> {
         ),
         actions: [
           BrandButton(
-            text: isClaimed ? 'Already Claimed' : (allCompleted ? 'Claim Reward' : 'Complete All Lessons First'),
-            type: isClaimed ? BrandButtonType.secondary : (allCompleted ? BrandButtonType.gold : BrandButtonType.primary),
+            text: isClaimed
+                ? 'Already Claimed'
+                : (allCompleted
+                      ? 'Claim Reward'
+                      : 'Complete All Lessons First'),
+            type: isClaimed
+                ? BrandButtonType.secondary
+                : (allCompleted
+                      ? BrandButtonType.gold
+                      : BrandButtonType.primary),
             onPressed: isClaimed
                 ? null
                 : () {
@@ -175,10 +214,16 @@ class _UnitPathSectionState extends ConsumerState<_UnitPathSection> {
                         newInventory.add(chestKey);
                       }
                       notifier.grantRewards(xp: 100, crystals: 50);
-                      notifier.updateUser(user.copyWith(inventory: newInventory));
+                      notifier.updateUser(
+                        user.copyWith(inventory: newInventory),
+                      );
 
                       ScaffoldMessenger.of(context).showSnackBar(
-                        const SnackBar(content: Text('Claimed Unit Reward Chest! +100 XP & +50 Crystals')),
+                        const SnackBar(
+                          content: Text(
+                            'Claimed Unit Reward Chest! +100 XP & +50 Crystals',
+                          ),
+                        ),
                       );
                     }
                     Navigator.of(dialogContext).pop();
@@ -200,9 +245,15 @@ class _UnitPathSectionState extends ConsumerState<_UnitPathSection> {
         lessonsAsync.when(
           skipLoadingOnRefresh: true,
           data: (lessons) {
-            final completedCount = lessons.where((l) => l.status == LessonStatus.completed).length;
-            final progressRatio = lessons.isNotEmpty ? (completedCount / lessons.length) : 0.0;
-            final allCompleted = lessons.isNotEmpty && lessons.every((l) => l.status == LessonStatus.completed);
+            final completedCount = lessons
+                .where((l) => l.status == LessonStatus.completed)
+                .length;
+            final progressRatio = lessons.isNotEmpty
+                ? (completedCount / lessons.length)
+                : 0.0;
+            final allCompleted =
+                lessons.isNotEmpty &&
+                lessons.every((l) => l.status == LessonStatus.completed);
 
             return Column(
               children: [
@@ -218,19 +269,31 @@ class _UnitPathSectionState extends ConsumerState<_UnitPathSection> {
                     decoration: BoxDecoration(
                       gradient: LinearGradient(
                         colors: isCustomActive
-                            ? [const Color(0xFF7A1429), const Color(0xFFA91D3A), const Color(0xFF380912)]
-                            : [const Color(0xFF2E5A36), AppColors.forest500, Color(0xFF142917)],
+                            ? [
+                                const Color(0xFF7A1429),
+                                const Color(0xFFA91D3A),
+                                const Color(0xFF380912),
+                              ]
+                            : [
+                                const Color(0xFF2E5A36),
+                                AppColors.forest500,
+                                Color(0xFF142917),
+                              ],
                         begin: Alignment.topLeft,
                         end: Alignment.bottomRight,
                       ),
                       borderRadius: BorderRadius.circular(AppRadius.card),
                       border: Border.all(
-                        color: isCustomActive ? const Color(0xFF5C0E1E) : AppColors.forest700,
+                        color: isCustomActive
+                            ? const Color(0xFF5C0E1E)
+                            : AppColors.forest700,
                         width: 1.0,
                       ),
                       boxShadow: [
                         BoxShadow(
-                          color: isCustomActive ? const Color(0xFF1E0308) : const Color(0xFF0A140B),
+                          color: isCustomActive
+                              ? const Color(0xFF1E0308)
+                              : const Color(0xFF0A140B),
                           offset: const Offset(0, 5),
                           blurRadius: 0,
                         ),
@@ -245,11 +308,17 @@ class _UnitPathSectionState extends ConsumerState<_UnitPathSection> {
                             Expanded(
                               child: Text(
                                 widget.unit.title.toUpperCase(),
-                                style: AppTypography.h2ExtraBold.copyWith(color: AppColors.gold400, fontSize: 19, fontWeight: FontWeight.w700),
+                                style: AppTypography.h2ExtraBold.copyWith(
+                                  color: AppColors.gold400,
+                                  fontSize: 19,
+                                  fontWeight: FontWeight.w700,
+                                ),
                               ),
                             ),
                             Icon(
-                              _isExpanded ? Icons.expand_less : Icons.expand_more,
+                              _isExpanded
+                                  ? Icons.expand_less
+                                  : Icons.expand_more,
                               color: AppColors.gold400,
                               size: 24,
                             ),
@@ -258,7 +327,10 @@ class _UnitPathSectionState extends ConsumerState<_UnitPathSection> {
                         const SizedBox(height: 4),
                         Text(
                           widget.unit.description,
-                          style: AppTypography.bodyLarge.copyWith(color: AppColors.creamBorder, fontSize: 14),
+                          style: AppTypography.bodyLarge.copyWith(
+                            color: AppColors.creamBorder,
+                            fontSize: 14,
+                          ),
                           maxLines: 2,
                           overflow: TextOverflow.ellipsis,
                         ),
@@ -266,8 +338,20 @@ class _UnitPathSectionState extends ConsumerState<_UnitPathSection> {
                         Row(
                           mainAxisAlignment: MainAxisAlignment.spaceBetween,
                           children: [
-                            Text('Unit Mastery', style: AppTypography.labelBold.copyWith(color: AppColors.creamBorder, fontSize: 12)),
-                            Text('$completedCount / ${lessons.length} Completed', style: AppTypography.mono.copyWith(color: AppColors.gold400, fontSize: 12)),
+                            Text(
+                              'Unit Mastery',
+                              style: AppTypography.labelBold.copyWith(
+                                color: AppColors.creamBorder,
+                                fontSize: 12,
+                              ),
+                            ),
+                            Text(
+                              '$completedCount / ${lessons.length} Completed',
+                              style: AppTypography.mono.copyWith(
+                                color: AppColors.gold400,
+                                fontSize: 12,
+                              ),
+                            ),
                           ],
                         ),
                         const SizedBox(height: 6),
@@ -275,7 +359,9 @@ class _UnitPathSectionState extends ConsumerState<_UnitPathSection> {
                           borderRadius: BorderRadius.circular(4),
                           child: LinearProgressIndicator(
                             value: progressRatio,
-                            backgroundColor: isCustomActive ? const Color(0xFF5C0E1E) : AppColors.forest700,
+                            backgroundColor: isCustomActive
+                                ? const Color(0xFF5C0E1E)
+                                : AppColors.forest700,
                             color: AppColors.gold500,
                             minHeight: 8,
                           ),
@@ -290,31 +376,54 @@ class _UnitPathSectionState extends ConsumerState<_UnitPathSection> {
                   if (lessons.isEmpty)
                     Padding(
                       padding: const EdgeInsets.all(8.0),
-                      child: Text('No lessons in this unit yet.', style: AppTypography.body),
+                      child: Text(
+                        'No lessons in this unit yet.',
+                        style: AppTypography.body,
+                      ),
                     )
                   else
                     Padding(
-                      padding: const EdgeInsets.symmetric(vertical: AppSpacing.md),
+                      padding: const EdgeInsets.symmetric(
+                        vertical: AppSpacing.md,
+                      ),
                       child: Column(
                         children: [
                           ...List.generate(lessons.length, (index) {
                             final lesson = lessons[index];
-                            final offsets = [0.0, -40.0, 40.0, 0.0, -40.0, 40.0];
-                            final horizontalOffset = offsets[index % offsets.length];
+                            final offsets = [
+                              0.0,
+                              -40.0,
+                              40.0,
+                              0.0,
+                              -40.0,
+                              40.0,
+                            ];
+                            final horizontalOffset =
+                                offsets[index % offsets.length];
 
                             return Padding(
-                              padding: const EdgeInsets.symmetric(vertical: AppSpacing.sm),
+                              padding: const EdgeInsets.symmetric(
+                                vertical: AppSpacing.sm,
+                              ),
                               child: Transform.translate(
                                 offset: Offset(horizontalOffset, 0),
                                 child: _LessonNode(
                                   lesson: lesson,
                                   index: index + 1,
                                   isCustomActive: isCustomActive,
-                                  onTap: widget.unit.isUnlocked && lesson.status != LessonStatus.locked
+                                  onTap:
+                                      widget.unit.isUnlocked &&
+                                          lesson.status != LessonStatus.locked
                                       ? () {
-                                          final user = ref.read(authStateProvider).value;
-                                          final isGuest = user == null || user.id == 'guest';
-                                          final isFirstLesson = widget.unit.unitNumber == 1 && lesson.id == 'lesson_1_1';
+                                          final user = ref
+                                              .read(authStateProvider)
+                                              .value;
+                                          final isGuest =
+                                              user == null ||
+                                              user.id == 'guest';
+                                          final isFirstLesson =
+                                              widget.unit.unitNumber == 1 &&
+                                              lesson.id == 'lesson_1_1';
 
                                           if (isGuest && !isFirstLesson) {
                                             HapticFeedback.mediumImpact();
@@ -340,33 +449,54 @@ class _UnitPathSectionState extends ConsumerState<_UnitPathSection> {
                           Builder(
                             builder: (context) {
                               final user = ref.watch(authStateProvider).value;
-                              final chestKey = 'unit_${widget.unit.id}_chest_claimed';
-                              final isClaimed = user?.inventory.contains(chestKey) ?? false;
+                              final chestKey =
+                                  'unit_${widget.unit.id}_chest_claimed';
+                              final isClaimed =
+                                  user?.inventory.contains(chestKey) ?? false;
 
                               return Transform.translate(
                                 offset: const Offset(0, 0),
                                 child: Column(
                                   children: [
                                     GestureDetector(
-                                      onTap: () => _showUnitRewardDialog(context, ref, lessons),
+                                      onTap: () => _showUnitRewardDialog(
+                                        context,
+                                        ref,
+                                        lessons,
+                                      ),
                                       child: Container(
                                         padding: const EdgeInsets.all(16),
                                         decoration: BoxDecoration(
                                           color: isClaimed
-                                              ? (isCustomActive ? const Color(0xFFA91D3A) : AppColors.forest500)
-                                              : (allCompleted ? AppColors.gold500 : AppColors.creamBorder),
+                                              ? (isCustomActive
+                                                    ? const Color(0xFFA91D3A)
+                                                    : AppColors.forest500)
+                                              : (allCompleted
+                                                    ? AppColors.gold500
+                                                    : AppColors.creamBorder),
                                           shape: BoxShape.circle,
                                           border: Border.all(
                                             color: isClaimed
-                                                ? (isCustomActive ? const Color(0xFF5C0E1E) : AppColors.forest700)
-                                                : (allCompleted ? AppColors.gold700 : AppColors.creamShadow),
+                                                ? (isCustomActive
+                                                      ? const Color(0xFF5C0E1E)
+                                                      : AppColors.forest700)
+                                                : (allCompleted
+                                                      ? AppColors.gold700
+                                                      : AppColors.creamShadow),
                                             width: 3.5,
                                           ),
                                           boxShadow: [
                                             BoxShadow(
                                               color: isClaimed
-                                                  ? (isCustomActive ? const Color(0xFF5C0E1E) : AppColors.forest700)
-                                                  : (allCompleted ? AppColors.gold700 : AppColors.creamShadow),
+                                                  ? (isCustomActive
+                                                        ? const Color(
+                                                            0xFF5C0E1E,
+                                                          )
+                                                        : AppColors.forest700)
+                                                  : (allCompleted
+                                                        ? AppColors.gold700
+                                                        : AppColors
+                                                              .creamShadow),
                                               offset: const Offset(0, 4),
                                               blurRadius: 0,
                                             ),
@@ -376,16 +506,22 @@ class _UnitPathSectionState extends ConsumerState<_UnitPathSection> {
                                           Icons.card_giftcard,
                                           color: isClaimed
                                               ? AppColors.gold500
-                                              : (allCompleted ? AppColors.forest900 : AppColors.creamText3),
+                                              : (allCompleted
+                                                    ? AppColors.forest900
+                                                    : AppColors.creamText3),
                                           size: 32,
                                         ),
                                       ),
                                     ),
                                     const SizedBox(height: 4),
                                     Text(
-                                      isClaimed ? 'Claimed ✓' : 'Unit ${widget.unit.unitNumber} Chest',
+                                      isClaimed
+                                          ? 'Claimed ✓'
+                                          : 'Unit ${widget.unit.unitNumber} Chest',
                                       style: AppTypography.labelBold.copyWith(
-                                        color: isClaimed ? AppColors.forest700 : AppColors.gold800,
+                                        color: isClaimed
+                                            ? AppColors.forest700
+                                            : AppColors.gold800,
                                         fontSize: 11,
                                       ),
                                     ),
@@ -434,8 +570,12 @@ class _LessonNode extends StatelessWidget {
     IconData iconData = Icons.lock;
 
     if (isCompleted) {
-      nodeColor = isCustomActive ? const Color(0xFFA91D3A) : AppColors.forest500;
-      borderColor = isCustomActive ? const Color(0xFF5C0E1E) : AppColors.forest700;
+      nodeColor = isCustomActive
+          ? const Color(0xFFA91D3A)
+          : AppColors.forest500;
+      borderColor = isCustomActive
+          ? const Color(0xFF5C0E1E)
+          : AppColors.forest700;
       iconData = Icons.check;
     } else if (isInProgress || !isLocked) {
       nodeColor = AppColors.gold500;
@@ -451,18 +591,29 @@ class _LessonNode extends StatelessWidget {
         // Floating Active Node Tooltip Badge
         if (isActive) ...[
           Container(
-            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-            decoration: BoxDecoration(
-              color: AppColors.gold500,
-              borderRadius: BorderRadius.circular(AppRadius.chip),
-              border: Border.all(color: AppColors.gold700, width: 1.5),
-            ),
-            child: Text(
-              'START',
-              style: AppTypography.labelBold.copyWith(color: AppColors.forest900, fontSize: 10),
-            ),
-          ).animate(onPlay: (controller) => controller.repeat(reverse: true))
-           .scale(begin: const Offset(0.95, 0.95), end: const Offset(1.05, 1.05), duration: 800.ms),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 10,
+                  vertical: 4,
+                ),
+                decoration: BoxDecoration(
+                  color: AppColors.gold500,
+                  borderRadius: BorderRadius.circular(AppRadius.chip),
+                  border: Border.all(color: AppColors.gold700, width: 1.5),
+                ),
+                child: Text(
+                  'START',
+                  style: AppTypography.labelBold.copyWith(
+                    color: AppColors.forest900,
+                    fontSize: 10,
+                  ),
+                ),
+              )
+              .animate(onPlay: (controller) => controller.repeat(reverse: true))
+              .scale(
+                begin: const Offset(0.95, 0.95),
+                end: const Offset(1.05, 1.05),
+                duration: 800.ms,
+              ),
           const SizedBox(height: 4),
         ],
         GestureDetector(
@@ -473,14 +624,21 @@ class _LessonNode extends StatelessWidget {
               // Pulsing glow for active lesson
               if (isActive)
                 Container(
-                  width: 80,
-                  height: 80,
-                  decoration: BoxDecoration(
-                    color: AppColors.gold500.withValues(alpha: 0.3),
-                    shape: BoxShape.circle,
-                  ),
-                ).animate(onPlay: (controller) => controller.repeat(reverse: true))
-                 .scale(begin: const Offset(0.9, 0.9), end: const Offset(1.18, 1.18), duration: 1200.ms),
+                      width: 80,
+                      height: 80,
+                      decoration: BoxDecoration(
+                        color: AppColors.gold500.withValues(alpha: 0.3),
+                        shape: BoxShape.circle,
+                      ),
+                    )
+                    .animate(
+                      onPlay: (controller) => controller.repeat(reverse: true),
+                    )
+                    .scale(
+                      begin: const Offset(0.9, 0.9),
+                      end: const Offset(1.18, 1.18),
+                      duration: 1200.ms,
+                    ),
               // Main Circular Node with Stage Progress Ring
               SizedBox(
                 width: 72,
@@ -488,15 +646,21 @@ class _LessonNode extends StatelessWidget {
                 child: Stack(
                   alignment: Alignment.center,
                   children: [
-                    if (!isCompleted && !isLocked && lesson.stageProgressRatio > 0)
+                    if (!isCompleted &&
+                        !isLocked &&
+                        lesson.stageProgressRatio > 0)
                       SizedBox(
                         width: 72,
                         height: 72,
                         child: CircularProgressIndicator(
                           value: lesson.stageProgressRatio,
                           strokeWidth: 4.5,
-                          backgroundColor: AppColors.creamBorder.withValues(alpha: 0.5),
-                          valueColor: const AlwaysStoppedAnimation<Color>(AppColors.gold500),
+                          backgroundColor: AppColors.creamBorder.withValues(
+                            alpha: 0.5,
+                          ),
+                          valueColor: const AlwaysStoppedAnimation<Color>(
+                            AppColors.gold500,
+                          ),
                         ),
                       ),
                     Container(
@@ -517,7 +681,11 @@ class _LessonNode extends StatelessWidget {
                       child: Center(
                         child: Icon(
                           isLocked ? Icons.lock : iconData,
-                          color: isLocked ? AppColors.creamText3 : (isCompleted ? AppColors.gold500 : AppColors.forest900),
+                          color: isLocked
+                              ? AppColors.creamText3
+                              : (isCompleted
+                                    ? AppColors.gold500
+                                    : AppColors.forest900),
                           size: 26,
                         ),
                       ),
@@ -538,7 +706,10 @@ class _LessonNode extends StatelessWidget {
           ),
           child: Text(
             lesson.title,
-            style: AppTypography.labelBold.copyWith(color: AppColors.creamText, fontSize: 11),
+            style: AppTypography.labelBold.copyWith(
+              color: AppColors.creamText,
+              fontSize: 11,
+            ),
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
             textAlign: TextAlign.center,

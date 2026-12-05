@@ -1,8 +1,10 @@
 import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
+
 import 'config/app_config.dart';
 import 'config/routes.dart';
 import 'config/theme.dart';
@@ -39,11 +41,7 @@ void main() async {
     debugPrint('Supabase initialization error: $e');
   }
 
-  runApp(
-    const ProviderScope(
-      child: LumadLinguaApp(),
-    ),
-  );
+  runApp(const ProviderScope(child: LumadLinguaApp()));
 
   // Initialize secondary services asynchronously in the background
   _initBackgroundServicesAsync();
@@ -79,10 +77,10 @@ class LumadLinguaApp extends ConsumerWidget {
       routerConfig: appRouter,
       builder: (context, child) {
         return MediaQuery(
-          data: MediaQuery.of(context).copyWith(
-            textScaler: TextScaler.linear(isElderMode ? 1.25 : 1.0),
-          ),
-          child: GlobalLevelUpListener(child: child!),
+          data: MediaQuery.of(
+            context,
+          ).copyWith(textScaler: TextScaler.linear(isElderMode ? 1.25 : 1.0)),
+          child: GlobalLevelUpListener(child: child ?? const SizedBox.shrink()),
         );
       },
     );
@@ -94,7 +92,8 @@ class GlobalLevelUpListener extends ConsumerStatefulWidget {
   const GlobalLevelUpListener({super.key, required this.child});
 
   @override
-  ConsumerState<GlobalLevelUpListener> createState() => _GlobalLevelUpListenerState();
+  ConsumerState<GlobalLevelUpListener> createState() =>
+      _GlobalLevelUpListenerState();
 }
 
 class _GlobalLevelUpListenerState extends ConsumerState<GlobalLevelUpListener> {
@@ -143,13 +142,17 @@ class _GlobalLevelUpListenerState extends ConsumerState<GlobalLevelUpListener> {
 
     // 3. Daily quest completion check
     ref.listen(dailyQuestsProvider, (previous, next) {
-      if (next.isNotEmpty && next.every((q) => q.isCompleted) && !_allQuestsNotifiedToday) {
+      if (next.isNotEmpty &&
+          next.every((q) => q.isCompleted) &&
+          !_allQuestsNotifiedToday) {
         _allQuestsNotifiedToday = true;
         WidgetsBinding.instance.addPostFrameCallback((_) {
           if (context.mounted) {
             ScaffoldMessenger.of(context).showSnackBar(
               const SnackBar(
-                content: Text('🎉 All Daily Quests Completed! Tap Quests to claim your rewards!'),
+                content: Text(
+                  '🎉 All Daily Quests Completed! Tap Quests to claim your rewards!',
+                ),
                 backgroundColor: AppColors.forestGreen,
                 duration: Duration(seconds: 4),
               ),

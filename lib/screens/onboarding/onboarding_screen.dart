@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+
 import '../../utils/constants.dart';
 import '../../utils/app_localizations.dart';
 import '../../providers/localization_provider.dart';
@@ -47,7 +48,9 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
       setState(() => _isPlayingAudio = false);
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text('${RegionalStrings.get(langCode, 'playingReferenceAudio')}: "Madyaw na masurom"'),
+          content: Text(
+            '${RegionalStrings.get(langCode, 'playingReferenceAudio')}: "Madyaw na masurom"',
+          ),
           duration: const Duration(seconds: 2),
           backgroundColor: AppColors.forestGreen,
         ),
@@ -121,14 +124,30 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
                                   curve: Curves.easeInOut,
                                 );
                               },
-                              icon: const Icon(Icons.arrow_back_ios_rounded, size: 16, color: AppColors.forestGreen),
-                              label: Text(RegionalStrings.get(langCode, 'back'), style: const TextStyle(color: AppColors.forestGreen, fontWeight: FontWeight.bold)),
+                              icon: const Icon(
+                                Icons.arrow_back_ios_rounded,
+                                size: 16,
+                                color: AppColors.forestGreen,
+                              ),
+                              label: Text(
+                                RegionalStrings.get(langCode, 'back'),
+                                style: const TextStyle(
+                                  color: AppColors.forestGreen,
+                                  fontWeight: FontWeight.bold,
+                                ),
+                              ),
                             ),
                           )
                         : const SizedBox.shrink(),
                     TextButton(
                       onPressed: _completeOnboarding,
-                      child: Text(RegionalStrings.get(langCode, 'skip'), style: const TextStyle(color: AppColors.forest700, fontWeight: FontWeight.bold)),
+                      child: Text(
+                        RegionalStrings.get(langCode, 'skip'),
+                        style: const TextStyle(
+                          color: AppColors.forest700,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
                     ),
                   ],
                 ),
@@ -156,10 +175,10 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
                               page['icon'] == 'school'
                                   ? Icons.school_rounded
                                   : page['icon'] == 'record_voice_over'
-                                      ? Icons.record_voice_over_rounded
-                                      : page['icon'] == 'translate'
-                                          ? Icons.translate_rounded
-                                          : Icons.emoji_events_rounded,
+                                  ? Icons.record_voice_over_rounded
+                                  : page['icon'] == 'translate'
+                                  ? Icons.translate_rounded
+                                  : Icons.emoji_events_rounded,
                               size: 72,
                               color: AppColors.gold500,
                             ),
@@ -167,13 +186,18 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
                           const SizedBox(height: AppSpacing.xl),
                           Text(
                             page['title'],
-                            style: AppTypography.h2.copyWith(color: AppColors.forest900, fontWeight: FontWeight.bold),
+                            style: AppTypography.h2.copyWith(
+                              color: AppColors.forest900,
+                              fontWeight: FontWeight.bold,
+                            ),
                             textAlign: TextAlign.center,
                           ),
                           const SizedBox(height: AppSpacing.md),
                           Text(
                             page['description'],
-                            style: AppTypography.bodyLarge.copyWith(color: AppColors.forest800),
+                            style: AppTypography.bodyLarge.copyWith(
+                              color: AppColors.forest800,
+                            ),
                             textAlign: TextAlign.center,
                           ),
                           if (page['isFlashcard'] == true) ...[
@@ -183,23 +207,38 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
                                 children: [
                                   Text(
                                     page['mansaka'],
-                                    style: AppTypography.h3.copyWith(color: AppColors.forest900, fontWeight: FontWeight.bold),
+                                    style: AppTypography.h3.copyWith(
+                                      color: AppColors.forest900,
+                                      fontWeight: FontWeight.bold,
+                                    ),
                                   ),
                                   const SizedBox(height: AppSpacing.xs),
                                   Text(
                                     page['pronunciation'],
-                                    style: AppTypography.body.copyWith(color: AppColors.forest700, fontStyle: FontStyle.italic),
+                                    style: AppTypography.body.copyWith(
+                                      color: AppColors.forest700,
+                                      fontStyle: FontStyle.italic,
+                                    ),
                                   ),
                                   const SizedBox(height: AppSpacing.xs),
                                   Text(
                                     page['translation'],
-                                    style: AppTypography.bodyLarge.copyWith(color: AppColors.gold700),
+                                    style: AppTypography.bodyLarge.copyWith(
+                                      color: AppColors.gold700,
+                                    ),
                                   ),
                                   const SizedBox(height: AppSpacing.md),
                                   IconButton(
-                                    onPressed: _isPlayingAudio ? null : () => _playFlashcardAudio(page['audioUrl'], langCode),
+                                    onPressed: _isPlayingAudio
+                                        ? null
+                                        : () => _playFlashcardAudio(
+                                            page['audioUrl'],
+                                            langCode,
+                                          ),
                                     icon: Icon(
-                                      _isPlayingAudio ? Icons.volume_up : Icons.volume_up_outlined,
+                                      _isPlayingAudio
+                                          ? Icons.volume_up
+                                          : Icons.volume_up_outlined,
                                       color: AppColors.forestGreen,
                                       size: 32,
                                     ),
@@ -223,7 +262,9 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
                       width: _currentPage == index ? 24 : 8,
                       height: 8,
                       decoration: BoxDecoration(
-                        color: _currentPage == index ? AppColors.gold500 : AppColors.creamBorder,
+                        color: _currentPage == index
+                            ? AppColors.gold500
+                            : AppColors.creamBorder,
                         borderRadius: BorderRadius.circular(4),
                       ),
                     ),
@@ -233,7 +274,9 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
                 SizedBox(
                   width: double.infinity,
                   child: AppButton(
-                    text: isLastPage ? RegionalStrings.get(langCode, 'getStarted') : RegionalStrings.get(langCode, 'next'),
+                    text: isLastPage
+                        ? RegionalStrings.get(langCode, 'getStarted')
+                        : RegionalStrings.get(langCode, 'next'),
                     onPressed: () {
                       HapticFeedback.lightImpact();
                       if (isLastPage) {

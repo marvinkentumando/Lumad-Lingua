@@ -1,13 +1,19 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+
 import '../../utils/constants.dart';
 import '../../providers/theme_provider.dart';
 import 'offline_banner_widget.dart';
 
 class LumadBackground extends ConsumerWidget {
   final Widget child;
+  final bool showOfflineBanner;
 
-  const LumadBackground({super.key, required this.child});
+  const LumadBackground({
+    super.key,
+    required this.child,
+    this.showOfflineBanner = true,
+  });
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -50,7 +56,11 @@ class LumadBackground extends ConsumerWidget {
               : [const Color(0xFFFFF0F3), const Color(0xFFF7D9DE)];
         } else {
           gradientColors = isDark
-              ? [const Color(0xFF12421D), const Color(0xFF1D5B2C), const Color(0xFF0C2B13)]
+              ? [
+                  const Color(0xFF12421D),
+                  const Color(0xFF1D5B2C),
+                  const Color(0xFF0C2B13),
+                ]
               : [const Color(0xFFFEF8ED), const Color(0xFFF1E2C8)];
         }
         painter = MansakaPatternPainter(isDark: isDark);
@@ -59,7 +69,7 @@ class LumadBackground extends ConsumerWidget {
 
     final innerChild = Column(
       children: [
-        const OfflineBannerWidget(),
+        if (showOfflineBanner) const OfflineBannerWidget(),
         Expanded(child: child),
       ],
     );
@@ -74,10 +84,7 @@ class LumadBackground extends ConsumerWidget {
           ),
         ),
         child: painter != null
-            ? CustomPaint(
-                painter: painter,
-                child: innerChild,
-              )
+            ? CustomPaint(painter: painter, child: innerChild)
             : innerChild,
       ),
     );
@@ -92,7 +99,9 @@ class MansakaPatternPainter extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
     final paint = Paint()
-      ..color = (isDark ? AppColors.gold500 : AppColors.forest700).withValues(alpha: isDark ? 0.05 : 0.04)
+      ..color = (isDark ? AppColors.gold500 : AppColors.forest700).withValues(
+        alpha: isDark ? 0.05 : 0.04,
+      )
       ..strokeWidth = 1.0
       ..style = PaintingStyle.stroke;
 
@@ -124,7 +133,9 @@ class TribalChevronPainter extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
     final paint = Paint()
-      ..color = (isDark ? AppColors.gold400 : AppColors.forest800).withValues(alpha: isDark ? 0.06 : 0.05)
+      ..color = (isDark ? AppColors.gold400 : AppColors.forest800).withValues(
+        alpha: isDark ? 0.06 : 0.05,
+      )
       ..strokeWidth = 1.5
       ..style = PaintingStyle.stroke;
 

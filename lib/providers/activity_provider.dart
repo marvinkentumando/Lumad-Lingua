@@ -1,5 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+
 import '../models/activity_model.dart';
 import '../repositories/lesson_repository.dart';
 import 'lesson_provider.dart';
@@ -77,7 +78,9 @@ class LessonSessionNotifier extends AsyncNotifier<LessonSessionState> {
       }
 
       int hearts = prefs.getInt('lumad_hearts_count') ?? 5;
-      int lastTimestamp = prefs.getInt('lumad_last_heart_timestamp') ?? DateTime.now().millisecondsSinceEpoch;
+      int lastTimestamp =
+          prefs.getInt('lumad_last_heart_timestamp') ??
+          DateTime.now().millisecondsSinceEpoch;
 
       final now = DateTime.now().millisecondsSinceEpoch;
       final elapsedSeconds = (now - lastTimestamp) ~/ 1000;
@@ -100,7 +103,10 @@ class LessonSessionNotifier extends AsyncNotifier<LessonSessionState> {
     try {
       final prefs = await SharedPreferences.getInstance();
       await prefs.setInt('lumad_hearts_count', count.clamp(0, 5));
-      await prefs.setInt('lumad_last_heart_timestamp', DateTime.now().millisecondsSinceEpoch);
+      await prefs.setInt(
+        'lumad_last_heart_timestamp',
+        DateTime.now().millisecondsSinceEpoch,
+      );
     } catch (_) {}
   }
 
@@ -118,11 +124,13 @@ class LessonSessionNotifier extends AsyncNotifier<LessonSessionState> {
 
       final initialHearts = await _calculatePersistentHearts();
 
-      state = AsyncValue.data(LessonSessionState(
-        lessonId: lessonId,
-        activities: activities,
-        hearts: initialHearts,
-      ));
+      state = AsyncValue.data(
+        LessonSessionState(
+          lessonId: lessonId,
+          activities: activities,
+          hearts: initialHearts,
+        ),
+      );
     } catch (e, st) {
       state = AsyncValue.error(e, st);
     }
@@ -139,7 +147,8 @@ class LessonSessionNotifier extends AsyncNotifier<LessonSessionState> {
     if (state.value == null) return;
     final session = state.value!;
     final user = ref.read(authStateProvider).value;
-    final hasUnlimitedHearts = user != null && user.inventory.contains('powerup_unlimited_hearts');
+    final hasUnlimitedHearts =
+        user != null && user.inventory.contains('powerup_unlimited_hearts');
 
     final newScore = session.score + (isCorrect ? 1 : 0);
     int newHearts = session.hearts;
@@ -148,12 +157,18 @@ class LessonSessionNotifier extends AsyncNotifier<LessonSessionState> {
 
     if (session.isReviewMode) {
       if (isCorrect) {
-        newHearts = hasUnlimitedHearts ? 5 : (session.hearts + 1).clamp(0, 5); // Restore +1 heart on correct review retry!
+        newHearts = hasUnlimitedHearts
+            ? 5
+            : (session.hearts + 1).clamp(
+                0,
+                5,
+              ); // Restore +1 heart on correct review retry!
       }
     } else {
       if (!isCorrect) {
         newHearts = hasUnlimitedHearts ? 5 : (session.hearts - 1).clamp(0, 5);
-        if (session.currentActivity != null && !newMissed.contains(session.currentActivity)) {
+        if (session.currentActivity != null &&
+            !newMissed.contains(session.currentActivity)) {
           newMissed.add(session.currentActivity!);
         }
       }
@@ -164,23 +179,23 @@ class LessonSessionNotifier extends AsyncNotifier<LessonSessionState> {
     final nextIndex = session.currentIndex + 1;
 
     if (newHearts == 0) {
-      state = AsyncValue.data(session.copyWith(
-        hearts: 0,
-      ));
+      state = AsyncValue.data(session.copyWith(hearts: 0));
       return;
     }
 
     if (nextIndex >= session.activities.length) {
       // If main session finished and there are missed activities, enter Review Mode!
       if (!session.isReviewMode && newMissed.isNotEmpty) {
-        state = AsyncValue.data(session.copyWith(
-          activities: newMissed,
-          missedActivities: newMissed,
-          currentIndex: 0,
-          isReviewMode: true,
-          score: newScore,
-          hearts: newHearts,
-        ));
+        state = AsyncValue.data(
+          session.copyWith(
+            activities: newMissed,
+            missedActivities: newMissed,
+            currentIndex: 0,
+            isReviewMode: true,
+            score: newScore,
+            hearts: newHearts,
+          ),
+        );
         return;
       }
 
@@ -197,33 +212,42 @@ class LessonSessionNotifier extends AsyncNotifier<LessonSessionState> {
       final user = ref.read(authStateProvider).value;
 
       // Update lesson progress and total XP in Firestore transaction (M3 fix)
-      await _repository.updateLessonProgress(session.lessonId, stars, xpEarned: earnedXp, userId: user?.id);
+      await _repository.updateLessonProgress(
+        session.lessonId,
+        stars,
+        xpEarned: earnedXp,
+        userId: user?.id,
+      );
 
       // Invalidate stream providers to immediately unlock the next lesson in the Learning Path UI
       ref.invalidate(unitsProvider);
       ref.invalidate(unitLessonsProvider);
 
-      state = AsyncValue.data(session.copyWith(
-        currentIndex: nextIndex,
-        score: newScore,
-        isFinished: true,
-        earnedXp: earnedXp,
-        stars: stars,
-        hearts: newHearts,
-        missedActivities: newMissed,
-      ));
+      state = AsyncValue.data(
+        session.copyWith(
+          currentIndex: nextIndex,
+          score: newScore,
+          isFinished: true,
+          earnedXp: earnedXp,
+          stars: stars,
+          hearts: newHearts,
+          missedActivities: newMissed,
+        ),
+      );
     } else {
-      state = AsyncValue.data(session.copyWith(
-        currentIndex: nextIndex,
-        score: newScore,
-        hearts: newHearts,
-        missedActivities: newMissed,
-      ));
+      state = AsyncValue.data(
+        session.copyWith(
+          currentIndex: nextIndex,
+          score: newScore,
+          hearts: newHearts,
+          missedActivities: newMissed,
+        ),
+      );
     }
   }
 }
 
 final lessonSessionProvider =
     AsyncNotifierProvider<LessonSessionNotifier, LessonSessionState>(() {
-  return LessonSessionNotifier();
-});
+      return LessonSessionNotifier();
+    });

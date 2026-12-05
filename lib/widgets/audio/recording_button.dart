@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+
 import '../../utils/constants.dart';
 
 class RecordingButton extends StatefulWidget {
@@ -15,7 +16,8 @@ class RecordingButton extends StatefulWidget {
   State<RecordingButton> createState() => _RecordingButtonState();
 }
 
-class _RecordingButtonState extends State<RecordingButton> with TickerProviderStateMixin {
+class _RecordingButtonState extends State<RecordingButton>
+    with TickerProviderStateMixin {
   late AnimationController _pulseController;
   late Animation<double> _pulseAnimation;
   late AnimationController _rippleController;
@@ -84,7 +86,12 @@ class _RecordingButtonState extends State<RecordingButton> with TickerProviderSt
                     decoration: BoxDecoration(
                       shape: BoxShape.circle,
                       border: Border.all(
-                        color: AppColors.semanticRed.withValues(alpha: (1.0 - _rippleController.value).clamp(0.0, 1.0)),
+                        color: AppColors.semanticRed.withValues(
+                          alpha: (1.0 - _rippleController.value).clamp(
+                            0.0,
+                            1.0,
+                          ),
+                        ),
                         width: 2.5,
                       ),
                     ),
@@ -99,7 +106,11 @@ class _RecordingButtonState extends State<RecordingButton> with TickerProviderSt
                     decoration: BoxDecoration(
                       shape: BoxShape.circle,
                       border: Border.all(
-                        color: AppColors.semanticRed.withValues(alpha: (1.0 - ((_rippleController.value + 0.33) % 1.0)).clamp(0.0, 1.0)),
+                        color: AppColors.semanticRed.withValues(
+                          alpha:
+                              (1.0 - ((_rippleController.value + 0.33) % 1.0))
+                                  .clamp(0.0, 1.0),
+                        ),
                         width: 2.2,
                       ),
                     ),
@@ -114,7 +125,11 @@ class _RecordingButtonState extends State<RecordingButton> with TickerProviderSt
                     decoration: BoxDecoration(
                       shape: BoxShape.circle,
                       border: Border.all(
-                        color: AppColors.semanticRed.withValues(alpha: (1.0 - ((_rippleController.value + 0.66) % 1.0)).clamp(0.0, 1.0)),
+                        color: AppColors.semanticRed.withValues(
+                          alpha:
+                              (1.0 - ((_rippleController.value + 0.66) % 1.0))
+                                  .clamp(0.0, 1.0),
+                        ),
                         width: 1.8,
                       ),
                     ),
@@ -129,15 +144,25 @@ class _RecordingButtonState extends State<RecordingButton> with TickerProviderSt
                   width: widget.isRecording ? 82 : 72,
                   height: widget.isRecording ? 82 : 72,
                   decoration: BoxDecoration(
-                    color: widget.isRecording ? AppColors.semanticRed : AppColors.gold500,
+                    color: widget.isRecording
+                        ? AppColors.semanticRed
+                        : AppColors.gold500,
                     shape: BoxShape.circle,
                     border: Border.all(
-                      color: widget.isRecording ? AppColors.semanticRed : AppColors.gold700,
+                      color: widget.isRecording
+                          ? AppColors.semanticRed
+                          : AppColors.gold700,
                       width: 3.5,
                     ),
                     boxShadow: [
                       BoxShadow(
-                        color: (widget.isRecording ? AppColors.semanticRed : AppColors.gold500).withValues(alpha: widget.isRecording ? 0.6 : 0.4),
+                        color:
+                            (widget.isRecording
+                                    ? AppColors.semanticRed
+                                    : AppColors.gold500)
+                                .withValues(
+                                  alpha: widget.isRecording ? 0.6 : 0.4,
+                                ),
                         blurRadius: widget.isRecording ? 24 : 10,
                         spreadRadius: widget.isRecording ? 6 : 2,
                       ),
@@ -145,7 +170,9 @@ class _RecordingButtonState extends State<RecordingButton> with TickerProviderSt
                   ),
                   child: Icon(
                     widget.isRecording ? Icons.stop_rounded : Icons.mic_rounded,
-                    color: widget.isRecording ? Colors.white : AppColors.forest900,
+                    color: widget.isRecording
+                        ? Colors.white
+                        : AppColors.forest900,
                     size: widget.isRecording ? 38 : 34,
                   ),
                 ),
@@ -157,4 +184,3 @@ class _RecordingButtonState extends State<RecordingButton> with TickerProviderSt
     );
   }
 }
-

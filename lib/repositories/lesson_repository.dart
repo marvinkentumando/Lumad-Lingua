@@ -7,10 +7,18 @@ abstract class LessonRepository {
   Future<List<LearningUnitModel>> getUnits({String? userId});
   Future<List<LessonModel>> getLessonsForUnit(String unitId, {String? userId});
   Future<List<ActivityModel>> getActivitiesForLesson(String lessonId);
-  Future<void> updateLessonProgress(String lessonId, int starsEarned, {int xpEarned = 50, String? userId});
+  Future<void> updateLessonProgress(
+    String lessonId,
+    int starsEarned, {
+    int xpEarned = 50,
+    String? userId,
+  });
 
   Stream<List<LearningUnitModel>> watchUnits({String? userId});
-  Stream<List<LessonModel>> watchLessonsForUnit(String unitId, {String? userId});
+  Stream<List<LessonModel>> watchLessonsForUnit(
+    String unitId, {
+    String? userId,
+  });
   Stream<List<ActivityModel>> watchActivitiesForLesson(String lessonId);
 }
 
@@ -24,7 +32,10 @@ class MockLessonRepository implements LessonRepository {
   }
 
   @override
-  Future<List<LessonModel>> getLessonsForUnit(String unitId, {String? userId}) async {
+  Future<List<LessonModel>> getLessonsForUnit(
+    String unitId, {
+    String? userId,
+  }) async {
     await Future.delayed(const Duration(milliseconds: 200));
     return _lessons.where((l) => l.unitId == unitId).toList();
   }
@@ -36,7 +47,12 @@ class MockLessonRepository implements LessonRepository {
   }
 
   @override
-  Future<void> updateLessonProgress(String lessonId, int starsEarned, {int xpEarned = 50, String? userId}) async {
+  Future<void> updateLessonProgress(
+    String lessonId,
+    int starsEarned, {
+    int xpEarned = 50,
+    String? userId,
+  }) async {
     await Future.delayed(const Duration(milliseconds: 200));
     final index = _lessons.indexWhere((l) => l.id == lessonId);
     if (index != -1) {
@@ -56,12 +72,20 @@ class MockLessonRepository implements LessonRepository {
 
   @override
   Stream<List<LearningUnitModel>> watchUnits({String? userId}) {
-    return Stream.value(mockUnits..sort((a, b) => a.unitNumber.compareTo(b.unitNumber)));
+    return Stream.value(
+      mockUnits..sort((a, b) => a.unitNumber.compareTo(b.unitNumber)),
+    );
   }
 
   @override
-  Stream<List<LessonModel>> watchLessonsForUnit(String unitId, {String? userId}) {
-    return Stream.value(_lessons.where((l) => l.unitId == unitId).toList()..sort((a, b) => a.lessonOrder.compareTo(b.lessonOrder)));
+  Stream<List<LessonModel>> watchLessonsForUnit(
+    String unitId, {
+    String? userId,
+  }) {
+    return Stream.value(
+      _lessons.where((l) => l.unitId == unitId).toList()
+        ..sort((a, b) => a.lessonOrder.compareTo(b.lessonOrder)),
+    );
   }
 
   @override

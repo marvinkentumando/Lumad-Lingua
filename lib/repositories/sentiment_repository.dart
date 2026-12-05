@@ -1,4 +1,5 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
+
 import '../models/sentiment_model.dart';
 import '../services/local_ml_service.dart';
 import '../services/admin_config_service.dart';
@@ -11,7 +12,7 @@ class FirestoreSentimentRepository implements SentimentRepository {
   final AdminConfigService _adminConfigService;
 
   FirestoreSentimentRepository({AdminConfigService? adminConfigService})
-      : _adminConfigService = adminConfigService ?? AdminConfigService();
+    : _adminConfigService = adminConfigService ?? AdminConfigService();
 
   @override
   Future<SentimentAnalysisResult> analyzeText(String text) async {

@@ -83,7 +83,11 @@ class UserModel {
     bool clearEquippedBanner = false,
   }) {
     final updatedStreak = streakDays ?? this.streakDays;
-    final updatedLongest = longestStreak ?? (updatedStreak > this.longestStreak ? updatedStreak : this.longestStreak);
+    final updatedLongest =
+        longestStreak ??
+        (updatedStreak > this.longestStreak
+            ? updatedStreak
+            : this.longestStreak);
 
     return UserModel(
       id: id ?? this.id,
@@ -101,12 +105,17 @@ class UserModel {
       inventory: inventory ?? this.inventory,
       streakFreezes: streakFreezes ?? this.streakFreezes,
       vocabularyMastery: vocabularyMastery ?? this.vocabularyMastery,
-      equippedFrame: clearEquippedFrame ? null : (equippedFrame ?? this.equippedFrame),
-      equippedBanner: clearEquippedBanner ? null : (equippedBanner ?? this.equippedBanner),
+      equippedFrame: clearEquippedFrame
+          ? null
+          : (equippedFrame ?? this.equippedFrame),
+      equippedBanner: clearEquippedBanner
+          ? null
+          : (equippedBanner ?? this.equippedBanner),
       lastActiveDate: lastActiveDate ?? this.lastActiveDate,
       xpBoosterExpiresAt: xpBoosterExpiresAt ?? this.xpBoosterExpiresAt,
       lastStreakFreezeUsed: lastStreakFreezeUsed ?? this.lastStreakFreezeUsed,
-      lastDailyCrystalClaimDate: lastDailyCrystalClaimDate ?? this.lastDailyCrystalClaimDate,
+      lastDailyCrystalClaimDate:
+          lastDailyCrystalClaimDate ?? this.lastDailyCrystalClaimDate,
     );
   }
 
@@ -126,9 +135,17 @@ class UserModel {
       currentUnitId: json['currentUnitId'] as String? ?? 'unit_1',
       currentLessonId: json['currentLessonId'] as String? ?? 'lesson_1_1',
       avatarUrl: json['avatarUrl'] as String?,
-      inventory: (json['inventory'] as List<dynamic>?)?.map((e) => e as String).toList() ?? [],
+      inventory:
+          (json['inventory'] as List<dynamic>?)
+              ?.map((e) => e as String)
+              .toList() ??
+          [],
       streakFreezes: json['streakFreezes'] as int? ?? 0,
-      vocabularyMastery: (json['vocabularyMastery'] as Map<String, dynamic>?)?.map((k, v) => MapEntry(k, v as String)) ?? {},
+      vocabularyMastery:
+          (json['vocabularyMastery'] as Map<String, dynamic>?)?.map(
+            (k, v) => MapEntry(k, v as String),
+          ) ??
+          {},
       equippedFrame: json['equippedFrame'] as String?,
       equippedBanner: json['equippedBanner'] as String?,
       lastActiveDate: json['lastActiveDate'] != null

@@ -4,12 +4,10 @@ import 'package:lumad_lingua/main.dart';
 import 'package:lumad_lingua/utils/constants.dart';
 
 void main() {
-  testWidgets('Lumad Lingua app smoke test - splash screen loads', (WidgetTester tester) async {
-    await tester.pumpWidget(
-      const ProviderScope(
-        child: LumadLinguaApp(),
-      ),
-    );
+  testWidgets('Lumad Lingua app smoke test - splash screen loads', (
+    WidgetTester tester,
+  ) async {
+    await tester.pumpWidget(const ProviderScope(child: LumadLinguaApp()));
 
     expect(find.text('Lumad'), findsOneWidget);
     expect(find.text('Lingua'), findsOneWidget);

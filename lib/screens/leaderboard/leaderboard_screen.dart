@@ -1,9 +1,11 @@
 import 'dart:io';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
+
 import '../../config/app_config.dart';
 import '../../utils/constants.dart';
 import '../../utils/level_helper.dart';
@@ -24,7 +26,9 @@ import '../../widgets/common/lumad_background.dart';
 
 ImageProvider? getAvatarImage(String? url) {
   if (url == null || url.isEmpty) return null;
-  if (url.startsWith('http://') || url.startsWith('https://')) return NetworkImage(url);
+  if (url.startsWith('http://') || url.startsWith('https://')) {
+    return NetworkImage(url);
+  }
   if (url.startsWith('assets/')) return AssetImage(url);
   return FileImage(File(url));
 }
@@ -56,7 +60,8 @@ class _LeaderboardScreenState extends ConsumerState<LeaderboardScreen> {
     Color? fallbackBgColor,
     double fontSize = 14,
   }) {
-    final hasFrame = user.equippedFrame != null && user.equippedFrame!.isNotEmpty;
+    final hasFrame =
+        user.equippedFrame != null && user.equippedFrame!.isNotEmpty;
     final frameGradient = AppColors.getFrameGradient(user.equippedFrame);
     final shadowColor = AppColors.getFrameShadowColor(user.equippedFrame);
 
@@ -66,7 +71,9 @@ class _LeaderboardScreenState extends ConsumerState<LeaderboardScreen> {
       backgroundImage: getAvatarImage(user.avatarUrl),
       child: (user.avatarUrl == null || user.avatarUrl!.isEmpty)
           ? Text(
-              user.name.isNotEmpty ? user.name.substring(0, 1).toUpperCase() : 'L',
+              user.name.isNotEmpty
+                  ? user.name.substring(0, 1).toUpperCase()
+                  : 'L',
               style: AppTypography.labelBold.copyWith(
                 color: AppColors.forest900,
                 fontSize: fontSize,
@@ -99,10 +106,16 @@ class _LeaderboardScreenState extends ConsumerState<LeaderboardScreen> {
     );
   }
 
-  void _showLearnerDetailsDialog(BuildContext context, UserModel user, int rank) {
+  void _showLearnerDetailsDialog(
+    BuildContext context,
+    UserModel user,
+    int rank,
+  ) {
     HapticFeedback.lightImpact();
     final level = LevelHelper.calculateLevel(user.totalXp);
-    final hasCustomBadge = user.inventory.contains('leaderboard_badge_customizer');
+    final hasCustomBadge = user.inventory.contains(
+      'leaderboard_badge_customizer',
+    );
 
     String rankTitle = 'Mansaka Scholar';
     if (level < 3) {
@@ -119,14 +132,12 @@ class _LeaderboardScreenState extends ConsumerState<LeaderboardScreen> {
       context: context,
       builder: (context) => AlertDialog(
         backgroundColor: AppColors.forest800,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppRadius.modal)),
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(AppRadius.modal),
+        ),
         title: Row(
           children: [
-            _buildUserAvatar(
-              user: user,
-              radius: 22,
-              fontSize: 18,
-            ),
+            _buildUserAvatar(user: user, radius: 22, fontSize: 18),
             const SizedBox(width: AppSpacing.sm),
             Expanded(
               child: Column(
@@ -143,11 +154,21 @@ class _LeaderboardScreenState extends ConsumerState<LeaderboardScreen> {
                       ),
                       if (hasCustomBadge) ...[
                         const SizedBox(width: 4),
-                        const Icon(Icons.workspace_premium, color: AppColors.gold500, size: 16),
+                        const Icon(
+                          Icons.workspace_premium,
+                          color: AppColors.gold500,
+                          size: 16,
+                        ),
                       ],
                     ],
                   ),
-                  Text('Global Rank #$rank', style: AppTypography.caption.copyWith(color: AppColors.gold400, fontWeight: FontWeight.bold)),
+                  Text(
+                    'Global Rank #$rank',
+                    style: AppTypography.caption.copyWith(
+                      color: AppColors.gold400,
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
                 ],
               ),
             ),
@@ -169,23 +190,49 @@ class _LeaderboardScreenState extends ConsumerState<LeaderboardScreen> {
                   Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
-                      Text('Title & Rank', style: AppTypography.caption.copyWith(color: AppColors.creamBorder)),
-                      Text(rankTitle, style: AppTypography.labelBold.copyWith(color: AppColors.gold400, fontSize: 12)),
+                      Text(
+                        'Title & Rank',
+                        style: AppTypography.caption.copyWith(
+                          color: AppColors.creamBorder,
+                        ),
+                      ),
+                      Text(
+                        rankTitle,
+                        style: AppTypography.labelBold.copyWith(
+                          color: AppColors.gold400,
+                          fontSize: 12,
+                        ),
+                      ),
                     ],
                   ),
                   const SizedBox(height: 8),
                   Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
-                      Text('Level', style: AppTypography.caption.copyWith(color: AppColors.creamBorder)),
-                      Text('Level $level', style: AppTypography.labelBold.copyWith(color: Colors.white)),
+                      Text(
+                        'Level',
+                        style: AppTypography.caption.copyWith(
+                          color: AppColors.creamBorder,
+                        ),
+                      ),
+                      Text(
+                        'Level $level',
+                        style: AppTypography.labelBold.copyWith(
+                          color: Colors.white,
+                        ),
+                      ),
                     ],
                   ),
                   const SizedBox(height: 8),
                   Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
-                      Text('Total XP', style: AppTypography.caption.copyWith(color: AppColors.creamBorder)),
+                      Text(
+                        'Total XP',
+                        style: AppTypography.caption.copyWith(
+                          color: AppColors.creamBorder,
+                        ),
+                      ),
                       XPBadge(xp: user.totalXp),
                     ],
                   ),
@@ -193,7 +240,12 @@ class _LeaderboardScreenState extends ConsumerState<LeaderboardScreen> {
                   Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
-                      Text('Streak', style: AppTypography.caption.copyWith(color: AppColors.creamBorder)),
+                      Text(
+                        'Streak',
+                        style: AppTypography.caption.copyWith(
+                          color: AppColors.creamBorder,
+                        ),
+                      ),
                       StreakIndicator(streakDays: user.streakDays),
                     ],
                   ),
@@ -244,11 +296,22 @@ class _LeaderboardScreenState extends ConsumerState<LeaderboardScreen> {
                           child: Column(
                             mainAxisSize: MainAxisSize.min,
                             children: [
-                              const Icon(Icons.error_outline, color: AppColors.semanticRed, size: 48),
+                              const Icon(
+                                Icons.error_outline,
+                                color: AppColors.semanticRed,
+                                size: 48,
+                              ),
                               const SizedBox(height: AppSpacing.sm),
-                              Text('Could not load online leaderboard', style: AppTypography.h3),
+                              Text(
+                                'Could not load online leaderboard',
+                                style: AppTypography.h3,
+                              ),
                               const SizedBox(height: 4),
-                              Text('Showing local community rankings instead.', style: AppTypography.caption, textAlign: TextAlign.center),
+                              Text(
+                                'Showing local community rankings instead.',
+                                style: AppTypography.caption,
+                                textAlign: TextAlign.center,
+                              ),
                             ],
                           ),
                         ),
@@ -264,10 +327,14 @@ class _LeaderboardScreenState extends ConsumerState<LeaderboardScreen> {
                         return UserModel.fromJson(data);
                       }).toList();
                     } else {
-                      learners = AppConfig.isMockBackend ? List.from(mockGlobalLeaderboard) : [];
+                      learners = AppConfig.isMockBackend
+                          ? List.from(mockGlobalLeaderboard)
+                          : [];
                     }
 
-                    learners.sort((a, b) => _getPeriodXp(b).compareTo(_getPeriodXp(a)));
+                    learners.sort(
+                      (a, b) => _getPeriodXp(b).compareTo(_getPeriodXp(a)),
+                    );
 
                     if (learners.isEmpty) {
                       return Center(
@@ -276,11 +343,26 @@ class _LeaderboardScreenState extends ConsumerState<LeaderboardScreen> {
                           child: Column(
                             mainAxisAlignment: MainAxisAlignment.center,
                             children: [
-                              const Icon(Icons.emoji_events_outlined, size: 64, color: AppColors.gold500),
+                              const Icon(
+                                Icons.emoji_events_outlined,
+                                size: 64,
+                                color: AppColors.gold500,
+                              ),
                               const SizedBox(height: AppSpacing.md),
-                              Text('No learners found', style: AppTypography.h3.copyWith(color: Colors.white)),
+                              Text(
+                                'No learners found',
+                                style: AppTypography.h3.copyWith(
+                                  color: Colors.white,
+                                ),
+                              ),
                               const SizedBox(height: AppSpacing.xs),
-                              Text('Check back later for active leaderboard rankings.', style: AppTypography.caption.copyWith(color: AppColors.creamBorder), textAlign: TextAlign.center),
+                              Text(
+                                'Check back later for active leaderboard rankings.',
+                                style: AppTypography.caption.copyWith(
+                                  color: AppColors.creamBorder,
+                                ),
+                                textAlign: TextAlign.center,
+                              ),
                             ],
                           ),
                         ),
@@ -290,356 +372,539 @@ class _LeaderboardScreenState extends ConsumerState<LeaderboardScreen> {
                     final top1 = learners.isNotEmpty ? learners[0] : null;
                     final top2 = learners.length > 1 ? learners[1] : null;
                     final top3 = learners.length > 2 ? learners[2] : null;
-                    final rest = learners.length > 3 ? learners.sublist(3) : <UserModel>[];
+                    final rest = learners.length > 3
+                        ? learners.sublist(3)
+                        : <UserModel>[];
 
                     // Determine current user's rank
                     int myRank = -1;
                     if (currentUser != null) {
-                      myRank = learners.indexWhere((u) => u.id == currentUser.id || u.email == currentUser.email) + 1;
+                      myRank =
+                          learners.indexWhere(
+                            (u) =>
+                                u.id == currentUser.id ||
+                                u.email == currentUser.email,
+                          ) +
+                          1;
                     }
 
                     return Column(
                       children: [
-                Expanded(
-                  child: CustomScrollView(
-                    slivers: [
-                      SliverToBoxAdapter(
-                        child: Padding(
-                          padding: const EdgeInsets.all(AppSpacing.md),
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              // Time-Period Filter Pills
-                              SingleChildScrollView(
-                                scrollDirection: Axis.horizontal,
-                                child: Row(
-                                  children: _periods.map((period) {
-                                    final isSelected = _selectedPeriod == period;
-                                    return Padding(
-                                      padding: const EdgeInsets.only(right: 8.0),
-                                      child: BrandFilterChip(
-                                        label: period,
-                                        isSelected: isSelected,
-                                        onSelected: (_) {
-                                          HapticFeedback.selectionClick();
-                                          setState(() => _selectedPeriod = period);
-                                        },
-                                      ),
-                                    );
-                                  }).toList(),
-                                ),
-                              ),
-                              const SizedBox(height: AppSpacing.md),
-
-                              // Top 3 Podium Card (3D Tactile Styling & Step Elevations)
-                              BrandCard(
-                                backgroundColor: AppColors.gold500,
-                                border: Border.all(color: AppColors.gold700, width: 2),
-                                child: DefaultTextStyle(
-                                  style: const TextStyle(color: AppColors.forest900),
+                        Expanded(
+                          child: CustomScrollView(
+                            slivers: [
+                              SliverToBoxAdapter(
+                                child: Padding(
+                                  padding: const EdgeInsets.all(AppSpacing.md),
                                   child: Column(
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
                                     children: [
-                                      Text(
-                                        'GLOBAL TOP LEARNERS ($_selectedPeriod)',
-                                        style: AppTypography.labelBold.copyWith(
-                                          color: AppColors.forest900,
-                                          letterSpacing: 1.2,
+                                      // Time-Period Filter Pills
+                                      SingleChildScrollView(
+                                        scrollDirection: Axis.horizontal,
+                                        child: Row(
+                                          children: _periods.map((period) {
+                                            final isSelected =
+                                                _selectedPeriod == period;
+                                            return Padding(
+                                              padding: const EdgeInsets.only(
+                                                right: 8.0,
+                                              ),
+                                              child: BrandFilterChip(
+                                                label: period,
+                                                isSelected: isSelected,
+                                                onSelected: (_) {
+                                                  HapticFeedback.selectionClick();
+                                                  setState(
+                                                    () => _selectedPeriod =
+                                                        period,
+                                                  );
+                                                },
+                                              ),
+                                            );
+                                          }).toList(),
                                         ),
                                       ),
                                       const SizedBox(height: AppSpacing.md),
-                                      Row(
-                                        mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-                                        crossAxisAlignment: CrossAxisAlignment.end,
-                                        children: [
-                                          // Rank 2 (Silver)
-                                          if (top2 != null)
-                                            Expanded(
-                                              child: _buildPodiumUser(
-                                                context,
-                                                top2,
-                                                2,
-                                                AppColors.forest700,
-                                              ),
-                                            ),
 
-                                          // Rank 1 (Gold)
-                                          if (top1 != null)
-                                            Expanded(
-                                              child: _buildPodiumUser(
-                                                context,
-                                                top1,
-                                                1,
-                                                AppColors.forest900,
+                                      // Top 3 Podium Card (3D Tactile Styling & Step Elevations)
+                                      BrandCard(
+                                        backgroundColor: AppColors.gold500,
+                                        border: Border.all(
+                                          color: AppColors.gold700,
+                                          width: 2,
+                                        ),
+                                        child: DefaultTextStyle(
+                                          style: const TextStyle(
+                                            color: AppColors.forest900,
+                                          ),
+                                          child: Column(
+                                            children: [
+                                              Text(
+                                                'GLOBAL TOP LEARNERS ($_selectedPeriod)',
+                                                style: AppTypography.labelBold
+                                                    .copyWith(
+                                                      color:
+                                                          AppColors.forest900,
+                                                      letterSpacing: 1.2,
+                                                    ),
                                               ),
-                                            ),
+                                              const SizedBox(
+                                                height: AppSpacing.md,
+                                              ),
+                                              Row(
+                                                mainAxisAlignment:
+                                                    MainAxisAlignment
+                                                        .spaceEvenly,
+                                                crossAxisAlignment:
+                                                    CrossAxisAlignment.end,
+                                                children: [
+                                                  // Rank 2 (Silver)
+                                                  if (top2 != null)
+                                                    Expanded(
+                                                      child: _buildPodiumUser(
+                                                        context,
+                                                        top2,
+                                                        2,
+                                                        AppColors.forest700,
+                                                      ),
+                                                    ),
 
-                                          // Rank 3 (Bronze)
-                                          if (top3 != null)
-                                            Expanded(
-                                              child: _buildPodiumUser(
-                                                context,
-                                                top3,
-                                                3,
-                                                AppColors.forest700,
+                                                  // Rank 1 (Gold)
+                                                  if (top1 != null)
+                                                    Expanded(
+                                                      child: _buildPodiumUser(
+                                                        context,
+                                                        top1,
+                                                        1,
+                                                        AppColors.forest900,
+                                                      ),
+                                                    ),
+
+                                                  // Rank 3 (Bronze)
+                                                  if (top3 != null)
+                                                    Expanded(
+                                                      child: _buildPodiumUser(
+                                                        context,
+                                                        top3,
+                                                        3,
+                                                        AppColors.forest700,
+                                                      ),
+                                                    ),
+                                                ],
                                               ),
-                                            ),
-                                        ],
+                                            ],
+                                          ),
+                                        ),
                                       ),
+                                      const SizedBox(height: AppSpacing.lg),
+
+                                      // Leaderboard Roster Header
+                                      Text(
+                                        RegionalStrings.get(
+                                          langCode,
+                                          'rankings',
+                                        ),
+                                        style: AppTypography.h3,
+                                      ),
+                                      const SizedBox(height: AppSpacing.sm),
                                     ],
                                   ),
                                 ),
                               ),
-                              const SizedBox(height: AppSpacing.lg),
+                              // SliverList for Ranks #4 and beyond (Lazy loading optimization for large datasets)
+                              SliverPadding(
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: AppSpacing.md,
+                                ),
+                                sliver: SliverList(
+                                  delegate: SliverChildBuilderDelegate((
+                                    context,
+                                    index,
+                                  ) {
+                                    final user = rest[index];
+                                    final rank = index + 4;
+                                    final isMe =
+                                        currentUser != null &&
+                                        (user.id == currentUser.id ||
+                                            user.email == currentUser.email);
+                                    final hasCustomBadge = user.inventory
+                                        .contains(
+                                          'leaderboard_badge_customizer',
+                                        );
 
-                              // Leaderboard Roster Header
-                              Text(RegionalStrings.get(langCode, 'rankings'), style: AppTypography.h3),
-                              const SizedBox(height: AppSpacing.sm),
-                            ],
-                          ),
-                        ),
-                      ),
-                      // SliverList for Ranks #4 and beyond (Lazy loading optimization for large datasets)
-                      SliverPadding(
-                        padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
-                        sliver: SliverList(
-                          delegate: SliverChildBuilderDelegate(
-                            (context, index) {
-                              final user = rest[index];
-                              final rank = index + 4;
-                              final isMe = currentUser != null && (user.id == currentUser.id || user.email == currentUser.email);
-                              final hasCustomBadge = user.inventory.contains('leaderboard_badge_customizer');
-
-                              return Padding(
-                                padding: const EdgeInsets.only(bottom: 8.0),
-                                child: AppCard(
-                                  onTap: () => _showLearnerDetailsDialog(context, user, rank),
-                                  backgroundColor: isMe ? AppColors.forest500 : AppColors.creamSurface,
-                                  border: isMe ? Border.all(color: AppColors.gold500, width: 2.0) : null,
-                                  child: Row(
-                                    children: [
-                                      Container(
-                                        width: 32,
-                                        height: 32,
-                                        decoration: BoxDecoration(
-                                          color: isMe ? AppColors.gold500 : AppColors.forest700,
-                                          shape: BoxShape.circle,
-                                        ),
-                                        child: Center(
-                                          child: Text(
-                                            '#$rank',
-                                            style: AppTypography.mono.copyWith(
-                                              color: isMe ? AppColors.forest900 : Colors.white,
-                                              fontWeight: FontWeight.bold,
-                                              fontSize: 11,
-                                            ),
-                                          ),
-                                        ),
+                                    return Padding(
+                                      padding: const EdgeInsets.only(
+                                        bottom: 8.0,
                                       ),
-                                      const SizedBox(width: AppSpacing.xs),
-                                      _buildUserAvatar(
-                                        user: user,
-                                        radius: 18,
-                                        fontSize: 13,
-                                      ),
-                                      const SizedBox(width: AppSpacing.sm),
-                                      Expanded(
-                                        child: Column(
-                                          crossAxisAlignment: CrossAxisAlignment.start,
+                                      child: AppCard(
+                                        onTap: () => _showLearnerDetailsDialog(
+                                          context,
+                                          user,
+                                          rank,
+                                        ),
+                                        backgroundColor: isMe
+                                            ? AppColors.forest500
+                                            : AppColors.creamSurface,
+                                        border: isMe
+                                            ? Border.all(
+                                                color: AppColors.gold500,
+                                                width: 2.0,
+                                              )
+                                            : null,
+                                        child: Row(
                                           children: [
-                                            Row(
-                                              children: [
-                                                Flexible(
-                                                  child: Text(
-                                                    user.name + (isMe ? ' (You)' : '') + 
-                                                    (user.equippedFrame == 'badge_inabal_weave' ? ' 🧵' : user.equippedFrame == 'badge_dagmay_pattern' ? ' 🪡' : '') + 
-                                                    (user.inventory.contains('effect_gold_name_glow') ? ' ✨' : ''),
-                                                    style: AppTypography.lessonTitle.copyWith(
-                                                      color: user.inventory.contains('effect_gold_name_glow') ? AppColors.gold400 : (isMe ? Colors.white : AppColors.creamText),
-                                                      fontSize: 16,
-                                                      fontWeight: user.inventory.contains('effect_gold_name_glow') ? FontWeight.bold : FontWeight.normal,
-                                                    ),
-                                                    overflow: TextOverflow.ellipsis,
-                                                  ),
+                                            Container(
+                                              width: 32,
+                                              height: 32,
+                                              decoration: BoxDecoration(
+                                                color: isMe
+                                                    ? AppColors.gold500
+                                                    : AppColors.forest700,
+                                                shape: BoxShape.circle,
+                                              ),
+                                              child: Center(
+                                                child: Text(
+                                                  '#$rank',
+                                                  style: AppTypography.mono
+                                                      .copyWith(
+                                                        color: isMe
+                                                            ? AppColors
+                                                                  .forest900
+                                                            : Colors.white,
+                                                        fontWeight:
+                                                            FontWeight.bold,
+                                                        fontSize: 11,
+                                                      ),
                                                 ),
-                                                if (hasCustomBadge) ...[
-                                                  const SizedBox(width: 6),
-                                                  Container(
-                                                    padding: const EdgeInsets.all(2),
-                                                    decoration: const BoxDecoration(
-                                                      color: AppColors.gold500,
-                                                      shape: BoxShape.circle,
-                                                    ),
-                                                    child: const Icon(Icons.workspace_premium, color: AppColors.forest900, size: 14),
+                                              ),
+                                            ),
+                                            const SizedBox(
+                                              width: AppSpacing.xs,
+                                            ),
+                                            _buildUserAvatar(
+                                              user: user,
+                                              radius: 18,
+                                              fontSize: 13,
+                                            ),
+                                            const SizedBox(
+                                              width: AppSpacing.sm,
+                                            ),
+                                            Expanded(
+                                              child: Column(
+                                                crossAxisAlignment:
+                                                    CrossAxisAlignment.start,
+                                                children: [
+                                                  Row(
+                                                    children: [
+                                                      Flexible(
+                                                        child: Text(
+                                                          user.name +
+                                                              (isMe
+                                                                  ? ' (You)'
+                                                                  : '') +
+                                                              (user.equippedFrame == 'badge_inabal_weave'
+                                                                  ? ' 🧵'
+                                                                  : user.equippedFrame == 'badge_dagmay_pattern'
+                                                                  ? ' 🪡'
+                                                                  : '') +
+                                                              (user.inventory
+                                                                      .contains(
+                                                                        'effect_gold_name_glow',
+                                                                      )
+                                                                  ? ' ✨'
+                                                                  : ''),
+                                                          style: AppTypography.lessonTitle.copyWith(
+                                                            color:
+                                                                user.inventory
+                                                                    .contains(
+                                                                      'effect_gold_name_glow',
+                                                                    )
+                                                                ? AppColors
+                                                                      .gold400
+                                                                : (isMe
+                                                                      ? Colors
+                                                                            .white
+                                                                      : AppColors
+                                                                            .creamText),
+                                                            fontSize: 16,
+                                                            fontWeight:
+                                                                user.inventory
+                                                                    .contains(
+                                                                      'effect_gold_name_glow',
+                                                                    )
+                                                                ? FontWeight
+                                                                      .bold
+                                                                : FontWeight
+                                                                      .normal,
+                                                          ),
+                                                          overflow: TextOverflow
+                                                              .ellipsis,
+                                                        ),
+                                                      ),
+                                                      if (hasCustomBadge) ...[
+                                                        const SizedBox(
+                                                          width: 6,
+                                                        ),
+                                                        Container(
+                                                          padding:
+                                                              const EdgeInsets.all(
+                                                                2,
+                                                              ),
+                                                          decoration:
+                                                              const BoxDecoration(
+                                                                color: AppColors
+                                                                    .gold500,
+                                                                shape: BoxShape
+                                                                    .circle,
+                                                              ),
+                                                          child: const Icon(
+                                                            Icons
+                                                                .workspace_premium,
+                                                            color: AppColors
+                                                                .forest900,
+                                                            size: 14,
+                                                          ),
+                                                        ),
+                                                      ],
+                                                    ],
+                                                  ),
+                                                  const SizedBox(height: 4),
+                                                  Row(
+                                                    children: [
+                                                      StreakIndicator(
+                                                        streakDays:
+                                                            user.streakDays,
+                                                      ),
+                                                      const SizedBox(width: 8),
+                                                      XPBadge(
+                                                        xp: _getPeriodXp(user),
+                                                      ),
+                                                    ],
                                                   ),
                                                 ],
-                                              ],
+                                              ),
                                             ),
-                                            const SizedBox(height: 4),
-                                            Row(
-                                              children: [
-                                                StreakIndicator(streakDays: user.streakDays),
-                                                const SizedBox(width: 8),
-                                                XPBadge(xp: _getPeriodXp(user)),
-                                              ],
+                                            const Icon(
+                                              Icons.chevron_right_rounded,
+                                              color: AppColors.creamText3,
                                             ),
                                           ],
                                         ),
                                       ),
-                                      const Icon(Icons.chevron_right_rounded, color: AppColors.creamText3),
-                                    ],
-                                  ),
+                                    );
+                                  }, childCount: rest.length),
                                 ),
-                              );
-                            },
-                            childCount: rest.length,
+                              ),
+                              const SliverToBoxAdapter(
+                                child: SizedBox(height: AppSpacing.xl),
+                              ),
+                            ],
                           ),
                         ),
-                      ),
-                      const SliverToBoxAdapter(
-                        child: SizedBox(height: AppSpacing.xl),
-                      ),
-                    ],
-                  ),
-                ),
 
-                // Tactile Sticky Bottom Banner for Guest vs Signed-In Learner
-                if (currentUser == null)
-                  GestureDetector(
-                    onTap: () => showGuestLockDialog(
-                      context,
-                      title: 'Global Ranks Locked 🔒',
-                      message: 'Guests cannot appear on the global leaderboard or track public rankings.',
-                    ),
-                    child: Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-                      decoration: const BoxDecoration(
-                        color: AppColors.forest700,
-                        border: Border(top: BorderSide(color: AppColors.forest600, width: 1.0)),
-                        boxShadow: [
-                          BoxShadow(
-                            color: Colors.black38,
-                            blurRadius: 8,
-                            offset: Offset(0, -2),
-                          ),
-                        ],
-                      ),
-                      child: Row(
-                        children: [
-                          const CircleAvatar(
-                            backgroundColor: AppColors.gold500,
-                            child: Icon(Icons.lock, color: AppColors.forest900, size: 20),
-                          ),
-                          const SizedBox(width: 12),
-                          Expanded(
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              mainAxisSize: MainAxisSize.min,
-                              children: [
-                                Text(
-                                  'Exploring as Guest',
-                                  style: AppTypography.h3.copyWith(color: Colors.white, fontSize: 15),
+                        // Tactile Sticky Bottom Banner for Guest vs Signed-In Learner
+                        if (currentUser == null)
+                          GestureDetector(
+                            onTap: () => showGuestLockDialog(
+                              context,
+                              title: 'Global Ranks Locked 🔒',
+                              message: 'Guests cannot appear on the global leaderboard or track public rankings.',
+                            ),
+                            child: Container(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 16,
+                                vertical: 12,
+                              ),
+                              decoration: const BoxDecoration(
+                                color: AppColors.forest700,
+                                border: Border(
+                                  top: BorderSide(
+                                    color: AppColors.forest600,
+                                    width: 1.0,
+                                  ),
                                 ),
-                                Text(
-                                  'Sign in to compete for top ranks on Global Leaderboards',
-                                  style: AppTypography.caption.copyWith(color: AppColors.creamBorder, fontSize: 11),
+                                boxShadow: [
+                                  BoxShadow(
+                                    color: Colors.black38,
+                                    blurRadius: 8,
+                                    offset: Offset(0, -2),
+                                  ),
+                                ],
+                              ),
+                              child: Row(
+                                children: [
+                                  const CircleAvatar(
+                                    backgroundColor: AppColors.gold500,
+                                    child: Icon(
+                                      Icons.lock,
+                                      color: AppColors.forest900,
+                                      size: 20,
+                                    ),
+                                  ),
+                                  const SizedBox(width: 12),
+                                  Expanded(
+                                    child: Column(
+                                      crossAxisAlignment:
+                                          CrossAxisAlignment.start,
+                                      mainAxisSize: MainAxisSize.min,
+                                      children: [
+                                        Text(
+                                          'Exploring as Guest',
+                                          style: AppTypography.h3.copyWith(
+                                            color: Colors.white,
+                                            fontSize: 15,
+                                          ),
+                                        ),
+                                        Text(
+                                          'Sign in to compete for top ranks on Global Leaderboards',
+                                          style: AppTypography.caption.copyWith(
+                                            color: AppColors.creamBorder,
+                                            fontSize: 11,
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                                  ),
+                                  const Icon(
+                                    Icons.chevron_right,
+                                    color: AppColors.gold500,
+                                  ),
+                                ],
+                              ),
+                            ),
+                          )
+                        else
+                          GestureDetector(
+                            onTap: () => _showLearnerDetailsDialog(
+                              context,
+                              currentUser,
+                              myRank > 0 ? myRank : 99,
+                            ),
+                            child: Container(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 16,
+                                vertical: 12,
+                              ),
+                              decoration: const BoxDecoration(
+                                color: AppColors.forest700,
+                                border: Border(
+                                  top: BorderSide(
+                                    color: AppColors.forest600,
+                                    width: 1.0,
+                                  ),
                                 ),
-                              ],
-                            ),
-                          ),
-                          const Icon(Icons.chevron_right, color: AppColors.gold500),
-                        ],
-                      ),
-                    ),
-                  )
-                else
-                  GestureDetector(
-                    onTap: () => _showLearnerDetailsDialog(context, currentUser, myRank > 0 ? myRank : 99),
-                    child: Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-                      decoration: const BoxDecoration(
-                        color: AppColors.forest700,
-                        border: Border(top: BorderSide(color: AppColors.forest600, width: 1.0)),
-                        boxShadow: [
-                          BoxShadow(
-                            color: Colors.black38,
-                            blurRadius: 8,
-                            offset: Offset(0, -2),
-                          ),
-                        ],
-                      ),
-                      child: Row(
-                        children: [
-                          _buildUserAvatar(
-                            user: currentUser,
-                            radius: 18,
-                            fontSize: 13,
-                          ),
-                          const SizedBox(width: 8),
-                          Container(
-                            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-                            decoration: BoxDecoration(
-                              color: AppColors.gold500,
-                              borderRadius: BorderRadius.circular(12),
-                            ),
-                            child: Text(
-                              myRank > 0 ? '#$myRank' : 'Top',
-                              style: AppTypography.mono.copyWith(color: AppColors.forest900, fontWeight: FontWeight.bold, fontSize: 11),
-                            ),
-                          ),
-                          const SizedBox(width: 12),
-                          Expanded(
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              mainAxisSize: MainAxisSize.min,
-                              children: [
-                                Row(
-                                  children: [
-                                    Flexible(
-                                      child: Text(
-                                        '${currentUser.name} (Your Rank)',
-                                        style: AppTypography.h3.copyWith(color: Colors.white, fontSize: 15),
-                                        overflow: TextOverflow.ellipsis,
+                                boxShadow: [
+                                  BoxShadow(
+                                    color: Colors.black38,
+                                    blurRadius: 8,
+                                    offset: Offset(0, -2),
+                                  ),
+                                ],
+                              ),
+                              child: Row(
+                                children: [
+                                  _buildUserAvatar(
+                                    user: currentUser,
+                                    radius: 18,
+                                    fontSize: 13,
+                                  ),
+                                  const SizedBox(width: 8),
+                                  Container(
+                                    padding: const EdgeInsets.symmetric(
+                                      horizontal: 8,
+                                      vertical: 4,
+                                    ),
+                                    decoration: BoxDecoration(
+                                      color: AppColors.gold500,
+                                      borderRadius: BorderRadius.circular(12),
+                                    ),
+                                    child: Text(
+                                      myRank > 0 ? '#$myRank' : 'Top',
+                                      style: AppTypography.mono.copyWith(
+                                        color: AppColors.forest900,
+                                        fontWeight: FontWeight.bold,
+                                        fontSize: 11,
                                       ),
                                     ),
-                                    if (currentUser.inventory.contains('leaderboard_badge_customizer')) ...[
-                                      const SizedBox(width: 6),
-                                      Container(
-                                        padding: const EdgeInsets.all(2),
-                                        decoration: const BoxDecoration(
-                                          color: AppColors.gold500,
-                                          shape: BoxShape.circle,
+                                  ),
+                                  const SizedBox(width: 12),
+                                  Expanded(
+                                    child: Column(
+                                      crossAxisAlignment:
+                                          CrossAxisAlignment.start,
+                                      mainAxisSize: MainAxisSize.min,
+                                      children: [
+                                        Row(
+                                          children: [
+                                            Flexible(
+                                              child: Text(
+                                                '${currentUser.name} (Your Rank)',
+                                                style: AppTypography.h3
+                                                    .copyWith(
+                                                      color: Colors.white,
+                                                      fontSize: 15,
+                                                    ),
+                                                overflow: TextOverflow.ellipsis,
+                                              ),
+                                            ),
+                                            if (currentUser.inventory.contains(
+                                              'leaderboard_badge_customizer',
+                                            )) ...[
+                                              const SizedBox(width: 6),
+                                              Container(
+                                                padding: const EdgeInsets.all(
+                                                  2,
+                                                ),
+                                                decoration: const BoxDecoration(
+                                                  color: AppColors.gold500,
+                                                  shape: BoxShape.circle,
+                                                ),
+                                                child: const Icon(
+                                                  Icons.workspace_premium,
+                                                  color: AppColors.forest900,
+                                                  size: 14,
+                                                ),
+                                              ),
+                                            ],
+                                          ],
                                         ),
-                                        child: const Icon(Icons.workspace_premium, color: AppColors.forest900, size: 14),
-                                      ),
-                                    ],
-                                  ],
-                                ),
-                                Text(
-                                  '${_getPeriodXp(currentUser)} Total XP • ${currentUser.streakDays} Day Streak',
-                                  style: AppTypography.caption.copyWith(color: AppColors.creamBorder),
-                                ),
-                              ],
+                                        Text(
+                                          '${_getPeriodXp(currentUser)} Total XP • ${currentUser.streakDays} Day Streak',
+                                          style: AppTypography.caption.copyWith(
+                                            color: AppColors.creamBorder,
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                                  ),
+                                  XPBadge(xp: _getPeriodXp(currentUser)),
+                                ],
+                              ),
                             ),
                           ),
-                          XPBadge(xp: _getPeriodXp(currentUser)),
-                        ],
-                      ),
-                    ),
-                  ),
-              ],
-            );
-          },
+                      ],
+                    );
+                  },
+                ),
+              ),
+            ],
+          ),
         ),
       ),
-    ],
-  ),
-),
-),
-);
-}
+    );
+  }
 
-  Widget _buildPodiumUser(BuildContext context, UserModel user, int rank, Color badgeColor) {
-    final hasCustomBadge = user.inventory.contains('leaderboard_badge_customizer');
+  Widget _buildPodiumUser(
+    BuildContext context,
+    UserModel user,
+    int rank,
+    Color badgeColor,
+  ) {
+    final hasCustomBadge = user.inventory.contains(
+      'leaderboard_badge_customizer',
+    );
     final double stepHeight = rank == 1 ? 120.0 : (rank == 2 ? 90.0 : 70.0);
     final periodXp = _getPeriodXp(user);
 
@@ -676,11 +941,7 @@ class _LeaderboardScreenState extends ConsumerState<LeaderboardScreen> {
       stepBorder = Border.all(color: const Color(0xFF78909C), width: 1.5);
       rankTextColor = const Color(0xFF263238);
       stepShadows = const [
-        BoxShadow(
-          color: Colors.black26,
-          offset: Offset(0, 3),
-          blurRadius: 6,
-        ),
+        BoxShadow(color: Colors.black26, offset: Offset(0, 3), blurRadius: 6),
       ];
     } else {
       // Rank 3 (Bronze): Rich copper/bronze gradient (#D7CCC8 -> #8D6E63)
@@ -692,11 +953,7 @@ class _LeaderboardScreenState extends ConsumerState<LeaderboardScreen> {
       stepBorder = Border.all(color: const Color(0xFF6D4C41), width: 1.5);
       rankTextColor = const Color(0xFF3E2723);
       stepShadows = const [
-        BoxShadow(
-          color: Colors.black26,
-          offset: Offset(0, 3),
-          blurRadius: 6,
-        ),
+        BoxShadow(color: Colors.black26, offset: Offset(0, 3), blurRadius: 6),
       ];
     }
 
@@ -762,7 +1019,11 @@ class _LeaderboardScreenState extends ConsumerState<LeaderboardScreen> {
                   color: AppColors.gold500,
                   shape: BoxShape.circle,
                 ),
-                child: const Icon(Icons.workspace_premium, color: AppColors.forest900, size: 14),
+                child: const Icon(
+                  Icons.workspace_premium,
+                  color: AppColors.forest900,
+                  size: 14,
+                ),
               )
             else
               const SizedBox(height: 16),
@@ -777,11 +1038,19 @@ class _LeaderboardScreenState extends ConsumerState<LeaderboardScreen> {
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 4.0),
               child: Text(
-                user.name + 
-                (user.equippedFrame == 'badge_inabal_weave' ? ' 🧵' : user.equippedFrame == 'badge_dagmay_pattern' ? ' 🪡' : '') + 
-                (user.inventory.contains('effect_gold_name_glow') ? ' ✨' : ''),
+                user.name +
+                    (user.equippedFrame == 'badge_inabal_weave'
+                        ? ' 🧵'
+                        : user.equippedFrame == 'badge_dagmay_pattern'
+                        ? ' 🪡'
+                        : '') +
+                    (user.inventory.contains('effect_gold_name_glow')
+                        ? ' ✨'
+                        : ''),
                 style: AppTypography.lessonTitle.copyWith(
-                  color: user.inventory.contains('effect_gold_name_glow') ? AppColors.gold700 : AppColors.forest900,
+                  color: user.inventory.contains('effect_gold_name_glow')
+                      ? AppColors.gold700
+                      : AppColors.forest900,
                   fontSize: 12,
                   fontWeight: FontWeight.bold,
                 ),

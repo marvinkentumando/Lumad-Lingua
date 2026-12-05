@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+
 import '../../utils/constants.dart';
 
 class LessonProgressBar extends StatelessWidget {
@@ -13,7 +14,9 @@ class LessonProgressBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final progress = totalSteps > 0 ? (currentStep / totalSteps).clamp(0.0, 1.0) : 0.0;
+    final progress = totalSteps > 0
+        ? (currentStep / totalSteps).clamp(0.0, 1.0)
+        : 0.0;
 
     return TweenAnimationBuilder<double>(
       tween: Tween<double>(begin: 0.0, end: progress),

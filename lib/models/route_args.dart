@@ -21,33 +21,24 @@ class ClassroomDashboardArgs {
   }
 
   Map<String, dynamic> toMap() {
-    return {
-      'classId': classId,
-      'classroomData': classroomData,
-    };
+    return {'classId': classId, 'classroomData': classroomData};
   }
 }
 
 class DuelBattleArgs {
   final String sessionId;
 
-  const DuelBattleArgs({
-    required this.sessionId,
-  });
+  const DuelBattleArgs({required this.sessionId});
 
   factory DuelBattleArgs.fromMap(Map<String, dynamic>? map) {
     if (map == null) {
       return const DuelBattleArgs(sessionId: '');
     }
-    return DuelBattleArgs(
-      sessionId: map['sessionId'] as String? ?? '',
-    );
+    return DuelBattleArgs(sessionId: map['sessionId'] as String? ?? '');
   }
 
   Map<String, dynamic> toMap() {
-    return {
-      'sessionId': sessionId,
-    };
+    return {'sessionId': sessionId};
   }
 }
 

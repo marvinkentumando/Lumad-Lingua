@@ -15,7 +15,8 @@ final List<LearningUnitModel> mockUnits = [
     id: 'unit_2',
     unitNumber: 2,
     title: 'Learning to Count',
-    description: 'Recognize, say, and sequence Mansaka numbers from one to ten.',
+    description:
+        'Recognize, say, and sequence Mansaka numbers from one to ten.',
     category: 'Numbers',
     isUnlocked: false,
   ),
@@ -92,7 +93,8 @@ final List<LessonModel> mockLessons = [
         mansaka: 'madyaw na gabi',
         english: 'Good evening / Good night',
         partOfSpeech: 'Expression / phrase',
-        audioPath: 'audio/dataset/madyaw_na_gabi/madyaw_na_gabi_1__RUN-2026-0003.wav',
+        audioPath:
+            'audio/dataset/madyaw_na_gabi/madyaw_na_gabi_1__RUN-2026-0003.wav',
       ),
     ],
   ),
@@ -164,9 +166,24 @@ final List<LessonModel> mockLessons = [
     status: LessonStatus.locked,
     starsEarned: 0,
     flashcards: [
-      const LessonFlashcard(id: 'fc_isa_9', mansaka: 'isa', english: 'One', partOfSpeech: 'Numeral'),
-      const LessonFlashcard(id: 'fc_duwambuok_10', mansaka: 'duwambuok', english: 'Two items', partOfSpeech: 'Numeral'),
-      const LessonFlashcard(id: 'fc_toro_11', mansaka: 'toro', english: 'Three', partOfSpeech: 'Numeral'),
+      const LessonFlashcard(
+        id: 'fc_isa_9',
+        mansaka: 'isa',
+        english: 'One',
+        partOfSpeech: 'Numeral',
+      ),
+      const LessonFlashcard(
+        id: 'fc_duwambuok_10',
+        mansaka: 'duwambuok',
+        english: 'Two items',
+        partOfSpeech: 'Numeral',
+      ),
+      const LessonFlashcard(
+        id: 'fc_toro_11',
+        mansaka: 'toro',
+        english: 'Three',
+        partOfSpeech: 'Numeral',
+      ),
     ],
   ),
   LessonModel(
@@ -178,10 +195,30 @@ final List<LessonModel> mockLessons = [
     xpReward: 50,
     status: LessonStatus.locked,
     flashcards: [
-      const LessonFlashcard(id: 'fc_upat_12', mansaka: 'upat', english: 'Four', partOfSpeech: 'Numeral'),
-      const LessonFlashcard(id: 'fc_lima_13', mansaka: 'lima', english: 'Five', partOfSpeech: 'Numeral'),
-      const LessonFlashcard(id: 'fc_unom_14', mansaka: 'unom', english: 'Six', partOfSpeech: 'Numeral'),
-      const LessonFlashcard(id: 'fc_pito_15', mansaka: 'pito', english: 'Seven', partOfSpeech: 'Numeral'),
+      const LessonFlashcard(
+        id: 'fc_upat_12',
+        mansaka: 'upat',
+        english: 'Four',
+        partOfSpeech: 'Numeral',
+      ),
+      const LessonFlashcard(
+        id: 'fc_lima_13',
+        mansaka: 'lima',
+        english: 'Five',
+        partOfSpeech: 'Numeral',
+      ),
+      const LessonFlashcard(
+        id: 'fc_unom_14',
+        mansaka: 'unom',
+        english: 'Six',
+        partOfSpeech: 'Numeral',
+      ),
+      const LessonFlashcard(
+        id: 'fc_pito_15',
+        mansaka: 'pito',
+        english: 'Seven',
+        partOfSpeech: 'Numeral',
+      ),
     ],
   ),
   LessonModel(
@@ -193,9 +230,24 @@ final List<LessonModel> mockLessons = [
     xpReward: 50,
     status: LessonStatus.locked,
     flashcards: [
-      const LessonFlashcard(id: 'fc_waro_16', mansaka: 'waro', english: 'Eight', partOfSpeech: 'Numeral'),
-      const LessonFlashcard(id: 'fc_siyam_17', mansaka: 'siyam', english: 'Nine', partOfSpeech: 'Numeral'),
-      const LessonFlashcard(id: 'fc_samporo_18', mansaka: 'samporo', english: 'Ten', partOfSpeech: 'Numeral'),
+      const LessonFlashcard(
+        id: 'fc_waro_16',
+        mansaka: 'waro',
+        english: 'Eight',
+        partOfSpeech: 'Numeral',
+      ),
+      const LessonFlashcard(
+        id: 'fc_siyam_17',
+        mansaka: 'siyam',
+        english: 'Nine',
+        partOfSpeech: 'Numeral',
+      ),
+      const LessonFlashcard(
+        id: 'fc_samporo_18',
+        mansaka: 'samporo',
+        english: 'Ten',
+        partOfSpeech: 'Numeral',
+      ),
     ],
   ),
 
@@ -209,23 +261,54 @@ final List<LessonModel> mockLessons = [
     xpReward: 50,
     status: LessonStatus.locked,
     flashcards: [
-      const LessonFlashcard(id: 'fc_madayaw_19', mansaka: 'madayaw', english: 'Good / beautiful', partOfSpeech: 'Adjective'),
-      const LessonFlashcard(id: 'fc_maparaat_20', mansaka: 'maparaat', english: 'Bad / unpleasant', partOfSpeech: 'Adjective'),
-      const LessonFlashcard(id: 'fc_marandong_21', mansaka: 'marandong', english: 'Beautiful', partOfSpeech: 'Adjective'),
+      const LessonFlashcard(
+        id: 'fc_madayaw_19',
+        mansaka: 'madayaw',
+        english: 'Good / beautiful',
+        partOfSpeech: 'Adjective',
+      ),
+      const LessonFlashcard(
+        id: 'fc_maparaat_20',
+        mansaka: 'maparaat',
+        english: 'Bad / unpleasant',
+        partOfSpeech: 'Adjective',
+      ),
+      const LessonFlashcard(
+        id: 'fc_marandong_21',
+        mansaka: 'marandong',
+        english: 'Beautiful',
+        partOfSpeech: 'Adjective',
+      ),
     ],
   ),
   LessonModel(
     id: 'lesson_3_2',
     unitId: 'unit_3',
     title: 'Feelings & Conditions',
-    description: 'Recognize words for feelings, physical conditions, and speed.',
+    description:
+        'Recognize words for feelings, physical conditions, and speed.',
     lessonOrder: 2,
     xpReward: 50,
     status: LessonStatus.locked,
     flashcards: [
-      const LessonFlashcard(id: 'fc_gauma_22', mansaka: 'gauma', english: 'Happy / joyful', partOfSpeech: 'Adjective'),
-      const LessonFlashcard(id: 'fc_marutuy_23', mansaka: 'marutuy', english: 'Weak / tired', partOfSpeech: 'Adjective'),
-      const LessonFlashcard(id: 'fc_maanog_24', mansaka: 'maanog', english: 'Fast / quick', partOfSpeech: 'Adjective'),
+      const LessonFlashcard(
+        id: 'fc_gauma_22',
+        mansaka: 'gauma',
+        english: 'Happy / joyful',
+        partOfSpeech: 'Adjective',
+      ),
+      const LessonFlashcard(
+        id: 'fc_marutuy_23',
+        mansaka: 'marutuy',
+        english: 'Weak / tired',
+        partOfSpeech: 'Adjective',
+      ),
+      const LessonFlashcard(
+        id: 'fc_maanog_24',
+        mansaka: 'maanog',
+        english: 'Fast / quick',
+        partOfSpeech: 'Adjective',
+      ),
     ],
   ),
   LessonModel(
@@ -237,8 +320,18 @@ final List<LessonModel> mockLessons = [
     xpReward: 50,
     status: LessonStatus.locked,
     flashcards: [
-      const LessonFlashcard(id: 'fc_makagwas_25', mansaka: 'makagwas', english: 'Tall / high', partOfSpeech: 'Adjective'),
-      const LessonFlashcard(id: 'fc_mataba_26', mansaka: 'mataba', english: 'Fat', partOfSpeech: 'Adjective'),
+      const LessonFlashcard(
+        id: 'fc_makagwas_25',
+        mansaka: 'makagwas',
+        english: 'Tall / high',
+        partOfSpeech: 'Adjective',
+      ),
+      const LessonFlashcard(
+        id: 'fc_mataba_26',
+        mansaka: 'mataba',
+        english: 'Fat',
+        partOfSpeech: 'Adjective',
+      ),
     ],
   ),
 
@@ -252,9 +345,24 @@ final List<LessonModel> mockLessons = [
     xpReward: 50,
     status: LessonStatus.locked,
     flashcards: [
-      const LessonFlashcard(id: 'fc_yulugpat_27', mansaka: 'yulugpat', english: 'Flying', partOfSpeech: 'Verb'),
-      const LessonFlashcard(id: 'fc_yadaragan_28', mansaka: 'yadaragan', english: 'Running', partOfSpeech: 'Verb'),
-      const LessonFlashcard(id: 'fc_yakaan_29', mansaka: 'yakaan', english: 'Eating', partOfSpeech: 'Verb'),
+      const LessonFlashcard(
+        id: 'fc_yulugpat_27',
+        mansaka: 'yulugpat',
+        english: 'Flying',
+        partOfSpeech: 'Verb',
+      ),
+      const LessonFlashcard(
+        id: 'fc_yadaragan_28',
+        mansaka: 'yadaragan',
+        english: 'Running',
+        partOfSpeech: 'Verb',
+      ),
+      const LessonFlashcard(
+        id: 'fc_yakaan_29',
+        mansaka: 'yakaan',
+        english: 'Eating',
+        partOfSpeech: 'Verb',
+      ),
     ],
   ),
   LessonModel(
@@ -266,10 +374,30 @@ final List<LessonModel> mockLessons = [
     xpReward: 50,
     status: LessonStatus.locked,
     flashcards: [
-      const LessonFlashcard(id: 'fc_yagabasa_30', mansaka: 'yagabasa', english: 'Reading', partOfSpeech: 'Verb'),
-      const LessonFlashcard(id: 'fc_yagasurat_31', mansaka: 'yagasurat', english: 'Writing', partOfSpeech: 'Verb'),
-      const LessonFlashcard(id: 'fc_yagakanta_32', mansaka: 'yagakanta', english: 'Singing', partOfSpeech: 'Verb'),
-      const LessonFlashcard(id: 'fc_yagasayaw_33', mansaka: 'yagasayaw', english: 'Dancing', partOfSpeech: 'Verb'),
+      const LessonFlashcard(
+        id: 'fc_yagabasa_30',
+        mansaka: 'yagabasa',
+        english: 'Reading',
+        partOfSpeech: 'Verb',
+      ),
+      const LessonFlashcard(
+        id: 'fc_yagasurat_31',
+        mansaka: 'yagasurat',
+        english: 'Writing',
+        partOfSpeech: 'Verb',
+      ),
+      const LessonFlashcard(
+        id: 'fc_yagakanta_32',
+        mansaka: 'yagakanta',
+        english: 'Singing',
+        partOfSpeech: 'Verb',
+      ),
+      const LessonFlashcard(
+        id: 'fc_yagasayaw_33',
+        mansaka: 'yagasayaw',
+        english: 'Dancing',
+        partOfSpeech: 'Verb',
+      ),
     ],
   ),
   LessonModel(
@@ -281,9 +409,24 @@ final List<LessonModel> mockLessons = [
     xpReward: 50,
     status: LessonStatus.locked,
     flashcards: [
-      const LessonFlashcard(id: 'fc_yagugas_34', mansaka: 'yagugas', english: 'Washing', partOfSpeech: 'Verb'),
-      const LessonFlashcard(id: 'fc_yasagub_35', mansaka: 'yasagub', english: 'Fetching water', partOfSpeech: 'Verb'),
-      const LessonFlashcard(id: 'fc_yagasagda_36', mansaka: 'yagasagda', english: 'Scolding / advising', partOfSpeech: 'Verb'),
+      const LessonFlashcard(
+        id: 'fc_yagugas_34',
+        mansaka: 'yagugas',
+        english: 'Washing',
+        partOfSpeech: 'Verb',
+      ),
+      const LessonFlashcard(
+        id: 'fc_yasagub_35',
+        mansaka: 'yasagub',
+        english: 'Fetching water',
+        partOfSpeech: 'Verb',
+      ),
+      const LessonFlashcard(
+        id: 'fc_yagasagda_36',
+        mansaka: 'yagasagda',
+        english: 'Scolding / advising',
+        partOfSpeech: 'Verb',
+      ),
     ],
   ),
 
@@ -297,10 +440,32 @@ final List<LessonModel> mockLessons = [
     xpReward: 50,
     status: LessonStatus.locked,
     flashcards: [
-      const LessonFlashcard(id: 'fc_ina_37', mansaka: 'ina', english: 'Mother', partOfSpeech: 'Noun'),
-      const LessonFlashcard(id: 'fc_ama_38', mansaka: 'ama', english: 'Father', pronunciation: 'a-ma', partOfSpeech: 'Noun', audioPath: 'audio/dataset/ama/ama_1__RUN-2026-0003.wav'),
-      const LessonFlashcard(id: 'fc_isu_39', mansaka: 'isu', english: 'Child / baby', partOfSpeech: 'Noun'),
-      const LessonFlashcard(id: 'fc_arayon_40', mansaka: 'arayon', english: 'Relative / kin', partOfSpeech: 'Noun'),
+      const LessonFlashcard(
+        id: 'fc_ina_37',
+        mansaka: 'ina',
+        english: 'Mother',
+        partOfSpeech: 'Noun',
+      ),
+      const LessonFlashcard(
+        id: 'fc_ama_38',
+        mansaka: 'ama',
+        english: 'Father',
+        pronunciation: 'a-ma',
+        partOfSpeech: 'Noun',
+        audioPath: 'audio/dataset/ama/ama_1__RUN-2026-0003.wav',
+      ),
+      const LessonFlashcard(
+        id: 'fc_isu_39',
+        mansaka: 'isu',
+        english: 'Child / baby',
+        partOfSpeech: 'Noun',
+      ),
+      const LessonFlashcard(
+        id: 'fc_arayon_40',
+        mansaka: 'arayon',
+        english: 'Relative / kin',
+        partOfSpeech: 'Noun',
+      ),
     ],
   ),
   LessonModel(
@@ -312,10 +477,30 @@ final List<LessonModel> mockLessons = [
     xpReward: 50,
     status: LessonStatus.locked,
     flashcards: [
-      const LessonFlashcard(id: 'fc_umpu_na_usug_41', mansaka: 'umpu na usug', english: 'Grandfather', partOfSpeech: 'Noun'),
-      const LessonFlashcard(id: 'fc_umpu_na_bobay_42', mansaka: 'umpu na bobay', english: 'Grandmother', partOfSpeech: 'Noun'),
-      const LessonFlashcard(id: 'fc_babo_43', mansaka: 'Babo', english: 'Aunt', partOfSpeech: 'Noun'),
-      const LessonFlashcard(id: 'fc_bapa_44', mansaka: 'bapa', english: 'Uncle', partOfSpeech: 'Noun'),
+      const LessonFlashcard(
+        id: 'fc_umpu_na_usug_41',
+        mansaka: 'umpu na usug',
+        english: 'Grandfather',
+        partOfSpeech: 'Noun',
+      ),
+      const LessonFlashcard(
+        id: 'fc_umpu_na_bobay_42',
+        mansaka: 'umpu na bobay',
+        english: 'Grandmother',
+        partOfSpeech: 'Noun',
+      ),
+      const LessonFlashcard(
+        id: 'fc_babo_43',
+        mansaka: 'Babo',
+        english: 'Aunt',
+        partOfSpeech: 'Noun',
+      ),
+      const LessonFlashcard(
+        id: 'fc_bapa_44',
+        mansaka: 'bapa',
+        english: 'Uncle',
+        partOfSpeech: 'Noun',
+      ),
     ],
   ),
   LessonModel(
@@ -327,10 +512,30 @@ final List<LessonModel> mockLessons = [
     xpReward: 50,
     status: LessonStatus.locked,
     flashcards: [
-      const LessonFlashcard(id: 'fc_lumon_na_usug_45', mansaka: 'lumon na usug', english: 'Brother', partOfSpeech: 'Noun'),
-      const LessonFlashcard(id: 'fc_lumon_na_bobay_46', mansaka: 'lumon na bobay', english: 'Sister', partOfSpeech: 'Noun'),
-      const LessonFlashcard(id: 'fc_mangud_47', mansaka: 'mangud', english: 'Younger sibling', partOfSpeech: 'Noun'),
-      const LessonFlashcard(id: 'fc_kimod_48', mansaka: 'kimod', english: 'Youngest child', partOfSpeech: 'Noun'),
+      const LessonFlashcard(
+        id: 'fc_lumon_na_usug_45',
+        mansaka: 'lumon na usug',
+        english: 'Brother',
+        partOfSpeech: 'Noun',
+      ),
+      const LessonFlashcard(
+        id: 'fc_lumon_na_bobay_46',
+        mansaka: 'lumon na bobay',
+        english: 'Sister',
+        partOfSpeech: 'Noun',
+      ),
+      const LessonFlashcard(
+        id: 'fc_mangud_47',
+        mansaka: 'mangud',
+        english: 'Younger sibling',
+        partOfSpeech: 'Noun',
+      ),
+      const LessonFlashcard(
+        id: 'fc_kimod_48',
+        mansaka: 'kimod',
+        english: 'Youngest child',
+        partOfSpeech: 'Noun',
+      ),
     ],
   ),
 
@@ -344,22 +549,48 @@ final List<LessonModel> mockLessons = [
     xpReward: 50,
     status: LessonStatus.locked,
     flashcards: [
-      const LessonFlashcard(id: 'fc_nanaan_49', mansaka: 'nanaan', english: 'What?', partOfSpeech: 'Question'),
-      const LessonFlashcard(id: 'fc_nanang_uram_mayo_50', mansaka: 'nanang uram mayo?', english: 'How are you all feeling?', partOfSpeech: 'Question'),
-      const LessonFlashcard(id: 'fc_kyumaan_da_kamo_51', mansaka: 'kyumaan da kamo?', english: 'Have you all eaten?', partOfSpeech: 'Question'),
+      const LessonFlashcard(
+        id: 'fc_nanaan_49',
+        mansaka: 'nanaan',
+        english: 'What?',
+        partOfSpeech: 'Question',
+      ),
+      const LessonFlashcard(
+        id: 'fc_nanang_uram_mayo_50',
+        mansaka: 'nanang uram mayo?',
+        english: 'How are you all feeling?',
+        partOfSpeech: 'Question',
+      ),
+      const LessonFlashcard(
+        id: 'fc_kyumaan_da_kamo_51',
+        mansaka: 'kyumaan da kamo?',
+        english: 'Have you all eaten?',
+        partOfSpeech: 'Question',
+      ),
     ],
   ),
   LessonModel(
     id: 'lesson_6_2',
     unitId: 'unit_6',
     title: 'Location Words',
-    description: 'Identify expressions for here and there; review simple questions.',
+    description:
+        'Identify expressions for here and there; review simple questions.',
     lessonOrder: 2,
     xpReward: 50,
     status: LessonStatus.locked,
     flashcards: [
-      const LessonFlashcard(id: 'fc_aadi_52', mansaka: 'aadi', english: 'Here', partOfSpeech: 'Location'),
-      const LessonFlashcard(id: 'fc_aadto_53', mansaka: 'aadto', english: 'There', partOfSpeech: 'Location'),
+      const LessonFlashcard(
+        id: 'fc_aadi_52',
+        mansaka: 'aadi',
+        english: 'Here',
+        partOfSpeech: 'Location',
+      ),
+      const LessonFlashcard(
+        id: 'fc_aadto_53',
+        mansaka: 'aadto',
+        english: 'There',
+        partOfSpeech: 'Location',
+      ),
     ],
   ),
   LessonModel(
@@ -383,9 +614,24 @@ final List<LessonModel> mockLessons = [
     xpReward: 50,
     status: LessonStatus.locked,
     flashcards: [
-      const LessonFlashcard(id: 'fc_baray_54', mansaka: 'baray', english: 'House', partOfSpeech: 'Noun'),
-      const LessonFlashcard(id: 'fc_bato_55', mansaka: 'bato', english: 'Stone', partOfSpeech: 'Noun'),
-      const LessonFlashcard(id: 'fc_lamisa_56', mansaka: 'lamisa', english: 'Table', partOfSpeech: 'Noun'),
+      const LessonFlashcard(
+        id: 'fc_baray_54',
+        mansaka: 'baray',
+        english: 'House',
+        partOfSpeech: 'Noun',
+      ),
+      const LessonFlashcard(
+        id: 'fc_bato_55',
+        mansaka: 'bato',
+        english: 'Stone',
+        partOfSpeech: 'Noun',
+      ),
+      const LessonFlashcard(
+        id: 'fc_lamisa_56',
+        mansaka: 'lamisa',
+        english: 'Table',
+        partOfSpeech: 'Noun',
+      ),
     ],
   ),
   LessonModel(
@@ -397,24 +643,60 @@ final List<LessonModel> mockLessons = [
     xpReward: 50,
     status: LessonStatus.locked,
     flashcards: [
-      const LessonFlashcard(id: 'fc_koko_57', mansaka: 'koko', english: 'Cat', partOfSpeech: 'Noun'),
-      const LessonFlashcard(id: 'fc_isda_58', mansaka: 'isda', english: 'Fish', partOfSpeech: 'Noun'),
-      const LessonFlashcard(id: 'fc_langgam_59', mansaka: 'langgam', english: 'Bird', partOfSpeech: 'Noun'),
-      const LessonFlashcard(id: 'fc_oran_60', mansaka: 'oran', english: 'Rain', partOfSpeech: 'Noun'),
+      const LessonFlashcard(
+        id: 'fc_koko_57',
+        mansaka: 'koko',
+        english: 'Cat',
+        partOfSpeech: 'Noun',
+      ),
+      const LessonFlashcard(
+        id: 'fc_isda_58',
+        mansaka: 'isda',
+        english: 'Fish',
+        partOfSpeech: 'Noun',
+      ),
+      const LessonFlashcard(
+        id: 'fc_langgam_59',
+        mansaka: 'langgam',
+        english: 'Bird',
+        partOfSpeech: 'Noun',
+      ),
+      const LessonFlashcard(
+        id: 'fc_oran_60',
+        mansaka: 'oran',
+        english: 'Rain',
+        partOfSpeech: 'Noun',
+      ),
     ],
   ),
   LessonModel(
     id: 'lesson_7_3',
     unitId: 'unit_7',
     title: 'Food & Environment',
-    description: 'Recognize rice, food, and the sun; review familiar surroundings.',
+    description:
+        'Recognize rice, food, and the sun; review familiar surroundings.',
     lessonOrder: 3,
     xpReward: 50,
     status: LessonStatus.locked,
     flashcards: [
-      const LessonFlashcard(id: 'fc_omay_61', mansaka: 'omay', english: 'Rice', partOfSpeech: 'Noun'),
-      const LessonFlashcard(id: 'fc_pagkaan_62', mansaka: 'pagkaan', english: 'Food', partOfSpeech: 'Noun'),
-      const LessonFlashcard(id: 'fc_suga_63', mansaka: 'suga', english: 'Sun', partOfSpeech: 'Noun'),
+      const LessonFlashcard(
+        id: 'fc_omay_61',
+        mansaka: 'omay',
+        english: 'Rice',
+        partOfSpeech: 'Noun',
+      ),
+      const LessonFlashcard(
+        id: 'fc_pagkaan_62',
+        mansaka: 'pagkaan',
+        english: 'Food',
+        partOfSpeech: 'Noun',
+      ),
+      const LessonFlashcard(
+        id: 'fc_suga_63',
+        mansaka: 'suga',
+        english: 'Sun',
+        partOfSpeech: 'Noun',
+      ),
     ],
   ),
 ];
@@ -429,7 +711,7 @@ final List<ActivityModel> mockLesson1Activities = [
       'Madyaw na maudto',
       'Madyaw na masurom',
       'Madyaw na masawg',
-      'Salamat'
+      'Salamat',
     ],
     correctOptionIndex: 1,
     xpReward: 10,
@@ -443,7 +725,7 @@ final List<ActivityModel> mockLesson1Activities = [
       'Madyaw na masurom',
       'Madyaw na maudto',
       'Walay sapayan',
-      'Ako si Juan'
+      'Ako si Juan',
     ],
     correctOptionIndex: 0,
     audioAssetPath: 'audio/dataset/madyaw_na_masurom/madyaw_na_masurom_1__RUN-2026-0003.wav',

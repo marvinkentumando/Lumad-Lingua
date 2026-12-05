@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:go_router/go_router.dart';
+
 import '../../utils/constants.dart';
 import '../../providers/dictionary_provider.dart';
 import '../../providers/bookmarks_provider.dart';
@@ -74,30 +75,49 @@ class WordOfTheDayCard extends ConsumerWidget {
                               children: [
                                 GestureDetector(
                                   onTap: () async {
-                                    final nowSaved = await ref.read(bookmarksProvider.notifier).toggleBookmark(word);
+                                    final nowSaved = await ref
+                                        .read(bookmarksProvider.notifier)
+                                        .toggleBookmark(word);
                                     if (context.mounted) {
-                                      ScaffoldMessenger.of(context).clearSnackBars();
-                                      ScaffoldMessenger.of(context).showSnackBar(
+                                      ScaffoldMessenger.of(context)
+                                          .clearSnackBars();
+                                      ScaffoldMessenger.of(
+                                        context,
+                                      ).showSnackBar(
                                         SnackBar(
-                                          content: Text(nowSaved ? 'Saved "${word.headword}" to study bookmarks!' : 'Removed "${word.headword}" from bookmarks.'),
+                                          content: Text(
+                                            nowSaved
+                                                ? 'Saved "${word.headword}" to study bookmarks!'
+                                                : 'Removed "${word.headword}" from bookmarks.',
+                                          ),
                                           duration: const Duration(seconds: 1),
                                         ),
                                       );
                                     }
                                   },
-                                  child: Container(
-                                    padding: const EdgeInsets.all(6),
-                                    decoration: BoxDecoration(
-                                      color: AppColors.forest900.withValues(alpha: 0.1),
-                                      shape: BoxShape.circle,
-                                    ),
-                                    child: Icon(
-                                      isSaved ? Icons.bookmark : Icons.bookmark_border,
-                                      color: AppColors.forest900,
-                                      size: 18,
-                                    ),
-                                  ).animate(target: isSaved ? 1 : 0)
-                                   .scale(begin: const Offset(1.0, 1.0), end: const Offset(1.25, 1.25), duration: 250.ms, curve: Curves.elasticOut),
+                                  child:
+                                      Container(
+                                            padding: const EdgeInsets.all(6),
+                                            decoration: BoxDecoration(
+                                              color: AppColors.forest900
+                                                  .withValues(alpha: 0.1),
+                                              shape: BoxShape.circle,
+                                            ),
+                                            child: Icon(
+                                              isSaved
+                                                  ? Icons.bookmark
+                                                  : Icons.bookmark_border,
+                                              color: AppColors.forest900,
+                                              size: 18,
+                                            ),
+                                          )
+                                          .animate(target: isSaved ? 1 : 0)
+                                          .scale(
+                                            begin: const Offset(1.0, 1.0),
+                                            end: const Offset(1.25, 1.25),
+                                            duration: 250.ms,
+                                            curve: Curves.elasticOut,
+                                          ),
                                 ),
                               ],
                             ),
@@ -106,25 +126,35 @@ class WordOfTheDayCard extends ConsumerWidget {
                         const SizedBox(height: AppSpacing.sm),
                         Text(
                           word.headword,
-                          style: AppTypography.flashcard.copyWith(color: AppColors.forest900, fontSize: 30),
+                          style: AppTypography.flashcard.copyWith(
+                            color: AppColors.forest900,
+                            fontSize: 30,
+                          ),
                         ),
-                        if (word.pronunciation != null && word.pronunciation!.isNotEmpty) ...[
+                        if (word.pronunciation != null &&
+                            word.pronunciation!.isNotEmpty) ...[
                           const SizedBox(height: 2),
                           Text(
                             '[ ${word.pronunciation} ]',
-                            style: AppTypography.phoneticGuide.copyWith(color: AppColors.gold900, fontSize: 14),
+                            style: AppTypography.phoneticGuide.copyWith(
+                              color: AppColors.gold900,
+                              fontSize: 14,
+                            ),
                           ),
                         ],
                         const SizedBox(height: 6),
                         Text(
                           '"${word.translation}"',
-                          style: AppTypography.h3.copyWith(color: AppColors.forest900),
+                          style: AppTypography.h3.copyWith(
+                            color: AppColors.forest900,
+                          ),
                         ),
                         const SizedBox(height: AppSpacing.md),
                         BrandButton(
                           text: 'View Word Details',
                           type: BrandButtonType.primary,
-                          onPressed: () => context.push('/dictionary/details', extra: word),
+                          onPressed: () =>
+                              context.push('/dictionary/details', extra: word),
                         ),
                       ],
                     ),
@@ -141,7 +171,9 @@ class WordOfTheDayCard extends ConsumerWidget {
           color: AppColors.gold500,
           borderRadius: BorderRadius.circular(AppRadius.card),
         ),
-        child: const Center(child: CircularProgressIndicator(color: AppColors.forest900)),
+        child: const Center(
+          child: CircularProgressIndicator(color: AppColors.forest900),
+        ),
       ),
       error: (err, stack) => const SizedBox.shrink(),
     );

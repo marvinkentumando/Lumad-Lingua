@@ -33,7 +33,10 @@ class LearningUnitModel {
     );
   }
 
-  factory LearningUnitModel.fromJson(Map<String, dynamic> json, {String? documentId}) {
+  factory LearningUnitModel.fromJson(
+    Map<String, dynamic> json, {
+    String? documentId,
+  }) {
     return LearningUnitModel(
       id: documentId ?? json['id'] as String? ?? '',
       unitNumber: json['unitNumber'] as int? ?? 1,

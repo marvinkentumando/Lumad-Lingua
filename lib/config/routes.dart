@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
+import 'package:firebase_auth/firebase_auth.dart';
+
 import '../models/vocabulary_model.dart';
 import '../models/lesson_model.dart';
 import '../models/route_args.dart';
@@ -41,18 +43,12 @@ final appRouter = GoRouter(
   navigatorKey: _rootNavigatorKey,
   initialLocation: '/splash',
   routes: [
-    GoRoute(
-      path: '/splash',
-      builder: (context, state) => const SplashScreen(),
-    ),
+    GoRoute(path: '/splash', builder: (context, state) => const SplashScreen()),
     GoRoute(
       path: '/onboarding',
       builder: (context, state) => const OnboardingScreen(),
     ),
-    GoRoute(
-      path: '/login',
-      builder: (context, state) => const LoginScreen(),
-    ),
+    GoRoute(path: '/login', builder: (context, state) => const LoginScreen()),
     GoRoute(
       path: '/register',
       builder: (context, state) => const RegisterScreen(),
@@ -67,29 +63,34 @@ final appRouter = GoRouter(
     ),
     GoRoute(
       path: '/change-password',
+      redirect: (context, state) {
+        if (FirebaseAuth.instance.currentUser == null) return '/login';
+        return null;
+      },
       builder: (context, state) => const ChangePasswordScreen(),
     ),
     GoRoute(
       path: '/notifications',
+      redirect: (context, state) {
+        if (FirebaseAuth.instance.currentUser == null) return '/login';
+        return null;
+      },
       builder: (context, state) => const NotificationScreen(),
     ),
     GoRoute(
       path: '/unit/:id',
-      builder: (context, state) => UnitDetailsScreen(
-        unitId: state.pathParameters['id'] ?? '',
-      ),
+      builder: (context, state) =>
+          UnitDetailsScreen(unitId: state.pathParameters['id'] ?? ''),
     ),
     GoRoute(
       path: '/lesson/:id',
-      builder: (context, state) => LessonStudyScreen(
-        lessonId: state.pathParameters['id'] ?? '',
-      ),
+      builder: (context, state) =>
+          LessonStudyScreen(lessonId: state.pathParameters['id'] ?? ''),
     ),
     GoRoute(
       path: '/lesson/:id/drills',
-      builder: (context, state) => LessonScreen(
-        lessonId: state.pathParameters['id'] ?? '',
-      ),
+      builder: (context, state) =>
+          LessonScreen(lessonId: state.pathParameters['id'] ?? ''),
     ),
     GoRoute(
       path: '/lesson-warmup',
@@ -111,14 +112,19 @@ final appRouter = GoRouter(
         final args = state.extra is LessonResultArgs
             ? state.extra as LessonResultArgs
             : LessonResultArgs.fromMap(
-                state.extra is Map<String, dynamic> ? state.extra as Map<String, dynamic> : null);
+                state.extra is Map<String, dynamic>
+                    ? state.extra as Map<String, dynamic>
+                    : null,
+              );
         return LessonResultScreen(args: args);
       },
     ),
     GoRoute(
       path: '/dictionary/details',
       builder: (context, state) {
-        final vocab = state.extra is VocabularyModel ? state.extra as VocabularyModel : null;
+        final vocab = state.extra is VocabularyModel
+            ? state.extra as VocabularyModel
+            : null;
         if (vocab == null) {
           return const DictionaryScreen();
         }
@@ -147,7 +153,10 @@ final appRouter = GoRouter(
         final args = state.extra is ClassroomDashboardArgs
             ? state.extra as ClassroomDashboardArgs
             : ClassroomDashboardArgs.fromMap(
-                state.extra is Map<String, dynamic> ? state.extra as Map<String, dynamic> : null);
+                state.extra is Map<String, dynamic>
+                    ? state.extra as Map<String, dynamic>
+                    : null,
+              );
         return ClassroomDashboardScreen(
           classId: args.classId,
           classroomData: args.classroomData,
@@ -163,10 +172,7 @@ final appRouter = GoRouter(
       path: '/xp',
       builder: (context, state) => const XpDashboardScreen(),
     ),
-    GoRoute(
-      path: '/shop',
-      builder: (context, state) => const ShopScreen(),
-    ),
+    GoRoute(path: '/shop', builder: (context, state) => const ShopScreen()),
     GoRoute(
       path: '/leaderboard',
       builder: (context, state) => const LeaderboardScreen(),
@@ -177,15 +183,19 @@ final appRouter = GoRouter(
     ),
     GoRoute(
       path: '/arena/battle',
+      redirect: (context, state) {
+        if (FirebaseAuth.instance.currentUser == null) return '/login';
+        return null;
+      },
       builder: (context, state) {
         final args = state.extra is DuelBattleArgs
             ? state.extra as DuelBattleArgs
             : DuelBattleArgs.fromMap(
-                state.extra is Map<String, dynamic> ? state.extra as Map<String, dynamic> : null);
-        return DuelBattleScreen(
-          sessionId: args.sessionId,
-          args: args,
-        );
+                state.extra is Map<String, dynamic>
+                    ? state.extra as Map<String, dynamic>
+                    : null,
+              );
+        return DuelBattleScreen(sessionId: args.sessionId, args: args);
       },
     ),
 

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:go_router/go_router.dart';
+
 import '../../utils/constants.dart';
 import '../common/brand_card.dart';
 
@@ -8,17 +9,14 @@ class StreakCard extends StatefulWidget {
   final int streakDays;
   final VoidCallback? onTap;
 
-  const StreakCard({
-    super.key,
-    required this.streakDays,
-    this.onTap,
-  });
+  const StreakCard({super.key, required this.streakDays, this.onTap});
 
   @override
   State<StreakCard> createState() => _StreakCardState();
 }
 
-class _StreakCardState extends State<StreakCard> with SingleTickerProviderStateMixin {
+class _StreakCardState extends State<StreakCard>
+    with SingleTickerProviderStateMixin {
   late AnimationController _pulseController;
   late Animation<double> _pulseAnimation;
   bool _isPressed = false;
@@ -76,7 +74,9 @@ class _StreakCardState extends State<StreakCard> with SingleTickerProviderStateM
                     animation: _pulseAnimation,
                     builder: (context, child) {
                       return Transform.scale(
-                        scale: widget.streakDays > 0 ? _pulseAnimation.value : 1.0,
+                        scale: widget.streakDays > 0
+                            ? _pulseAnimation.value
+                            : 1.0,
                         child: const Icon(
                           Icons.local_fire_department,
                           color: AppColors.gold500,
@@ -88,14 +88,19 @@ class _StreakCardState extends State<StreakCard> with SingleTickerProviderStateM
                   const SizedBox(width: 8),
                   Text(
                     '${widget.streakDays} ${widget.streakDays == 1 ? 'Day' : 'Days'}',
-                    style: AppTypography.displayNumber.copyWith(color: Colors.white, fontSize: 32),
+                    style: AppTypography.displayNumber.copyWith(
+                      color: Colors.white,
+                      fontSize: 32,
+                    ),
                   ),
                 ],
               ),
               const SizedBox(height: 4),
               Text(
                 'Current Learning Streak',
-                style: AppTypography.bodyLarge.copyWith(color: AppColors.creamBorder),
+                style: AppTypography.bodyLarge.copyWith(
+                  color: AppColors.creamBorder,
+                ),
               ),
               const SizedBox(height: AppSpacing.md),
               Row(
@@ -104,7 +109,11 @@ class _StreakCardState extends State<StreakCard> with SingleTickerProviderStateM
                   final index = entry.key;
                   final dayLabel = entry.value;
                   final dayFullName = dayNames[index];
-                  final isActive = index < (widget.streakDays % 7 == 0 && widget.streakDays > 0 ? 7 : widget.streakDays % 7);
+                  final isActive =
+                      index <
+                      (widget.streakDays % 7 == 0 && widget.streakDays > 0
+                          ? 7
+                          : widget.streakDays % 7);
 
                   return GestureDetector(
                     onTap: () {
@@ -118,7 +127,9 @@ class _StreakCardState extends State<StreakCard> with SingleTickerProviderStateM
                                 : '$dayFullName pending practice.',
                           ),
                           duration: const Duration(seconds: 1),
-                          backgroundColor: isActive ? AppColors.forest500 : AppColors.forest700,
+                          backgroundColor: isActive
+                              ? AppColors.forest500
+                              : AppColors.forest700,
                         ),
                       );
                     },
@@ -135,16 +146,22 @@ class _StreakCardState extends State<StreakCard> with SingleTickerProviderStateM
                                 width: 34,
                                 height: 34,
                                 decoration: BoxDecoration(
-                                  color: isActive ? AppColors.gold500 : AppColors.forest700,
+                                  color: isActive
+                                      ? AppColors.gold500
+                                      : AppColors.forest700,
                                   shape: BoxShape.circle,
                                   border: Border.all(
-                                    color: isActive ? AppColors.gold700 : AppColors.forest300,
+                                    color: isActive
+                                        ? AppColors.gold700
+                                        : AppColors.forest300,
                                     width: 1.5,
                                   ),
                                   boxShadow: isActive
                                       ? [
                                           BoxShadow(
-                                            color: AppColors.gold500.withValues(alpha: 0.4),
+                                            color: AppColors.gold500.withValues(
+                                              alpha: 0.4,
+                                            ),
                                             blurRadius: 6,
                                             spreadRadius: 1,
                                           ),
@@ -154,7 +171,9 @@ class _StreakCardState extends State<StreakCard> with SingleTickerProviderStateM
                                 child: Center(
                                   child: Icon(
                                     isActive ? Icons.check : Icons.remove,
-                                    color: isActive ? AppColors.forest900 : AppColors.creamText3,
+                                    color: isActive
+                                        ? AppColors.forest900
+                                        : AppColors.creamText3,
                                     size: 16,
                                   ),
                                 ),
@@ -163,7 +182,9 @@ class _StreakCardState extends State<StreakCard> with SingleTickerProviderStateM
                               Text(
                                 dayLabel,
                                 style: AppTypography.labelBold.copyWith(
-                                  color: isActive ? AppColors.gold400 : AppColors.creamBorder,
+                                  color: isActive
+                                      ? AppColors.gold400
+                                      : AppColors.creamBorder,
                                   fontSize: 11,
                                 ),
                               ),

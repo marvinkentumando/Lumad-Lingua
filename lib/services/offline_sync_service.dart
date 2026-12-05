@@ -1,9 +1,12 @@
 import 'dart:convert';
+
 import 'package:flutter/foundation.dart';
 import 'package:sqflite/sqflite.dart';
 import 'package:path/path.dart' as p;
 import 'package:connectivity_plus/connectivity_plus.dart';
+
 import 'firestore_service.dart';
+import 'local_cache_service.dart';
 import '../utils/audio_cache_manager.dart';
 
 class OfflineSyncService {
@@ -16,7 +19,9 @@ class OfflineSyncService {
 
   Future<Database> get database async {
     if (kIsWeb) {
-      throw UnsupportedError('SQLite offline database is not supported on web target.');
+      throw UnsupportedError(
+        'SQLite offline database is not supported on web target.',
+      );
     }
     if (_db != null) return _db!;
     _db = await _initDb();
@@ -52,9 +57,15 @@ class OfflineSyncService {
           )
         ''');
 
-        await db.execute('CREATE INDEX IF NOT EXISTS idx_vocab_mansaka ON cached_vocabulary(mansaka);');
-        await db.execute('CREATE INDEX IF NOT EXISTS idx_vocab_english ON cached_vocabulary(english);');
-        await db.execute('CREATE INDEX IF NOT EXISTS idx_vocab_category ON cached_vocabulary(category);');
+        await db.execute(
+          'CREATE INDEX IF NOT EXISTS idx_vocab_mansaka ON cached_vocabulary(mansaka);',
+        );
+        await db.execute(
+          'CREATE INDEX IF NOT EXISTS idx_vocab_english ON cached_vocabulary(english);',
+        );
+        await db.execute(
+          'CREATE INDEX IF NOT EXISTS idx_vocab_category ON cached_vocabulary(category);',
+        );
 
         await db.execute('''
           CREATE TABLE local_lesson_progress (
@@ -97,9 +108,15 @@ class OfflineSyncService {
           ''');
         }
         if (oldVersion < 3) {
-          await db.execute('CREATE INDEX IF NOT EXISTS idx_vocab_mansaka ON cached_vocabulary(mansaka);');
-          await db.execute('CREATE INDEX IF NOT EXISTS idx_vocab_english ON cached_vocabulary(english);');
-          await db.execute('CREATE INDEX IF NOT EXISTS idx_vocab_category ON cached_vocabulary(category);');
+          await db.execute(
+            'CREATE INDEX IF NOT EXISTS idx_vocab_mansaka ON cached_vocabulary(mansaka);',
+          );
+          await db.execute(
+            'CREATE INDEX IF NOT EXISTS idx_vocab_english ON cached_vocabulary(english);',
+          );
+          await db.execute(
+            'CREATE INDEX IF NOT EXISTS idx_vocab_category ON cached_vocabulary(category);',
+          );
         }
         if (oldVersion < 4) {
           await db.execute('''
@@ -116,11 +133,16 @@ class OfflineSyncService {
 
   /// Initialize connectivity monitoring and auto-sync
   void initializeAutoSync() {
-    if (kIsWeb) return; // Web environments use direct online updates (M8 fix)
-    Connectivity().onConnectivityChanged.listen((List<ConnectivityResult> results) {
-      final hasConnection = results.any((result) => result != ConnectivityResult.none);
+    Connectivity().onConnectivityChanged.listen((
+      List<ConnectivityResult> results,
+    ) {
+      final hasConnection = results.any(
+        (result) => result != ConnectivityResult.none,
+      );
       if (hasConnection) {
-        debugPrint('[SYNC] Network connectivity restored. Triggering offline queue sync...');
+        debugPrint(
+          '[SYNC] Network connectivity restored. Triggering offline queue sync...',
+        );
         syncPendingActions();
       }
     });
@@ -134,11 +156,32 @@ class OfflineSyncService {
   }
 
   /// Queue an offline action (e.g., complete lesson, streak update, XP gain)
-  Future<void> queueAction(String actionType, Map<String, dynamic> payload) async {
-    if (kIsWeb) return;
+  Future<void> queueAction(
+    String actionType,
+    Map<String, dynamic> payload,
+  ) async {
     try {
-      if (payload.containsKey('userId') && (payload['userId'] == null || (payload['userId'] as String).isEmpty)) {
-        debugPrint('[WARNING] Refusing to queue offline action [$actionType] with empty userId.');
+      if (payload.containsKey('userId') &&
+          (payload['userId'] == null ||
+              (payload['userId'] as String).isEmpty)) {
+        debugPrint(
+          '[WARNING] Refusing to queue offline action [$actionType] with empty userId.',
+        );
+        return;
+      }
+
+      if (kIsWeb) {
+        final list =
+            LocalCacheService().getCachedJsonList('web_offline_actions') ?? [];
+        list.add({
+          'action_type': actionType,
+          'payload': jsonEncode(payload),
+          'timestamp': DateTime.now().millisecondsSinceEpoch,
+        });
+        await LocalCacheService().cacheJsonList('web_offline_actions', list);
+        debugPrint(
+          '[QUEUE] Queued offline action [$actionType] on Web successfully.',
+        );
         return;
       }
 
@@ -158,9 +201,15 @@ class OfflineSyncService {
 
   /// Get number of pending offline actions
   Future<int> getPendingCount() async {
+    if (kIsWeb) {
+      final list = LocalCacheService().getCachedJsonList('web_offline_actions');
+      return list?.length ?? 0;
+    }
     try {
       final db = await database;
-      final result = await db.rawQuery('SELECT COUNT(*) as count FROM offline_actions');
+      final result = await db.rawQuery(
+        'SELECT COUNT(*) as count FROM offline_actions',
+      );
       return Sqflite.firstIntValue(result) ?? 0;
     } catch (e) {
       debugPrint('[ERROR] Failed to get pending offline action count: $e');
@@ -171,36 +220,46 @@ class OfflineSyncService {
   /// Cache vocabulary words locally for offline dictionary searching and pre-cache audio assets
   Future<void> cacheVocabulary(List<Map<String, dynamic>> words) async {
     try {
+      if (kIsWeb) {
+        await LocalCacheService().cacheJsonList('cached_vocabulary', words);
+        debugPrint('[CACHE] Cached ${words.length} vocabulary words on Web.');
+        return;
+      }
+
       final db = await database;
       final List<String> audioUrls = [];
 
       await db.transaction((txn) async {
         for (var word in words) {
-          final audioUrl = word['audioUrl'] as String? ?? word['audio_url'] as String?;
+          final audioUrl =
+              word['audioUrl'] as String? ?? word['audio_url'] as String?;
           if (audioUrl != null && audioUrl.trim().isNotEmpty) {
             audioUrls.add(audioUrl);
           }
 
-          final mansakaText = (word['mansaka'] ?? word['headword'] ?? '').toString();
-          final englishText = (word['english'] ?? word['translation'] ?? '').toString();
+          final mansakaText = (word['mansaka'] ?? word['headword'] ?? '')
+              .toString();
+          final englishText = (word['english'] ?? word['translation'] ?? '')
+              .toString();
           if (mansakaText.isEmpty) continue;
 
-          await txn.insert(
-            'cached_vocabulary',
-            {
-              'id': (word['id'] ?? mansakaText).toString(),
-              'mansaka': mansakaText,
-              'english': englishText,
-              'category': (word['category'] ?? word['partOfSpeech'] ?? 'General').toString(),
-              'audio_url': audioUrl,
-              'example_mansaka': word['exampleMansaka'] ?? word['example_mansaka'],
-              'example_english': word['exampleEnglish'] ?? word['example_english'],
-            },
-            conflictAlgorithm: ConflictAlgorithm.replace,
-          );
+          await txn.insert('cached_vocabulary', {
+            'id': (word['id'] ?? mansakaText).toString(),
+            'mansaka': mansakaText,
+            'english': englishText,
+            'category': (word['category'] ?? word['partOfSpeech'] ?? 'General')
+                .toString(),
+            'audio_url': audioUrl,
+            'example_mansaka':
+                word['exampleMansaka'] ?? word['example_mansaka'],
+            'example_english':
+                word['exampleEnglish'] ?? word['example_english'],
+          }, conflictAlgorithm: ConflictAlgorithm.replace);
         }
       });
-      debugPrint('[CACHE] Successfully cached ${words.length} vocabulary words locally.');
+      debugPrint(
+        '[CACHE] Successfully cached ${words.length} vocabulary words locally.',
+      );
 
       if (audioUrls.isNotEmpty) {
         AudioCacheManager.preCacheAudioList(audioUrls);
@@ -211,8 +270,34 @@ class OfflineSyncService {
   }
 
   /// Retrieve cached vocabulary offline
-  Future<List<Map<String, dynamic>>> getCachedVocabulary({String? category, String? query}) async {
+  Future<List<Map<String, dynamic>>> getCachedVocabulary({
+    String? category,
+    String? query,
+  }) async {
     try {
+      if (kIsWeb) {
+        final list =
+            LocalCacheService().getCachedJsonList('cached_vocabulary') ?? [];
+        return list.where((w) {
+          bool catMatch =
+              category == null ||
+              category == 'All' ||
+              (w['category'] ?? w['partOfSpeech']) == category;
+          bool qMatch = true;
+          if (query != null && query.trim().isNotEmpty) {
+            final q = query.trim().toLowerCase();
+            final mansaka = (w['mansaka'] ?? w['headword'] ?? '')
+                .toString()
+                .toLowerCase();
+            final english = (w['english'] ?? w['translation'] ?? '')
+                .toString()
+                .toLowerCase();
+            qMatch = mansaka.contains(q) || english.contains(q);
+          }
+          return catMatch && qMatch;
+        }).toList();
+      }
+
       final db = await database;
       String whereClause = '1=1';
       List<Object?> whereArgs = [];
@@ -243,23 +328,30 @@ class OfflineSyncService {
   }
 
   /// Cache pronunciation phrases locally
-  Future<void> cachePronunciationPhrases(List<Map<String, dynamic>> phrases) async {
+  Future<void> cachePronunciationPhrases(
+    List<Map<String, dynamic>> phrases,
+  ) async {
     try {
+      if (kIsWeb) {
+        await LocalCacheService().cacheJsonList(
+          'cached_pronunciation_phrases',
+          phrases,
+        );
+        return;
+      }
       final db = await database;
       await db.transaction((txn) async {
         for (var p in phrases) {
-          await txn.insert(
-            'cached_pronunciation_phrases',
-            {
-              'mansaka': p['mansaka'],
-              'meaning': p['meaning'],
-              'audio_path': p['audioPath'] ?? p['audio_path'],
-            },
-            conflictAlgorithm: ConflictAlgorithm.replace,
-          );
+          await txn.insert('cached_pronunciation_phrases', {
+            'mansaka': p['mansaka'],
+            'meaning': p['meaning'],
+            'audio_path': p['audioPath'] ?? p['audio_path'],
+          }, conflictAlgorithm: ConflictAlgorithm.replace);
         }
       });
-      debugPrint('[CACHE] Cached ${phrases.length} pronunciation phrases locally.');
+      debugPrint(
+        '[CACHE] Cached ${phrases.length} pronunciation phrases locally.',
+      );
     } catch (e) {
       debugPrint('[ERROR] Failed to cache pronunciation phrases: $e');
     }
@@ -268,6 +360,12 @@ class OfflineSyncService {
   /// Retrieve cached pronunciation phrases offline
   Future<List<Map<String, dynamic>>> getCachedPronunciationPhrases() async {
     try {
+      if (kIsWeb) {
+        return LocalCacheService().getCachedJsonList(
+              'cached_pronunciation_phrases',
+            ) ??
+            [];
+      }
       final db = await database;
       return await db.query('cached_pronunciation_phrases');
     } catch (e) {
@@ -279,20 +377,25 @@ class OfflineSyncService {
   /// Cache local lesson progress
   Future<void> cacheLessonProgress(String lessonId, int stars) async {
     try {
+      if (kIsWeb) {
+        final map =
+            LocalCacheService().getCachedJson('web_lesson_progress') ?? {};
+        map[lessonId] = stars;
+        await LocalCacheService().cacheJson('web_lesson_progress', map);
+        return;
+      }
       final db = await database;
       await db.transaction((txn) async {
-        await txn.insert(
-          'local_lesson_progress',
-          {
-            'lesson_id': lessonId,
-            'stars': stars,
-            'is_completed': 1,
-            'timestamp': DateTime.now().millisecondsSinceEpoch,
-          },
-          conflictAlgorithm: ConflictAlgorithm.replace,
-        );
+        await txn.insert('local_lesson_progress', {
+          'lesson_id': lessonId,
+          'stars': stars,
+          'is_completed': 1,
+          'timestamp': DateTime.now().millisecondsSinceEpoch,
+        }, conflictAlgorithm: ConflictAlgorithm.replace);
       });
-      debugPrint('[CACHE] Cached lesson progress locally for $lessonId ($stars stars).');
+      debugPrint(
+        '[CACHE] Cached lesson progress locally for $lessonId ($stars stars).',
+      );
     } catch (e) {
       debugPrint('[ERROR] Failed to cache lesson progress: $e');
     }
@@ -301,6 +404,10 @@ class OfflineSyncService {
   /// Get local lesson progress stars
   Future<int?> getLocalLessonStars(String lessonId) async {
     try {
+      if (kIsWeb) {
+        final map = LocalCacheService().getCachedJson('web_lesson_progress');
+        return map?[lessonId] as int?;
+      }
       final db = await database;
       final results = await db.query(
         'local_lesson_progress',
@@ -322,25 +429,46 @@ class OfflineSyncService {
     _isSyncing = true;
 
     try {
-      final db = await database;
-      final actions = await db.query(
-        'offline_actions',
-        orderBy: 'timestamp ASC',
-        limit: 100,
-      );
+      final List<Map<String, dynamic>> actions = [];
+      if (kIsWeb) {
+        final rawList = LocalCacheService().getCachedJsonList(
+          'web_offline_actions',
+        );
+        if (rawList != null) {
+          for (int i = 0; i < rawList.length; i++) {
+            final item = Map<String, dynamic>.from(rawList[i]);
+            item['id'] = i;
+            actions.add(item);
+          }
+        }
+      } else {
+        final db = await database;
+        final dbActions = await db.query(
+          'offline_actions',
+          orderBy: 'timestamp ASC',
+          limit: 100,
+        );
+        actions.addAll(dbActions);
+      }
 
       if (actions.isEmpty) {
         _isSyncing = false;
         return;
       }
 
-      debugPrint('[SYNC] Syncing ${actions.length} pending offline actions to backend...');
+      debugPrint(
+        '[SYNC] Syncing ${actions.length} pending offline actions to backend...',
+      );
       final firestoreService = FirestoreService();
 
+      List<int> syncedIds = [];
       for (var action in actions) {
         final id = action['id'] as int;
         final actionType = action['action_type'] as String;
-        final payload = jsonDecode(action['payload'] as String) as Map<String, dynamic>;
+        final payloadRaw = action['payload'];
+        final payload = payloadRaw is String
+            ? (jsonDecode(payloadRaw) as Map<String, dynamic>)
+            : (payloadRaw as Map<String, dynamic>);
 
         try {
           switch (actionType) {
@@ -348,8 +476,16 @@ class OfflineSyncService {
               final userId = payload['userId'] as String;
               final lessonId = payload['lessonId'] as String;
               final xpEarned = (payload['xpEarned'] as int?) ?? 50;
-              final starsEarned = ((payload['starsEarned'] as int?) ?? 3).clamp(1, 3);
-              await firestoreService.updateLessonProgress(userId, lessonId, starsEarned, xpEarned: xpEarned);
+              final starsEarned = ((payload['starsEarned'] as int?) ?? 3).clamp(
+                1,
+                3,
+              );
+              await firestoreService.updateLessonProgress(
+                userId,
+                lessonId,
+                starsEarned,
+                xpEarned: xpEarned,
+              );
               break;
 
             case 'update_streak':
@@ -373,7 +509,8 @@ class OfflineSyncService {
 
             case 'update_profile':
               final userId = payload['userId'] as String;
-              final profileData = payload['profileData'] as Map<String, dynamic>? ?? {};
+              final profileData =
+                  payload['profileData'] as Map<String, dynamic>? ?? {};
               await firestoreService.updateUserProfile(userId, profileData);
               break;
 
@@ -387,14 +524,40 @@ class OfflineSyncService {
               debugPrint('[WARN] Unknown offline action type: $actionType');
           }
 
-          await db.transaction((txn) async {
-            await txn.delete('offline_actions', where: 'id = ?', whereArgs: [id]);
-          });
-          debugPrint('[SYNC] Successfully synced and removed offline action ID: $id');
+          if (kIsWeb) {
+            syncedIds.add(id);
+          } else {
+            final db = await database;
+            await db.transaction((txn) async {
+              await txn.delete(
+                'offline_actions',
+                where: 'id = ?',
+                whereArgs: [id],
+              );
+            });
+          }
+          debugPrint(
+            '[SYNC] Successfully synced and removed offline action ID: $id',
+          );
         } catch (e) {
           debugPrint('[WARN] Failed to sync action ID $id ($actionType): $e');
           break;
         }
+      }
+
+      if (kIsWeb && syncedIds.isNotEmpty) {
+        final rawList =
+            LocalCacheService().getCachedJsonList('web_offline_actions') ?? [];
+        final remaining = <Map<String, dynamic>>[];
+        for (int i = 0; i < rawList.length; i++) {
+          if (!syncedIds.contains(i)) {
+            remaining.add(Map<String, dynamic>.from(rawList[i]));
+          }
+        }
+        await LocalCacheService().cacheJsonList(
+          'web_offline_actions',
+          remaining,
+        );
       }
     } catch (e) {
       debugPrint('[ERROR] Error during offline queue sync: $e');

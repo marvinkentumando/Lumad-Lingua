@@ -9,10 +9,7 @@ import 'lumad_background.dart';
 class AppBottomNavigation extends StatelessWidget {
   final StatefulNavigationShell navigationShell;
 
-  const AppBottomNavigation({
-    super.key,
-    required this.navigationShell,
-  });
+  const AppBottomNavigation({super.key, required this.navigationShell});
 
   void _onTap(int index) {
     // Provide haptic feedback for tactile responsiveness
@@ -32,6 +29,7 @@ class AppBottomNavigation extends StatelessWidget {
     final currentIndex = navigationShell.currentIndex;
 
     return LumadBackground(
+      showOfflineBanner: false,
       child: Scaffold(
         backgroundColor: Colors.transparent,
         body: navigationShell,
@@ -66,7 +64,12 @@ class AppBottomNavigation extends StatelessWidget {
                     icon: const Icon(Icons.home_outlined),
                     selectedIcon: Icon(Icons.home, color: activeColor)
                         .animate(key: ValueKey('nav_0_$currentIndex'))
-                        .scale(duration: 300.ms, curve: Curves.easeOutBack, begin: const Offset(0.85, 0.85), end: const Offset(1.15, 1.15)),
+                        .scale(
+                          duration: 300.ms,
+                          curve: Curves.easeOutBack,
+                          begin: const Offset(0.85, 0.85),
+                          end: const Offset(1.15, 1.15),
+                        ),
                     label: 'Home',
                     tooltip: 'Home Screen',
                   ),
@@ -74,7 +77,12 @@ class AppBottomNavigation extends StatelessWidget {
                     icon: const Icon(Icons.school_outlined),
                     selectedIcon: Icon(Icons.school, color: activeColor)
                         .animate(key: ValueKey('nav_1_$currentIndex'))
-                        .scale(duration: 300.ms, curve: Curves.easeOutBack, begin: const Offset(0.85, 0.85), end: const Offset(1.15, 1.15)),
+                        .scale(
+                          duration: 300.ms,
+                          curve: Curves.easeOutBack,
+                          begin: const Offset(0.85, 0.85),
+                          end: const Offset(1.15, 1.15),
+                        ),
                     label: 'Learn',
                     tooltip: 'Learning Path',
                   ),
@@ -82,7 +90,12 @@ class AppBottomNavigation extends StatelessWidget {
                     icon: const Icon(Icons.book_outlined),
                     selectedIcon: Icon(Icons.book, color: activeColor)
                         .animate(key: ValueKey('nav_2_$currentIndex'))
-                        .scale(duration: 300.ms, curve: Curves.easeOutBack, begin: const Offset(0.85, 0.85), end: const Offset(1.15, 1.15)),
+                        .scale(
+                          duration: 300.ms,
+                          curve: Curves.easeOutBack,
+                          begin: const Offset(0.85, 0.85),
+                          end: const Offset(1.15, 1.15),
+                        ),
                     label: 'Dictionary',
                     tooltip: 'Lumad Dictionary',
                   ),
@@ -90,7 +103,12 @@ class AppBottomNavigation extends StatelessWidget {
                     icon: const Icon(Icons.person_outline),
                     selectedIcon: Icon(Icons.person, color: activeColor)
                         .animate(key: ValueKey('nav_3_$currentIndex'))
-                        .scale(duration: 300.ms, curve: Curves.easeOutBack, begin: const Offset(0.85, 0.85), end: const Offset(1.15, 1.15)),
+                        .scale(
+                          duration: 300.ms,
+                          curve: Curves.easeOutBack,
+                          begin: const Offset(0.85, 0.85),
+                          end: const Offset(1.15, 1.15),
+                        ),
                     label: 'Profile',
                     tooltip: 'User Profile',
                   ),

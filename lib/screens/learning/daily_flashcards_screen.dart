@@ -1,10 +1,12 @@
 import 'dart:math';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:confetti/confetti.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+
 import '../../config/app_config.dart';
 import '../../utils/constants.dart';
 import '../../models/vocabulary_model.dart';
@@ -22,7 +24,8 @@ class DailyFlashcardsScreen extends ConsumerStatefulWidget {
   const DailyFlashcardsScreen({super.key});
 
   @override
-  ConsumerState<DailyFlashcardsScreen> createState() => _DailyFlashcardsScreenState();
+  ConsumerState<DailyFlashcardsScreen> createState() =>
+      _DailyFlashcardsScreenState();
 }
 
 class _DailyFlashcardsScreenState extends ConsumerState<DailyFlashcardsScreen>
@@ -40,7 +43,9 @@ class _DailyFlashcardsScreenState extends ConsumerState<DailyFlashcardsScreen>
   @override
   void initState() {
     super.initState();
-    _confettiController = ConfettiController(duration: const Duration(seconds: 3));
+    _confettiController = ConfettiController(
+      duration: const Duration(seconds: 3),
+    );
     _flipController = AnimationController(
       vsync: this,
       duration: const Duration(milliseconds: 400),
@@ -60,9 +65,12 @@ class _DailyFlashcardsScreenState extends ConsumerState<DailyFlashcardsScreen>
       final random = Random(dateSeed);
       final listToShuffle = words.isNotEmpty
           ? words
-          : (AppConfig.isMockBackend ? mockVocabularyList : <VocabularyModel>[]);
+          : (AppConfig.isMockBackend
+                ? mockVocabularyList
+                : <VocabularyModel>[]);
       if (listToShuffle.isNotEmpty && mounted) {
-        final shuffled = List<VocabularyModel>.from(listToShuffle)..shuffle(random);
+        final shuffled = List<VocabularyModel>.from(listToShuffle)
+          ..shuffle(random);
         setState(() {
           _dailyWords = shuffled.take(10).toList();
         });
@@ -72,7 +80,8 @@ class _DailyFlashcardsScreenState extends ConsumerState<DailyFlashcardsScreen>
         final now = DateTime.now();
         final dateSeed = now.year * 10000 + now.month * 100 + now.day;
         final random = Random(dateSeed);
-        final shuffled = List<VocabularyModel>.from(mockVocabularyList)..shuffle(random);
+        final shuffled = List<VocabularyModel>.from(mockVocabularyList)
+          ..shuffle(random);
         setState(() {
           _dailyWords = shuffled.take(10).toList();
         });
@@ -125,14 +134,17 @@ class _DailyFlashcardsScreenState extends ConsumerState<DailyFlashcardsScreen>
       AudioHelper.playSfx(AudioHelper.sfxSuccess);
 
       // Increment daily quest progress for flashcards
-      ref.read(dailyQuestsProvider.notifier).incrementProgress(QuestType.flashcards);
+      ref
+          .read(dailyQuestsProvider.notifier)
+          .incrementProgress(QuestType.flashcards);
 
       // Check if already completed today to prevent XP / crystal farming
       try {
         final user = ref.read(authStateProvider).value;
         final userId = user?.id ?? 'guest';
         final now = DateTime.now();
-        final key = 'lumad_daily_flashcards_${userId}_${now.year}-${now.month.toString().padLeft(2, '0')}-${now.day.toString().padLeft(2, '0')}';
+        final key =
+            'lumad_daily_flashcards_${userId}_${now.year}-${now.month.toString().padLeft(2, '0')}-${now.day.toString().padLeft(2, '0')}';
         final prefs = await SharedPreferences.getInstance();
         final alreadyCompleted = prefs.getBool(key) ?? false;
 
@@ -162,7 +174,11 @@ class _DailyFlashcardsScreenState extends ConsumerState<DailyFlashcardsScreen>
         gradient: LinearGradient(
           colors: isBack
               ? [AppColors.forest700, AppColors.forest800, AppColors.forest900]
-              : [const Color(0xFFFFD54F), AppColors.gold500, const Color(0xFFFFA000)],
+              : [
+                  const Color(0xFFFFD54F),
+                  AppColors.gold500,
+                  const Color(0xFFFFA000),
+                ],
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
         ),
@@ -185,7 +201,9 @@ class _DailyFlashcardsScreenState extends ConsumerState<DailyFlashcardsScreen>
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
             decoration: BoxDecoration(
-              color: isBack ? AppColors.gold500.withValues(alpha: 0.2) : AppColors.forest900.withValues(alpha: 0.15),
+              color: isBack
+                  ? AppColors.gold500.withValues(alpha: 0.2)
+                  : AppColors.forest900.withValues(alpha: 0.15),
               borderRadius: BorderRadius.circular(20),
             ),
             child: Text(
@@ -240,13 +258,19 @@ class _DailyFlashcardsScreenState extends ConsumerState<DailyFlashcardsScreen>
     if (_dailyWords.isEmpty) {
       return Scaffold(
         appBar: AppBar(
-          title: Text('Daily Flashcards', style: AppTypography.h2.copyWith(color: Colors.white)),
+          title: Text(
+            'Daily Flashcards',
+            style: AppTypography.h2.copyWith(color: Colors.white),
+          ),
           backgroundColor: AppColors.forest700,
           elevation: 0,
         ),
         body: LumadBackground(
           child: Center(
-            child: Text('No vocabulary available.', style: AppTypography.h3.copyWith(color: Colors.white)),
+            child: Text(
+              'No vocabulary available.',
+              style: AppTypography.h3.copyWith(color: Colors.white),
+            ),
           ),
         ),
       );
@@ -255,7 +279,10 @@ class _DailyFlashcardsScreenState extends ConsumerState<DailyFlashcardsScreen>
     if (_isCompleted) {
       return Scaffold(
         appBar: AppBar(
-          title: Text('Daily Flashcards', style: AppTypography.h2.copyWith(color: Colors.white)),
+          title: Text(
+            'Daily Flashcards',
+            style: AppTypography.h2.copyWith(color: Colors.white),
+          ),
           backgroundColor: AppColors.forest700,
           elevation: 0,
         ),
@@ -270,7 +297,11 @@ class _DailyFlashcardsScreenState extends ConsumerState<DailyFlashcardsScreen>
                     child: Column(
                       mainAxisSize: MainAxisSize.min,
                       children: [
-                        const Icon(Icons.celebration, size: 64, color: AppColors.gold500),
+                        const Icon(
+                          Icons.celebration,
+                          size: 64,
+                          color: AppColors.gold500,
+                        ),
                         const SizedBox(height: AppSpacing.md),
                         Text(
                           'Daily Flashcards Complete!',
@@ -280,7 +311,9 @@ class _DailyFlashcardsScreenState extends ConsumerState<DailyFlashcardsScreen>
                         const SizedBox(height: AppSpacing.sm),
                         Text(
                           'You reviewed all 10 daily Mansaka vocabulary words.',
-                          style: AppTypography.body.copyWith(color: AppColors.creamBorder),
+                          style: AppTypography.body.copyWith(
+                            color: AppColors.creamBorder,
+                          ),
                           textAlign: TextAlign.center,
                         ),
                         const SizedBox(height: AppSpacing.md),
@@ -292,15 +325,21 @@ class _DailyFlashcardsScreenState extends ConsumerState<DailyFlashcardsScreen>
                                 : Colors.white.withValues(alpha: 0.1),
                             borderRadius: BorderRadius.circular(AppRadius.card),
                             border: Border.all(
-                              color: _rewardGrantedThisSession ? AppColors.gold500 : AppColors.creamBorder,
+                              color: _rewardGrantedThisSession
+                                  ? AppColors.gold500
+                                  : AppColors.creamBorder,
                             ),
                           ),
                           child: Row(
                             mainAxisAlignment: MainAxisAlignment.center,
                             children: [
                               Icon(
-                                _rewardGrantedThisSession ? Icons.flash_on : Icons.repeat,
-                                color: _rewardGrantedThisSession ? AppColors.gold400 : Colors.white70,
+                                _rewardGrantedThisSession
+                                    ? Icons.flash_on
+                                    : Icons.repeat,
+                                color: _rewardGrantedThisSession
+                                    ? AppColors.gold400
+                                    : Colors.white70,
                               ),
                               const SizedBox(width: 8),
                               Text(
@@ -308,7 +347,9 @@ class _DailyFlashcardsScreenState extends ConsumerState<DailyFlashcardsScreen>
                                     ? '+50 XP • +10 Crystals Earned! 💎'
                                     : 'Practice Complete (Daily Reward Already Claimed)',
                                 style: AppTypography.labelBold.copyWith(
-                                  color: _rewardGrantedThisSession ? AppColors.gold400 : Colors.white70,
+                                  color: _rewardGrantedThisSession
+                                      ? AppColors.gold400
+                                      : Colors.white70,
                                 ),
                               ),
                             ],
@@ -329,7 +370,11 @@ class _DailyFlashcardsScreenState extends ConsumerState<DailyFlashcardsScreen>
                 confettiController: _confettiController,
                 blastDirectionality: BlastDirectionality.explosive,
                 shouldLoop: false,
-                colors: const [AppColors.gold500, AppColors.forestGreen, Colors.amber],
+                colors: const [
+                  AppColors.gold500,
+                  AppColors.forestGreen,
+                  Colors.amber,
+                ],
               ),
             ],
           ),
@@ -341,7 +386,10 @@ class _DailyFlashcardsScreenState extends ConsumerState<DailyFlashcardsScreen>
 
     return Scaffold(
       appBar: AppBar(
-        title: Text('Daily Flashcards', style: AppTypography.h2.copyWith(color: Colors.white)),
+        title: Text(
+          'Daily Flashcards',
+          style: AppTypography.h2.copyWith(color: Colors.white),
+        ),
         backgroundColor: AppColors.forest700,
         elevation: 0,
       ),
@@ -352,11 +400,16 @@ class _DailyFlashcardsScreenState extends ConsumerState<DailyFlashcardsScreen>
             child: Column(
               children: [
                 Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 16,
+                    vertical: 8,
+                  ),
                   decoration: BoxDecoration(
                     color: AppColors.gold500.withValues(alpha: 0.2),
                     borderRadius: BorderRadius.circular(20),
-                    border: Border.all(color: AppColors.gold500.withValues(alpha: 0.4)),
+                    border: Border.all(
+                      color: AppColors.gold500.withValues(alpha: 0.4),
+                    ),
                   ),
                   child: Text(
                     'Card ${_currentIndex + 1} of ${_dailyWords.length}',
@@ -385,7 +438,10 @@ class _DailyFlashcardsScreenState extends ConsumerState<DailyFlashcardsScreen>
                               scale: 0.94,
                               child: Opacity(
                                 opacity: 0.75,
-                                child: _buildCardContent(_dailyWords[_currentIndex + 1], isBack: false),
+                                child: _buildCardContent(
+                                  _dailyWords[_currentIndex + 1],
+                                  isBack: false,
+                                ),
                               ),
                             ),
                           ),
@@ -393,7 +449,9 @@ class _DailyFlashcardsScreenState extends ConsumerState<DailyFlashcardsScreen>
                       // Active card with physics trajectory slide/throw and 3D flip animation
                       AnimatedSlide(
                         duration: const Duration(milliseconds: 300),
-                        offset: _isThrowing ? const Offset(-2.4, 0.35) : Offset.zero,
+                        offset: _isThrowing
+                            ? const Offset(-2.4, 0.35)
+                            : Offset.zero,
                         curve: Curves.easeInBack,
                         child: AnimatedRotation(
                           duration: const Duration(milliseconds: 300),
@@ -419,11 +477,18 @@ class _DailyFlashcardsScreenState extends ConsumerState<DailyFlashcardsScreen>
                                     alignment: Alignment.center,
                                     child: showBack
                                         ? Transform(
-                                            transform: Matrix4.identity()..rotateY(pi),
+                                            transform: Matrix4.identity()
+                                              ..rotateY(pi),
                                             alignment: Alignment.center,
-                                            child: _buildCardContent(word, isBack: true),
+                                            child: _buildCardContent(
+                                              word,
+                                              isBack: true,
+                                            ),
                                           )
-                                        : _buildCardContent(word, isBack: false),
+                                        : _buildCardContent(
+                                            word,
+                                            isBack: false,
+                                          ),
                                   );
                                 },
                               ),
@@ -438,7 +503,9 @@ class _DailyFlashcardsScreenState extends ConsumerState<DailyFlashcardsScreen>
 
                 // Next Button
                 BrandButton(
-                  text: _currentIndex < _dailyWords.length - 1 ? 'Next Card' : 'Complete Review',
+                  text: _currentIndex < _dailyWords.length - 1
+                      ? 'Next Card'
+                      : 'Complete Review',
                   type: BrandButtonType.gold,
                   onPressed: _nextCard,
                 ),

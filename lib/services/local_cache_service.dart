@@ -1,4 +1,5 @@
 import 'dart:convert';
+
 import 'package:shared_preferences/shared_preferences.dart';
 
 class LocalCacheService {
@@ -32,7 +33,10 @@ class LocalCacheService {
     }
   }
 
-  Future<void> cacheJsonList(String key, List<Map<String, dynamic>> jsonList) async {
+  Future<void> cacheJsonList(
+    String key,
+    List<Map<String, dynamic>> jsonList,
+  ) async {
     await init();
     final jsonString = jsonEncode(jsonList);
     await _prefs?.setString('$_prefix${key}_list', jsonString);

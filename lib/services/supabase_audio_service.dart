@@ -1,4 +1,5 @@
 import 'dart:io';
+
 import 'package:flutter/foundation.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
@@ -7,7 +8,7 @@ class SupabaseAudioService {
   final SupabaseClient? _supabaseClient;
 
   SupabaseAudioService({SupabaseClient? supabaseClient})
-      : _supabaseClient = _safeSupabaseClient(supabaseClient);
+    : _supabaseClient = _safeSupabaseClient(supabaseClient);
 
   static SupabaseClient? _safeSupabaseClient(SupabaseClient? client) {
     if (client != null) return client;
@@ -39,10 +40,7 @@ class SupabaseAudioService {
       final fileName = '${userId}_${wordId}_$timestamp.m4a';
       const bucketName = 'learner_attempts';
 
-      await client.storage.from(bucketName).upload(
-            fileName,
-            file,
-          );
+      await client.storage.from(bucketName).upload(fileName, file);
 
       final publicUrl = client.storage.from(bucketName).getPublicUrl(fileName);
       return publicUrl;
@@ -74,7 +72,9 @@ class SupabaseAudioService {
       }
 
       const bucketName = 'audio';
-      final Uint8List bytes = await client.storage.from(bucketName).download(audioFileName);
+      final Uint8List bytes = await client.storage
+          .from(bucketName)
+          .download(audioFileName);
       await localFile.writeAsBytes(bytes);
       return localFile.path;
     } catch (e) {

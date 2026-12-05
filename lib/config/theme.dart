@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
+
 import 'theme/app_colors.dart';
 import 'theme/app_typography.dart';
 import 'theme/app_radius.dart';
@@ -78,20 +79,31 @@ class AppTheme {
       bottomSheetTheme: BottomSheetThemeData(
         backgroundColor: AppColors.creamSurface,
         shape: const RoundedRectangleBorder(
-          borderRadius: BorderRadius.vertical(top: Radius.circular(AppRadius.modal)),
+          borderRadius: BorderRadius.vertical(
+            top: Radius.circular(AppRadius.modal),
+          ),
         ),
       ),
       inputDecorationTheme: InputDecorationTheme(
         filled: true,
         fillColor: AppColors.creamSurface,
-        contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
+        contentPadding: const EdgeInsets.symmetric(
+          horizontal: 16,
+          vertical: 16,
+        ),
         border: OutlineInputBorder(
           borderRadius: BorderRadius.circular(AppRadius.button),
-          borderSide: const BorderSide(color: AppColors.creamBorder, width: 1.0),
+          borderSide: const BorderSide(
+            color: AppColors.creamBorder,
+            width: 1.0,
+          ),
         ),
         enabledBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(AppRadius.button),
-          borderSide: const BorderSide(color: AppColors.creamBorder, width: 1.0),
+          borderSide: const BorderSide(
+            color: AppColors.creamBorder,
+            width: 1.0,
+          ),
         ),
         focusedBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(AppRadius.button),
@@ -99,7 +111,10 @@ class AppTheme {
         ),
         errorBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(AppRadius.button),
-          borderSide: const BorderSide(color: AppColors.semanticRed, width: 1.5),
+          borderSide: const BorderSide(
+            color: AppColors.semanticRed,
+            width: 1.5,
+          ),
         ),
       ),
     );
@@ -154,7 +169,9 @@ class AppTheme {
       bottomSheetTheme: BottomSheetThemeData(
         backgroundColor: AppColors.forestDarkCard,
         shape: const RoundedRectangleBorder(
-          borderRadius: BorderRadius.vertical(top: Radius.circular(AppRadius.modal)),
+          borderRadius: BorderRadius.vertical(
+            top: Radius.circular(AppRadius.modal),
+          ),
         ),
       ),
     );

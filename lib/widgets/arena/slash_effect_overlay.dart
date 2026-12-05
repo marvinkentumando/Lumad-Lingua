@@ -1,6 +1,8 @@
 import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 import 'package:flutter_animate/flutter_animate.dart';
+
 import '../../config/theme/app_colors.dart';
 import '../../config/theme/app_typography.dart';
 
@@ -20,7 +22,8 @@ class SlashEffectOverlay extends StatefulWidget {
   State<SlashEffectOverlay> createState() => _SlashEffectOverlayState();
 }
 
-class _SlashEffectOverlayState extends State<SlashEffectOverlay> with SingleTickerProviderStateMixin {
+class _SlashEffectOverlayState extends State<SlashEffectOverlay>
+    with SingleTickerProviderStateMixin {
   late AnimationController _controller;
 
   @override
@@ -62,54 +65,67 @@ class _SlashEffectOverlayState extends State<SlashEffectOverlay> with SingleTick
           ),
           // Floating Speed Streak Crit Text
           Center(
-            child: Container(
-              padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
-              decoration: BoxDecoration(
-                gradient: const LinearGradient(
-                  colors: [AppColors.gold500, AppColors.coralRed],
-                ),
-                borderRadius: BorderRadius.circular(24),
-                boxShadow: [
-                  BoxShadow(
-                    color: AppColors.gold500.withValues(alpha: 0.8),
-                    blurRadius: 20,
-                    spreadRadius: 4,
-                  ),
-                ],
-              ),
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      const Icon(Icons.flash_on, color: Colors.white, size: 28),
-                      const SizedBox(width: 8),
-                      Text(
-                        widget.title,
-                        style: AppTypography.h2ExtraBold.copyWith(
-                          color: Colors.white,
-                          fontSize: 22,
-                          letterSpacing: 1.5,
-                        ),
+            child:
+                Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 24,
+                        vertical: 12,
                       ),
-                    ],
-                  ),
-                  Text(
-                    widget.subtitle,
-                    style: AppTypography.labelBold.copyWith(
-                      color: Colors.white.withValues(alpha: 0.9),
-                      fontSize: 14,
-                    ),
-                  ),
-                ],
-              ),
-            )
-                .animate()
-                .scale(begin: const Offset(0.3, 0.3), end: const Offset(1.1, 1.1), duration: 250.ms, curve: Curves.elasticOut)
-                .then()
-                .shake(hz: 6, offset: const Offset(6, 0), duration: 250.ms)
-                .fadeOut(delay: 300.ms, duration: 300.ms),
+                      decoration: BoxDecoration(
+                        gradient: const LinearGradient(
+                          colors: [AppColors.gold500, AppColors.coralRed],
+                        ),
+                        borderRadius: BorderRadius.circular(24),
+                        boxShadow: [
+                          BoxShadow(
+                            color: AppColors.gold500.withValues(alpha: 0.8),
+                            blurRadius: 20,
+                            spreadRadius: 4,
+                          ),
+                        ],
+                      ),
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              const Icon(
+                                Icons.flash_on,
+                                color: Colors.white,
+                                size: 28,
+                              ),
+                              const SizedBox(width: 8),
+                              Text(
+                                widget.title,
+                                style: AppTypography.h2ExtraBold.copyWith(
+                                  color: Colors.white,
+                                  fontSize: 22,
+                                  letterSpacing: 1.5,
+                                ),
+                              ),
+                            ],
+                          ),
+                          Text(
+                            widget.subtitle,
+                            style: AppTypography.labelBold.copyWith(
+                              color: Colors.white.withValues(alpha: 0.9),
+                              fontSize: 14,
+                            ),
+                          ),
+                        ],
+                      ),
+                    )
+                    .animate()
+                    .scale(
+                      begin: const Offset(0.3, 0.3),
+                      end: const Offset(1.1, 1.1),
+                      duration: 250.ms,
+                      curve: Curves.elasticOut,
+                    )
+                    .then()
+                    .shake(hz: 6, offset: const Offset(6, 0), duration: 250.ms)
+                    .fadeOut(delay: 300.ms, duration: 300.ms),
           ),
         ],
       ),
@@ -190,7 +206,8 @@ class _SlashPainter extends CustomPainter {
       );
 
       final sparkPaint = Paint()
-        ..color = (i % 2 == 0 ? AppColors.gold400 : AppColors.coralRed).withValues(alpha: fadeOut)
+        ..color = (i % 2 == 0 ? AppColors.gold400 : AppColors.coralRed)
+            .withValues(alpha: fadeOut)
         ..style = PaintingStyle.fill;
 
       canvas.drawCircle(sparkPos, (4.0 * fadeOut).clamp(1.0, 6.0), sparkPaint);

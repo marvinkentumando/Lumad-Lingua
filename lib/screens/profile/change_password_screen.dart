@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+
 import '../../utils/constants.dart';
 import '../../utils/validators.dart';
 import '../../utils/app_localizations.dart';
@@ -14,7 +15,8 @@ class ChangePasswordScreen extends ConsumerStatefulWidget {
   const ChangePasswordScreen({super.key});
 
   @override
-  ConsumerState<ChangePasswordScreen> createState() => _ChangePasswordScreenState();
+  ConsumerState<ChangePasswordScreen> createState() =>
+      _ChangePasswordScreenState();
 }
 
 class _ChangePasswordScreenState extends ConsumerState<ChangePasswordScreen> {
@@ -42,7 +44,9 @@ class _ChangePasswordScreenState extends ConsumerState<ChangePasswordScreen> {
       final currentPass = _currentPasswordController.text;
       final newPass = _newPasswordController.text;
 
-      final success = await ref.read(authStateProvider.notifier).updatePassword(currentPass, newPass);
+      final success = await ref
+          .read(authStateProvider.notifier)
+          .updatePassword(currentPass, newPass);
 
       if (mounted) {
         setState(() => _isLoading = false);
@@ -59,7 +63,9 @@ class _ChangePasswordScreenState extends ConsumerState<ChangePasswordScreen> {
         } else {
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(
-              content: Text(RegionalStrings.get(langCode, 'passwordUpdateFailed')),
+              content: Text(
+                RegionalStrings.get(langCode, 'passwordUpdateFailed'),
+              ),
               backgroundColor: AppColors.semanticRed,
             ),
           );
@@ -74,7 +80,10 @@ class _ChangePasswordScreenState extends ConsumerState<ChangePasswordScreen> {
 
     return Scaffold(
       appBar: AppBar(
-        title: Text(RegionalStrings.get(langCode, 'changePassword'), style: AppTypography.h2.copyWith(color: Colors.white)),
+        title: Text(
+          RegionalStrings.get(langCode, 'changePassword'),
+          style: AppTypography.h2.copyWith(color: Colors.white),
+        ),
         backgroundColor: AppColors.forest700,
         elevation: 0,
       ),
@@ -90,13 +99,18 @@ class _ChangePasswordScreenState extends ConsumerState<ChangePasswordScreen> {
                   const SizedBox(height: AppSpacing.md),
                   Text(
                     RegionalStrings.get(langCode, 'changePassword'),
-                    style: AppTypography.h1ExtraBold.copyWith(color: AppColors.textColor(context), fontSize: 26),
+                    style: AppTypography.h1ExtraBold.copyWith(
+                      color: AppColors.textColor(context),
+                      fontSize: 26,
+                    ),
                     textAlign: TextAlign.center,
                   ),
                   const SizedBox(height: AppSpacing.sm),
                   Text(
                     'Enter your current password and a new secure password for your account.',
-                    style: AppTypography.body.copyWith(color: AppColors.subtitleColor(context)),
+                    style: AppTypography.body.copyWith(
+                      color: AppColors.subtitleColor(context),
+                    ),
                     textAlign: TextAlign.center,
                   ),
                   const SizedBox(height: AppSpacing.xl),
@@ -105,102 +119,216 @@ class _ChangePasswordScreenState extends ConsumerState<ChangePasswordScreen> {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         // Current Password
-                        Text(RegionalStrings.get(langCode, 'currentPassword'), style: AppTypography.labelBold.copyWith(color: Colors.white)),
+                        Text(
+                          RegionalStrings.get(langCode, 'currentPassword'),
+                          style: AppTypography.labelBold.copyWith(
+                            color: Colors.white,
+                          ),
+                        ),
                         const SizedBox(height: AppSpacing.xs),
                         TextFormField(
                           controller: _currentPasswordController,
                           obscureText: _obscureCurrent,
                           validator: AppValidators.validatePassword,
-                          style: AppTypography.bodyLarge.copyWith(color: AppColors.forest900),
+                          style: AppTypography.bodyLarge.copyWith(
+                            color: AppColors.forest900,
+                          ),
                           decoration: InputDecoration(
-                            hintText: RegionalStrings.get(langCode, 'passwordHint'),
-                            hintStyle: AppTypography.body.copyWith(color: AppColors.creamText3),
-                            prefixIcon: const Icon(Icons.lock_outline, color: AppColors.forest500),
+                            hintText: RegionalStrings.get(
+                              langCode,
+                              'passwordHint',
+                            ),
+                            hintStyle: AppTypography.body.copyWith(
+                              color: AppColors.creamText3,
+                            ),
+                            prefixIcon: const Icon(
+                              Icons.lock_outline,
+                              color: AppColors.forest500,
+                            ),
                             suffixIcon: IconButton(
-                              icon: Icon(_obscureCurrent ? Icons.visibility_off : Icons.visibility, color: AppColors.forest500),
-                              onPressed: () => setState(() => _obscureCurrent = !_obscureCurrent),
+                              icon: Icon(
+                                _obscureCurrent
+                                    ? Icons.visibility_off
+                                    : Icons.visibility,
+                                color: AppColors.forest500,
+                              ),
+                              onPressed: () => setState(
+                                () => _obscureCurrent = !_obscureCurrent,
+                              ),
                             ),
                             filled: true,
                             fillColor: AppColors.creamSurface,
                             border: OutlineInputBorder(
-                              borderRadius: BorderRadius.circular(AppRadius.button),
-                              borderSide: const BorderSide(color: AppColors.creamBorder, width: 1.0),
+                              borderRadius: BorderRadius.circular(
+                                AppRadius.button,
+                              ),
+                              borderSide: const BorderSide(
+                                color: AppColors.creamBorder,
+                                width: 1.0,
+                              ),
                             ),
                             enabledBorder: OutlineInputBorder(
-                              borderRadius: BorderRadius.circular(AppRadius.button),
-                              borderSide: const BorderSide(color: AppColors.creamBorder, width: 1.0),
+                              borderRadius: BorderRadius.circular(
+                                AppRadius.button,
+                              ),
+                              borderSide: const BorderSide(
+                                color: AppColors.creamBorder,
+                                width: 1.0,
+                              ),
                             ),
                             focusedBorder: OutlineInputBorder(
-                              borderRadius: BorderRadius.circular(AppRadius.button),
-                              borderSide: const BorderSide(color: AppColors.gold500, width: 2.0),
+                              borderRadius: BorderRadius.circular(
+                                AppRadius.button,
+                              ),
+                              borderSide: const BorderSide(
+                                color: AppColors.gold500,
+                                width: 2.0,
+                              ),
                             ),
                           ),
                         ),
                         const SizedBox(height: AppSpacing.md),
 
                         // New Password
-                        Text(RegionalStrings.get(langCode, 'newPassword'), style: AppTypography.labelBold.copyWith(color: Colors.white)),
+                        Text(
+                          RegionalStrings.get(langCode, 'newPassword'),
+                          style: AppTypography.labelBold.copyWith(
+                            color: Colors.white,
+                          ),
+                        ),
                         const SizedBox(height: AppSpacing.xs),
                         TextFormField(
                           controller: _newPasswordController,
                           obscureText: _obscureNew,
                           validator: AppValidators.validatePassword,
-                          style: AppTypography.bodyLarge.copyWith(color: AppColors.forest900),
+                          style: AppTypography.bodyLarge.copyWith(
+                            color: AppColors.forest900,
+                          ),
                           decoration: InputDecoration(
-                            hintText: RegionalStrings.get(langCode, 'passwordCreate'),
-                            hintStyle: AppTypography.body.copyWith(color: AppColors.creamText3),
-                            prefixIcon: const Icon(Icons.lock_reset, color: AppColors.forest500),
+                            hintText: RegionalStrings.get(
+                              langCode,
+                              'passwordCreate',
+                            ),
+                            hintStyle: AppTypography.body.copyWith(
+                              color: AppColors.creamText3,
+                            ),
+                            prefixIcon: const Icon(
+                              Icons.lock_reset,
+                              color: AppColors.forest500,
+                            ),
                             suffixIcon: IconButton(
-                              icon: Icon(_obscureNew ? Icons.visibility_off : Icons.visibility, color: AppColors.forest500),
-                              onPressed: () => setState(() => _obscureNew = !_obscureNew),
+                              icon: Icon(
+                                _obscureNew
+                                    ? Icons.visibility_off
+                                    : Icons.visibility,
+                                color: AppColors.forest500,
+                              ),
+                              onPressed: () =>
+                                  setState(() => _obscureNew = !_obscureNew),
                             ),
                             filled: true,
                             fillColor: AppColors.creamSurface,
                             border: OutlineInputBorder(
-                              borderRadius: BorderRadius.circular(AppRadius.button),
-                              borderSide: const BorderSide(color: AppColors.creamBorder, width: 1.0),
+                              borderRadius: BorderRadius.circular(
+                                AppRadius.button,
+                              ),
+                              borderSide: const BorderSide(
+                                color: AppColors.creamBorder,
+                                width: 1.0,
+                              ),
                             ),
                             enabledBorder: OutlineInputBorder(
-                              borderRadius: BorderRadius.circular(AppRadius.button),
-                              borderSide: const BorderSide(color: AppColors.creamBorder, width: 1.0),
+                              borderRadius: BorderRadius.circular(
+                                AppRadius.button,
+                              ),
+                              borderSide: const BorderSide(
+                                color: AppColors.creamBorder,
+                                width: 1.0,
+                              ),
                             ),
                             focusedBorder: OutlineInputBorder(
-                              borderRadius: BorderRadius.circular(AppRadius.button),
-                              borderSide: const BorderSide(color: AppColors.gold500, width: 2.0),
+                              borderRadius: BorderRadius.circular(
+                                AppRadius.button,
+                              ),
+                              borderSide: const BorderSide(
+                                color: AppColors.gold500,
+                                width: 2.0,
+                              ),
                             ),
                           ),
                         ),
                         const SizedBox(height: AppSpacing.md),
 
                         // Confirm Password
-                        Text(RegionalStrings.get(langCode, 'confirmPassword'), style: AppTypography.labelBold.copyWith(color: Colors.white)),
+                        Text(
+                          RegionalStrings.get(langCode, 'confirmPassword'),
+                          style: AppTypography.labelBold.copyWith(
+                            color: Colors.white,
+                          ),
+                        ),
                         const SizedBox(height: AppSpacing.xs),
                         TextFormField(
                           controller: _confirmPasswordController,
                           obscureText: _obscureConfirm,
-                          validator: (val) => AppValidators.validateConfirmPassword(val, _newPasswordController.text),
-                          style: AppTypography.bodyLarge.copyWith(color: AppColors.forest900),
+                          validator: (val) =>
+                              AppValidators.validateConfirmPassword(
+                                val,
+                                _newPasswordController.text,
+                              ),
+                          style: AppTypography.bodyLarge.copyWith(
+                            color: AppColors.forest900,
+                          ),
                           decoration: InputDecoration(
-                            hintText: RegionalStrings.get(langCode, 'confirmPasswordHint'),
-                            hintStyle: AppTypography.body.copyWith(color: AppColors.creamText3),
-                            prefixIcon: const Icon(Icons.lock_outline, color: AppColors.forest500),
+                            hintText: RegionalStrings.get(
+                              langCode,
+                              'confirmPasswordHint',
+                            ),
+                            hintStyle: AppTypography.body.copyWith(
+                              color: AppColors.creamText3,
+                            ),
+                            prefixIcon: const Icon(
+                              Icons.lock_outline,
+                              color: AppColors.forest500,
+                            ),
                             suffixIcon: IconButton(
-                              icon: Icon(_obscureConfirm ? Icons.visibility_off : Icons.visibility, color: AppColors.forest500),
-                              onPressed: () => setState(() => _obscureConfirm = !_obscureConfirm),
+                              icon: Icon(
+                                _obscureConfirm
+                                    ? Icons.visibility_off
+                                    : Icons.visibility,
+                                color: AppColors.forest500,
+                              ),
+                              onPressed: () => setState(
+                                () => _obscureConfirm = !_obscureConfirm,
+                              ),
                             ),
                             filled: true,
                             fillColor: AppColors.creamSurface,
                             border: OutlineInputBorder(
-                              borderRadius: BorderRadius.circular(AppRadius.button),
-                              borderSide: const BorderSide(color: AppColors.creamBorder, width: 1.0),
+                              borderRadius: BorderRadius.circular(
+                                AppRadius.button,
+                              ),
+                              borderSide: const BorderSide(
+                                color: AppColors.creamBorder,
+                                width: 1.0,
+                              ),
                             ),
                             enabledBorder: OutlineInputBorder(
-                              borderRadius: BorderRadius.circular(AppRadius.button),
-                              borderSide: const BorderSide(color: AppColors.creamBorder, width: 1.0),
+                              borderRadius: BorderRadius.circular(
+                                AppRadius.button,
+                              ),
+                              borderSide: const BorderSide(
+                                color: AppColors.creamBorder,
+                                width: 1.0,
+                              ),
                             ),
                             focusedBorder: OutlineInputBorder(
-                              borderRadius: BorderRadius.circular(AppRadius.button),
-                              borderSide: const BorderSide(color: AppColors.gold500, width: 2.0),
+                              borderRadius: BorderRadius.circular(
+                                AppRadius.button,
+                              ),
+                              borderSide: const BorderSide(
+                                color: AppColors.gold500,
+                                width: 2.0,
+                              ),
                             ),
                           ),
                         ),

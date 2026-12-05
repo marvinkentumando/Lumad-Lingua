@@ -1,8 +1,10 @@
 import 'package:just_audio/just_audio.dart';
+
 import 'audio_cache_manager.dart';
 
 class AudioHelper {
-  static const String _supabaseBaseUrl = 'https://ovdwgowtnlujnbcyldkk.supabase.co';
+  static const String _supabaseBaseUrl =
+      'https://ovdwgowtnlujnbcyldkk.supabase.co';
   static const String _bucketName = 'audio';
   static final AudioPlayer _player = AudioPlayer();
 
@@ -10,7 +12,8 @@ class AudioHelper {
   static const String sfxClick = 'assets/audio/click.MP3';
   static const String sfxCorrect = 'assets/audio/correct.MP3';
   static const String sfxError = 'assets/audio/error.MP3';
-  static const String sfxSuccess = 'assets/audio/success_1.MP3'; // Level up & quest completion
+  static const String sfxSuccess =
+      'assets/audio/success_1.MP3'; // Level up & quest completion
 
   /// Resolves relative audio paths into public Supabase Storage URLs.
   static String? resolveSupabaseAudioUrl(String? audioPath) {

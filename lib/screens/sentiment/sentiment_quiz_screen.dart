@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:confetti/confetti.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+
 import '../../utils/constants.dart';
 import '../../providers/auth_provider.dart';
 import '../../providers/daily_quests_provider.dart';
@@ -33,7 +34,8 @@ class SentimentQuizScreen extends ConsumerStatefulWidget {
   const SentimentQuizScreen({super.key});
 
   @override
-  ConsumerState<SentimentQuizScreen> createState() => _SentimentQuizScreenState();
+  ConsumerState<SentimentQuizScreen> createState() =>
+      _SentimentQuizScreenState();
 }
 
 class _SentimentQuizScreenState extends ConsumerState<SentimentQuizScreen> {
@@ -51,13 +53,15 @@ class _SentimentQuizScreenState extends ConsumerState<SentimentQuizScreen> {
       mansakaText: 'Madyaw na masurom sang tanan sakop sang banwa!',
       englishTranslation: 'Good morning to everyone in the community!',
       tone: SentimentTone.positive,
-      explanation: '"Madyaw" means good/blessed and conveys warm community goodwill.',
+      explanation:
+          '"Madyaw" means good/blessed and conveys warm community goodwill.',
     ),
     SentimentQuizItem(
       mansakaText: 'Malipayon ako nga nakita ko kamo kuman na adlaw.',
       englishTranslation: 'I am joyful that I met you all today.',
       tone: SentimentTone.positive,
-      explanation: '"Malipayon" expresses joy and happiness upon meeting others.',
+      explanation:
+          '"Malipayon" expresses joy and happiness upon meeting others.',
     ),
     SentimentQuizItem(
       mansakaText: 'Mabudlay ang pagtuon apang madalag-on kita.',
@@ -81,7 +85,8 @@ class _SentimentQuizScreenState extends ConsumerState<SentimentQuizScreen> {
       mansakaText: 'Nagapuy-an ang aton mga apo sang duha ka siglo.',
       englishTranslation: 'Our ancestors lived here for two centuries.',
       tone: SentimentTone.neutral,
-      explanation: 'This is a historical statement stating facts about heritage.',
+      explanation:
+          'This is a historical statement stating facts about heritage.',
     ),
     SentimentQuizItem(
       mansakaText: 'Masakit ang ako ulo kag tiyan kuman.',
@@ -100,7 +105,9 @@ class _SentimentQuizScreenState extends ConsumerState<SentimentQuizScreen> {
   @override
   void initState() {
     super.initState();
-    _confettiController = ConfettiController(duration: const Duration(seconds: 3));
+    _confettiController = ConfettiController(
+      duration: const Duration(seconds: 3),
+    );
     final shuffled = List<SentimentQuizItem>.from(_allQuestions)..shuffle();
     _quizItems = shuffled.take(5).toList();
   }
@@ -144,13 +151,16 @@ class _SentimentQuizScreenState extends ConsumerState<SentimentQuizScreen> {
       _confettiController.play();
 
       // Award XP and daily quest progress
-      ref.read(dailyQuestsProvider.notifier).incrementProgress(QuestType.dictionary);
+      ref
+          .read(dailyQuestsProvider.notifier)
+          .incrementProgress(QuestType.dictionary);
 
       try {
         final user = ref.read(authStateProvider).value;
         final userId = user?.id ?? 'guest';
         final now = DateTime.now();
-        final key = 'lumad_sentiment_quiz_${userId}_${now.year}-${now.month.toString().padLeft(2, '0')}-${now.day.toString().padLeft(2, '0')}';
+        final key =
+            'lumad_sentiment_quiz_${userId}_${now.year}-${now.month.toString().padLeft(2, '0')}-${now.day.toString().padLeft(2, '0')}';
         final prefs = await SharedPreferences.getInstance();
         final alreadyCompleted = prefs.getBool(key) ?? false;
 
@@ -176,7 +186,10 @@ class _SentimentQuizScreenState extends ConsumerState<SentimentQuizScreen> {
     if (_isCompleted) {
       return Scaffold(
         appBar: AppBar(
-          title: Text('Sentiment Quiz Results', style: AppTypography.h2.copyWith(color: Colors.white)),
+          title: Text(
+            'Sentiment Quiz Results',
+            style: AppTypography.h2.copyWith(color: Colors.white),
+          ),
           backgroundColor: AppColors.forest700,
           elevation: 0,
         ),
@@ -191,7 +204,11 @@ class _SentimentQuizScreenState extends ConsumerState<SentimentQuizScreen> {
                     child: Column(
                       mainAxisSize: MainAxisSize.min,
                       children: [
-                        const Icon(Icons.emoji_emotions, size: 64, color: AppColors.gold500),
+                        const Icon(
+                          Icons.emoji_emotions,
+                          size: 64,
+                          color: AppColors.gold500,
+                        ),
                         const SizedBox(height: AppSpacing.md),
                         Text(
                           'Quiz Completed!',
@@ -201,7 +218,9 @@ class _SentimentQuizScreenState extends ConsumerState<SentimentQuizScreen> {
                         const SizedBox(height: AppSpacing.sm),
                         Text(
                           'You scored $_score of ${_quizItems.length} correct in Mansaka sentiment analysis.',
-                          style: AppTypography.body.copyWith(color: AppColors.creamBorder),
+                          style: AppTypography.body.copyWith(
+                            color: AppColors.creamBorder,
+                          ),
                           textAlign: TextAlign.center,
                         ),
                         const SizedBox(height: AppSpacing.md),
@@ -213,15 +232,21 @@ class _SentimentQuizScreenState extends ConsumerState<SentimentQuizScreen> {
                                 : Colors.white.withValues(alpha: 0.1),
                             borderRadius: BorderRadius.circular(AppRadius.card),
                             border: Border.all(
-                              color: _rewardGrantedThisSession ? AppColors.gold500 : AppColors.creamBorder,
+                              color: _rewardGrantedThisSession
+                                  ? AppColors.gold500
+                                  : AppColors.creamBorder,
                             ),
                           ),
                           child: Row(
                             mainAxisAlignment: MainAxisAlignment.center,
                             children: [
                               Icon(
-                                _rewardGrantedThisSession ? Icons.stars : Icons.check_circle_outline,
-                                color: _rewardGrantedThisSession ? AppColors.gold400 : Colors.white70,
+                                _rewardGrantedThisSession
+                                    ? Icons.stars
+                                    : Icons.check_circle_outline,
+                                color: _rewardGrantedThisSession
+                                    ? AppColors.gold400
+                                    : Colors.white70,
                               ),
                               const SizedBox(width: 8),
                               Text(
@@ -229,7 +254,9 @@ class _SentimentQuizScreenState extends ConsumerState<SentimentQuizScreen> {
                                     ? '+50 XP • +10 Crystals Claimed! 💎'
                                     : 'Quiz Completed (Daily Bonus Claimed)',
                                 style: AppTypography.labelBold.copyWith(
-                                  color: _rewardGrantedThisSession ? AppColors.gold400 : Colors.white70,
+                                  color: _rewardGrantedThisSession
+                                      ? AppColors.gold400
+                                      : Colors.white70,
                                 ),
                               ),
                             ],
@@ -250,7 +277,11 @@ class _SentimentQuizScreenState extends ConsumerState<SentimentQuizScreen> {
                 confettiController: _confettiController,
                 blastDirectionality: BlastDirectionality.explosive,
                 shouldLoop: false,
-                colors: const [AppColors.gold500, AppColors.forestGreen, Colors.amber],
+                colors: const [
+                  AppColors.gold500,
+                  AppColors.forestGreen,
+                  Colors.amber,
+                ],
               ),
             ],
           ),
@@ -262,7 +293,10 @@ class _SentimentQuizScreenState extends ConsumerState<SentimentQuizScreen> {
 
     return Scaffold(
       appBar: AppBar(
-        title: Text('Sentiment Quiz', style: AppTypography.h2.copyWith(color: Colors.white)),
+        title: Text(
+          'Sentiment Quiz',
+          style: AppTypography.h2.copyWith(color: Colors.white),
+        ),
         backgroundColor: AppColors.forest700,
         elevation: 0,
       ),
@@ -276,11 +310,16 @@ class _SentimentQuizScreenState extends ConsumerState<SentimentQuizScreen> {
                 // Top Progress Badge
                 Center(
                   child: Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 16,
+                      vertical: 8,
+                    ),
                     decoration: BoxDecoration(
                       color: AppColors.gold500.withValues(alpha: 0.2),
                       borderRadius: BorderRadius.circular(20),
-                      border: Border.all(color: AppColors.gold500.withValues(alpha: 0.4)),
+                      border: Border.all(
+                        color: AppColors.gold500.withValues(alpha: 0.4),
+                      ),
                     ),
                     child: Text(
                       'Question ${_currentIndex + 1} of ${_quizItems.length}',
@@ -300,11 +339,17 @@ class _SentimentQuizScreenState extends ConsumerState<SentimentQuizScreen> {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.center,
                         children: [
-                          const Icon(Icons.psychology, size: 40, color: AppColors.gold500),
+                          const Icon(
+                            Icons.psychology,
+                            size: 40,
+                            color: AppColors.gold500,
+                          ),
                           const SizedBox(height: AppSpacing.md),
                           Text(
                             'What emotional tone does this Mansaka phrase express?',
-                            style: AppTypography.body.copyWith(color: AppColors.creamBorder),
+                            style: AppTypography.body.copyWith(
+                              color: AppColors.creamBorder,
+                            ),
                             textAlign: TextAlign.center,
                           ),
                           const SizedBox(height: AppSpacing.lg),
@@ -314,7 +359,9 @@ class _SentimentQuizScreenState extends ConsumerState<SentimentQuizScreen> {
                             decoration: BoxDecoration(
                               color: AppColors.forest900.withValues(alpha: 0.4),
                               borderRadius: BorderRadius.circular(12),
-                              border: Border.all(color: AppColors.gold500.withValues(alpha: 0.3)),
+                              border: Border.all(
+                                color: AppColors.gold500.withValues(alpha: 0.3),
+                              ),
                             ),
                             child: Column(
                               children: [
@@ -330,7 +377,9 @@ class _SentimentQuizScreenState extends ConsumerState<SentimentQuizScreen> {
                                 const SizedBox(height: 8),
                                 Text(
                                   '(${currentItem.englishTranslation})',
-                                  style: AppTypography.body.copyWith(color: AppColors.gold300),
+                                  style: AppTypography.body.copyWith(
+                                    color: AppColors.gold300,
+                                  ),
                                   textAlign: TextAlign.center,
                                 ),
                               ],
@@ -367,8 +416,12 @@ class _SentimentQuizScreenState extends ConsumerState<SentimentQuizScreen> {
                               padding: const EdgeInsets.all(12),
                               decoration: BoxDecoration(
                                 color: _selectedTone == currentItem.tone
-                                    ? AppColors.semanticGreen.withValues(alpha: 0.2)
-                                    : AppColors.semanticRed.withValues(alpha: 0.2),
+                                    ? AppColors.semanticGreen.withValues(
+                                        alpha: 0.2,
+                                      )
+                                    : AppColors.semanticRed.withValues(
+                                        alpha: 0.2,
+                                      ),
                                 borderRadius: BorderRadius.circular(12),
                                 border: Border.all(
                                   color: _selectedTone == currentItem.tone
@@ -382,14 +435,23 @@ class _SentimentQuizScreenState extends ConsumerState<SentimentQuizScreen> {
                                   Row(
                                     children: [
                                       Icon(
-                                        _selectedTone == currentItem.tone ? Icons.check_circle : Icons.cancel,
-                                        color: _selectedTone == currentItem.tone ? AppColors.semanticGreen : AppColors.semanticRed,
+                                        _selectedTone == currentItem.tone
+                                            ? Icons.check_circle
+                                            : Icons.cancel,
+                                        color: _selectedTone == currentItem.tone
+                                            ? AppColors.semanticGreen
+                                            : AppColors.semanticRed,
                                       ),
                                       const SizedBox(width: 8),
                                       Text(
-                                        _selectedTone == currentItem.tone ? 'Correct!' : 'Incorrect',
+                                        _selectedTone == currentItem.tone
+                                            ? 'Correct!'
+                                            : 'Incorrect',
                                         style: AppTypography.labelBold.copyWith(
-                                          color: _selectedTone == currentItem.tone ? AppColors.semanticGreen : AppColors.semanticRed,
+                                          color:
+                                              _selectedTone == currentItem.tone
+                                              ? AppColors.semanticGreen
+                                              : AppColors.semanticRed,
                                         ),
                                       ),
                                     ],
@@ -397,14 +459,18 @@ class _SentimentQuizScreenState extends ConsumerState<SentimentQuizScreen> {
                                   const SizedBox(height: 6),
                                   Text(
                                     currentItem.explanation,
-                                    style: AppTypography.body.copyWith(color: Colors.white),
+                                    style: AppTypography.body.copyWith(
+                                      color: Colors.white,
+                                    ),
                                   ),
                                 ],
                               ),
                             ),
                             const SizedBox(height: AppSpacing.lg),
                             BrandButton(
-                              text: _currentIndex < _quizItems.length - 1 ? 'Next Question →' : 'See Results 🏆',
+                              text: _currentIndex < _quizItems.length - 1
+                                  ? 'Next Question →'
+                                  : 'See Results 🏆',
                               type: BrandButtonType.gold,
                               onPressed: _nextQuestion,
                             ),

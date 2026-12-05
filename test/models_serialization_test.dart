@@ -71,11 +71,17 @@ void main() {
 
   group('RouteArgs Strongly-Typed Navigation Tests', () {
     test('ClassroomDashboardArgs instantiates and parses map correctly', () {
-      const args = ClassroomDashboardArgs(classId: 'c123', classroomData: {'name': 'Grade 5 Mansaka'});
+      const args = ClassroomDashboardArgs(
+        classId: 'c123',
+        classroomData: {'name': 'Grade 5 Mansaka'},
+      );
       expect(args.classId, 'c123');
       expect(args.classroomData['name'], 'Grade 5 Mansaka');
 
-      final fromMap = ClassroomDashboardArgs.fromMap({'classId': 'c456', 'classroomData': {'name': 'Culture Class'}});
+      final fromMap = ClassroomDashboardArgs.fromMap({
+        'classId': 'c456',
+        'classroomData': {'name': 'Culture Class'},
+      });
       expect(fromMap.classId, 'c456');
       expect(fromMap.classroomData['name'], 'Culture Class');
 
@@ -96,12 +102,24 @@ void main() {
     });
 
     test('LessonResultArgs instantiates and parses map correctly', () {
-      const args = LessonResultArgs(lessonId: 'l1', earnedXp: 50, stars: 3, score: 5, total: 5);
+      const args = LessonResultArgs(
+        lessonId: 'l1',
+        earnedXp: 50,
+        stars: 3,
+        score: 5,
+        total: 5,
+      );
       expect(args.lessonId, 'l1');
       expect(args.earnedXp, 50);
       expect(args.stars, 3);
 
-      final fromMap = LessonResultArgs.fromMap({'lessonId': 'l2', 'earnedXp': 40, 'stars': 2, 'score': 4, 'total': 5});
+      final fromMap = LessonResultArgs.fromMap({
+        'lessonId': 'l2',
+        'earnedXp': 40,
+        'stars': 2,
+        'score': 4,
+        'total': 5,
+      });
       expect(fromMap.lessonId, 'l2');
       expect(fromMap.earnedXp, 40);
       expect(fromMap.stars, 2);

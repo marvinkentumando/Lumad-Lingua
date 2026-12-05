@@ -72,7 +72,10 @@ class ClassroomService {
   Stream<QuerySnapshot<Map<String, dynamic>>> watchMyClassrooms() {
     final uid = _auth.currentUser?.uid;
     if (uid == null) {
-      return _firestore.collection('classrooms').where('studentIds', isEqualTo: 'NONE').snapshots();
+      return _firestore
+          .collection('classrooms')
+          .where('studentIds', isEqualTo: 'NONE')
+          .snapshots();
     }
     return _firestore
         .collection('classrooms')

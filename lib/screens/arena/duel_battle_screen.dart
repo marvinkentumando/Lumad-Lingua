@@ -1,9 +1,11 @@
 import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:flutter_animate/flutter_animate.dart';
+
 import '../../utils/constants.dart';
 import '../../models/duel_model.dart';
 import '../../models/daily_quest_model.dart';
@@ -26,12 +28,9 @@ class DuelBattleScreen extends ConsumerStatefulWidget {
   final String sessionId;
   final DuelBattleArgs args;
 
-  DuelBattleScreen({
-    super.key,
-    String? sessionId,
-    DuelBattleArgs? args,
-  })  : args = args ?? DuelBattleArgs(sessionId: sessionId ?? ''),
-        sessionId = sessionId ?? args?.sessionId ?? '';
+  DuelBattleScreen({super.key, String? sessionId, DuelBattleArgs? args})
+    : args = args ?? DuelBattleArgs(sessionId: sessionId ?? ''),
+      sessionId = sessionId ?? args?.sessionId ?? '';
 
   @override
   ConsumerState<DuelBattleScreen> createState() => _DuelBattleScreenState();
@@ -72,12 +71,21 @@ class _DuelBattleScreenState extends ConsumerState<DuelBattleScreen> {
       context: context,
       builder: (context) => AlertDialog(
         backgroundColor: AppColors.forest800,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppRadius.modal)),
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(AppRadius.modal),
+        ),
         title: Row(
           children: [
-            const Icon(Icons.warning_amber_rounded, color: AppColors.semanticRed, size: 28),
+            const Icon(
+              Icons.warning_amber_rounded,
+              color: AppColors.semanticRed,
+              size: 28,
+            ),
             const SizedBox(width: 8),
-            Text(RegionalStrings.get(langCode, 'forfeitBattle'), style: AppTypography.h3.copyWith(color: Colors.white)),
+            Text(
+              RegionalStrings.get(langCode, 'forfeitBattle'),
+              style: AppTypography.h3.copyWith(color: Colors.white),
+            ),
           ],
         ),
         content: Text(
@@ -87,7 +95,10 @@ class _DuelBattleScreenState extends ConsumerState<DuelBattleScreen> {
         actions: [
           TextButton(
             onPressed: () => Navigator.of(context).pop(false),
-            child: Text(RegionalStrings.get(langCode, 'stayAndFight'), style: AppTypography.body.copyWith(color: AppColors.creamText3)),
+            child: Text(
+              RegionalStrings.get(langCode, 'stayAndFight'),
+              style: AppTypography.body.copyWith(color: AppColors.creamText3),
+            ),
           ),
           BrandButton(
             text: RegionalStrings.get(langCode, 'forfeitMatch'),
@@ -189,7 +200,9 @@ class _DuelBattleScreenState extends ConsumerState<DuelBattleScreen> {
     final service = ref.read(duelServiceProvider);
 
     // Complete match authoritatively via server-side transaction (H7)
-    final updatedSession = await service.completeMatch(sessionId: widget.sessionId);
+    final updatedSession = await service.completeMatch(
+      sessionId: widget.sessionId,
+    );
 
     final p1Score = updatedSession?.player1Score ?? session?.player1Score ?? 0;
     final p2Score = updatedSession?.player2Score ?? session?.player2Score ?? 0;
@@ -197,7 +210,9 @@ class _DuelBattleScreenState extends ConsumerState<DuelBattleScreen> {
     final rivalScore = isPlayer1 ? p2Score : p1Score;
 
     // Check if current user is the authoritative winner (not a draw)
-    final isWinner = updatedSession?.winnerId == user?.id || (updatedSession?.winnerId != 'DRAW' && myScore > rivalScore);
+    final isWinner =
+        updatedSession?.winnerId == user?.id ||
+        (updatedSession?.winnerId != 'DRAW' && myScore > rivalScore);
 
     if (isWinner && user != null) {
       final authNotifier = ref.read(authStateProvider.notifier);
@@ -214,13 +229,25 @@ class _DuelBattleScreenState extends ConsumerState<DuelBattleScreen> {
         barrierDismissible: false,
         builder: (context) => AlertDialog(
           backgroundColor: AppColors.forest800,
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppRadius.modal)),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(AppRadius.modal),
+          ),
           title: Row(
             children: [
-              Icon(isWinner ? Icons.emoji_events : Icons.sentiment_dissatisfied,
-                  color: isWinner ? AppColors.gold500 : Colors.grey, size: 32),
+              Icon(
+                isWinner ? Icons.emoji_events : Icons.sentiment_dissatisfied,
+                color: isWinner ? AppColors.gold500 : Colors.grey,
+                size: 32,
+              ),
               const SizedBox(width: 8),
-              Text(isWinner ? RegionalStrings.get(langCode, 'victory') : RegionalStrings.get(langCode, 'defeat'), style: AppTypography.h2.copyWith(color: isWinner ? AppColors.gold500 : Colors.grey)),
+              Text(
+                isWinner
+                    ? RegionalStrings.get(langCode, 'victory')
+                    : RegionalStrings.get(langCode, 'defeat'),
+                style: AppTypography.h2.copyWith(
+                  color: isWinner ? AppColors.gold500 : Colors.grey,
+                ),
+              ),
             ],
           ),
           content: Column(
@@ -231,7 +258,9 @@ class _DuelBattleScreenState extends ConsumerState<DuelBattleScreen> {
                 isWinner
                     ? RegionalStrings.get(langCode, 'victoryDesc')
                     : RegionalStrings.get(langCode, 'defeatDesc'),
-                style: AppTypography.body.copyWith(color: AppColors.creamBorder),
+                style: AppTypography.body.copyWith(
+                  color: AppColors.creamBorder,
+                ),
               ),
               const SizedBox(height: AppSpacing.md),
               Container(
@@ -246,19 +275,38 @@ class _DuelBattleScreenState extends ConsumerState<DuelBattleScreen> {
                     Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
-                        Text(RegionalStrings.get(langCode, 'yourScore'), style: AppTypography.labelBold.copyWith(color: Colors.white)),
-                        Text('$myScore ${RegionalStrings.get(langCode, 'pts')}', style: AppTypography.labelBold.copyWith(color: AppColors.semanticGreen)),
+                        Text(
+                          RegionalStrings.get(langCode, 'yourScore'),
+                          style: AppTypography.labelBold.copyWith(
+                            color: Colors.white,
+                          ),
+                        ),
+                        Text(
+                          '$myScore ${RegionalStrings.get(langCode, 'pts')}',
+                          style: AppTypography.labelBold.copyWith(
+                            color: AppColors.semanticGreen,
+                          ),
+                        ),
                       ],
                     ),
                     const SizedBox(height: 4),
                     Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
-                        Text(RegionalStrings.get(langCode, 'rivalScore'), style: AppTypography.labelBold.copyWith(color: Colors.white70)),
-                        Text('$rivalScore ${RegionalStrings.get(langCode, 'pts')}', style: AppTypography.labelBold.copyWith(color: Colors.grey)),
+                        Text(
+                          RegionalStrings.get(langCode, 'rivalScore'),
+                          style: AppTypography.labelBold.copyWith(
+                            color: Colors.white70,
+                          ),
+                        ),
+                        Text(
+                          '$rivalScore ${RegionalStrings.get(langCode, 'pts')}',
+                          style: AppTypography.labelBold.copyWith(
+                            color: Colors.grey,
+                          ),
+                        ),
                       ],
                     ),
-
                   ],
                 ),
               ),
@@ -275,32 +323,47 @@ class _DuelBattleScreenState extends ConsumerState<DuelBattleScreen> {
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
                         BrandButton(
-                          text: isLoading ? 'Starting Rematch...' : RegionalStrings.get(langCode, 'requestRematch'),
+                          text: isLoading
+                              ? 'Starting Rematch...'
+                              : RegionalStrings.get(langCode, 'requestRematch'),
                           type: BrandButtonType.gold,
-                          onPressed: isLoading ? null : () async {
-                            isLoadingRematch.value = true;
-                            _timer?.cancel();
-                            
-                            final service = ref.read(duelServiceProvider);
-                            final user = ref.read(authStateProvider).value;
-                            final userName = user?.name ?? 'Learner';
-                            
-                            final newSessionId = await service.requestRematch(
-                              previousSessionId: widget.sessionId,
-                              userName: userName,
-                            );
-                            
-                            if (!context.mounted) return;
-                            Navigator.of(context).pop();
-                            context.pushReplacement('/arena/battle', extra: DuelBattleArgs(sessionId: newSessionId));
-                          },
+                          onPressed: isLoading
+                              ? null
+                              : () async {
+                                  isLoadingRematch.value = true;
+                                  _timer?.cancel();
+
+                                  final service = ref.read(duelServiceProvider);
+                                  final user = ref
+                                      .read(authStateProvider)
+                                      .value;
+                                  final userName = user?.name ?? 'Learner';
+
+                                  final newSessionId = await service
+                                      .requestRematch(
+                                        previousSessionId: widget.sessionId,
+                                        userName: userName,
+                                      );
+
+                                  if (!context.mounted) return;
+                                  Navigator.of(context).pop();
+                                  context.pushReplacement(
+                                    '/arena/battle',
+                                    extra: DuelBattleArgs(
+                                      sessionId: newSessionId,
+                                    ),
+                                  );
+                                },
                         ),
                         const SizedBox(height: AppSpacing.xs),
                         Row(
                           children: [
                             Expanded(
                               child: BrandButton(
-                                text: RegionalStrings.get(langCode, 'arenaLobby'),
+                                text: RegionalStrings.get(
+                                  langCode,
+                                  'arenaLobby',
+                                ),
                                 type: BrandButtonType.secondary,
                                 onPressed: () {
                                   Navigator.of(context).pop();
@@ -350,7 +413,12 @@ class _DuelBattleScreenState extends ConsumerState<DuelBattleScreen> {
       },
       child: Scaffold(
         appBar: AppBar(
-          title: Text(RegionalStrings.get(langCode, 'battleArena'), style: AppTypography.h3.copyWith(color: AppColors.headerColor(context))),
+          title: Text(
+            RegionalStrings.get(langCode, 'battleArena'),
+            style: AppTypography.h3.copyWith(
+              color: AppColors.headerColor(context),
+            ),
+          ),
           automaticallyImplyLeading: false,
           backgroundColor: Colors.transparent,
           elevation: 0,
@@ -360,22 +428,40 @@ class _DuelBattleScreenState extends ConsumerState<DuelBattleScreen> {
           child: sessionAsync.when(
             data: (session) {
               if (session == null) {
-                return Center(child: Text(RegionalStrings.get(langCode, 'sessionNotFound'), style: AppTypography.body));
+                return Center(
+                  child: Text(
+                    RegionalStrings.get(langCode, 'sessionNotFound'),
+                    style: AppTypography.body,
+                  ),
+                );
               }
 
               final user = ref.watch(authStateProvider).value;
               final isPlayer1 = session.player1Id == user?.id;
 
-              final myName = isPlayer1 ? session.player1Name : (session.player2Name ?? 'You');
+              final myName = isPlayer1
+                  ? session.player1Name
+                  : (session.player2Name ?? 'You');
               final myHp = isPlayer1 ? session.player1Hp : session.player2Hp;
-              final myScore = isPlayer1 ? session.player1Score : session.player2Score;
+              final myScore = isPlayer1
+                  ? session.player1Score
+                  : session.player2Score;
 
-              final rivalName = isPlayer1 ? (session.player2Name ?? 'Rival Learner') : session.player1Name;
+              final rivalName = isPlayer1
+                  ? (session.player2Name ?? 'Rival Learner')
+                  : session.player1Name;
               final rivalHp = isPlayer1 ? session.player2Hp : session.player1Hp;
-              final rivalScore = isPlayer1 ? session.player2Score : session.player1Score;
+              final rivalScore = isPlayer1
+                  ? session.player2Score
+                  : session.player1Score;
 
-              final currentRound = session.currentRound.clamp(0, session.questions.isEmpty ? 0 : session.questions.length - 1);
-              final question = session.questions.isNotEmpty ? session.questions[currentRound] : null;
+              final currentRound = session.currentRound.clamp(
+                0,
+                session.questions.isEmpty ? 0 : session.questions.length - 1,
+              );
+              final question = session.questions.isNotEmpty
+                  ? session.questions[currentRound]
+                  : null;
 
               return Stack(
                 children: [
@@ -401,17 +487,29 @@ class _DuelBattleScreenState extends ConsumerState<DuelBattleScreen> {
                             children: [
                               Text(
                                 '${RegionalStrings.get(langCode, 'roundOf')} ${currentRound + 1} of ${session.questions.length}',
-                                style: AppTypography.labelBold.copyWith(color: AppColors.textColor(context)),
+                                style: AppTypography.labelBold.copyWith(
+                                  color: AppColors.textColor(context),
+                                ),
                               ),
                               Container(
-                                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 12,
+                                  vertical: 4,
+                                ),
                                 decoration: BoxDecoration(
-                                  color: _timeLeft <= 3 ? AppColors.semanticRed : AppColors.gold500,
-                                  borderRadius: BorderRadius.circular(AppRadius.chip),
+                                  color: _timeLeft <= 3
+                                      ? AppColors.semanticRed
+                                      : AppColors.gold500,
+                                  borderRadius: BorderRadius.circular(
+                                    AppRadius.chip,
+                                  ),
                                 ),
                                 child: Text(
                                   '00:${_timeLeft.toString().padLeft(2, '0')}',
-                                  style: AppTypography.labelBold.copyWith(color: AppColors.forest900, fontSize: 13),
+                                  style: AppTypography.labelBold.copyWith(
+                                    color: AppColors.forest900,
+                                    fontSize: 13,
+                                  ),
                                 ),
                               ),
                             ],
@@ -421,11 +519,17 @@ class _DuelBattleScreenState extends ConsumerState<DuelBattleScreen> {
                             Row(
                               mainAxisAlignment: MainAxisAlignment.center,
                               children: [
-                                const Text('🤖', style: TextStyle(fontSize: 13)),
+                                const Text(
+                                  '🤖',
+                                  style: TextStyle(fontSize: 13),
+                                ),
                                 const SizedBox(width: 4),
                                 Text(
                                   'AI Rival is thinking...',
-                                  style: AppTypography.caption.copyWith(color: AppColors.gold500, fontStyle: FontStyle.italic),
+                                  style: AppTypography.caption.copyWith(
+                                    color: AppColors.gold500,
+                                    fontStyle: FontStyle.italic,
+                                  ),
                                 ),
                               ],
                             ),
@@ -441,7 +545,10 @@ class _DuelBattleScreenState extends ConsumerState<DuelBattleScreen> {
                                   children: [
                                     Text(
                                       question.questionText,
-                                      style: AppTypography.h2.copyWith(color: Colors.white, fontSize: 20),
+                                      style: AppTypography.h2.copyWith(
+                                        color: Colors.white,
+                                        fontSize: 20,
+                                      ),
                                       textAlign: TextAlign.center,
                                     ),
                                   ],
@@ -454,28 +561,40 @@ class _DuelBattleScreenState extends ConsumerState<DuelBattleScreen> {
                             Expanded(
                               child: ListView.separated(
                                 itemCount: question.options.length,
-                                separatorBuilder: (context, index) => const SizedBox(height: 10),
+                                separatorBuilder: (context, index) =>
+                                    const SizedBox(height: 10),
                                 itemBuilder: (context, index) {
                                   final option = question.options[index];
-                                  final isCorrect = index == question.correctOptionIndex;
+                                  final isCorrect =
+                                      index == question.correctOptionIndex;
                                   final isSelected = _selectedOption == index;
 
                                   Color optionColor = AppColors.forest800;
                                   if (_hasAnswered) {
                                     if (isSelected) {
-                                      optionColor = isCorrect ? AppColors.semanticGreen : AppColors.semanticRed;
+                                      optionColor = isCorrect
+                                          ? AppColors.semanticGreen
+                                          : AppColors.semanticRed;
                                     } else if (isCorrect) {
-                                      optionColor = AppColors.semanticGreen.withValues(alpha: 0.3);
+                                      optionColor = AppColors.semanticGreen
+                                          .withValues(alpha: 0.3);
                                     }
                                   }
 
                                   Widget optionCard = Container(
-                                    padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
+                                    padding: const EdgeInsets.symmetric(
+                                      horizontal: 16,
+                                      vertical: 16,
+                                    ),
                                     decoration: BoxDecoration(
                                       color: optionColor,
-                                      borderRadius: BorderRadius.circular(AppRadius.card),
+                                      borderRadius: BorderRadius.circular(
+                                        AppRadius.card,
+                                      ),
                                       border: Border.all(
-                                        color: isSelected ? AppColors.gold500 : AppColors.forest700,
+                                        color: isSelected
+                                            ? AppColors.gold500
+                                            : AppColors.forest700,
                                         width: 2,
                                       ),
                                     ),
@@ -491,19 +610,28 @@ class _DuelBattleScreenState extends ConsumerState<DuelBattleScreen> {
 
                                   if (_hasAnswered && isSelected) {
                                     if (isCorrect) {
-                                      optionCard = optionCard
-                                          .animate()
-                                          .scale(begin: const Offset(0.96, 0.96), end: const Offset(1.03, 1.03), duration: 250.ms, curve: Curves.easeOutBack);
+                                      optionCard = optionCard.animate().scale(
+                                        begin: const Offset(0.96, 0.96),
+                                        end: const Offset(1.03, 1.03),
+                                        duration: 250.ms,
+                                        curve: Curves.easeOutBack,
+                                      );
                                     } else {
-                                      optionCard = optionCard
-                                          .animate()
-                                          .shake(hz: 4, offset: const Offset(6, 0), duration: 350.ms);
+                                      optionCard = optionCard.animate().shake(
+                                        hz: 4,
+                                        offset: const Offset(6, 0),
+                                        duration: 350.ms,
+                                      );
                                     }
                                   }
 
                                   return InkWell(
-                                    onTap: _hasAnswered ? null : () => _submitAnswer(index, isCorrect),
-                                    borderRadius: BorderRadius.circular(AppRadius.card),
+                                    onTap: _hasAnswered
+                                        ? null
+                                        : () => _submitAnswer(index, isCorrect),
+                                    borderRadius: BorderRadius.circular(
+                                      AppRadius.card,
+                                    ),
                                     child: optionCard,
                                   );
                                 },
@@ -541,8 +669,12 @@ class _DuelBattleScreenState extends ConsumerState<DuelBattleScreen> {
                 ],
               );
             },
-            loading: () => const Center(child: CircularProgressIndicator(color: AppColors.gold500)),
-            error: (e, _) => Center(child: Text('Battle stream error: $e', style: AppTypography.body)),
+            loading: () => const Center(
+              child: CircularProgressIndicator(color: AppColors.gold500),
+            ),
+            error: (e, _) => Center(
+              child: Text('Battle stream error: $e', style: AppTypography.body),
+            ),
           ),
         ),
       ),

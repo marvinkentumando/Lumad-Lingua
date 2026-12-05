@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+
 import '../../utils/constants.dart';
 import '../../utils/app_localizations.dart';
 import '../../providers/localization_provider.dart';
@@ -18,7 +19,8 @@ class NotificationScreen extends ConsumerStatefulWidget {
 }
 
 class _NotificationScreenState extends ConsumerState<NotificationScreen> {
-  String _selectedFilter = 'all'; // 'all', 'unread', 'streak', 'reward', 'system', 'reminder'
+  String _selectedFilter =
+      'all'; // 'all', 'unread', 'streak', 'reward', 'system', 'reminder'
 
   IconData _getIconForType(String type) {
     switch (type) {
@@ -66,7 +68,9 @@ class _NotificationScreenState extends ConsumerState<NotificationScreen> {
       context: context,
       backgroundColor: AppColors.cardColor(context),
       shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(AppRadius.card)),
+        borderRadius: BorderRadius.vertical(
+          top: Radius.circular(AppRadius.card),
+        ),
       ),
       builder: (ctx) {
         return StatefulBuilder(
@@ -81,13 +85,17 @@ class _NotificationScreenState extends ConsumerState<NotificationScreen> {
                 children: [
                   Text(
                     RegionalStrings.get(langCode, 'notificationSettings'),
-                    style: AppTypography.h3.copyWith(color: AppColors.textColor(context)),
+                    style: AppTypography.h3.copyWith(
+                      color: AppColors.textColor(context),
+                    ),
                   ),
                   const SizedBox(height: AppSpacing.md),
                   SwitchListTile(
                     title: Text(
                       RegionalStrings.get(langCode, 'dailyReminderEnabled'),
-                      style: AppTypography.bodyLarge.copyWith(color: AppColors.textColor(context)),
+                      style: AppTypography.bodyLarge.copyWith(
+                        color: AppColors.textColor(context),
+                      ),
                     ),
                     value: isEnabled,
                     activeThumbColor: AppColors.gold500,
@@ -125,7 +133,10 @@ class _NotificationScreenState extends ConsumerState<NotificationScreen> {
 
     return Scaffold(
       appBar: AppBar(
-        title: Text(RegionalStrings.get(langCode, 'notificationsTitle'), style: AppTypography.h2.copyWith(color: Colors.white)),
+        title: Text(
+          RegionalStrings.get(langCode, 'notificationsTitle'),
+          style: AppTypography.h2.copyWith(color: Colors.white),
+        ),
         backgroundColor: AppColors.forest700,
         elevation: 0,
         actions: [
@@ -155,22 +166,46 @@ class _NotificationScreenState extends ConsumerState<NotificationScreen> {
                   context: context,
                   builder: (ctx) => AlertDialog(
                     backgroundColor: AppColors.cardColor(context),
-                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppRadius.modal)),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(AppRadius.modal),
+                    ),
                     title: Row(
                       children: [
-                        const Icon(Icons.delete_sweep_rounded, color: AppColors.semanticRed, size: 26),
+                        const Icon(
+                          Icons.delete_sweep_rounded,
+                          color: AppColors.semanticRed,
+                          size: 26,
+                        ),
                         const SizedBox(width: 8),
-                        Text(RegionalStrings.get(langCode, 'clearAllNotificationsTitle'), style: AppTypography.h3.copyWith(color: AppColors.textColor(context))),
+                        Text(
+                          RegionalStrings.get(
+                            langCode,
+                            'clearAllNotificationsTitle',
+                          ),
+                          style: AppTypography.h3.copyWith(
+                            color: AppColors.textColor(context),
+                          ),
+                        ),
                       ],
                     ),
                     content: Text(
-                      RegionalStrings.get(langCode, 'clearAllNotificationsMessage'),
-                      style: AppTypography.body.copyWith(color: AppColors.textColor(context)),
+                      RegionalStrings.get(
+                        langCode,
+                        'clearAllNotificationsMessage',
+                      ),
+                      style: AppTypography.body.copyWith(
+                        color: AppColors.textColor(context),
+                      ),
                     ),
                     actions: [
                       TextButton(
                         onPressed: () => Navigator.of(ctx).pop(false),
-                        child: Text(RegionalStrings.get(langCode, 'cancel'), style: AppTypography.body.copyWith(color: AppColors.subtitleColor(context))),
+                        child: Text(
+                          RegionalStrings.get(langCode, 'cancel'),
+                          style: AppTypography.body.copyWith(
+                            color: AppColors.subtitleColor(context),
+                          ),
+                        ),
                       ),
                       BrandButton(
                         text: RegionalStrings.get(langCode, 'clearAll'),
@@ -198,19 +233,39 @@ class _NotificationScreenState extends ConsumerState<NotificationScreen> {
                 padding: const EdgeInsets.symmetric(vertical: 8),
                 child: ListView(
                   scrollDirection: Axis.horizontal,
-                  padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: AppSpacing.md,
+                  ),
                   children: [
-                    _buildFilterChip('all', RegionalStrings.get(langCode, 'filterAll')),
+                    _buildFilterChip(
+                      'all',
+                      RegionalStrings.get(langCode, 'filterAll'),
+                    ),
                     const SizedBox(width: 8),
-                    _buildFilterChip('unread', RegionalStrings.get(langCode, 'filterUnread')),
+                    _buildFilterChip(
+                      'unread',
+                      RegionalStrings.get(langCode, 'filterUnread'),
+                    ),
                     const SizedBox(width: 8),
-                    _buildFilterChip('streak', RegionalStrings.get(langCode, 'filterStreak')),
+                    _buildFilterChip(
+                      'streak',
+                      RegionalStrings.get(langCode, 'filterStreak'),
+                    ),
                     const SizedBox(width: 8),
-                    _buildFilterChip('reward', RegionalStrings.get(langCode, 'filterReward')),
+                    _buildFilterChip(
+                      'reward',
+                      RegionalStrings.get(langCode, 'filterReward'),
+                    ),
                     const SizedBox(width: 8),
-                    _buildFilterChip('system', RegionalStrings.get(langCode, 'filterSystem')),
+                    _buildFilterChip(
+                      'system',
+                      RegionalStrings.get(langCode, 'filterSystem'),
+                    ),
                     const SizedBox(width: 8),
-                    _buildFilterChip('reminder', RegionalStrings.get(langCode, 'filterReminder')),
+                    _buildFilterChip(
+                      'reminder',
+                      RegionalStrings.get(langCode, 'filterReminder'),
+                    ),
                   ],
                 ),
               ),
@@ -232,11 +287,20 @@ class _NotificationScreenState extends ConsumerState<NotificationScreen> {
                               child: Column(
                                 mainAxisAlignment: MainAxisAlignment.center,
                                 children: [
-                                  const Icon(Icons.notifications_off_outlined, size: 64, color: AppColors.creamBorder),
+                                  const Icon(
+                                    Icons.notifications_off_outlined,
+                                    size: 64,
+                                    color: AppColors.creamBorder,
+                                  ),
                                   const SizedBox(height: AppSpacing.md),
                                   Text(
-                                    RegionalStrings.get(langCode, 'noNotifications'),
-                                    style: AppTypography.h3.copyWith(color: AppColors.subtitleColor(context)),
+                                    RegionalStrings.get(
+                                      langCode,
+                                      'noNotifications',
+                                    ),
+                                    style: AppTypography.h3.copyWith(
+                                      color: AppColors.subtitleColor(context),
+                                    ),
                                   ),
                                 ],
                               ),
@@ -258,78 +322,126 @@ class _NotificationScreenState extends ConsumerState<NotificationScreen> {
                             background: Container(
                               alignment: Alignment.centerRight,
                               padding: const EdgeInsets.only(right: 20),
-                              margin: const EdgeInsets.only(bottom: AppSpacing.sm),
+                              margin: const EdgeInsets.only(
+                                bottom: AppSpacing.sm,
+                              ),
                               decoration: BoxDecoration(
                                 color: AppColors.semanticRed,
-                                borderRadius: BorderRadius.circular(AppRadius.card),
+                                borderRadius: BorderRadius.circular(
+                                  AppRadius.card,
+                                ),
                               ),
-                              child: const Icon(Icons.delete, color: Colors.white),
+                              child: const Icon(
+                                Icons.delete,
+                                color: Colors.white,
+                              ),
                             ),
                             onDismissed: (direction) {
-                              ref.read(notificationHistoryProvider.notifier).deleteNotification(notif.id);
+                              ref
+                                  .read(notificationHistoryProvider.notifier)
+                                  .deleteNotification(notif.id);
                               HapticFeedback.mediumImpact();
                             },
                             child: Padding(
-                              padding: const EdgeInsets.only(bottom: AppSpacing.sm),
+                              padding: const EdgeInsets.only(
+                                bottom: AppSpacing.sm,
+                              ),
                               child: BrandCard(
                                 child: InkWell(
                                   onTap: () {
                                     HapticFeedback.selectionClick();
-                                    ref.read(notificationHistoryProvider.notifier).markAsRead(notif.id);
+                                    ref
+                                        .read(
+                                          notificationHistoryProvider.notifier,
+                                        )
+                                        .markAsRead(notif.id);
                                   },
                                   child: Row(
-                                    crossAxisAlignment: CrossAxisAlignment.start,
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
                                     children: [
                                       Container(
-                                        padding: const EdgeInsets.all(AppSpacing.sm),
+                                        padding: const EdgeInsets.all(
+                                          AppSpacing.sm,
+                                        ),
                                         decoration: BoxDecoration(
-                                          color: iconColor.withValues(alpha: 0.2),
+                                          color: iconColor.withValues(
+                                            alpha: 0.2,
+                                          ),
                                           shape: BoxShape.circle,
                                         ),
-                                        child: Icon(_getIconForType(notif.type), color: iconColor, size: 24),
+                                        child: Icon(
+                                          _getIconForType(notif.type),
+                                          color: iconColor,
+                                          size: 24,
+                                        ),
                                       ),
                                       const SizedBox(width: AppSpacing.md),
                                       Expanded(
                                         child: Column(
-                                          crossAxisAlignment: CrossAxisAlignment.start,
+                                          crossAxisAlignment:
+                                              CrossAxisAlignment.start,
                                           children: [
                                             Row(
-                                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                              mainAxisAlignment:
+                                                  MainAxisAlignment
+                                                      .spaceBetween,
                                               children: [
                                                 Expanded(
                                                   child: Text(
                                                     notif.title,
-                                                    style: AppTypography.bodyLarge.copyWith(
-                                                      color: Colors.white,
-                                                      fontWeight: notif.isRead ? FontWeight.normal : FontWeight.bold,
-                                                    ),
+                                                    style: AppTypography
+                                                        .bodyLarge
+                                                        .copyWith(
+                                                          color: Colors.white,
+                                                          fontWeight:
+                                                              notif.isRead
+                                                              ? FontWeight
+                                                                    .normal
+                                                              : FontWeight.bold,
+                                                        ),
                                                   ),
                                                 ),
                                                 if (!notif.isRead)
                                                   Container(
                                                     width: 10,
                                                     height: 10,
-                                                    decoration: const BoxDecoration(
-                                                      color: AppColors.gold500,
-                                                      shape: BoxShape.circle,
-                                                    ),
+                                                    decoration:
+                                                        const BoxDecoration(
+                                                          color:
+                                                              AppColors.gold500,
+                                                          shape:
+                                                              BoxShape.circle,
+                                                        ),
                                                   ),
                                               ],
                                             ),
-                                            const SizedBox(height: AppSpacing.xs),
+                                            const SizedBox(
+                                              height: AppSpacing.xs,
+                                            ),
                                             Text(
                                               notif.message,
-                                              style: AppTypography.body.copyWith(
-                                                color: AppColors.creamBorder,
-                                                fontSize: 14,
-                                              ),
+                                              style: AppTypography.body
+                                                  .copyWith(
+                                                    color:
+                                                        AppColors.creamBorder,
+                                                    fontSize: 14,
+                                                  ),
                                             ),
-                                            const SizedBox(height: AppSpacing.xs),
+                                            const SizedBox(
+                                              height: AppSpacing.xs,
+                                            ),
                                             Align(
                                               alignment: Alignment.centerRight,
                                               child: Text(
-                                                _formatTimestamp(notif.timestamp),
-                                                style: AppTypography.caption.copyWith(color: AppColors.creamText3),
+                                                _formatTimestamp(
+                                                  notif.timestamp,
+                                                ),
+                                                style: AppTypography.caption
+                                                    .copyWith(
+                                                      color:
+                                                          AppColors.creamText3,
+                                                    ),
                                               ),
                                             ),
                                           ],

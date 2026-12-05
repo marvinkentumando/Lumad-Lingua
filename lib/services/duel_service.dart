@@ -1,17 +1,17 @@
 import 'dart:math';
+
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
+
 import '../models/duel_model.dart';
 
 class DuelService {
   final FirebaseFirestore _firestore;
   final FirebaseAuth _auth;
 
-  DuelService({
-    FirebaseFirestore? firestore,
-    FirebaseAuth? auth,
-  })  : _firestore = firestore ?? FirebaseFirestore.instance,
-        _auth = auth ?? FirebaseAuth.instance;
+  DuelService({FirebaseFirestore? firestore, FirebaseAuth? auth})
+    : _firestore = firestore ?? FirebaseFirestore.instance,
+      _auth = auth ?? FirebaseAuth.instance;
 
   static const List<DuelQuestion> _sampleDuelQuestions = [
     DuelQuestion(
@@ -43,7 +43,12 @@ class DuelService {
       questionText: 'Which phrase means "You\'re welcome"?',
       targetMansaka: 'Walay sapayan',
       targetEnglish: 'You\'re welcome',
-      options: ['Pasayloha ako', 'Walay sapayan', 'Madyaw na maudto', 'Ako si...'],
+      options: [
+        'Pasayloha ako',
+        'Walay sapayan',
+        'Madyaw na maudto',
+        'Ako si...',
+      ],
       correctOptionIndex: 1,
     ),
     DuelQuestion(
@@ -51,7 +56,12 @@ class DuelService {
       questionText: 'What is the Mansaka greeting for "Good evening"?',
       targetMansaka: 'Madyaw na masawg',
       targetEnglish: 'Good evening',
-      options: ['Madyaw na masawg', 'Madyaw na masurom', 'Madyaw na maudto', 'Salamat sa tanan'],
+      options: [
+        'Madyaw na masawg',
+        'Madyaw na masurom',
+        'Madyaw na maudto',
+        'Salamat sa tanan',
+      ],
       correctOptionIndex: 0,
     ),
   ];
@@ -59,7 +69,10 @@ class DuelService {
   /// Fetches dynamic questions from Firebase (learning_activities / vocabulary) with fallback to sample
   Future<List<DuelQuestion>> _fetchFirebaseQuestions() async {
     try {
-      final activitiesSnapshot = await _firestore.collection('learning_activities').limit(10).get();
+      final activitiesSnapshot = await _firestore
+          .collection('learning_activities')
+          .limit(10)
+          .get();
       if (activitiesSnapshot.docs.isNotEmpty) {
         List<DuelQuestion> questions = [];
         for (var doc in activitiesSnapshot.docs) {
@@ -67,24 +80,36 @@ class DuelService {
           final rawOptions = data['options'] as List<dynamic>?;
           if (rawOptions != null && rawOptions.isNotEmpty) {
             final options = List<String>.from(rawOptions);
-            final correctIdx = (data['correctOptionIndex'] as num?)?.toInt() ?? 0;
-            questions.add(DuelQuestion(
-              id: doc.id,
-              questionText: data['questionText'] ?? 'Translate the Mansaka term:',
-              targetMansaka: options.isNotEmpty && correctIdx < options.length ? options[correctIdx] : 'Mansaka',
-              targetEnglish: data['questionText'] ?? '',
-              options: options,
-              correctOptionIndex: correctIdx.clamp(0, options.length - 1),
-            ));
+            final correctIdx =
+                (data['correctOptionIndex'] as num?)?.toInt() ?? 0;
+            questions.add(
+              DuelQuestion(
+                id: doc.id,
+                questionText:
+                    data['questionText'] ?? 'Translate the Mansaka term:',
+                targetMansaka: options.isNotEmpty && correctIdx < options.length
+                    ? options[correctIdx]
+                    : 'Mansaka',
+                targetEnglish: data['questionText'] ?? '',
+                options: options,
+                correctOptionIndex: correctIdx.clamp(0, options.length - 1),
+              ),
+            );
           }
         }
         if (questions.isNotEmpty) return questions.take(5).toList();
       }
 
-      final vocabSnapshot = await _firestore.collection('vocabulary').limit(15).get();
+      final vocabSnapshot = await _firestore
+          .collection('vocabulary')
+          .limit(15)
+          .get();
       if (vocabSnapshot.docs.isNotEmpty) {
         final allDocs = vocabSnapshot.docs;
-        final allTranslations = allDocs.map((d) => d.data()['translation'] as String? ?? 'Translation').toSet().toList();
+        final allTranslations = allDocs
+            .map((d) => d.data()['translation'] as String? ?? 'Translation')
+            .toSet()
+            .toList();
 
         List<DuelQuestion> questions = [];
         for (var doc in allDocs) {
@@ -92,8 +117,12 @@ class DuelService {
           final headword = data['headword'] ?? 'Salita';
           final translation = data['translation'] ?? 'Translation';
 
-          final alternatives = allTranslations.where((t) => t != translation).toList()..shuffle();
-          final alt1 = alternatives.isNotEmpty ? alternatives[0] : 'Good morning';
+          final alternatives =
+              allTranslations.where((t) => t != translation).toList()
+                ..shuffle();
+          final alt1 = alternatives.isNotEmpty
+              ? alternatives[0]
+              : 'Good morning';
           final alt2 = alternatives.length > 1 ? alternatives[1] : 'Thank you';
           final alt3 = alternatives.length > 2 ? alternatives[2] : 'House';
 
@@ -101,14 +130,16 @@ class DuelService {
           opts.shuffle();
           final correctIdx = opts.indexOf(translation);
 
-          questions.add(DuelQuestion(
-            id: doc.id,
-            questionText: 'What is the English meaning of "$headword"?',
-            targetMansaka: headword,
-            targetEnglish: translation,
-            options: opts,
-            correctOptionIndex: correctIdx >= 0 ? correctIdx : 0,
-          ));
+          questions.add(
+            DuelQuestion(
+              id: doc.id,
+              questionText: 'What is the English meaning of "$headword"?',
+              targetMansaka: headword,
+              targetEnglish: translation,
+              options: opts,
+              correctOptionIndex: correctIdx >= 0 ? correctIdx : 0,
+            ),
+          );
         }
         if (questions.isNotEmpty) return questions.take(5).toList();
       }
@@ -135,11 +166,14 @@ class DuelService {
 
         if (data['player1Id'] != uid && data['player2Id'] == null) {
           // Transactional join to eliminate race conditions
-          final joinedSessionId = await _firestore.runTransaction<String?>((transaction) async {
+          final joinedSessionId = await _firestore.runTransaction<String?>((
+            transaction,
+          ) async {
             final snapshot = await transaction.get(doc.reference);
             if (!snapshot.exists || snapshot.data() == null) return null;
             final currentData = snapshot.data()!;
-            if (currentData['status'] != 'waiting' || currentData['player2Id'] != null) {
+            if (currentData['status'] != 'waiting' ||
+                currentData['player2Id'] != null) {
               return null;
             }
             transaction.update(doc.reference, {
@@ -201,7 +235,9 @@ class DuelService {
   }
 
   /// Generates a 6-character private room code (e.g. DUEL-942) and creates a waiting session
-  Future<Map<String, String>> createPrivateRoomSession({required String userName}) async {
+  Future<Map<String, String>> createPrivateRoomSession({
+    required String userName,
+  }) async {
     final user = _auth.currentUser;
     final uid = user?.uid ?? 'guest_${DateTime.now().millisecondsSinceEpoch}';
     final randomNum = (100 + Random().nextInt(900)).toString();
@@ -228,12 +264,18 @@ class DuelService {
       await newDoc.set(session.toJson());
       return {'sessionId': newDoc.id, 'roomCode': code};
     } catch (e) {
-      return {'sessionId': 'local_duel_${DateTime.now().millisecondsSinceEpoch}', 'roomCode': code};
+      return {
+        'sessionId': 'local_duel_${DateTime.now().millisecondsSinceEpoch}',
+        'roomCode': code,
+      };
     }
   }
 
   /// Transactionally joins a private room using a room code (M1 fix)
-  Future<String> joinRoomByCode({required String roomCode, required String userName}) async {
+  Future<String> joinRoomByCode({
+    required String roomCode,
+    required String userName,
+  }) async {
     final user = _auth.currentUser;
     final uid = user?.uid ?? 'guest_${DateTime.now().millisecondsSinceEpoch}';
     final normalizedCode = roomCode.trim().toUpperCase();
@@ -246,11 +288,13 @@ class DuelService {
         .get();
 
     if (query.docs.isEmpty) {
-      throw Exception('No open private room found with code "$normalizedCode".');
+      throw Exception(
+        'No open private room found with code "$normalizedCode".',
+      );
     }
 
     final doc = query.docs.first;
-    
+
     return await _firestore.runTransaction<String>((transaction) async {
       final snapshot = await transaction.get(doc.reference);
       if (!snapshot.exists || snapshot.data() == null) {
@@ -275,12 +319,19 @@ class DuelService {
   }
 
   /// Requests a rematch against the same opponent or bot (L1 fix)
-  Future<String> requestRematch({required String previousSessionId, required String userName}) async {
+  Future<String> requestRematch({
+    required String previousSessionId,
+    required String userName,
+  }) async {
     try {
-      final doc = await _firestore.collection('duel_sessions').doc(previousSessionId).get();
+      final doc = await _firestore
+          .collection('duel_sessions')
+          .doc(previousSessionId)
+          .get();
       if (doc.exists && doc.data() != null) {
         final data = doc.data()!;
-        final isBotMatch = data['player2Id'] == 'bot_ai' || data['player1Id'] == 'bot_ai';
+        final isBotMatch =
+            data['player2Id'] == 'bot_ai' || data['player1Id'] == 'bot_ai';
         if (isBotMatch) {
           return await createBotMatch(userName: userName);
         } else {
@@ -293,7 +344,10 @@ class DuelService {
   }
 
   /// Creates an instant bot match session against AI Rival Bot with difficulty support
-  Future<String> createBotMatch({required String userName, String difficulty = 'normal'}) async {
+  Future<String> createBotMatch({
+    required String userName,
+    String difficulty = 'normal',
+  }) async {
     final user = _auth.currentUser;
     final uid = user?.uid ?? 'guest_${DateTime.now().millisecondsSinceEpoch}';
     final botName = difficulty == 'easy'
@@ -333,25 +387,28 @@ class DuelService {
         .doc(sessionId)
         .snapshots()
         .map((snapshot) {
-      if (!snapshot.exists || snapshot.data() == null) {
-        return DuelSessionModel(
-          id: sessionId,
-          player1Id: _auth.currentUser?.uid ?? 'p1',
-          player1Name: 'You',
-          player2Id: 'bot_ai',
-          player2Name: 'AI Rival (Bot)',
-          status: 'active',
-          questions: _sampleDuelQuestions,
-        );
-      }
-      return DuelSessionModel.fromJson(snapshot.data()!);
-    });
+          if (!snapshot.exists || snapshot.data() == null) {
+            return DuelSessionModel(
+              id: sessionId,
+              player1Id: _auth.currentUser?.uid ?? 'p1',
+              player1Name: 'You',
+              player2Id: 'bot_ai',
+              player2Name: 'AI Rival (Bot)',
+              status: 'active',
+              questions: _sampleDuelQuestions,
+            );
+          }
+          return DuelSessionModel.fromJson(snapshot.data()!);
+        });
   }
 
   /// One-shot fetch for a duel session document
   Future<DuelSessionModel?> getDuelSession(String sessionId) async {
     try {
-      final doc = await _firestore.collection('duel_sessions').doc(sessionId).get();
+      final doc = await _firestore
+          .collection('duel_sessions')
+          .doc(sessionId)
+          .get();
       if (doc.exists && doc.data() != null) {
         return DuelSessionModel.fromJson(doc.data()!);
       }
@@ -372,7 +429,9 @@ class DuelService {
       if (currentUid == null) return;
 
       final docRef = _firestore.collection('duel_sessions').doc(sessionId);
-      final speedBonus = isCorrect ? ((10000 - responseTimeMs).clamp(0, 10000) ~/ 100) : 0;
+      final speedBonus = isCorrect
+          ? ((10000 - responseTimeMs).clamp(0, 10000) ~/ 100)
+          : 0;
       final pointsEarned = isCorrect ? (100 + speedBonus) : 0;
       final hpDamage = isCorrect ? 0 : 20;
 
@@ -404,9 +463,14 @@ class DuelService {
 
           if (isBotMatch) {
             final botName = p2Name;
-            final threshold = botName.contains('Easy') ? 4 : (botName.contains('Master') ? 9 : 7);
-            final botCorrect = (DateTime.now().millisecondsSinceEpoch % 10) < threshold;
-            final botPoints = botCorrect ? (botName.contains('Master') ? 220 : 175) : 0;
+            final threshold = botName.contains('Easy')
+                ? 4
+                : (botName.contains('Master') ? 9 : 7);
+            final botCorrect =
+                (DateTime.now().millisecondsSinceEpoch % 10) < threshold;
+            final botPoints = botCorrect
+                ? (botName.contains('Master') ? 220 : 175)
+                : 0;
             final botDamage = botCorrect ? 0 : 20;
             p2Score += botPoints;
             p2Hp = (p2Hp - botDamage).clamp(0, 100);
@@ -417,9 +481,14 @@ class DuelService {
 
           if (isBotMatch) {
             final botName = p2Name;
-            final threshold = botName.contains('Easy') ? 4 : (botName.contains('Master') ? 9 : 7);
-            final botCorrect = (DateTime.now().millisecondsSinceEpoch % 10) < threshold;
-            final botPoints = botCorrect ? (botName.contains('Master') ? 220 : 175) : 0;
+            final threshold = botName.contains('Easy')
+                ? 4
+                : (botName.contains('Master') ? 9 : 7);
+            final botCorrect =
+                (DateTime.now().millisecondsSinceEpoch % 10) < threshold;
+            final botPoints = botCorrect
+                ? (botName.contains('Master') ? 220 : 175)
+                : 0;
             final botDamage = botCorrect ? 0 : 20;
             p1Score += botPoints;
             p1Hp = (p1Hp - botDamage).clamp(0, 100);
@@ -438,16 +507,22 @@ class DuelService {
   }
 
   /// Authoritatively finalizes the duel session via transaction (H7)
-  Future<DuelSessionModel?> completeMatch({required String sessionId, String? winnerId}) async {
+  Future<DuelSessionModel?> completeMatch({
+    required String sessionId,
+    String? winnerId,
+  }) async {
     try {
       final docRef = _firestore.collection('duel_sessions').doc(sessionId);
 
-      return await _firestore.runTransaction<DuelSessionModel?>((transaction) async {
+      return await _firestore.runTransaction<DuelSessionModel?>((
+        transaction,
+      ) async {
         final snapshot = await transaction.get(docRef);
         if (!snapshot.exists || snapshot.data() == null) return null;
 
         final data = snapshot.data()!;
-        final isBotMatch = data['player2Id'] == 'bot_ai' || data['player1Id'] == 'bot_ai';
+        final isBotMatch =
+            data['player2Id'] == 'bot_ai' || data['player1Id'] == 'bot_ai';
 
         if (isBotMatch) {
           transaction.delete(docRef);
@@ -478,10 +553,8 @@ class DuelService {
           'winnerId': finalWinnerId,
         });
 
-        return DuelSessionModel.fromJson(data).copyWith(
-          status: 'completed',
-          winnerId: finalWinnerId,
-        );
+        return DuelSessionModel.fromJson(data)
+            .copyWith(status: 'completed', winnerId: finalWinnerId);
       });
     } catch (e) {
       return null;

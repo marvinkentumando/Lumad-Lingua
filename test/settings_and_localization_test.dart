@@ -16,7 +16,10 @@ void main() {
 
     test('Cebuano translations resolve correctly', () {
       expect(RegionalStrings.get('ceb', 'welcome'), 'Maayong Pagbalik!');
-      expect(RegionalStrings.get('ceb', 'dictionary'), 'Mansaka nga Diksyonaryo');
+      expect(
+        RegionalStrings.get('ceb', 'dictionary'),
+        'Mansaka nga Diksyonaryo',
+      );
     });
 
     test('Tagalog translations resolve correctly', () {
@@ -25,7 +28,10 @@ void main() {
     });
 
     test('Unknown keys fallback to key string', () {
-      expect(RegionalStrings.get('en', 'non_existent_key_123'), 'non_existent_key_123');
+      expect(
+        RegionalStrings.get('en', 'non_existent_key_123'),
+        'non_existent_key_123',
+      );
     });
   });
 

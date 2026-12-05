@@ -1,5 +1,7 @@
 import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
+
 import '../../config/theme/app_colors.dart';
 import '../../config/theme/app_typography.dart';
 
@@ -147,9 +149,15 @@ class _RadarPainter extends CustomPainter {
       ..color = AppColors.gold500.withValues(alpha: 0.2)
       ..strokeWidth = 1.0;
     canvas.drawLine(
-        Offset(center.dx, center.dy - maxRadius), Offset(center.dx, center.dy + maxRadius), axisPaint);
+      Offset(center.dx, center.dy - maxRadius),
+      Offset(center.dx, center.dy + maxRadius),
+      axisPaint,
+    );
     canvas.drawLine(
-        Offset(center.dx - maxRadius, center.dy), Offset(center.dx + maxRadius, center.dy), axisPaint);
+      Offset(center.dx - maxRadius, center.dy),
+      Offset(center.dx + maxRadius, center.dy),
+      axisPaint,
+    );
 
     // Pulsing expanding wave
     final waveRadius = (progress * maxRadius);
@@ -174,7 +182,9 @@ class _RadarPainter extends CustomPainter {
     );
 
     final sweepPaint = Paint()
-      ..shader = sweepGradient.createShader(Rect.fromCircle(center: center, radius: maxRadius))
+      ..shader = sweepGradient.createShader(
+        Rect.fromCircle(center: center, radius: maxRadius),
+      )
       ..style = PaintingStyle.fill;
 
     canvas.drawCircle(center, maxRadius, sweepPaint);
@@ -191,9 +201,18 @@ class _RadarPainter extends CustomPainter {
 
     // Simulated learner ping dots in Mindanao region radar space
     final pings = [
-      Offset(center.dx + maxRadius * 0.45 * math.cos(0.8), center.dy + maxRadius * 0.45 * math.sin(0.8)),
-      Offset(center.dx + maxRadius * 0.65 * math.cos(2.4), center.dy + maxRadius * 0.65 * math.sin(2.4)),
-      Offset(center.dx + maxRadius * 0.30 * math.cos(4.2), center.dy + maxRadius * 0.30 * math.sin(4.2)),
+      Offset(
+        center.dx + maxRadius * 0.45 * math.cos(0.8),
+        center.dy + maxRadius * 0.45 * math.sin(0.8),
+      ),
+      Offset(
+        center.dx + maxRadius * 0.65 * math.cos(2.4),
+        center.dy + maxRadius * 0.65 * math.sin(2.4),
+      ),
+      Offset(
+        center.dx + maxRadius * 0.30 * math.cos(4.2),
+        center.dy + maxRadius * 0.30 * math.sin(4.2),
+      ),
     ];
 
     final pingDotPaint = Paint()
@@ -201,7 +220,9 @@ class _RadarPainter extends CustomPainter {
       ..style = PaintingStyle.fill;
 
     final pingGlowPaint = Paint()
-      ..color = AppColors.gold500.withValues(alpha: (math.sin(progress * 2 * math.pi).abs() * 0.6))
+      ..color = AppColors.gold500.withValues(
+        alpha: (math.sin(progress * 2 * math.pi).abs() * 0.6),
+      )
       ..style = PaintingStyle.fill;
 
     for (final dot in pings) {

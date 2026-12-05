@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+
 import '../../utils/constants.dart';
 import '../../utils/level_helper.dart';
 import '../common/brand_card.dart';
@@ -15,7 +16,10 @@ class XpLevelCard extends StatelessWidget {
     final level = levelProgress['level'] ?? 3;
     final xpInCurrentLevel = levelProgress['currentLevelXp'] ?? 50;
     final xpNeededForNextLevel = levelProgress['xpNeededForNextLevel'] ?? 150;
-    final progress = (xpInCurrentLevel / (xpNeededForNextLevel > 0 ? xpNeededForNextLevel : 1)).clamp(0.0, 1.0);
+    final progress =
+        (xpInCurrentLevel /
+                (xpNeededForNextLevel > 0 ? xpNeededForNextLevel : 1))
+            .clamp(0.0, 1.0);
 
     return BrandCard(
       child: Column(
@@ -27,7 +31,10 @@ class XpLevelCard extends StatelessWidget {
               Expanded(
                 child: Text(
                   'Level $level Learner',
-                  style: AppTypography.h2.copyWith(color: Colors.white, fontSize: 20),
+                  style: AppTypography.h2.copyWith(
+                    color: Colors.white,
+                    fontSize: 20,
+                  ),
                 ),
               ),
               XPBadge(xp: totalXp),
@@ -37,8 +44,16 @@ class XpLevelCard extends StatelessWidget {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Text('Level Progress', style: AppTypography.body.copyWith(color: AppColors.creamBorder)),
-              Text('$xpInCurrentLevel / $xpNeededForNextLevel XP', style: AppTypography.xpValue.copyWith(color: AppColors.gold400)),
+              Text(
+                'Level Progress',
+                style: AppTypography.body.copyWith(
+                  color: AppColors.creamBorder,
+                ),
+              ),
+              Text(
+                '$xpInCurrentLevel / $xpNeededForNextLevel XP',
+                style: AppTypography.xpValue.copyWith(color: AppColors.gold400),
+              ),
             ],
           ),
           const SizedBox(height: 8),
@@ -54,7 +69,10 @@ class XpLevelCard extends StatelessWidget {
           const SizedBox(height: 6),
           Text(
             'Earn ${xpNeededForNextLevel - xpInCurrentLevel} more XP to reach Level ${level + 1}!',
-            style: AppTypography.caption.copyWith(color: AppColors.gold300, fontStyle: FontStyle.italic),
+            style: AppTypography.caption.copyWith(
+              color: AppColors.gold300,
+              fontStyle: FontStyle.italic,
+            ),
           ),
         ],
       ),

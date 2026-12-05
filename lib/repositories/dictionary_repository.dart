@@ -31,7 +31,11 @@ class MockDictionaryRepository implements DictionaryRepository {
     final all = await searchVocabulary(searchQuery ?? '');
     var filtered = all;
     if (partOfSpeech != null && partOfSpeech != 'All') {
-      filtered = filtered.where((w) => w.partOfSpeech.toLowerCase() == partOfSpeech.toLowerCase()).toList();
+      filtered = filtered
+          .where(
+            (w) => w.partOfSpeech.toLowerCase() == partOfSpeech.toLowerCase(),
+          )
+          .toList();
     }
     final start = offset.clamp(0, filtered.length);
     final end = (offset + limit).clamp(0, filtered.length);
@@ -39,18 +43,26 @@ class MockDictionaryRepository implements DictionaryRepository {
   }
 
   @override
-  Future<int> getVocabularyCount({String? searchQuery, String? partOfSpeech}) async {
+  Future<int> getVocabularyCount({
+    String? searchQuery,
+    String? partOfSpeech,
+  }) async {
     final all = await searchVocabulary(searchQuery ?? '');
     var filtered = all;
     if (partOfSpeech != null && partOfSpeech != 'All') {
-      filtered = filtered.where((w) => w.partOfSpeech.toLowerCase() == partOfSpeech.toLowerCase()).toList();
+      filtered = filtered
+          .where(
+            (w) => w.partOfSpeech.toLowerCase() == partOfSpeech.toLowerCase(),
+          )
+          .toList();
     }
     return filtered.length;
   }
 
   @override
   Future<List<String>> getAllPartsOfSpeech() async {
-    return mockVocabularyList.map((w) => w.partOfSpeech).toSet().toList()..sort();
+    return mockVocabularyList.map((w) => w.partOfSpeech).toSet().toList()
+      ..sort();
   }
 
   @override
@@ -68,7 +80,9 @@ class MockDictionaryRepository implements DictionaryRepository {
   }
 
   @override
-  Future<List<VocabularyModel>> getVocabulary({bool forceRefresh = false}) async {
+  Future<List<VocabularyModel>> getVocabulary({
+    bool forceRefresh = false,
+  }) async {
     return searchVocabulary('');
   }
 

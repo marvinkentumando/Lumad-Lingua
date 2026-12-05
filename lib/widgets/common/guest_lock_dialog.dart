@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
+
 import '../../utils/constants.dart';
 import 'brand_button.dart';
 
@@ -12,7 +13,9 @@ void showGuestLockDialog(
     context: context,
     builder: (dialogContext) => AlertDialog(
       backgroundColor: AppColors.cardColor(context),
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppRadius.modal)),
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(AppRadius.modal),
+      ),
       title: Row(
         children: [
           const Icon(Icons.lock, color: AppColors.gold500, size: 28),
@@ -20,7 +23,9 @@ void showGuestLockDialog(
           Expanded(
             child: Text(
               title,
-              style: AppTypography.h3.copyWith(color: AppColors.textColor(context)),
+              style: AppTypography.h3.copyWith(
+                color: AppColors.textColor(context),
+              ),
             ),
           ),
         ],
@@ -31,19 +36,28 @@ void showGuestLockDialog(
         children: [
           Text(
             message,
-            style: AppTypography.body.copyWith(color: AppColors.textColor(context)),
+            style: AppTypography.body.copyWith(
+              color: AppColors.textColor(context),
+            ),
           ),
           const SizedBox(height: 8),
           Text(
             'Sign in or create a free account to unlock this feature and sync your progress across devices!',
-            style: AppTypography.caption.copyWith(color: AppColors.subtitleColor(context)),
+            style: AppTypography.caption.copyWith(
+              color: AppColors.subtitleColor(context),
+            ),
           ),
         ],
       ),
       actions: [
         TextButton(
           onPressed: () => Navigator.of(dialogContext).pop(),
-          child: Text('Cancel', style: AppTypography.body.copyWith(color: AppColors.subtitleColor(context))),
+          child: Text(
+            'Cancel',
+            style: AppTypography.body.copyWith(
+              color: AppColors.subtitleColor(context),
+            ),
+          ),
         ),
         BrandButton(
           text: 'Sign In / Register',

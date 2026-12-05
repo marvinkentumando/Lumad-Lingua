@@ -25,11 +25,7 @@ class AppText extends StatelessWidget {
     return AppText(
       text,
       key: key,
-      style: TextStyle(
-        fontSize: 24,
-        fontWeight: FontWeight.bold,
-        color: color,
-      ),
+      style: TextStyle(fontSize: 24, fontWeight: FontWeight.bold, color: color),
       textAlign: textAlign,
     );
   }
@@ -43,11 +39,7 @@ class AppText extends StatelessWidget {
     return AppText(
       text,
       key: key,
-      style: TextStyle(
-        fontSize: 18,
-        fontWeight: FontWeight.w700,
-        color: color,
-      ),
+      style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700, color: color),
       textAlign: textAlign,
     );
   }

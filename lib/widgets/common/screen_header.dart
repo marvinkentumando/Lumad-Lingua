@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
+
 import '../../utils/constants.dart';
 
 class ScreenHeader extends StatelessWidget {
@@ -31,7 +32,11 @@ class ScreenHeader extends StatelessWidget {
               children: [
                 if (canPop) ...[
                   IconButton(
-                    icon: Icon(Icons.arrow_back, color: AppColors.textColor(context), size: 26),
+                    icon: Icon(
+                      Icons.arrow_back,
+                      color: AppColors.textColor(context),
+                      size: 26,
+                    ),
                     onPressed: () => context.pop(),
                     padding: EdgeInsets.zero,
                     constraints: const BoxConstraints(),
@@ -40,11 +45,15 @@ class ScreenHeader extends StatelessWidget {
                 ],
                 Expanded(
                   child: Column(
-                    crossAxisAlignment: centerTitle ? CrossAxisAlignment.center : CrossAxisAlignment.start,
+                    crossAxisAlignment: centerTitle
+                        ? CrossAxisAlignment.center
+                        : CrossAxisAlignment.start,
                     children: [
                       Text(
                         title,
-                        textAlign: centerTitle ? TextAlign.center : TextAlign.start,
+                        textAlign: centerTitle
+                            ? TextAlign.center
+                            : TextAlign.start,
                         style: AppTypography.h1ExtraBold.copyWith(
                           color: AppColors.headerColor(context),
                           fontSize: 28,
@@ -54,7 +63,9 @@ class ScreenHeader extends StatelessWidget {
                         const SizedBox(height: 2),
                         Text(
                           subtitle!,
-                          textAlign: centerTitle ? TextAlign.center : TextAlign.start,
+                          textAlign: centerTitle
+                              ? TextAlign.center
+                              : TextAlign.start,
                           style: AppTypography.bodyLarge.copyWith(
                             color: AppColors.subtitleColor(context),
                           ),

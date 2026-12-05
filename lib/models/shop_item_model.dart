@@ -1,9 +1,4 @@
-enum ShopItemType {
-  streakFreeze,
-  avatarFrame,
-  themePass,
-  powerUp,
-}
+enum ShopItemType { streakFreeze, avatarFrame, themePass, powerUp }
 
 class ShopItemModel {
   final String id;

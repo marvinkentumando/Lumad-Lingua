@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_animate/flutter_animate.dart';
+
 import '../../models/achievement_model.dart';
 import '../../utils/constants.dart';
 import '../common/brand_card.dart';
@@ -11,7 +12,12 @@ class AchievementBadgeWidget extends ConsumerWidget {
 
   const AchievementBadgeWidget({super.key, required this.achievement});
 
-  void _showBadgeDetailsDialog(BuildContext context, bool isUnlocked, double progress, String remainingText) {
+  void _showBadgeDetailsDialog(
+    BuildContext context,
+    bool isUnlocked,
+    double progress,
+    String remainingText,
+  ) {
     showDialog(
       context: context,
       builder: (context) => AlertDialog(
@@ -20,10 +26,14 @@ class AchievementBadgeWidget extends ConsumerWidget {
             Container(
               padding: const EdgeInsets.all(8),
               decoration: BoxDecoration(
-                color: (isUnlocked ? AppColors.gold500 : Colors.grey).withValues(alpha: 0.2),
+                color: (isUnlocked ? AppColors.gold500 : Colors.grey)
+                    .withValues(alpha: 0.2),
                 shape: BoxShape.circle,
               ),
-              child: Text(achievement.resolvedEmoji, style: const TextStyle(fontSize: 32)),
+              child: Text(
+                achievement.resolvedEmoji,
+                style: const TextStyle(fontSize: 32),
+              ),
             ),
             const SizedBox(width: AppSpacing.sm),
             Expanded(
@@ -33,7 +43,12 @@ class AchievementBadgeWidget extends ConsumerWidget {
                   Text(achievement.title, style: AppTypography.h3),
                   Text(
                     isUnlocked ? 'Unlocked Milestone' : 'Locked Milestone',
-                    style: AppTypography.caption.copyWith(color: isUnlocked ? AppColors.semanticGreen : AppColors.terracotta, fontWeight: FontWeight.bold),
+                    style: AppTypography.caption.copyWith(
+                      color: isUnlocked
+                          ? AppColors.semanticGreen
+                          : AppColors.terracotta,
+                      fontWeight: FontWeight.bold,
+                    ),
                   ),
                 ],
               ),
@@ -59,9 +74,15 @@ class AchievementBadgeWidget extends ConsumerWidget {
                   Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
-                      Text(achievement.criteriaType == 'xp' ? 'XP Requirement' : 'Milestone Target', style: AppTypography.labelBold),
                       Text(
-                        achievement.criteriaType == 'classroom' || achievement.criteriaType == 'night'
+                        achievement.criteriaType == 'xp'
+                            ? 'XP Requirement'
+                            : 'Milestone Target',
+                        style: AppTypography.labelBold,
+                      ),
+                      Text(
+                        achievement.criteriaType == 'classroom' ||
+                                achievement.criteriaType == 'night'
                             ? (isUnlocked ? 'Completed' : 'Pending')
                             : '${achievement.targetValue} ${_getCriteriaUnit(achievement.criteriaType)}',
                         style: AppTypography.xpValue,
@@ -74,7 +95,15 @@ class AchievementBadgeWidget extends ConsumerWidget {
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
                         Text('Status', style: AppTypography.labelBold),
-                        Text(achievement.unlockedAt != null ? 'Unlocked on ${achievement.unlockedAt!.toLocal().toString().split(' ')[0]}' : 'Successfully Unlocked', style: AppTypography.caption.copyWith(color: AppColors.semanticGreen, fontWeight: FontWeight.bold)),
+                        Text(
+                          achievement.unlockedAt != null
+                              ? 'Unlocked on ${achievement.unlockedAt!.toLocal().toString().split(' ')[0]}'
+                              : 'Successfully Unlocked',
+                          style: AppTypography.caption.copyWith(
+                            color: AppColors.semanticGreen,
+                            fontWeight: FontWeight.bold,
+                          ),
+                        ),
                       ],
                     ),
                   ] else ...[
@@ -82,7 +111,12 @@ class AchievementBadgeWidget extends ConsumerWidget {
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
                         Text('Progress', style: AppTypography.caption),
-                        Text('${(progress * 100).toInt()}% ($remainingText)', style: AppTypography.caption.copyWith(fontWeight: FontWeight.bold)),
+                        Text(
+                          '${(progress * 100).toInt()}% ($remainingText)',
+                          style: AppTypography.caption.copyWith(
+                            fontWeight: FontWeight.bold,
+                          ),
+                        ),
                       ],
                     ),
                     const SizedBox(height: 6),
@@ -91,7 +125,9 @@ class AchievementBadgeWidget extends ConsumerWidget {
                       child: LinearProgressIndicator(
                         value: progress,
                         backgroundColor: AppColors.creamBorder,
-                        valueColor: const AlwaysStoppedAnimation<Color>(AppColors.gold500),
+                        valueColor: const AlwaysStoppedAnimation<Color>(
+                          AppColors.gold500,
+                        ),
                         minHeight: 8,
                       ),
                     ),
@@ -143,16 +179,21 @@ class AchievementBadgeWidget extends ConsumerWidget {
     final target = achievement.targetValue;
     final unitName = _getCriteriaUnit(achievement.criteriaType);
     final remaining = (target * (1.0 - progress)).round();
-    final remainingText = achievement.criteriaType == 'classroom' || achievement.criteriaType == 'night'
+    final remainingText =
+        achievement.criteriaType == 'classroom' ||
+            achievement.criteriaType == 'night'
         ? (isUnlocked ? 'Completed' : 'Pending')
         : '$remaining $unitName needed';
 
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final lockedBg = isDark ? const Color(0xFF1E293B) : const Color(0xFFE2E8F0);
-    final lockedBorderColor = isDark ? const Color(0xFF334155) : const Color(0xFFCBD5E1);
+    final lockedBorderColor = isDark
+        ? const Color(0xFF334155)
+        : const Color(0xFFCBD5E1);
 
     return BrandCard(
-      onTap: () => _showBadgeDetailsDialog(context, isUnlocked, progress, remainingText),
+      onTap: () =>
+          _showBadgeDetailsDialog(context, isUnlocked, progress, remainingText),
       backgroundColor: isUnlocked ? AppColors.gold500 : lockedBg,
       border: Border.all(
         color: isUnlocked ? AppColors.gold700 : lockedBorderColor,
@@ -166,48 +207,60 @@ class AchievementBadgeWidget extends ConsumerWidget {
           children: [
             // Emoji Medallion Container
             Container(
-              width: 58,
-              height: 58,
-              decoration: BoxDecoration(
-                color: isUnlocked ? AppColors.forest900.withValues(alpha: 0.12) : (isDark ? Colors.white12 : Colors.grey.shade300),
-                shape: BoxShape.circle,
-                border: Border.all(
-                  color: isUnlocked ? AppColors.forest900 : lockedBorderColor,
-                  width: 2.2,
-                ),
-                boxShadow: [
-                  if (isUnlocked)
-                    BoxShadow(
-                      color: AppColors.gold700.withValues(alpha: 0.4),
-                      blurRadius: 8,
-                      spreadRadius: 1,
+                  width: 58,
+                  height: 58,
+                  decoration: BoxDecoration(
+                    color: isUnlocked
+                        ? AppColors.forest900.withValues(alpha: 0.12)
+                        : (isDark ? Colors.white12 : Colors.grey.shade300),
+                    shape: BoxShape.circle,
+                    border: Border.all(
+                      color: isUnlocked
+                          ? AppColors.forest900
+                          : lockedBorderColor,
+                      width: 2.2,
                     ),
-                ],
-              ),
-              child: Stack(
-                alignment: Alignment.center,
-                children: [
-                  Text(
-                    achievement.resolvedEmoji,
-                    style: const TextStyle(fontSize: 28),
-                  ),
-                  if (!isUnlocked)
-                    Positioned(
-                      bottom: 0,
-                      right: 0,
-                      child: Container(
-                        padding: const EdgeInsets.all(3),
-                        decoration: const BoxDecoration(
-                          color: AppColors.forest700,
-                          shape: BoxShape.circle,
+                    boxShadow: [
+                      if (isUnlocked)
+                        BoxShadow(
+                          color: AppColors.gold700.withValues(alpha: 0.4),
+                          blurRadius: 8,
+                          spreadRadius: 1,
                         ),
-                        child: const Icon(Icons.lock, color: Colors.white, size: 10),
+                    ],
+                  ),
+                  child: Stack(
+                    alignment: Alignment.center,
+                    children: [
+                      Text(
+                        achievement.resolvedEmoji,
+                        style: const TextStyle(fontSize: 28),
                       ),
-                    ),
-                ],
-              ),
-            ).animate(target: isUnlocked ? 1.0 : 0.0)
-             .shimmer(duration: 1800.ms, color: Colors.white.withValues(alpha: 0.5)),
+                      if (!isUnlocked)
+                        Positioned(
+                          bottom: 0,
+                          right: 0,
+                          child: Container(
+                            padding: const EdgeInsets.all(3),
+                            decoration: const BoxDecoration(
+                              color: AppColors.forest700,
+                              shape: BoxShape.circle,
+                            ),
+                            child: const Icon(
+                              Icons.lock,
+                              color: Colors.white,
+                              size: 10,
+                            ),
+                          ),
+                        ),
+                    ],
+                  ),
+                )
+                .animate(target: isUnlocked ? 1.0 : 0.0)
+                .shimmer(
+                  duration: 1800.ms,
+                  color: Colors.white.withValues(alpha: 0.5),
+                ),
             const SizedBox(height: AppSpacing.sm),
             Text(
               achievement.title,
@@ -224,7 +277,9 @@ class AchievementBadgeWidget extends ConsumerWidget {
               child: Text(
                 achievement.description,
                 style: AppTypography.caption.copyWith(
-                  color: isUnlocked ? AppColors.forest800 : AppColors.creamText2,
+                  color: isUnlocked
+                      ? AppColors.forest800
+                      : AppColors.creamText2,
                   fontSize: 11,
                 ),
                 textAlign: TextAlign.center,
@@ -240,14 +295,29 @@ class AchievementBadgeWidget extends ConsumerWidget {
                   color: AppColors.forest900,
                   borderRadius: BorderRadius.circular(AppRadius.chip),
                 ),
-                child: Text('UNLOCKED', style: AppTypography.labelBold.copyWith(color: AppColors.gold500, fontSize: 9)),
+                child: Text(
+                  'UNLOCKED',
+                  style: AppTypography.labelBold.copyWith(
+                    color: AppColors.gold500,
+                    fontSize: 9,
+                  ),
+                ),
               )
             else ...[
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  Text(remainingText, style: AppTypography.xpValue.copyWith(fontSize: 10, color: AppColors.gold800)),
-                  Text('${(progress * 100).toInt()}%', style: AppTypography.caption.copyWith(fontSize: 10)),
+                  Text(
+                    remainingText,
+                    style: AppTypography.xpValue.copyWith(
+                      fontSize: 10,
+                      color: AppColors.gold800,
+                    ),
+                  ),
+                  Text(
+                    '${(progress * 100).toInt()}%',
+                    style: AppTypography.caption.copyWith(fontSize: 10),
+                  ),
                 ],
               ),
               const SizedBox(height: 4),
@@ -256,7 +326,9 @@ class AchievementBadgeWidget extends ConsumerWidget {
                 child: LinearProgressIndicator(
                   value: progress,
                   backgroundColor: AppColors.creamBorder,
-                  valueColor: const AlwaysStoppedAnimation<Color>(AppColors.gold500),
+                  valueColor: const AlwaysStoppedAnimation<Color>(
+                    AppColors.gold500,
+                  ),
                   minHeight: 6,
                 ),
               ),

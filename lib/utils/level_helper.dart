@@ -38,9 +38,10 @@ class LevelHelper {
 
   static String getLevelTitle(int level) {
     if (level <= 1) return 'Beginning Learner';
-    if (level <= 3) return 'Growing Speaker';
-    if (level <= 5) return 'Confident Communicator';
-    if (level <= 8) return 'Fluent Achiever';
+    if (level <= 2) return 'Mansaka Explorer';
+    if (level <= 4) return 'Growing Speaker';
+    if (level <= 6) return 'Confident Communicator';
+    if (level <= 8) return 'Datu Honor Elder';
     if (level <= 11) return 'Mansaka Scholar';
     if (level <= 15) return 'Lumad Master';
     if (level <= 20) return 'Bangkaw Warrior';

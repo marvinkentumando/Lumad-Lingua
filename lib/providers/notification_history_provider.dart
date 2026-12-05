@@ -1,6 +1,8 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+
 import 'dart:convert';
+
 import '../models/notification_item_model.dart';
 
 class NotificationHistoryNotifier extends Notifier<List<AppNotification>> {
@@ -26,7 +28,9 @@ class NotificationHistoryNotifier extends Notifier<List<AppNotification>> {
       final jsonString = prefs.getString(_prefKey);
       if (jsonString != null) {
         final List<dynamic> decoded = jsonDecode(jsonString);
-        final list = decoded.map((e) => AppNotification.fromJson(e as Map<String, dynamic>)).toList();
+        final list = decoded
+            .map((e) => AppNotification.fromJson(e as Map<String, dynamic>))
+            .toList();
         if (list.isNotEmpty) {
           state = list;
         }
@@ -37,7 +41,9 @@ class NotificationHistoryNotifier extends Notifier<List<AppNotification>> {
   Future<void> _saveNotifications(List<AppNotification> notifications) async {
     try {
       final prefs = await SharedPreferences.getInstance();
-      final jsonString = jsonEncode(notifications.map((e) => e.toJson()).toList());
+      final jsonString = jsonEncode(
+        notifications.map((e) => e.toJson()).toList(),
+      );
       await prefs.setString(_prefKey, jsonString);
     } catch (_) {}
   }
@@ -60,7 +66,9 @@ class NotificationHistoryNotifier extends Notifier<List<AppNotification>> {
   }
 
   Future<void> markAsRead(String id) async {
-    final updated = state.map((n) => n.id == id ? n.copyWith(isRead: true) : n).toList();
+    final updated = state
+        .map((n) => n.id == id ? n.copyWith(isRead: true) : n)
+        .toList();
     state = updated;
     await _saveNotifications(updated);
   }
@@ -83,6 +91,7 @@ class NotificationHistoryNotifier extends Notifier<List<AppNotification>> {
   }
 }
 
-final notificationHistoryProvider = NotifierProvider<NotificationHistoryNotifier, List<AppNotification>>(() {
-  return NotificationHistoryNotifier();
-});
+final notificationHistoryProvider =
+    NotifierProvider<NotificationHistoryNotifier, List<AppNotification>>(() {
+      return NotificationHistoryNotifier();
+    });

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+
 import '../../utils/constants.dart';
 import '../../providers/theme_provider.dart';
 import '../../providers/auth_provider.dart';
@@ -63,7 +64,9 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
         ScaffoldMessenger.of(context).clearSnackBars();
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text('Daily practice reminder set for ${_formatReminderTime(picked.hour, picked.minute)}!'),
+            content: Text(
+              'Daily practice reminder set for ${_formatReminderTime(picked.hour, picked.minute)}!',
+            ),
           ),
         );
       }
@@ -81,12 +84,16 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
     final hapticFeedback = ref.watch(hapticFeedbackProvider);
     final offlineDictionary = ref.watch(offlineDictionaryProvider);
     final user = ref.watch(authStateProvider).value;
-    final hasCustomThemePass = user?.inventory.contains('custom_theme_pass') ?? false;
+    final hasCustomThemePass =
+        user?.inventory.contains('custom_theme_pass') ?? false;
     final isCustomAccentActive = ref.watch(customThemeAccentProvider);
 
     return Scaffold(
       appBar: AppBar(
-        title: Text('App Settings', style: AppTypography.h2.copyWith(color: Colors.white)),
+        title: Text(
+          'App Settings',
+          style: AppTypography.h2.copyWith(color: Colors.white),
+        ),
         backgroundColor: AppColors.forest700,
       ),
       body: LumadBackground(
@@ -95,46 +102,101 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
           children: [
             Text(
               'Security & Account',
-              style: AppTypography.labelBold.copyWith(color: AppColors.subtitleColor(context), fontSize: 13),
+              style: AppTypography.labelBold.copyWith(
+                color: AppColors.subtitleColor(context),
+                fontSize: 13,
+              ),
             ),
             const SizedBox(height: AppSpacing.xs),
             AppCard(
               child: ListTile(
                 leading: const Icon(Icons.lock_reset, color: AppColors.gold500),
-                title: Text('Change Password', style: AppTypography.bodyLarge.copyWith(color: Colors.white, fontWeight: FontWeight.bold)),
-                subtitle: Text('Update your account password securely', style: AppTypography.caption.copyWith(color: AppColors.creamBorder)),
-                trailing: const Icon(Icons.chevron_right, color: AppColors.creamBorder),
+                title: Text(
+                  'Change Password',
+                  style: AppTypography.bodyLarge.copyWith(
+                    color: Colors.white,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+                subtitle: Text(
+                  'Update your account password securely',
+                  style: AppTypography.caption.copyWith(
+                    color: AppColors.creamBorder,
+                  ),
+                ),
+                trailing: const Icon(
+                  Icons.chevron_right,
+                  color: AppColors.creamBorder,
+                ),
                 onTap: () => context.push('/change-password'),
               ),
             ),
             const SizedBox(height: AppSpacing.lg),
             Text(
               'Preferences',
-              style: AppTypography.labelBold.copyWith(color: AppColors.subtitleColor(context), fontSize: 13),
+              style: AppTypography.labelBold.copyWith(
+                color: AppColors.subtitleColor(context),
+                fontSize: 13,
+              ),
             ),
             const SizedBox(height: AppSpacing.xs),
             AppCard(
               child: Column(
                 children: [
                   SwitchListTile(
-                    title: Text('Sound Effects', style: AppTypography.bodyLarge.copyWith(color: Colors.white, fontWeight: FontWeight.bold)),
-                    subtitle: Text('Play audio feedback on lesson actions', style: AppTypography.caption.copyWith(color: AppColors.creamBorder)),
+                    title: Text(
+                      'Sound Effects',
+                      style: AppTypography.bodyLarge.copyWith(
+                        color: Colors.white,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                    subtitle: Text(
+                      'Play audio feedback on lesson actions',
+                      style: AppTypography.caption.copyWith(
+                        color: AppColors.creamBorder,
+                      ),
+                    ),
                     value: soundEffects,
                     activeThumbColor: AppColors.gold500,
-                    onChanged: (val) => ref.read(soundEffectsProvider.notifier).toggle(val),
+                    onChanged: (val) =>
+                        ref.read(soundEffectsProvider.notifier).toggle(val),
                   ),
                   const Divider(color: AppColors.forest700),
                   SwitchListTile(
-                    title: Text('Haptic Feedback', style: AppTypography.bodyLarge.copyWith(color: Colors.white, fontWeight: FontWeight.bold)),
-                    subtitle: Text('Vibrate on correct/incorrect answers', style: AppTypography.caption.copyWith(color: AppColors.creamBorder)),
+                    title: Text(
+                      'Haptic Feedback',
+                      style: AppTypography.bodyLarge.copyWith(
+                        color: Colors.white,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                    subtitle: Text(
+                      'Vibrate on correct/incorrect answers',
+                      style: AppTypography.caption.copyWith(
+                        color: AppColors.creamBorder,
+                      ),
+                    ),
                     value: hapticFeedback,
                     activeThumbColor: AppColors.gold500,
-                    onChanged: (val) => ref.read(hapticFeedbackProvider.notifier).toggle(val),
+                    onChanged: (val) =>
+                        ref.read(hapticFeedbackProvider.notifier).toggle(val),
                   ),
                   const Divider(color: AppColors.forest700),
                   SwitchListTile(
-                    title: Text('Dark Mode', style: AppTypography.bodyLarge.copyWith(color: Colors.white, fontWeight: FontWeight.bold)),
-                    subtitle: Text('Use dark theme palette', style: AppTypography.caption.copyWith(color: AppColors.creamBorder)),
+                    title: Text(
+                      'Dark Mode',
+                      style: AppTypography.bodyLarge.copyWith(
+                        color: Colors.white,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                    subtitle: Text(
+                      'Use dark theme palette',
+                      style: AppTypography.caption.copyWith(
+                        color: AppColors.creamBorder,
+                      ),
+                    ),
                     value: isDarkMode,
                     activeThumbColor: AppColors.gold500,
                     onChanged: (val) {
@@ -143,14 +205,31 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                   ),
                   const Divider(color: AppColors.forest700),
                   SwitchListTile(
-                    title: Text('Offline Dictionary Mode', style: AppTypography.bodyLarge.copyWith(color: Colors.white, fontWeight: FontWeight.bold)),
-                    subtitle: Text('Download full Mansaka dictionary and audio for offline study', style: AppTypography.caption.copyWith(color: AppColors.creamBorder)),
+                    title: Text(
+                      'Offline Dictionary Mode',
+                      style: AppTypography.bodyLarge.copyWith(
+                        color: Colors.white,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                    subtitle: Text(
+                      'Download full Mansaka dictionary and audio for offline study',
+                      style: AppTypography.caption.copyWith(
+                        color: AppColors.creamBorder,
+                      ),
+                    ),
                     value: offlineDictionary,
                     activeThumbColor: AppColors.gold500,
                     onChanged: (val) {
                       ref.read(offlineDictionaryProvider.notifier).toggle(val);
                       ScaffoldMessenger.of(context).showSnackBar(
-                        SnackBar(content: Text(val ? 'Offline dictionary mode enabled!' : 'Offline dictionary mode disabled.')),
+                        SnackBar(
+                          content: Text(
+                            val
+                                ? 'Offline dictionary mode enabled!'
+                                : 'Offline dictionary mode disabled.',
+                          ),
+                        ),
                       );
                     },
                   ),
@@ -161,20 +240,40 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
             const SizedBox(height: AppSpacing.lg),
             Text(
               'Accessibility & Elder Support',
-              style: AppTypography.labelBold.copyWith(color: AppColors.subtitleColor(context), fontSize: 13),
+              style: AppTypography.labelBold.copyWith(
+                color: AppColors.subtitleColor(context),
+                fontSize: 13,
+              ),
             ),
             const SizedBox(height: AppSpacing.xs),
             AppCard(
               child: SwitchListTile(
-                title: Text('Large Text & Easy-Read High Contrast', style: AppTypography.bodyLarge.copyWith(color: Colors.white, fontWeight: FontWeight.bold)),
-                subtitle: Text('Provides enlarged text (+25% scale) and high contrast for easy reading', style: AppTypography.caption.copyWith(color: AppColors.creamBorder)),
+                title: Text(
+                  'Large Text & Easy-Read High Contrast',
+                  style: AppTypography.bodyLarge.copyWith(
+                    color: Colors.white,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+                subtitle: Text(
+                  'Provides enlarged text (+25% scale) and high contrast for easy reading',
+                  style: AppTypography.caption.copyWith(
+                    color: AppColors.creamBorder,
+                  ),
+                ),
                 value: isElderMode,
                 activeThumbColor: AppColors.gold500,
                 onChanged: (val) {
                   ref.read(elderModeProvider.notifier).setElderMode(val);
                   ScaffoldMessenger.of(context).clearSnackBars();
                   ScaffoldMessenger.of(context).showSnackBar(
-                    SnackBar(content: Text(val ? 'Large Text & Easy-Read Mode activated!' : 'Standard text scaling restored.')),
+                    SnackBar(
+                      content: Text(
+                        val
+                            ? 'Large Text & Easy-Read Mode activated!'
+                            : 'Standard text scaling restored.',
+                      ),
+                    ),
                   );
                 },
               ),
@@ -183,36 +282,90 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
             const SizedBox(height: AppSpacing.lg),
             Text(
               'Regional UI Language (Lingua Franca)',
-              style: AppTypography.labelBold.copyWith(color: AppColors.subtitleColor(context), fontSize: 13),
+              style: AppTypography.labelBold.copyWith(
+                color: AppColors.subtitleColor(context),
+                fontSize: 13,
+              ),
             ),
             const SizedBox(height: AppSpacing.xs),
             AppCard(
               child: Column(
                 children: [
                   ListTile(
-                    title: Text('English', style: AppTypography.bodyLarge.copyWith(color: Colors.white, fontWeight: FontWeight.bold)),
-                    trailing: currentLang == 'en' ? const Icon(Icons.check_circle, color: AppColors.gold500) : null,
+                    title: Text(
+                      'English',
+                      style: AppTypography.bodyLarge.copyWith(
+                        color: Colors.white,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                    trailing: currentLang == 'en'
+                        ? const Icon(
+                            Icons.check_circle,
+                            color: AppColors.gold500,
+                          )
+                        : null,
                     onTap: () {
                       ref.read(localizationProvider.notifier).setLanguage('en');
-                      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('UI Language set to English')));
+                      ScaffoldMessenger.of(context).showSnackBar(
+                        const SnackBar(
+                          content: Text('UI Language set to English'),
+                        ),
+                      );
                     },
                   ),
                   const Divider(color: AppColors.forest700),
                   ListTile(
-                    title: Text('Cebuano (Binisaya)', style: AppTypography.bodyLarge.copyWith(color: Colors.white, fontWeight: FontWeight.bold)),
-                    trailing: currentLang == 'ceb' ? const Icon(Icons.check_circle, color: AppColors.gold500) : null,
+                    title: Text(
+                      'Cebuano (Binisaya)',
+                      style: AppTypography.bodyLarge.copyWith(
+                        color: Colors.white,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                    trailing: currentLang == 'ceb'
+                        ? const Icon(
+                            Icons.check_circle,
+                            color: AppColors.gold500,
+                          )
+                        : null,
                     onTap: () {
-                      ref.read(localizationProvider.notifier).setLanguage('ceb');
-                      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('UI Language set to Cebuano (Binisaya)')));
+                      ref
+                          .read(localizationProvider.notifier)
+                          .setLanguage('ceb');
+                      ScaffoldMessenger.of(context).showSnackBar(
+                        const SnackBar(
+                          content: Text(
+                            'UI Language set to Cebuano (Binisaya)',
+                          ),
+                        ),
+                      );
                     },
                   ),
                   const Divider(color: AppColors.forest700),
                   ListTile(
-                    title: Text('Tagalog (Filipino)', style: AppTypography.bodyLarge.copyWith(color: Colors.white, fontWeight: FontWeight.bold)),
-                    trailing: currentLang == 'tl' ? const Icon(Icons.check_circle, color: AppColors.gold500) : null,
+                    title: Text(
+                      'Tagalog (Filipino)',
+                      style: AppTypography.bodyLarge.copyWith(
+                        color: Colors.white,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                    trailing: currentLang == 'tl'
+                        ? const Icon(
+                            Icons.check_circle,
+                            color: AppColors.gold500,
+                          )
+                        : null,
                     onTap: () {
                       ref.read(localizationProvider.notifier).setLanguage('tl');
-                      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('UI Language set to Tagalog (Filipino)')));
+                      ScaffoldMessenger.of(context).showSnackBar(
+                        const SnackBar(
+                          content: Text(
+                            'UI Language set to Tagalog (Filipino)',
+                          ),
+                        ),
+                      );
                     },
                   ),
                 ],
@@ -222,59 +375,176 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
             const SizedBox(height: AppSpacing.lg),
             Text(
               'Cultural Theme Presets',
-              style: AppTypography.labelBold.copyWith(color: AppColors.subtitleColor(context), fontSize: 13),
+              style: AppTypography.labelBold.copyWith(
+                color: AppColors.subtitleColor(context),
+                fontSize: 13,
+              ),
             ),
             const SizedBox(height: AppSpacing.xs),
             AppCard(
               child: Column(
                 children: [
                   ListTile(
-                    title: Text('Ancestral Forest Green', style: AppTypography.bodyLarge.copyWith(color: Colors.white, fontWeight: FontWeight.bold)),
-                    subtitle: Text('Deep mountain foliage & gold accents', style: AppTypography.caption.copyWith(color: AppColors.creamBorder)),
-                    trailing: culturalSkin == CulturalThemeSkin.ancestralForest ? const Icon(Icons.check_circle, color: AppColors.gold500) : null,
+                    title: Text(
+                      'Ancestral Forest Green',
+                      style: AppTypography.bodyLarge.copyWith(
+                        color: Colors.white,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                    subtitle: Text(
+                      'Deep mountain foliage & gold accents',
+                      style: AppTypography.caption.copyWith(
+                        color: AppColors.creamBorder,
+                      ),
+                    ),
+                    trailing: culturalSkin == CulturalThemeSkin.ancestralForest
+                        ? const Icon(
+                            Icons.check_circle,
+                            color: AppColors.gold500,
+                          )
+                        : null,
                     onTap: () {
-                      ref.read(culturalThemeProvider.notifier).setThemeSkin(CulturalThemeSkin.ancestralForest);
-                      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Ancestral Forest Green theme applied!')));
+                      ref
+                          .read(culturalThemeProvider.notifier)
+                          .setThemeSkin(CulturalThemeSkin.ancestralForest);
+                      ScaffoldMessenger.of(context).showSnackBar(
+                        const SnackBar(
+                          content: Text(
+                            'Ancestral Forest Green theme applied!',
+                          ),
+                        ),
+                      );
                     },
                   ),
                   const Divider(color: AppColors.forest700),
                   ListTile(
-                    title: Text('Earthy Abaca Weave', style: AppTypography.bodyLarge.copyWith(color: Colors.white, fontWeight: FontWeight.bold)),
-                    subtitle: Text('Sacred red & natural earth-fiber motifs', style: AppTypography.caption.copyWith(color: AppColors.creamBorder)),
-                    trailing: culturalSkin == CulturalThemeSkin.abacaWeave ? const Icon(Icons.check_circle, color: AppColors.gold500) : null,
+                    title: Text(
+                      'Earthy Abaca Weave',
+                      style: AppTypography.bodyLarge.copyWith(
+                        color: Colors.white,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                    subtitle: Text(
+                      'Sacred red & natural earth-fiber motifs',
+                      style: AppTypography.caption.copyWith(
+                        color: AppColors.creamBorder,
+                      ),
+                    ),
+                    trailing: culturalSkin == CulturalThemeSkin.abacaWeave
+                        ? const Icon(
+                            Icons.check_circle,
+                            color: AppColors.gold500,
+                          )
+                        : null,
                     onTap: () {
-                      ref.read(culturalThemeProvider.notifier).setThemeSkin(CulturalThemeSkin.abacaWeave);
-                      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Earthy Abaca Weave theme applied!')));
+                      ref
+                          .read(culturalThemeProvider.notifier)
+                          .setThemeSkin(CulturalThemeSkin.abacaWeave);
+                      ScaffoldMessenger.of(context).showSnackBar(
+                        const SnackBar(
+                          content: Text('Earthy Abaca Weave theme applied!'),
+                        ),
+                      );
                     },
                   ),
                   const Divider(color: AppColors.forest700),
                   ListTile(
-                    title: Text('Indigo Geometric Weave', style: AppTypography.bodyLarge.copyWith(color: Colors.white, fontWeight: FontWeight.bold)),
-                    subtitle: Text('Deep indigo blue & teal geometric patterns', style: AppTypography.caption.copyWith(color: AppColors.creamBorder)),
-                    trailing: culturalSkin == CulturalThemeSkin.indigoGeometric ? const Icon(Icons.check_circle, color: AppColors.gold500) : null,
+                    title: Text(
+                      'Indigo Geometric Weave',
+                      style: AppTypography.bodyLarge.copyWith(
+                        color: Colors.white,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                    subtitle: Text(
+                      'Deep indigo blue & teal geometric patterns',
+                      style: AppTypography.caption.copyWith(
+                        color: AppColors.creamBorder,
+                      ),
+                    ),
+                    trailing: culturalSkin == CulturalThemeSkin.indigoGeometric
+                        ? const Icon(
+                            Icons.check_circle,
+                            color: AppColors.gold500,
+                          )
+                        : null,
                     onTap: () {
-                      ref.read(culturalThemeProvider.notifier).setThemeSkin(CulturalThemeSkin.indigoGeometric);
-                      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Indigo Geometric Weave theme applied!')));
+                      ref
+                          .read(culturalThemeProvider.notifier)
+                          .setThemeSkin(CulturalThemeSkin.indigoGeometric);
+                      ScaffoldMessenger.of(context).showSnackBar(
+                        const SnackBar(
+                          content: Text(
+                            'Indigo Geometric Weave theme applied!',
+                          ),
+                        ),
+                      );
                     },
                   ),
                   const Divider(color: AppColors.forest700),
                   ListTile(
-                    title: Text('Royal Crimson & Gold', style: AppTypography.bodyLarge.copyWith(color: Colors.white, fontWeight: FontWeight.bold)),
-                    subtitle: Text('Majestic crimson gradient with gold accents', style: AppTypography.caption.copyWith(color: AppColors.creamBorder)),
-                    trailing: culturalSkin == CulturalThemeSkin.royalCrimson ? const Icon(Icons.check_circle, color: AppColors.gold500) : null,
+                    title: Text(
+                      'Royal Crimson & Gold',
+                      style: AppTypography.bodyLarge.copyWith(
+                        color: Colors.white,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                    subtitle: Text(
+                      'Majestic crimson gradient with gold accents',
+                      style: AppTypography.caption.copyWith(
+                        color: AppColors.creamBorder,
+                      ),
+                    ),
+                    trailing: culturalSkin == CulturalThemeSkin.royalCrimson
+                        ? const Icon(
+                            Icons.check_circle,
+                            color: AppColors.gold500,
+                          )
+                        : null,
                     onTap: () {
-                      ref.read(culturalThemeProvider.notifier).setThemeSkin(CulturalThemeSkin.royalCrimson);
-                      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Royal Crimson & Gold theme applied!')));
+                      ref
+                          .read(culturalThemeProvider.notifier)
+                          .setThemeSkin(CulturalThemeSkin.royalCrimson);
+                      ScaffoldMessenger.of(context).showSnackBar(
+                        const SnackBar(
+                          content: Text('Royal Crimson & Gold theme applied!'),
+                        ),
+                      );
                     },
                   ),
                   const Divider(color: AppColors.forest700),
                   ListTile(
-                    title: Text('Solid Forest Gradient', style: AppTypography.bodyLarge.copyWith(color: Colors.white, fontWeight: FontWeight.bold)),
-                    subtitle: Text('Clean minimalist ancestral green gradient', style: AppTypography.caption.copyWith(color: AppColors.creamBorder)),
-                    trailing: culturalSkin == CulturalThemeSkin.solidForest ? const Icon(Icons.check_circle, color: AppColors.gold500) : null,
+                    title: Text(
+                      'Solid Forest Gradient',
+                      style: AppTypography.bodyLarge.copyWith(
+                        color: Colors.white,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                    subtitle: Text(
+                      'Clean minimalist ancestral green gradient',
+                      style: AppTypography.caption.copyWith(
+                        color: AppColors.creamBorder,
+                      ),
+                    ),
+                    trailing: culturalSkin == CulturalThemeSkin.solidForest
+                        ? const Icon(
+                            Icons.check_circle,
+                            color: AppColors.gold500,
+                          )
+                        : null,
                     onTap: () {
-                      ref.read(culturalThemeProvider.notifier).setThemeSkin(CulturalThemeSkin.solidForest);
-                      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Solid Forest Gradient theme applied!')));
+                      ref
+                          .read(culturalThemeProvider.notifier)
+                          .setThemeSkin(CulturalThemeSkin.solidForest);
+                      ScaffoldMessenger.of(context).showSnackBar(
+                        const SnackBar(
+                          content: Text('Solid Forest Gradient theme applied!'),
+                        ),
+                      );
                     },
                   ),
                 ],
@@ -286,19 +556,36 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
               const SizedBox(height: AppSpacing.lg),
               Text(
                 'Custom Theme Pass (Unlocked)',
-                style: AppTypography.labelBold.copyWith(color: AppColors.gold500, fontSize: 13),
+                style: AppTypography.labelBold.copyWith(
+                  color: AppColors.gold500,
+                  fontSize: 13,
+                ),
               ),
               const SizedBox(height: AppSpacing.xs),
               AppCard(
                 child: SwitchListTile(
-                  title: Text('Royal Crimson & Gold Accent', style: AppTypography.h3.copyWith(color: Colors.white)),
-                  subtitle: Text('Apply special seasonal UI palette unlocked via Crystal Shop pass', style: AppTypography.caption.copyWith(color: AppColors.creamBorder)),
+                  title: Text(
+                    'Royal Crimson & Gold Accent',
+                    style: AppTypography.h3.copyWith(color: Colors.white),
+                  ),
+                  subtitle: Text(
+                    'Apply special seasonal UI palette unlocked via Crystal Shop pass',
+                    style: AppTypography.caption.copyWith(
+                      color: AppColors.creamBorder,
+                    ),
+                  ),
                   value: isCustomAccentActive,
                   activeThumbColor: AppColors.gold500,
                   onChanged: (val) {
                     ref.read(customThemeAccentProvider.notifier).setAccent(val);
                     ScaffoldMessenger.of(context).showSnackBar(
-                      SnackBar(content: Text(val ? 'Royal Crimson & Gold theme accent activated!' : 'Standard theme restored.')),
+                      SnackBar(
+                        content: Text(
+                          val
+                              ? 'Royal Crimson & Gold theme accent activated!'
+                              : 'Standard theme restored.',
+                        ),
+                      ),
                     );
                   },
                 ),
@@ -308,19 +595,30 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
             const SizedBox(height: AppSpacing.lg),
             Text(
               'Notifications',
-              style: AppTypography.labelBold.copyWith(color: AppColors.subtitleColor(context), fontSize: 13),
+              style: AppTypography.labelBold.copyWith(
+                color: AppColors.subtitleColor(context),
+                fontSize: 13,
+              ),
             ),
             const SizedBox(height: AppSpacing.xs),
             AppCard(
               child: Column(
                 children: [
                   SwitchListTile(
-                    title: Text('Daily Practice Reminders', style: AppTypography.bodyLarge.copyWith(color: Colors.white, fontWeight: FontWeight.bold)),
+                    title: Text(
+                      'Daily Practice Reminders',
+                      style: AppTypography.bodyLarge.copyWith(
+                        color: Colors.white,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
                     subtitle: Text(
                       _dailyReminder
                           ? 'Remind me to maintain my streak daily at ${_formatReminderTime(_reminderHour, _reminderMinute)}'
                           : 'Daily practice reminders are disabled',
-                      style: AppTypography.caption.copyWith(color: AppColors.creamBorder),
+                      style: AppTypography.caption.copyWith(
+                        color: AppColors.creamBorder,
+                      ),
                     ),
                     value: _dailyReminder,
                     activeThumbColor: AppColors.gold500,
@@ -333,10 +631,24 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                     const Divider(color: AppColors.forest700),
                     ListTile(
                       onTap: _selectReminderTime,
-                      title: Text('Reminder Time', style: AppTypography.bodyLarge.copyWith(color: Colors.white, fontWeight: FontWeight.bold)),
-                      subtitle: Text('Tap to choose custom daily notification time', style: AppTypography.caption.copyWith(color: AppColors.creamBorder)),
+                      title: Text(
+                        'Reminder Time',
+                        style: AppTypography.bodyLarge.copyWith(
+                          color: Colors.white,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
+                      subtitle: Text(
+                        'Tap to choose custom daily notification time',
+                        style: AppTypography.caption.copyWith(
+                          color: AppColors.creamBorder,
+                        ),
+                      ),
                       trailing: Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 12,
+                          vertical: 6,
+                        ),
                         decoration: BoxDecoration(
                           color: AppColors.gold500.withValues(alpha: 0.2),
                           borderRadius: BorderRadius.circular(AppRadius.chip),
@@ -344,7 +656,10 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                         ),
                         child: Text(
                           _formatReminderTime(_reminderHour, _reminderMinute),
-                          style: AppTypography.labelBold.copyWith(color: AppColors.gold400, fontSize: 14),
+                          style: AppTypography.labelBold.copyWith(
+                            color: AppColors.gold400,
+                            fontSize: 14,
+                          ),
                         ),
                       ),
                     ),
@@ -356,13 +671,27 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
             const SizedBox(height: AppSpacing.lg),
             Text(
               'Data & Storage',
-              style: AppTypography.labelBold.copyWith(color: AppColors.subtitleColor(context), fontSize: 13),
+              style: AppTypography.labelBold.copyWith(
+                color: AppColors.subtitleColor(context),
+                fontSize: 13,
+              ),
             ),
             const SizedBox(height: AppSpacing.xs),
             AppCard(
               child: ListTile(
-                title: Text('Refresh Dictionary & Saved Downloads', style: AppTypography.bodyLarge.copyWith(color: Colors.white, fontWeight: FontWeight.bold)),
-                subtitle: Text('Clear saved downloads and fetch latest vocabulary updates', style: AppTypography.caption.copyWith(color: AppColors.creamBorder)),
+                title: Text(
+                  'Refresh Dictionary & Saved Downloads',
+                  style: AppTypography.bodyLarge.copyWith(
+                    color: Colors.white,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+                subtitle: Text(
+                  'Clear saved downloads and fetch latest vocabulary updates',
+                  style: AppTypography.caption.copyWith(
+                    color: AppColors.creamBorder,
+                  ),
+                ),
                 onTap: () async {
                   final messenger = ScaffoldMessenger.of(context);
                   if (!kIsWeb) {
@@ -373,7 +702,11 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                   if (context.mounted) {
                     messenger.clearSnackBars();
                     messenger.showSnackBar(
-                      const SnackBar(content: Text('Dictionary data refreshed! Latest words will be synced.')),
+                      const SnackBar(
+                        content: Text(
+                          'Dictionary data refreshed! Latest words will be synced.',
+                        ),
+                      ),
                     );
                   }
                 },
@@ -383,20 +716,45 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
             const SizedBox(height: AppSpacing.lg),
             Text(
               'About Lumad Lingua',
-              style: AppTypography.labelBold.copyWith(color: AppColors.subtitleColor(context), fontSize: 13),
+              style: AppTypography.labelBold.copyWith(
+                color: AppColors.subtitleColor(context),
+                fontSize: 13,
+              ),
             ),
             const SizedBox(height: AppSpacing.xs),
             AppCard(
               child: Column(
                 children: [
                   ListTile(
-                    title: Text('Version', style: AppTypography.bodyLarge.copyWith(color: Colors.white, fontWeight: FontWeight.bold)),
-                    trailing: Text('1.0.0+1', style: AppTypography.mono.copyWith(color: AppColors.gold500)),
+                    title: Text(
+                      'Version',
+                      style: AppTypography.bodyLarge.copyWith(
+                        color: Colors.white,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                    trailing: Text(
+                      '1.0.0+1',
+                      style: AppTypography.mono.copyWith(
+                        color: AppColors.gold500,
+                      ),
+                    ),
                   ),
                   const Divider(color: AppColors.forest700),
                   ListTile(
-                    title: Text('Preserving Mansaka Language', style: AppTypography.bodyLarge.copyWith(color: AppColors.gold500, fontWeight: FontWeight.bold)),
-                    subtitle: Text('Built for cultural heritage and learning', style: AppTypography.caption.copyWith(color: AppColors.creamBorder)),
+                    title: Text(
+                      'Preserving Mansaka Language',
+                      style: AppTypography.bodyLarge.copyWith(
+                        color: AppColors.gold500,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                    subtitle: Text(
+                      'Built for cultural heritage and learning',
+                      style: AppTypography.caption.copyWith(
+                        color: AppColors.creamBorder,
+                      ),
+                    ),
                   ),
                 ],
               ),

@@ -3,10 +3,10 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 enum CulturalThemeSkin {
   ancestralForest, // Ancestral Forest Green & Gold (Woven Waves)
-  abacaWeave,      // Earthy Abaca Crimson & Earth Brown Weave
+  abacaWeave, // Earthy Abaca Crimson & Earth Brown Weave
   indigoGeometric, // Indigo Blue & Teal Geometric Motif
-  royalCrimson,    // Royal Crimson & Gold Gradient
-  solidForest,     // Clean Minimalist Forest Gradient
+  royalCrimson, // Royal Crimson & Gold Gradient
+  solidForest, // Clean Minimalist Forest Gradient
 }
 
 class ThemeModeNotifier extends Notifier<ThemeMode> {
@@ -39,13 +39,21 @@ class BackgroundPatternNotifier extends Notifier<String> {
   void setPattern(String pattern) {
     state = pattern;
     if (pattern == 'woven_waves') {
-      ref.read(culturalThemeProvider.notifier).setThemeSkin(CulturalThemeSkin.ancestralForest);
+      ref
+          .read(culturalThemeProvider.notifier)
+          .setThemeSkin(CulturalThemeSkin.ancestralForest);
     } else if (pattern == 'tribal_geom') {
-      ref.read(culturalThemeProvider.notifier).setThemeSkin(CulturalThemeSkin.indigoGeometric);
+      ref
+          .read(culturalThemeProvider.notifier)
+          .setThemeSkin(CulturalThemeSkin.indigoGeometric);
     } else if (pattern == 'royal_crimson') {
-      ref.read(culturalThemeProvider.notifier).setThemeSkin(CulturalThemeSkin.royalCrimson);
+      ref
+          .read(culturalThemeProvider.notifier)
+          .setThemeSkin(CulturalThemeSkin.royalCrimson);
     } else if (pattern == 'solid_forest') {
-      ref.read(culturalThemeProvider.notifier).setThemeSkin(CulturalThemeSkin.solidForest);
+      ref
+          .read(culturalThemeProvider.notifier)
+          .setThemeSkin(CulturalThemeSkin.solidForest);
     }
   }
 }
@@ -81,30 +89,36 @@ final themeModeProvider = NotifierProvider<ThemeModeNotifier, ThemeMode>(() {
   return ThemeModeNotifier();
 });
 
-final customThemeAccentProvider = NotifierProvider<CustomThemeAccentNotifier, bool>(() {
-  return CustomThemeAccentNotifier();
-});
+final customThemeAccentProvider =
+    NotifierProvider<CustomThemeAccentNotifier, bool>(() {
+      return CustomThemeAccentNotifier();
+    });
 
 final elderModeProvider = NotifierProvider<ElderModeNotifier, bool>(() {
   return ElderModeNotifier();
 });
 
-final backgroundPatternProvider = NotifierProvider<BackgroundPatternNotifier, String>(() {
-  return BackgroundPatternNotifier();
-});
+final backgroundPatternProvider =
+    NotifierProvider<BackgroundPatternNotifier, String>(() {
+      return BackgroundPatternNotifier();
+    });
 
-final culturalThemeProvider = NotifierProvider<CulturalThemeNotifier, CulturalThemeSkin>(() {
-  return CulturalThemeNotifier();
-});
+final culturalThemeProvider =
+    NotifierProvider<CulturalThemeNotifier, CulturalThemeSkin>(() {
+      return CulturalThemeNotifier();
+    });
 
 final soundEffectsProvider = NotifierProvider<SoundEffectsNotifier, bool>(() {
   return SoundEffectsNotifier();
 });
 
-final hapticFeedbackProvider = NotifierProvider<HapticFeedbackNotifier, bool>(() {
-  return HapticFeedbackNotifier();
-});
+final hapticFeedbackProvider = NotifierProvider<HapticFeedbackNotifier, bool>(
+  () {
+    return HapticFeedbackNotifier();
+  },
+);
 
-final offlineDictionaryProvider = NotifierProvider<OfflineDictionaryNotifier, bool>(() {
-  return OfflineDictionaryNotifier();
-});
+final offlineDictionaryProvider =
+    NotifierProvider<OfflineDictionaryNotifier, bool>(() {
+      return OfflineDictionaryNotifier();
+    });

@@ -1,7 +1,9 @@
 import 'dart:math';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:go_router/go_router.dart';
+
 import '../../utils/constants.dart';
 import '../../models/lesson_model.dart';
 import '../../widgets/common/brand_card.dart';
@@ -61,7 +63,9 @@ class _FlashcardWarmupScreenState extends State<FlashcardWarmupScreen> {
     } else {
       ScaffoldMessenger.of(context).clearSnackBars();
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Playing reference pronunciation audio...')),
+        const SnackBar(
+          content: Text('Playing reference pronunciation audio...'),
+        ),
       );
     }
   }
@@ -76,12 +80,17 @@ class _FlashcardWarmupScreenState extends State<FlashcardWarmupScreen> {
       barrierDismissible: false,
       builder: (context) => AlertDialog(
         backgroundColor: AppColors.forest800,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppRadius.modal)),
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(AppRadius.modal),
+        ),
         title: Row(
           children: [
             const Icon(Icons.check_circle, color: AppColors.gold500, size: 28),
             const SizedBox(width: 8),
-            Text('Warm-up Complete!', style: AppTypography.h3.copyWith(color: Colors.white)),
+            Text(
+              'Warm-up Complete!',
+              style: AppTypography.h3.copyWith(color: Colors.white),
+            ),
           ],
         ),
         content: Text(
@@ -109,7 +118,10 @@ class _FlashcardWarmupScreenState extends State<FlashcardWarmupScreen> {
     if (flashcards.isEmpty) {
       return Scaffold(
         appBar: AppBar(
-          title: Text('Flashcard Warm-up', style: AppTypography.h2.copyWith(color: Colors.white)),
+          title: Text(
+            'Flashcard Warm-up',
+            style: AppTypography.h2.copyWith(color: Colors.white),
+          ),
           backgroundColor: AppColors.forest700,
           elevation: 0,
         ),
@@ -120,7 +132,11 @@ class _FlashcardWarmupScreenState extends State<FlashcardWarmupScreen> {
               child: Column(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  const Icon(Icons.info_outline, size: 64, color: AppColors.gold500),
+                  const Icon(
+                    Icons.info_outline,
+                    size: 64,
+                    color: AppColors.gold500,
+                  ),
                   const SizedBox(height: AppSpacing.md),
                   Text(
                     'No flashcards available for this lesson.',
@@ -146,7 +162,10 @@ class _FlashcardWarmupScreenState extends State<FlashcardWarmupScreen> {
 
     return Scaffold(
       appBar: AppBar(
-        title: Text('Flashcard Warm-up', style: AppTypography.h2.copyWith(color: Colors.white)),
+        title: Text(
+          'Flashcard Warm-up',
+          style: AppTypography.h2.copyWith(color: Colors.white),
+        ),
         backgroundColor: AppColors.forest700,
         elevation: 0,
       ),
@@ -163,12 +182,16 @@ class _FlashcardWarmupScreenState extends State<FlashcardWarmupScreen> {
                   children: [
                     Text(
                       'Card ${_currentIndex + 1} of ${flashcards.length}',
-                      style: AppTypography.labelBold.copyWith(color: AppColors.textColor(context)),
+                      style: AppTypography.labelBold.copyWith(
+                        color: AppColors.textColor(context),
+                      ),
                     ),
                     const Spacer(),
                     Text(
                       '${(_reviewedIndices.length / flashcards.length * 100).toInt()}% Reviewed',
-                      style: AppTypography.caption.copyWith(color: AppColors.subtitleColor(context)),
+                      style: AppTypography.caption.copyWith(
+                        color: AppColors.subtitleColor(context),
+                      ),
                     ),
                   ],
                 ),
@@ -193,7 +216,10 @@ class _FlashcardWarmupScreenState extends State<FlashcardWarmupScreen> {
                         setState(() => _isFlipped = !_isFlipped);
                       },
                       child: TweenAnimationBuilder<double>(
-                        tween: Tween<double>(begin: 0, end: _isFlipped ? pi : 0),
+                        tween: Tween<double>(
+                          begin: 0,
+                          end: _isFlipped ? pi : 0,
+                        ),
                         duration: const Duration(milliseconds: 300),
                         builder: (context, angle, child) {
                           final isBack = angle >= pi / 2;
@@ -218,7 +244,9 @@ class _FlashcardWarmupScreenState extends State<FlashcardWarmupScreen> {
                 const SizedBox(height: AppSpacing.md),
                 Text(
                   'Tap card to flip • Tap button below to listen',
-                  style: AppTypography.caption.copyWith(color: AppColors.creamBorder),
+                  style: AppTypography.caption.copyWith(
+                    color: AppColors.creamBorder,
+                  ),
                 ),
                 const SizedBox(height: AppSpacing.lg),
 
@@ -239,7 +267,9 @@ class _FlashcardWarmupScreenState extends State<FlashcardWarmupScreen> {
                     if (_currentIndex > 0) const SizedBox(width: AppSpacing.sm),
                     Expanded(
                       child: BrandButton(
-                        text: _currentIndex == flashcards.length - 1 ? 'Finish Warm-up' : 'Next Card',
+                        text: _currentIndex == flashcards.length - 1
+                            ? 'Finish Warm-up'
+                            : 'Next Card',
                         type: BrandButtonType.gold,
                         onPressed: () {
                           HapticFeedback.mediumImpact();
@@ -272,27 +302,39 @@ class _FlashcardWarmupScreenState extends State<FlashcardWarmupScreen> {
           children: [
             if (card.partOfSpeech != null && card.partOfSpeech!.isNotEmpty)
               Container(
-                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 10,
+                  vertical: 4,
+                ),
                 decoration: BoxDecoration(
                   color: AppColors.gold500,
                   borderRadius: BorderRadius.circular(AppRadius.chip),
                 ),
                 child: Text(
                   card.partOfSpeech!.toUpperCase(),
-                  style: AppTypography.labelBold.copyWith(color: AppColors.forest900, fontSize: 11),
+                  style: AppTypography.labelBold.copyWith(
+                    color: AppColors.forest900,
+                    fontSize: 11,
+                  ),
                 ),
               ),
             const Spacer(),
             Text(
               card.mansaka,
-              style: AppTypography.flashcard.copyWith(color: Colors.white, fontSize: 32),
+              style: AppTypography.flashcard.copyWith(
+                color: Colors.white,
+                fontSize: 32,
+              ),
               textAlign: TextAlign.center,
             ),
             const SizedBox(height: 8),
             if (card.pronunciation != null && card.pronunciation!.isNotEmpty)
               Text(
                 '[ ${card.pronunciation} ]',
-                style: AppTypography.phoneticGuide.copyWith(color: AppColors.gold300, fontSize: 16),
+                style: AppTypography.phoneticGuide.copyWith(
+                  color: AppColors.gold300,
+                  fontSize: 16,
+                ),
                 textAlign: TextAlign.center,
               ),
             const Spacer(),
@@ -301,7 +343,9 @@ class _FlashcardWarmupScreenState extends State<FlashcardWarmupScreen> {
               child: BrandButton(
                 text: _isPlayingAudio ? 'Pause Audio' : 'Listen Audio',
                 type: BrandButtonType.secondary,
-                icon: _isPlayingAudio ? Icons.pause_circle_filled_rounded : Icons.play_circle_fill_rounded,
+                icon: _isPlayingAudio
+                    ? Icons.pause_circle_filled_rounded
+                    : Icons.play_circle_fill_rounded,
                 onPressed: () => _playAudio(card.audioPath),
               ),
             ),
@@ -326,19 +370,29 @@ class _FlashcardWarmupScreenState extends State<FlashcardWarmupScreen> {
             children: [
               Text(
                 'ENGLISH TRANSLATION',
-                style: AppTypography.labelBold.copyWith(color: AppColors.forest900, fontSize: 11),
+                style: AppTypography.labelBold.copyWith(
+                  color: AppColors.forest900,
+                  fontSize: 11,
+                ),
               ),
               const Spacer(),
               Text(
                 card.english,
-                style: AppTypography.h1ExtraBold.copyWith(color: AppColors.forest900, fontSize: 28),
+                style: AppTypography.h1ExtraBold.copyWith(
+                  color: AppColors.forest900,
+                  fontSize: 28,
+                ),
                 textAlign: TextAlign.center,
               ),
-              if (card.exampleMansaka != null && card.exampleMansaka!.isNotEmpty) ...[
+              if (card.exampleMansaka != null &&
+                  card.exampleMansaka!.isNotEmpty) ...[
                 const SizedBox(height: 8),
                 Text(
                   'Example: "${card.exampleMansaka}"',
-                  style: AppTypography.caption.copyWith(color: AppColors.forest900, fontStyle: FontStyle.italic),
+                  style: AppTypography.caption.copyWith(
+                    color: AppColors.forest900,
+                    fontStyle: FontStyle.italic,
+                  ),
                   textAlign: TextAlign.center,
                 ),
               ],
@@ -348,7 +402,9 @@ class _FlashcardWarmupScreenState extends State<FlashcardWarmupScreen> {
                 child: BrandButton(
                   text: _isPlayingAudio ? 'Pause Audio' : 'Listen Audio',
                   type: BrandButtonType.primary,
-                  icon: _isPlayingAudio ? Icons.pause_circle_filled_rounded : Icons.play_circle_fill_rounded,
+                  icon: _isPlayingAudio
+                      ? Icons.pause_circle_filled_rounded
+                      : Icons.play_circle_fill_rounded,
                   onPressed: () => _playAudio(card.audioPath),
                 ),
               ),

@@ -1,9 +1,11 @@
 import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:flutter_animate/flutter_animate.dart';
+
 import '../../utils/constants.dart';
 import '../../providers/auth_provider.dart';
 import '../../providers/duel_provider.dart';
@@ -30,6 +32,12 @@ class _DuelLobbyScreenState extends ConsumerState<DuelLobbyScreen> {
   Timer? _searchTimer;
   StreamSubscription<DuelSessionModel?>? _sessionSubscription;
   String? _currentWaitingSessionId;
+
+  @override
+  void deactivate() {
+    _sessionSubscription?.cancel();
+    super.deactivate();
+  }
 
   @override
   void dispose() {
@@ -85,24 +93,37 @@ class _DuelLobbyScreenState extends ConsumerState<DuelLobbyScreen> {
     final service = ref.read(duelServiceProvider);
 
     try {
-      final existingSessionId = await service.findExistingHumanMatch(userName: userName);
+      final existingSessionId = await service.findExistingHumanMatch(
+        userName: userName,
+      );
       if (existingSessionId != null && mounted) {
         setState(() => _isSearching = false);
-        context.push('/arena/battle', extra: DuelBattleArgs(sessionId: existingSessionId));
+        context.push(
+          '/arena/battle',
+          extra: DuelBattleArgs(sessionId: existingSessionId),
+        );
         return;
       }
 
       final sessionId = await service.createWaitingSession(userName: userName);
       _currentWaitingSessionId = sessionId;
 
-      _sessionSubscription = service.watchDuelSession(sessionId).listen((session) {
-        if (session != null && session.status == 'active' && session.player2Id != null && session.player2Id != 'bot_ai') {
+      _sessionSubscription = service.watchDuelSession(sessionId).listen((
+        session,
+      ) {
+        if (session != null &&
+            session.status == 'active' &&
+            session.player2Id != null &&
+            session.player2Id != 'bot_ai') {
           _searchTimer?.cancel();
           _sessionSubscription?.cancel();
           _currentWaitingSessionId = null;
           if (mounted) {
             setState(() => _isSearching = false);
-            context.push('/arena/battle', extra: DuelBattleArgs(sessionId: session.id));
+            context.push(
+              '/arena/battle',
+              extra: DuelBattleArgs(sessionId: session.id),
+            );
           }
         }
       });
@@ -163,16 +184,23 @@ class _DuelLobbyScreenState extends ConsumerState<DuelLobbyScreen> {
       context: context,
       isScrollControlled: true,
       backgroundColor: AppColors.cardColor(context),
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppRadius.modal)),
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(AppRadius.modal),
+      ),
       builder: (modalContext) {
         final router = GoRouter.of(context);
         roomSub = service.watchDuelSession(sessionId).listen((session) {
-          if (session != null && session.status == 'active' && session.player2Id != null) {
+          if (session != null &&
+              session.status == 'active' &&
+              session.player2Id != null) {
             roomSub?.cancel();
             _currentWaitingSessionId = null;
             if (modalContext.mounted) {
               Navigator.of(modalContext).pop();
-              router.push('/arena/battle', extra: DuelBattleArgs(sessionId: session.id));
+              router.push(
+                '/arena/battle',
+                extra: DuelBattleArgs(sessionId: session.id),
+              );
             }
           }
         });
@@ -185,7 +213,10 @@ class _DuelLobbyScreenState extends ConsumerState<DuelLobbyScreen> {
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  Text(RegionalStrings.get(langCode, 'privateFriendRoomCode'), style: AppTypography.h3.copyWith(color: Colors.white)),
+                  Text(
+                    RegionalStrings.get(langCode, 'privateFriendRoomCode'),
+                    style: AppTypography.h3.copyWith(color: Colors.white),
+                  ),
                   IconButton(
                     icon: const Icon(Icons.close, color: AppColors.creamBorder),
                     onPressed: () {
@@ -197,17 +228,29 @@ class _DuelLobbyScreenState extends ConsumerState<DuelLobbyScreen> {
                 ],
               ),
               const SizedBox(height: AppSpacing.sm),
-              Text(RegionalStrings.get(langCode, 'shareCodeDesc'), style: AppTypography.body.copyWith(color: AppColors.creamBorder)),
+              Text(
+                RegionalStrings.get(langCode, 'shareCodeDesc'),
+                style: AppTypography.body.copyWith(
+                  color: AppColors.creamBorder,
+                ),
+              ),
               const SizedBox(height: AppSpacing.md),
               GestureDetector(
                 onTap: () {
                   Clipboard.setData(ClipboardData(text: roomCode));
                   ScaffoldMessenger.of(context).showSnackBar(
-                    SnackBar(content: Text('${RegionalStrings.get(langCode, 'roomCodeCopied')} "$roomCode"')),
+                    SnackBar(
+                      content: Text(
+                        '${RegionalStrings.get(langCode, 'roomCodeCopied')} "$roomCode"',
+                      ),
+                    ),
                   );
                 },
                 child: Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 16),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 24,
+                    vertical: 16,
+                  ),
                   decoration: BoxDecoration(
                     color: AppColors.gold500.withValues(alpha: 0.2),
                     borderRadius: BorderRadius.circular(AppRadius.card),
@@ -216,9 +259,20 @@ class _DuelLobbyScreenState extends ConsumerState<DuelLobbyScreen> {
                   child: Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      Text(roomCode, style: AppTypography.h1ExtraBold.copyWith(color: AppColors.gold400, letterSpacing: 3.0, fontSize: 28)),
+                      Text(
+                        roomCode,
+                        style: AppTypography.h1ExtraBold.copyWith(
+                          color: AppColors.gold400,
+                          letterSpacing: 3.0,
+                          fontSize: 28,
+                        ),
+                      ),
                       const SizedBox(width: 12),
-                      const Icon(Icons.copy, color: AppColors.gold400, size: 24),
+                      const Icon(
+                        Icons.copy,
+                        color: AppColors.gold400,
+                        size: 24,
+                      ),
                     ],
                   ),
                 ),
@@ -227,9 +281,21 @@ class _DuelLobbyScreenState extends ConsumerState<DuelLobbyScreen> {
               Row(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  const SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2, color: AppColors.gold500)),
+                  const SizedBox(
+                    width: 16,
+                    height: 16,
+                    child: CircularProgressIndicator(
+                      strokeWidth: 2,
+                      color: AppColors.gold500,
+                    ),
+                  ),
                   const SizedBox(width: 8),
-                  Text(RegionalStrings.get(langCode, 'waitingForClassmate'), style: AppTypography.caption.copyWith(color: Colors.white70)),
+                  Text(
+                    RegionalStrings.get(langCode, 'waitingForClassmate'),
+                    style: AppTypography.caption.copyWith(
+                      color: Colors.white70,
+                    ),
+                  ),
                 ],
               ),
             ],
@@ -259,30 +325,46 @@ class _DuelLobbyScreenState extends ConsumerState<DuelLobbyScreen> {
       context: context,
       isScrollControlled: true,
       backgroundColor: AppColors.cardColor(context),
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppRadius.modal)),
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(AppRadius.modal),
+      ),
       builder: (modalContext) => StatefulBuilder(
         builder: (modalContext, setModalState) => Padding(
           padding: EdgeInsets.only(
             left: AppSpacing.lg,
             right: AppSpacing.lg,
             top: AppSpacing.lg,
-            bottom: MediaQuery.of(modalContext).viewInsets.bottom + AppSpacing.lg,
+            bottom:
+                MediaQuery.of(modalContext).viewInsets.bottom + AppSpacing.lg,
           ),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(RegionalStrings.get(langCode, 'enterFriendRoomCode'), style: AppTypography.h3.copyWith(color: Colors.white)),
+              Text(
+                RegionalStrings.get(langCode, 'enterFriendRoomCode'),
+                style: AppTypography.h3.copyWith(color: Colors.white),
+              ),
               const SizedBox(height: 4),
-              Text(RegionalStrings.get(langCode, 'enterRoomCodeInstruction'), style: AppTypography.body.copyWith(color: AppColors.creamBorder)),
+              Text(
+                RegionalStrings.get(langCode, 'enterRoomCodeInstruction'),
+                style: AppTypography.body.copyWith(
+                  color: AppColors.creamBorder,
+                ),
+              ),
               const SizedBox(height: AppSpacing.md),
               TextField(
                 controller: codeController,
                 textCapitalization: TextCapitalization.characters,
-                style: AppTypography.h2.copyWith(color: AppColors.gold400, letterSpacing: 2.0),
+                style: AppTypography.h2.copyWith(
+                  color: AppColors.gold400,
+                  letterSpacing: 2.0,
+                ),
                 decoration: InputDecoration(
                   hintText: 'DUEL-123',
-                  hintStyle: AppTypography.h2.copyWith(color: AppColors.creamText3),
+                  hintStyle: AppTypography.h2.copyWith(
+                    color: AppColors.creamText3,
+                  ),
                   filled: true,
                   fillColor: AppColors.forest800,
                   border: OutlineInputBorder(
@@ -302,8 +384,17 @@ class _DuelLobbyScreenState extends ConsumerState<DuelLobbyScreen> {
                       setModalState(() {});
                     }
                   },
-                  icon: const Icon(Icons.paste, size: 16, color: AppColors.gold400),
-                  label: Text('Paste from Clipboard', style: AppTypography.caption.copyWith(color: AppColors.gold400)),
+                  icon: const Icon(
+                    Icons.paste,
+                    size: 16,
+                    color: AppColors.gold400,
+                  ),
+                  label: Text(
+                    'Paste from Clipboard',
+                    style: AppTypography.caption.copyWith(
+                      color: AppColors.gold400,
+                    ),
+                  ),
                 ),
               ),
               const SizedBox(height: AppSpacing.md),
@@ -322,16 +413,26 @@ class _DuelLobbyScreenState extends ConsumerState<DuelLobbyScreen> {
 
                   try {
                     final router = GoRouter.of(context);
-                    final sessionId = await service.joinRoomByCode(roomCode: code, userName: userName);
+                    final sessionId = await service.joinRoomByCode(
+                      roomCode: code,
+                      userName: userName,
+                    );
                     if (modalContext.mounted) {
                       Navigator.of(modalContext).pop();
-                      router.push('/arena/battle', extra: DuelBattleArgs(sessionId: sessionId));
+                      router.push(
+                        '/arena/battle',
+                        extra: DuelBattleArgs(sessionId: sessionId),
+                      );
                     }
                   } catch (e) {
                     setModalState(() => isJoining = false);
                     if (modalContext.mounted) {
                       ScaffoldMessenger.of(modalContext).showSnackBar(
-                        SnackBar(content: Text(e.toString().replaceFirst('Exception: ', ''))),
+                        SnackBar(
+                          content: Text(
+                            e.toString().replaceFirst('Exception: ', ''),
+                          ),
+                        ),
                       );
                     }
                   }
@@ -355,7 +456,9 @@ class _DuelLobbyScreenState extends ConsumerState<DuelLobbyScreen> {
       barrierDismissible: false,
       builder: (dialogContext) => AlertDialog(
         backgroundColor: AppColors.cardColor(context),
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppRadius.modal)),
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(AppRadius.modal),
+        ),
         title: Row(
           children: [
             const Icon(Icons.group_off, color: AppColors.gold500, size: 28),
@@ -363,7 +466,9 @@ class _DuelLobbyScreenState extends ConsumerState<DuelLobbyScreen> {
             Expanded(
               child: Text(
                 RegionalStrings.get(langCode, 'noOpponentFound'),
-                style: AppTypography.h3.copyWith(color: AppColors.textColor(context)),
+                style: AppTypography.h3.copyWith(
+                  color: AppColors.textColor(context),
+                ),
               ),
             ),
           ],
@@ -374,12 +479,16 @@ class _DuelLobbyScreenState extends ConsumerState<DuelLobbyScreen> {
           children: [
             Text(
               RegionalStrings.get(langCode, 'noHumanPlayersFound'),
-              style: AppTypography.bodyLarge.copyWith(color: AppColors.textColor(context)),
+              style: AppTypography.bodyLarge.copyWith(
+                color: AppColors.textColor(context),
+              ),
             ),
             const SizedBox(height: 8),
             Text(
               RegionalStrings.get(langCode, 'playAiRivalPrompt'),
-              style: AppTypography.body.copyWith(color: AppColors.subtitleColor(context)),
+              style: AppTypography.body.copyWith(
+                color: AppColors.subtitleColor(context),
+              ),
             ),
           ],
         ),
@@ -409,7 +518,12 @@ class _DuelLobbyScreenState extends ConsumerState<DuelLobbyScreen> {
               const SizedBox(height: 4),
               TextButton(
                 onPressed: () => Navigator.of(dialogContext).pop(),
-                child: Text(RegionalStrings.get(langCode, 'close'), style: AppTypography.body.copyWith(color: AppColors.subtitleColor(context))),
+                child: Text(
+                  RegionalStrings.get(langCode, 'close'),
+                  style: AppTypography.body.copyWith(
+                    color: AppColors.subtitleColor(context),
+                  ),
+                ),
               ),
             ],
           ),
@@ -418,14 +532,23 @@ class _DuelLobbyScreenState extends ConsumerState<DuelLobbyScreen> {
     );
   }
 
-  void _showAiDifficultySelector(BuildContext context, String userName, dynamic service) {
+  void _showAiDifficultySelector(
+    BuildContext context,
+    String userName,
+    dynamic service,
+  ) {
     final router = GoRouter.of(context);
     showDialog(
       context: context,
       builder: (context) => AlertDialog(
         backgroundColor: AppColors.cardColor(context),
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppRadius.modal)),
-        title: Text('Select AI Bot Difficulty', style: AppTypography.h3.copyWith(color: AppColors.textColor(context))),
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(AppRadius.modal),
+        ),
+        title: Text(
+          'Select AI Bot Difficulty',
+          style: AppTypography.h3.copyWith(color: AppColors.textColor(context)),
+        ),
         content: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -435,8 +558,14 @@ class _DuelLobbyScreenState extends ConsumerState<DuelLobbyScreen> {
               type: BrandButtonType.secondary,
               onPressed: () async {
                 Navigator.of(context).pop();
-                final botSessionId = await service.createBotMatch(userName: userName, difficulty: 'easy');
-                router.push('/arena/battle', extra: DuelBattleArgs(sessionId: botSessionId));
+                final botSessionId = await service.createBotMatch(
+                  userName: userName,
+                  difficulty: 'easy',
+                );
+                router.push(
+                  '/arena/battle',
+                  extra: DuelBattleArgs(sessionId: botSessionId),
+                );
               },
             ),
             const SizedBox(height: AppSpacing.xs),
@@ -445,8 +574,14 @@ class _DuelLobbyScreenState extends ConsumerState<DuelLobbyScreen> {
               type: BrandButtonType.gold,
               onPressed: () async {
                 Navigator.of(context).pop();
-                final botSessionId = await service.createBotMatch(userName: userName, difficulty: 'normal');
-                router.push('/arena/battle', extra: DuelBattleArgs(sessionId: botSessionId));
+                final botSessionId = await service.createBotMatch(
+                  userName: userName,
+                  difficulty: 'normal',
+                );
+                router.push(
+                  '/arena/battle',
+                  extra: DuelBattleArgs(sessionId: botSessionId),
+                );
               },
             ),
             const SizedBox(height: AppSpacing.xs),
@@ -455,8 +590,14 @@ class _DuelLobbyScreenState extends ConsumerState<DuelLobbyScreen> {
               type: BrandButtonType.primary,
               onPressed: () async {
                 Navigator.of(context).pop();
-                final botSessionId = await service.createBotMatch(userName: userName, difficulty: 'hard');
-                router.push('/arena/battle', extra: DuelBattleArgs(sessionId: botSessionId));
+                final botSessionId = await service.createBotMatch(
+                  userName: userName,
+                  difficulty: 'hard',
+                );
+                router.push(
+                  '/arena/battle',
+                  extra: DuelBattleArgs(sessionId: botSessionId),
+                );
               },
             ),
           ],
@@ -479,7 +620,10 @@ class _DuelLobbyScreenState extends ConsumerState<DuelLobbyScreen> {
       },
       child: Scaffold(
         appBar: AppBar(
-          title: Text(RegionalStrings.get(langCode, 'battleArena'), style: AppTypography.h2.copyWith(color: Colors.white)),
+          title: Text(
+            RegionalStrings.get(langCode, 'battleArena'),
+            style: AppTypography.h2.copyWith(color: Colors.white),
+          ),
           backgroundColor: AppColors.forest700,
           elevation: 0,
         ),
@@ -495,26 +639,33 @@ class _DuelLobbyScreenState extends ConsumerState<DuelLobbyScreen> {
                   // Hero Arena Banner (Hidden when searching to avoid repetition above radar)
                   if (!_isSearching) ...[
                     BrandCard(
-                      backgroundColor: AppColors.gold500,
-                      child: Padding(
-                        padding: const EdgeInsets.symmetric(vertical: 8.0),
-                        child: Column(
-                          children: [
-                            const Icon(Icons.flash_on, color: AppColors.forest900, size: 48),
-                            const SizedBox(height: 6),
-                            Text(
-                              'PLAYER VS PLAYER ARENA',
-                              style: AppTypography.h2ExtraBold.copyWith(
-                                color: AppColors.forest900,
-                                fontSize: 18,
-                                letterSpacing: 1.2,
-                              ),
-                              textAlign: TextAlign.center,
+                          backgroundColor: AppColors.gold500,
+                          child: Padding(
+                            padding: const EdgeInsets.symmetric(vertical: 8.0),
+                            child: Column(
+                              children: [
+                                const Icon(
+                                  Icons.flash_on,
+                                  color: AppColors.forest900,
+                                  size: 48,
+                                ),
+                                const SizedBox(height: 6),
+                                Text(
+                                  'PLAYER VS PLAYER ARENA',
+                                  style: AppTypography.h2ExtraBold.copyWith(
+                                    color: AppColors.forest900,
+                                    fontSize: 18,
+                                    letterSpacing: 1.2,
+                                  ),
+                                  textAlign: TextAlign.center,
+                                ),
+                              ],
                             ),
-                          ],
-                        ),
-                      ),
-                    ).animate().slideX(begin: -0.4, end: 0).fadeIn(duration: 500.ms),
+                          ),
+                        )
+                        .animate()
+                        .slideX(begin: -0.4, end: 0)
+                        .fadeIn(duration: 500.ms),
                     const SizedBox(height: AppSpacing.lg),
                   ],
 
@@ -532,7 +683,10 @@ class _DuelLobbyScreenState extends ConsumerState<DuelLobbyScreen> {
                   ] else ...[
                     // Public Matchmaking Button
                     BrandButton(
-                      text: RegionalStrings.get(langCode, 'findOpponentAndEnterBattle'),
+                      text: RegionalStrings.get(
+                        langCode,
+                        'findOpponentAndEnterBattle',
+                      ),
                       type: BrandButtonType.gold,
                       icon: Icons.sports_kabaddi,
                       onPressed: _startMatchmaking,
@@ -544,7 +698,10 @@ class _DuelLobbyScreenState extends ConsumerState<DuelLobbyScreen> {
                       children: [
                         Expanded(
                           child: BrandButton(
-                            text: RegionalStrings.get(langCode, 'createRoomCode'),
+                            text: RegionalStrings.get(
+                              langCode,
+                              'createRoomCode',
+                            ),
                             type: BrandButtonType.secondary,
                             icon: Icons.qr_code,
                             onPressed: _showCreateRoomModal,

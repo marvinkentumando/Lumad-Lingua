@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+
 import '../../utils/constants.dart';
 import '../../widgets/common/lumad_logo_emblem.dart';
 
@@ -11,7 +12,8 @@ class SplashScreen extends StatefulWidget {
   State<SplashScreen> createState() => _SplashScreenState();
 }
 
-class _SplashScreenState extends State<SplashScreen> with SingleTickerProviderStateMixin {
+class _SplashScreenState extends State<SplashScreen>
+    with SingleTickerProviderStateMixin {
   late AnimationController _controller;
   late Animation<double> _fadeAnimation;
   late Animation<double> _scaleAnimation;
@@ -38,7 +40,8 @@ class _SplashScreenState extends State<SplashScreen> with SingleTickerProviderSt
     Future.delayed(const Duration(seconds: 3), () async {
       final prefs = await SharedPreferences.getInstance();
       if (mounted) {
-        final hasCompletedOnboarding = prefs.getBool('has_completed_onboarding') ?? false;
+        final hasCompletedOnboarding =
+            prefs.getBool('has_completed_onboarding') ?? false;
         if (hasCompletedOnboarding) {
           context.go('/home');
         } else {
@@ -58,9 +61,7 @@ class _SplashScreenState extends State<SplashScreen> with SingleTickerProviderSt
   Widget build(BuildContext context) {
     return Scaffold(
       body: DecoratedBox(
-        decoration: const BoxDecoration(
-          gradient: AppColors.darkGreenGradient,
-        ),
+        decoration: const BoxDecoration(gradient: AppColors.darkGreenGradient),
         child: SizedBox.expand(
           child: FadeTransition(
             opacity: _fadeAnimation,
@@ -98,7 +99,9 @@ class _SplashScreenState extends State<SplashScreen> with SingleTickerProviderSt
                     ),
                     const SizedBox(height: AppSpacing.xxl),
                     const CircularProgressIndicator(
-                      valueColor: AlwaysStoppedAnimation<Color>(AppColors.gold500),
+                      valueColor: AlwaysStoppedAnimation<Color>(
+                        AppColors.gold500,
+                      ),
                     ),
                   ],
                 ),

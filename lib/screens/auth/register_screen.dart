@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+
 import '../../utils/constants.dart';
 import '../../utils/validators.dart';
 import '../../providers/auth_provider.dart';
@@ -18,7 +19,8 @@ class RegisterScreen extends ConsumerStatefulWidget {
   ConsumerState<RegisterScreen> createState() => _RegisterScreenState();
 }
 
-class _RegisterScreenState extends ConsumerState<RegisterScreen> with SingleTickerProviderStateMixin {
+class _RegisterScreenState extends ConsumerState<RegisterScreen>
+    with SingleTickerProviderStateMixin {
   final _formKey = GlobalKey<FormState>();
   final _nameController = TextEditingController();
   final _emailController = TextEditingController();
@@ -37,7 +39,10 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> with SingleTick
       vsync: this,
       duration: const Duration(milliseconds: 800),
     );
-    _fadeAnimation = CurvedAnimation(parent: _fadeController, curve: Curves.easeIn);
+    _fadeAnimation = CurvedAnimation(
+      parent: _fadeController,
+      curve: Curves.easeIn,
+    );
     _fadeController.forward();
 
     _passwordController.addListener(() {
@@ -61,7 +66,10 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> with SingleTick
     if (password.length >= 6) strength += 0.33;
     if (password.length >= 8) strength += 0.20;
     if (RegExp(r'[A-Z]').hasMatch(password)) strength += 0.24;
-    if (RegExp(r'[0-9]').hasMatch(password) || RegExp(r'[!@#$%^&*(),.?":{}|<>]').hasMatch(password)) strength += 0.23;
+    if (RegExp(r'[0-9]').hasMatch(password) ||
+        RegExp(r'[!@#$%^&*(),.?":{}|<>]').hasMatch(password)) {
+      strength += 0.23;
+    }
     return strength.clamp(0.0, 1.0);
   }
 
@@ -80,7 +88,9 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> with SingleTick
 
   void _handleRegister() async {
     if (_formKey.currentState?.validate() ?? false) {
-      final success = await ref.read(authStateProvider.notifier).register(
+      final success = await ref
+          .read(authStateProvider.notifier)
+          .register(
             _nameController.text.trim(),
             _emailController.text.trim(),
             _passwordController.text,
@@ -89,17 +99,20 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> with SingleTick
         context.go('/home');
       } else if (mounted) {
         final error = ref.read(authStateProvider).error;
-        String errorMessage = 'Registration failed. Email may already be in use.';
+        String errorMessage =
+            'Registration failed. Email may already be in use.';
         if (error != null) {
           final errStr = error.toString();
           if (errStr.contains('email-already-in-use')) {
             errorMessage = 'An account with this email already exists.';
           } else if (errStr.contains('weak-password')) {
-            errorMessage = 'Password is too weak. Please use a stronger password.';
+            errorMessage =
+                'Password is too weak. Please use a stronger password.';
           } else if (errStr.contains('invalid-email')) {
             errorMessage = 'Invalid email address format.';
           } else if (errStr.contains('network-request-failed')) {
-            errorMessage = 'Network error. Please check your internet connection.';
+            errorMessage =
+                'Network error. Please check your internet connection.';
           }
         }
         ScaffoldMessenger.of(context).clearSnackBars();
@@ -117,11 +130,16 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> with SingleTick
   Widget build(BuildContext context) {
     final authState = ref.watch(authStateProvider);
     final langCode = ref.watch(localizationProvider);
-    final passwordStrength = _calculatePasswordStrength(_passwordController.text);
+    final passwordStrength = _calculatePasswordStrength(
+      _passwordController.text,
+    );
 
     return Scaffold(
       appBar: AppBar(
-        title: Text(RegionalStrings.get(langCode, 'register'), style: AppTypography.h2.copyWith(color: Colors.white)),
+        title: Text(
+          RegionalStrings.get(langCode, 'register'),
+          style: AppTypography.h2.copyWith(color: Colors.white),
+        ),
         backgroundColor: AppColors.forest700,
         elevation: 0,
       ),
@@ -141,13 +159,18 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> with SingleTick
                     const SizedBox(height: AppSpacing.sm),
                     Text(
                       RegionalStrings.get(langCode, 'joinApp'),
-                      style: AppTypography.h1ExtraBold.copyWith(color: AppColors.textColor(context), fontSize: 26),
+                      style: AppTypography.h1ExtraBold.copyWith(
+                        color: AppColors.textColor(context),
+                        fontSize: 26,
+                      ),
                       textAlign: TextAlign.center,
                     ),
                     const SizedBox(height: 4),
                     Text(
                       RegionalStrings.get(langCode, 'registerSubtitle'),
-                      style: AppTypography.body.copyWith(color: AppColors.subtitleColor(context)),
+                      style: AppTypography.body.copyWith(
+                        color: AppColors.subtitleColor(context),
+                      ),
                       textAlign: TextAlign.center,
                     ),
                     const SizedBox(height: AppSpacing.lg),
@@ -157,36 +180,71 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> with SingleTick
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Text(RegionalStrings.get(langCode, 'displayName'), style: AppTypography.labelBold.copyWith(color: Colors.white)),
+                          Text(
+                            RegionalStrings.get(langCode, 'displayName'),
+                            style: AppTypography.labelBold.copyWith(
+                              color: Colors.white,
+                            ),
+                          ),
                           const SizedBox(height: AppSpacing.xs),
                           TextFormField(
                             controller: _nameController,
                             validator: AppValidators.validateName,
                             textInputAction: TextInputAction.next,
                             autofillHints: const [AutofillHints.name],
-                            style: AppTypography.bodyLarge.copyWith(color: AppColors.forest900),
+                            style: AppTypography.bodyLarge.copyWith(
+                              color: AppColors.forest900,
+                            ),
                             decoration: InputDecoration(
-                              hintText: RegionalStrings.get(langCode, 'displayNameHint'),
-                              hintStyle: AppTypography.body.copyWith(color: AppColors.creamText3),
-                              prefixIcon: const Icon(Icons.person_outline, color: AppColors.forest500),
+                              hintText: RegionalStrings.get(
+                                langCode,
+                                'displayNameHint',
+                              ),
+                              hintStyle: AppTypography.body.copyWith(
+                                color: AppColors.creamText3,
+                              ),
+                              prefixIcon: const Icon(
+                                Icons.person_outline,
+                                color: AppColors.forest500,
+                              ),
                               filled: true,
                               fillColor: AppColors.creamSurface,
                               border: OutlineInputBorder(
-                                borderRadius: BorderRadius.circular(AppRadius.button),
-                                borderSide: const BorderSide(color: AppColors.creamBorder, width: 1.0),
+                                borderRadius: BorderRadius.circular(
+                                  AppRadius.button,
+                                ),
+                                borderSide: const BorderSide(
+                                  color: AppColors.creamBorder,
+                                  width: 1.0,
+                                ),
                               ),
                               enabledBorder: OutlineInputBorder(
-                                borderRadius: BorderRadius.circular(AppRadius.button),
-                                borderSide: const BorderSide(color: AppColors.creamBorder, width: 1.0),
+                                borderRadius: BorderRadius.circular(
+                                  AppRadius.button,
+                                ),
+                                borderSide: const BorderSide(
+                                  color: AppColors.creamBorder,
+                                  width: 1.0,
+                                ),
                               ),
                               focusedBorder: OutlineInputBorder(
-                                borderRadius: BorderRadius.circular(AppRadius.button),
-                                borderSide: const BorderSide(color: AppColors.gold500, width: 2.0),
+                                borderRadius: BorderRadius.circular(
+                                  AppRadius.button,
+                                ),
+                                borderSide: const BorderSide(
+                                  color: AppColors.gold500,
+                                  width: 2.0,
+                                ),
                               ),
                             ),
                           ),
                           const SizedBox(height: AppSpacing.md),
-                          Text(RegionalStrings.get(langCode, 'emailAddress'), style: AppTypography.labelBold.copyWith(color: Colors.white)),
+                          Text(
+                            RegionalStrings.get(langCode, 'emailAddress'),
+                            style: AppTypography.labelBold.copyWith(
+                              color: Colors.white,
+                            ),
+                          ),
                           const SizedBox(height: AppSpacing.xs),
                           TextFormField(
                             controller: _emailController,
@@ -194,29 +252,59 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> with SingleTick
                             keyboardType: TextInputType.emailAddress,
                             textInputAction: TextInputAction.next,
                             autofillHints: const [AutofillHints.email],
-                            style: AppTypography.bodyLarge.copyWith(color: AppColors.forest900),
+                            style: AppTypography.bodyLarge.copyWith(
+                              color: AppColors.forest900,
+                            ),
                             decoration: InputDecoration(
-                              hintText: RegionalStrings.get(langCode, 'emailHint'),
-                              hintStyle: AppTypography.body.copyWith(color: AppColors.creamText3),
-                              prefixIcon: const Icon(Icons.email_outlined, color: AppColors.forest500),
+                              hintText: RegionalStrings.get(
+                                langCode,
+                                'emailHint',
+                              ),
+                              hintStyle: AppTypography.body.copyWith(
+                                color: AppColors.creamText3,
+                              ),
+                              prefixIcon: const Icon(
+                                Icons.email_outlined,
+                                color: AppColors.forest500,
+                              ),
                               filled: true,
                               fillColor: AppColors.creamSurface,
                               border: OutlineInputBorder(
-                                borderRadius: BorderRadius.circular(AppRadius.button),
-                                borderSide: const BorderSide(color: AppColors.creamBorder, width: 1.0),
+                                borderRadius: BorderRadius.circular(
+                                  AppRadius.button,
+                                ),
+                                borderSide: const BorderSide(
+                                  color: AppColors.creamBorder,
+                                  width: 1.0,
+                                ),
                               ),
                               enabledBorder: OutlineInputBorder(
-                                borderRadius: BorderRadius.circular(AppRadius.button),
-                                borderSide: const BorderSide(color: AppColors.creamBorder, width: 1.0),
+                                borderRadius: BorderRadius.circular(
+                                  AppRadius.button,
+                                ),
+                                borderSide: const BorderSide(
+                                  color: AppColors.creamBorder,
+                                  width: 1.0,
+                                ),
                               ),
                               focusedBorder: OutlineInputBorder(
-                                borderRadius: BorderRadius.circular(AppRadius.button),
-                                borderSide: const BorderSide(color: AppColors.gold500, width: 2.0),
+                                borderRadius: BorderRadius.circular(
+                                  AppRadius.button,
+                                ),
+                                borderSide: const BorderSide(
+                                  color: AppColors.gold500,
+                                  width: 2.0,
+                                ),
                               ),
                             ),
                           ),
                           const SizedBox(height: AppSpacing.md),
-                          Text(RegionalStrings.get(langCode, 'password'), style: AppTypography.labelBold.copyWith(color: Colors.white)),
+                          Text(
+                            RegionalStrings.get(langCode, 'password'),
+                            style: AppTypography.labelBold.copyWith(
+                              color: Colors.white,
+                            ),
+                          ),
                           const SizedBox(height: AppSpacing.xs),
                           TextFormField(
                             controller: _passwordController,
@@ -224,28 +312,60 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> with SingleTick
                             obscureText: _obscurePassword,
                             textInputAction: TextInputAction.next,
                             autofillHints: const [AutofillHints.newPassword],
-                            style: AppTypography.bodyLarge.copyWith(color: AppColors.forest900),
+                            style: AppTypography.bodyLarge.copyWith(
+                              color: AppColors.forest900,
+                            ),
                             decoration: InputDecoration(
-                              hintText: RegionalStrings.get(langCode, 'passwordCreate'),
-                              hintStyle: AppTypography.body.copyWith(color: AppColors.creamText3),
-                              prefixIcon: const Icon(Icons.lock_outline, color: AppColors.forest500),
+                              hintText: RegionalStrings.get(
+                                langCode,
+                                'passwordCreate',
+                              ),
+                              hintStyle: AppTypography.body.copyWith(
+                                color: AppColors.creamText3,
+                              ),
+                              prefixIcon: const Icon(
+                                Icons.lock_outline,
+                                color: AppColors.forest500,
+                              ),
                               suffixIcon: IconButton(
-                                icon: Icon(_obscurePassword ? Icons.visibility_off : Icons.visibility, color: AppColors.forest500),
-                                onPressed: () => setState(() => _obscurePassword = !_obscurePassword),
+                                icon: Icon(
+                                  _obscurePassword
+                                      ? Icons.visibility_off
+                                      : Icons.visibility,
+                                  color: AppColors.forest500,
+                                ),
+                                onPressed: () => setState(
+                                  () => _obscurePassword = !_obscurePassword,
+                                ),
                               ),
                               filled: true,
                               fillColor: AppColors.creamSurface,
                               border: OutlineInputBorder(
-                                borderRadius: BorderRadius.circular(AppRadius.button),
-                                borderSide: const BorderSide(color: AppColors.creamBorder, width: 1.0),
+                                borderRadius: BorderRadius.circular(
+                                  AppRadius.button,
+                                ),
+                                borderSide: const BorderSide(
+                                  color: AppColors.creamBorder,
+                                  width: 1.0,
+                                ),
                               ),
                               enabledBorder: OutlineInputBorder(
-                                borderRadius: BorderRadius.circular(AppRadius.button),
-                                borderSide: const BorderSide(color: AppColors.creamBorder, width: 1.0),
+                                borderRadius: BorderRadius.circular(
+                                  AppRadius.button,
+                                ),
+                                borderSide: const BorderSide(
+                                  color: AppColors.creamBorder,
+                                  width: 1.0,
+                                ),
                               ),
                               focusedBorder: OutlineInputBorder(
-                                borderRadius: BorderRadius.circular(AppRadius.button),
-                                borderSide: const BorderSide(color: AppColors.gold500, width: 2.0),
+                                borderRadius: BorderRadius.circular(
+                                  AppRadius.button,
+                                ),
+                                borderSide: const BorderSide(
+                                  color: AppColors.gold500,
+                                  width: 2.0,
+                                ),
                               ),
                             ),
                           ),
@@ -259,7 +379,9 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> with SingleTick
                                     child: LinearProgressIndicator(
                                       value: passwordStrength,
                                       backgroundColor: AppColors.forest700,
-                                      color: _getStrengthColor(passwordStrength),
+                                      color: _getStrengthColor(
+                                        passwordStrength,
+                                      ),
                                       minHeight: 6,
                                     ),
                                   ),
@@ -277,43 +399,88 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> with SingleTick
                             ),
                           ],
                           const SizedBox(height: AppSpacing.md),
-                          Text(RegionalStrings.get(langCode, 'confirmPassword'), style: AppTypography.labelBold.copyWith(color: Colors.white)),
+                          Text(
+                            RegionalStrings.get(langCode, 'confirmPassword'),
+                            style: AppTypography.labelBold.copyWith(
+                              color: Colors.white,
+                            ),
+                          ),
                           const SizedBox(height: AppSpacing.xs),
                           TextFormField(
                             controller: _confirmPasswordController,
-                            validator: (val) => AppValidators.validateConfirmPassword(val, _passwordController.text),
+                            validator: (val) =>
+                                AppValidators.validateConfirmPassword(
+                                  val,
+                                  _passwordController.text,
+                                ),
                             obscureText: _obscureConfirmPassword,
                             textInputAction: TextInputAction.done,
                             autofillHints: const [AutofillHints.newPassword],
                             onFieldSubmitted: (_) => _handleRegister(),
-                            style: AppTypography.bodyLarge.copyWith(color: AppColors.forest900),
+                            style: AppTypography.bodyLarge.copyWith(
+                              color: AppColors.forest900,
+                            ),
                             decoration: InputDecoration(
-                              hintText: RegionalStrings.get(langCode, 'confirmPasswordHint'),
-                              hintStyle: AppTypography.body.copyWith(color: AppColors.creamText3),
-                              prefixIcon: const Icon(Icons.lock_outline, color: AppColors.forest500),
+                              hintText: RegionalStrings.get(
+                                langCode,
+                                'confirmPasswordHint',
+                              ),
+                              hintStyle: AppTypography.body.copyWith(
+                                color: AppColors.creamText3,
+                              ),
+                              prefixIcon: const Icon(
+                                Icons.lock_outline,
+                                color: AppColors.forest500,
+                              ),
                               suffixIcon: IconButton(
-                                icon: Icon(_obscureConfirmPassword ? Icons.visibility_off : Icons.visibility, color: AppColors.forest500),
-                                onPressed: () => setState(() => _obscureConfirmPassword = !_obscureConfirmPassword),
+                                icon: Icon(
+                                  _obscureConfirmPassword
+                                      ? Icons.visibility_off
+                                      : Icons.visibility,
+                                  color: AppColors.forest500,
+                                ),
+                                onPressed: () => setState(
+                                  () => _obscureConfirmPassword =
+                                      !_obscureConfirmPassword,
+                                ),
                               ),
                               filled: true,
                               fillColor: AppColors.creamSurface,
                               border: OutlineInputBorder(
-                                borderRadius: BorderRadius.circular(AppRadius.button),
-                                borderSide: const BorderSide(color: AppColors.creamBorder, width: 1.0),
+                                borderRadius: BorderRadius.circular(
+                                  AppRadius.button,
+                                ),
+                                borderSide: const BorderSide(
+                                  color: AppColors.creamBorder,
+                                  width: 1.0,
+                                ),
                               ),
                               enabledBorder: OutlineInputBorder(
-                                borderRadius: BorderRadius.circular(AppRadius.button),
-                                borderSide: const BorderSide(color: AppColors.creamBorder, width: 1.0),
+                                borderRadius: BorderRadius.circular(
+                                  AppRadius.button,
+                                ),
+                                borderSide: const BorderSide(
+                                  color: AppColors.creamBorder,
+                                  width: 1.0,
+                                ),
                               ),
                               focusedBorder: OutlineInputBorder(
-                                borderRadius: BorderRadius.circular(AppRadius.button),
-                                borderSide: const BorderSide(color: AppColors.gold500, width: 2.0),
+                                borderRadius: BorderRadius.circular(
+                                  AppRadius.button,
+                                ),
+                                borderSide: const BorderSide(
+                                  color: AppColors.gold500,
+                                  width: 2.0,
+                                ),
                               ),
                             ),
                           ),
                           const SizedBox(height: AppSpacing.lg),
                           BrandButton(
-                            text: RegionalStrings.get(langCode, 'registerButton'),
+                            text: RegionalStrings.get(
+                              langCode,
+                              'registerButton',
+                            ),
                             type: BrandButtonType.gold,
                             isLoading: authState.isLoading,
                             onPressed: _handleRegister,
@@ -326,7 +493,12 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> with SingleTick
                     Row(
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
-                        Text(RegionalStrings.get(langCode, 'alreadyHaveAccount'), style: AppTypography.body.copyWith(color: AppColors.subtitleColor(context))),
+                        Text(
+                          RegionalStrings.get(langCode, 'alreadyHaveAccount'),
+                          style: AppTypography.body.copyWith(
+                            color: AppColors.subtitleColor(context),
+                          ),
+                        ),
                         const SizedBox(width: 4),
                         GestureDetector(
                           onTap: () => context.pop(),

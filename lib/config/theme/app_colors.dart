@@ -2,28 +2,30 @@ import 'package:flutter/material.dart';
 
 class AppColors {
   // Canvas & Surfaces (Cream Theme - Web Admin Console aligned)
-  static const creamBg     = Color(0xFFFEF8ED); // Canvas Background
+  static const creamBg = Color(0xFFFEF8ED); // Canvas Background
   static const creamSurface = Color(0xFFFFFDF8); // Surface / Cards
-  static const creamTint   = Color(0xFFFAF1DF); // Subtle Tint
+  static const creamTint = Color(0xFFFAF1DF); // Subtle Tint
   static const creamBorder = Color(0xFFE0CFA8); // Border / Shadow Lip
   static const creamShadow = Color(0xFFB8A070); // Elevation shadow tone
 
   // Text
-  static const creamText   = Color(0xFF1A0E05); // Primary Text
-  static const creamText2  = Color(0xFF7A5C3A); // Secondary Text
-  static const creamText3  = Color(0xFFA8906E); // Muted Text
+  static const creamText = Color(0xFF1A0E05); // Primary Text
+  static const creamText2 = Color(0xFF7A5C3A); // Secondary Text
+  static const creamText3 = Color(0xFFA8906E); // Muted Text
 
   // Primary Forest Green (Vibrant Gradient Green Tones)
   static const forest900 = Color(0xFF0F3A1A); // Lush Deep Forest Green
   static const forest800 = Color(0xFF144722); // Rich Emerald Forest Green
-  static const forest700 = Color(0xFF1B5A2C); // Vibrant Forest Green Header / Nav
+  static const forest700 = Color(
+    0xFF1B5A2C,
+  ); // Vibrant Forest Green Header / Nav
   static const forest600 = Color(0xFF236A36); // Leafy Forest Green
   static const forest500 = Color(0xFF1E3A22); // Primary Forest Green
   static const forest400 = Color(0xFF2A5230); // Hover / Pressed
   static const forest300 = Color(0xFF3D7045);
   static const forest200 = Color(0xFF65A870);
   static const forest100 = Color(0xFFA8D4AE);
-  static const forest50  = Color(0xFFE8F4EA); // Soft Highlight
+  static const forest50 = Color(0xFFE8F4EA); // Soft Highlight
 
   // Gradient Green Presets
   static const LinearGradient greenGradient = LinearGradient(
@@ -48,17 +50,19 @@ class AppColors {
   static const gold300 = Color(0xFFFFE080); // Gold Border
   static const gold200 = Color(0xFFFFF0B3);
   static const gold100 = Color(0xFFFFF8DE); // Soft Gold
-  static const gold50  = Color(0xFFFFFDF5);
+  static const gold50 = Color(0xFFFFFDF5);
 
   // Semantic
-  static const semanticGreen   = Color(0xFF3DAF5C); // Success
-  static const successDark     = Color(0xFF227B3B); // Success Dark
-  static const semanticRed     = Color(0xFFF04848); // Error
-  static const errorDark       = Color(0xFFC42B2B); // Error Dark
+  static const semanticGreen = Color(0xFF3DAF5C); // Success
+  static const successDark = Color(0xFF227B3B); // Success Dark
+  static const semanticRed = Color(0xFFF04848); // Error
+  static const errorDark = Color(0xFFC42B2B); // Error Dark
   static const semanticWarning = Color(0xFFFF9800); // Warning
-  static const terracotta      = Color(0xFFC84E1A); // Terracotta
-  static const semanticBlue    = Color(0xFF3B91E0); // Info
-  static const forestDarkCard  = Color(0xFF164221); // Lush green dark card surface
+  static const terracotta = Color(0xFFC84E1A); // Terracotta
+  static const semanticBlue = Color(0xFF3B91E0); // Info
+  static const forestDarkCard = Color(
+    0xFF164221,
+  ); // Lush green dark card surface
 
   // Backward Compatibility & Semantic Aliases
   static const primary = forest500;
@@ -90,19 +94,27 @@ class AppColors {
 
   // Dynamic Theme-Aware Helpers for Dark/Light Mode
   static Color textColor(BuildContext context) {
-    return Theme.of(context).brightness == Brightness.dark ? Colors.white : creamText;
+    return Theme.of(context).brightness == Brightness.dark
+        ? Colors.white
+        : creamText;
   }
 
   static Color headerColor(BuildContext context) {
-    return Theme.of(context).brightness == Brightness.dark ? Colors.white : forest700;
+    return Theme.of(context).brightness == Brightness.dark
+        ? Colors.white
+        : forest700;
   }
 
   static Color subtitleColor(BuildContext context) {
-    return Theme.of(context).brightness == Brightness.dark ? Colors.white70 : creamText2;
+    return Theme.of(context).brightness == Brightness.dark
+        ? Colors.white70
+        : creamText2;
   }
 
   static Color cardColor(BuildContext context) {
-    return Theme.of(context).brightness == Brightness.dark ? forestDarkCard : creamSurface;
+    return Theme.of(context).brightness == Brightness.dark
+        ? forestDarkCard
+        : creamSurface;
   }
 
   static LinearGradient? getFrameGradient(String? frameId) {

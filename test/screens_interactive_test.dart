@@ -5,27 +5,25 @@ import 'package:lumad_lingua/screens/dictionary/dictionary_screen.dart';
 import 'package:lumad_lingua/screens/profile/settings_screen.dart';
 
 void main() {
-  testWidgets('DictionaryScreen renders search bar and UI elements', (WidgetTester tester) async {
+  testWidgets('DictionaryScreen renders search bar and UI elements', (
+    WidgetTester tester,
+  ) async {
     await tester.pumpWidget(
-      const ProviderScope(
-        child: MaterialApp(
-          home: DictionaryScreen(),
-        ),
-      ),
+      const ProviderScope(child: MaterialApp(home: DictionaryScreen())),
     );
 
     expect(find.byType(TextField), findsOneWidget);
+    await tester.pump(const Duration(seconds: 5));
   });
 
-  testWidgets('SettingsScreen renders sound and haptic toggles', (WidgetTester tester) async {
+  testWidgets('SettingsScreen renders sound and haptic toggles', (
+    WidgetTester tester,
+  ) async {
     await tester.pumpWidget(
-      const ProviderScope(
-        child: MaterialApp(
-          home: SettingsScreen(),
-        ),
-      ),
+      const ProviderScope(child: MaterialApp(home: SettingsScreen())),
     );
 
     expect(find.byType(Switch), findsWidgets);
+    await tester.pump(const Duration(seconds: 5));
   });
 }

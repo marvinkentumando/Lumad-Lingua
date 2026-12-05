@@ -1,8 +1,10 @@
 import 'dart:io';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:just_audio/just_audio.dart';
+
 import '../../utils/constants.dart';
 import '../../providers/pronunciation_provider.dart';
 import '../../widgets/common/brand_card.dart';
@@ -20,7 +22,10 @@ class PronunciationHistoryScreen extends ConsumerWidget {
 
     return Scaffold(
       appBar: AppBar(
-        title: Text('Practice History', style: AppTypography.h2.copyWith(color: Colors.white)),
+        title: Text(
+          'Practice History',
+          style: AppTypography.h2.copyWith(color: Colors.white),
+        ),
         backgroundColor: AppColors.forest700,
         elevation: 0,
       ),
@@ -36,11 +41,17 @@ class PronunciationHistoryScreen extends ConsumerWidget {
                   child: Column(
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
-                      const Icon(Icons.history, size: 64, color: AppColors.creamText3),
+                      const Icon(
+                        Icons.history,
+                        size: 64,
+                        color: AppColors.creamText3,
+                      ),
                       const SizedBox(height: AppSpacing.md),
                       Text(
                         'No practice history yet. Record some phrases in the Pronunciation Lab!',
-                        style: AppTypography.h3.copyWith(color: AppColors.subtitleColor(context)),
+                        style: AppTypography.h3.copyWith(
+                          color: AppColors.subtitleColor(context),
+                        ),
                         textAlign: TextAlign.center,
                       ),
                       const SizedBox(height: AppSpacing.lg),
@@ -104,7 +115,9 @@ class _HistoryAttemptCardState extends State<_HistoryAttemptCard> {
       ScaffoldMessenger.of(context).clearSnackBars();
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text('Learner recording speed set to ${nextSpeed}x ${nextSpeed < 1.0 ? '(Slow Motion Vowel Analysis)' : ''}'),
+          content: Text(
+            'Learner recording speed set to ${nextSpeed}x ${nextSpeed < 1.0 ? '(Slow Motion Vowel Analysis)' : ''}',
+          ),
           duration: const Duration(milliseconds: 1200),
         ),
       );
@@ -115,7 +128,9 @@ class _HistoryAttemptCardState extends State<_HistoryAttemptCard> {
     final path = widget.attempt.audioPath;
     if (path == null || path.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('No recorded audio file found for this past attempt.')),
+        const SnackBar(
+          content: Text('No recorded audio file found for this past attempt.'),
+        ),
       );
       return;
     }
@@ -124,7 +139,9 @@ class _HistoryAttemptCardState extends State<_HistoryAttemptCard> {
     if (!await file.exists()) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Recorded audio file is no longer cached locally.')),
+          const SnackBar(
+            content: Text('Recorded audio file is no longer cached locally.'),
+          ),
         );
       }
       return;
@@ -148,9 +165,9 @@ class _HistoryAttemptCardState extends State<_HistoryAttemptCard> {
     } catch (e) {
       if (mounted) {
         setState(() => _isPlayingMyRecording = false);
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Error playing recording: $e')),
-        );
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(SnackBar(content: Text('Error playing recording: $e')));
       }
     }
   }
@@ -172,25 +189,35 @@ class _HistoryAttemptCardState extends State<_HistoryAttemptCard> {
                   children: [
                     Text(
                       attempt.phrase,
-                      style: AppTypography.lessonTitle.copyWith(color: Colors.white, fontSize: 18),
+                      style: AppTypography.lessonTitle.copyWith(
+                        color: Colors.white,
+                        fontSize: 18,
+                      ),
                     ),
                     const SizedBox(height: 4),
                     Text(
                       '${attempt.timestamp.hour.toString().padLeft(2, '0')}:${attempt.timestamp.minute.toString().padLeft(2, '0')} • ${attempt.timestamp.day}/${attempt.timestamp.month}/${attempt.timestamp.year}',
-                      style: AppTypography.caption.copyWith(color: AppColors.creamBorder),
+                      style: AppTypography.caption.copyWith(
+                        color: AppColors.creamBorder,
+                      ),
                     ),
                   ],
                 ),
               ),
               Container(
-                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 12,
+                  vertical: 6,
+                ),
                 decoration: BoxDecoration(
                   color: AppColors.gold500,
                   borderRadius: BorderRadius.circular(AppRadius.chip),
                 ),
                 child: Text(
                   '${attempt.score.toStringAsFixed(1)}%',
-                  style: AppTypography.labelBold.copyWith(color: AppColors.forest900),
+                  style: AppTypography.labelBold.copyWith(
+                    color: AppColors.forest900,
+                  ),
                 ),
               ),
             ],
@@ -207,17 +234,24 @@ class _HistoryAttemptCardState extends State<_HistoryAttemptCard> {
                 child: GestureDetector(
                   onTap: _playMyRecording,
                   child: Container(
-                    padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 10),
+                    padding: const EdgeInsets.symmetric(
+                      vertical: 8,
+                      horizontal: 10,
+                    ),
                     decoration: BoxDecoration(
                       color: AppColors.forest800,
                       borderRadius: BorderRadius.circular(AppRadius.chip),
-                      border: Border.all(color: AppColors.gold500.withValues(alpha: 0.5)),
+                      border: Border.all(
+                        color: AppColors.gold500.withValues(alpha: 0.5),
+                      ),
                     ),
                     child: Row(
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
                         Icon(
-                          _isPlayingMyRecording ? Icons.stop_circle : Icons.play_circle_fill,
+                          _isPlayingMyRecording
+                              ? Icons.stop_circle
+                              : Icons.play_circle_fill,
                           color: AppColors.gold500,
                           size: 20,
                         ),
@@ -225,7 +259,10 @@ class _HistoryAttemptCardState extends State<_HistoryAttemptCard> {
                         Flexible(
                           child: Text(
                             _isPlayingMyRecording ? 'Playing...' : 'My Attempt',
-                            style: AppTypography.labelBold.copyWith(color: Colors.white, fontSize: 12),
+                            style: AppTypography.labelBold.copyWith(
+                              color: Colors.white,
+                              fontSize: 12,
+                            ),
                             overflow: TextOverflow.ellipsis,
                           ),
                         ),
@@ -240,21 +277,33 @@ class _HistoryAttemptCardState extends State<_HistoryAttemptCard> {
               GestureDetector(
                 onTap: _toggleLearnerSpeed,
                 child: Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 10,
+                    vertical: 8,
+                  ),
                   decoration: BoxDecoration(
-                    color: _learnerSpeed < 1.0 ? AppColors.gold500 : AppColors.forest800,
+                    color: _learnerSpeed < 1.0
+                        ? AppColors.gold500
+                        : AppColors.forest800,
                     borderRadius: BorderRadius.circular(AppRadius.chip),
                     border: Border.all(color: AppColors.gold500, width: 1.5),
                   ),
                   child: Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      if (_learnerSpeed < 1.0) const Icon(Icons.slow_motion_video, size: 14, color: AppColors.forest900),
+                      if (_learnerSpeed < 1.0)
+                        const Icon(
+                          Icons.slow_motion_video,
+                          size: 14,
+                          color: AppColors.forest900,
+                        ),
                       if (_learnerSpeed < 1.0) const SizedBox(width: 4),
                       Text(
                         '${_learnerSpeed}x',
                         style: AppTypography.labelBold.copyWith(
-                          color: _learnerSpeed < 1.0 ? AppColors.forest900 : AppColors.gold400,
+                          color: _learnerSpeed < 1.0
+                              ? AppColors.forest900
+                              : AppColors.gold400,
                           fontSize: 12,
                         ),
                       ),

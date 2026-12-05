@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_animate/flutter_animate.dart';
+
 import '../../utils/constants.dart';
 
 class LumadSkeleton extends StatelessWidget {
@@ -19,14 +20,14 @@ class LumadSkeleton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      width: width,
-      height: height,
-      margin: margin,
-      decoration: BoxDecoration(
-        color: AppColors.creamBorder.withValues(alpha: 0.5),
-        borderRadius: BorderRadius.circular(borderRadius),
-      ),
-    )
+          width: width,
+          height: height,
+          margin: margin,
+          decoration: BoxDecoration(
+            color: AppColors.creamBorder.withValues(alpha: 0.5),
+            borderRadius: BorderRadius.circular(borderRadius),
+          ),
+        )
         .animate(onPlay: (controller) => controller.repeat())
         .shimmer(
           duration: 1200.ms,
@@ -66,7 +67,11 @@ class LumadCardSkeleton extends StatelessWidget {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      LumadSkeleton(width: double.infinity, height: 16, borderRadius: 4),
+                      LumadSkeleton(
+                        width: double.infinity,
+                        height: 16,
+                        borderRadius: 4,
+                      ),
                       SizedBox(height: 8),
                       LumadSkeleton(width: 120, height: 12, borderRadius: 4),
                     ],

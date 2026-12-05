@@ -8,53 +8,52 @@ import 'package:lumad_lingua/utils/constants.dart';
 void main() {
   IntegrationTestWidgetsFlutterBinding.ensureInitialized();
 
-  testWidgets('End-to-end user flow: Splash -> Onboarding -> Home -> Learn -> Dictionary -> Profile -> Duels', (WidgetTester tester) async {
-    // 1. Launch App
-    await tester.pumpWidget(
-      const ProviderScope(
-        child: LumadLinguaApp(),
-      ),
-    );
+  testWidgets(
+    'End-to-end user flow: Splash -> Onboarding -> Home -> Learn -> Dictionary -> Profile -> Duels',
+    (WidgetTester tester) async {
+      // 1. Launch App
+      await tester.pumpWidget(const ProviderScope(child: LumadLinguaApp()));
 
-    // Verify splash screen appears
-    expect(find.text(AppStrings.appName), findsOneWidget);
+      // Verify splash screen appears
+      expect(find.text(AppStrings.appName), findsOneWidget);
 
-    // 2. Wait for splash timer to transition to onboarding/home
-    await tester.pump(const Duration(milliseconds: 3500));
-    await tester.pumpAndSettle();
+      // 2. Wait for splash timer to transition to onboarding/home
+      await tester.pump(const Duration(milliseconds: 3500));
+      await tester.pumpAndSettle();
 
-    // 3. Test bottom navigation tabs explicitly (L2 fix)
-    // Tap Learn tab
-    final learnTab = find.text('Learn');
-    expect(learnTab, findsOneWidget);
-    await tester.tap(learnTab);
-    await tester.pumpAndSettle();
+      // 3. Test bottom navigation tabs explicitly (L2 fix)
+      // Tap Learn tab
+      final learnTab = find.text('Learn');
+      expect(learnTab, findsOneWidget);
+      await tester.tap(learnTab);
+      await tester.pumpAndSettle();
 
-    // Tap Dictionary tab
-    final dictTab = find.text('Dictionary');
-    expect(dictTab, findsOneWidget);
-    await tester.tap(dictTab);
-    await tester.pumpAndSettle();
+      // Tap Dictionary tab
+      final dictTab = find.text('Dictionary');
+      expect(dictTab, findsOneWidget);
+      await tester.tap(dictTab);
+      await tester.pumpAndSettle();
 
-    // Tap Profile tab
-    final profileTab = find.text('Profile');
-    expect(profileTab, findsOneWidget);
-    await tester.tap(profileTab);
-    await tester.pumpAndSettle();
+      // Tap Profile tab
+      final profileTab = find.text('Profile');
+      expect(profileTab, findsOneWidget);
+      await tester.tap(profileTab);
+      await tester.pumpAndSettle();
 
-    // Tap Home tab
-    final homeTab = find.text('Home');
-    expect(homeTab, findsOneWidget);
-    await tester.tap(homeTab);
-    await tester.pumpAndSettle();
+      // Tap Home tab
+      final homeTab = find.text('Home');
+      expect(homeTab, findsOneWidget);
+      await tester.tap(homeTab);
+      await tester.pumpAndSettle();
 
-    // 4. Test tapping Lingua Duels Arena card
-    final duelsCard = find.text('Lingua Duels Arena (PvP)');
-    expect(duelsCard, findsOneWidget);
-    await tester.scrollUntilVisible(duelsCard, 500);
-    await tester.tap(duelsCard);
-    await tester.pumpAndSettle();
+      // 4. Test tapping Lingua Duels Arena card
+      final duelsCard = find.text('Lingua Duels Arena (PvP)');
+      expect(duelsCard, findsOneWidget);
+      await tester.scrollUntilVisible(duelsCard, 500);
+      await tester.tap(duelsCard);
+      await tester.pumpAndSettle();
 
-    expect(find.byType(MaterialApp), findsOneWidget);
-  });
+      expect(find.byType(MaterialApp), findsOneWidget);
+    },
+  );
 }

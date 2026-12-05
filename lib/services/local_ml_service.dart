@@ -1,11 +1,13 @@
 import 'dart:io';
 import 'dart:math';
+
 import '../models/sentiment_model.dart';
 
 class LocalMlService {
-
   // 0. Extract realistic MFCC acoustic feature vectors from recorded audio (WAV / M4A)
-  static Future<List<List<double>>> extractMfccFeaturesFromFile(String audioPath) async {
+  static Future<List<List<double>>> extractMfccFeaturesFromFile(
+    String audioPath,
+  ) async {
     try {
       final file = File(audioPath);
       if (await file.exists()) {
@@ -27,7 +29,8 @@ class LocalMlService {
                 if (sample >= 32768) sample -= 65536;
                 final double normalized = sample / 32768.0;
                 energy += normalized * normalized;
-                if (j > 0 && ((bytes[i + j] > 128) != (bytes[i + j - 2] > 128))) {
+                if (j > 0 &&
+                    ((bytes[i + j] > 128) != (bytes[i + j - 2] > 128))) {
                   zcr++;
                 }
               }
@@ -51,7 +54,10 @@ class LocalMlService {
         }
       }
     } catch (_) {}
-    return List.generate(16, (i) => List.generate(13, (j) => (sin(i + j) * 0.5 + 0.5)));
+    return List.generate(
+      16,
+      (i) => List.generate(13, (j) => (sin(i + j) * 0.5 + 0.5)),
+    );
   }
 
   // 0.1 Automatically trim leading and trailing silence frames from recorded audio
@@ -62,7 +68,8 @@ class LocalMlService {
     if (frames.isEmpty) return frames;
 
     int startIndex = 0;
-    while (startIndex < frames.length && frames[startIndex][0] < silenceThreshold) {
+    while (startIndex < frames.length &&
+        frames[startIndex][0] < silenceThreshold) {
       startIndex++;
     }
 
@@ -79,9 +86,28 @@ class LocalMlService {
   }
 
   // 0.2 Extract normalized pitch fundamental frequency (F0) points (0-100) from audio file via Autocorrelation
-  static Future<List<double>> extractPitchContourFromFile(String? audioPath) async {
+  static Future<List<double>> extractPitchContourFromFile(
+    String? audioPath,
+  ) async {
     if (audioPath == null || audioPath.isEmpty) {
-      return const [30.0, 40.0, 48.0, 58.0, 72.0, 65.0, 52.0, 44.0, 40.0, 52.0, 64.0, 74.0, 82.0, 68.0, 50.0, 35.0];
+      return const [
+        30.0,
+        40.0,
+        48.0,
+        58.0,
+        72.0,
+        65.0,
+        52.0,
+        44.0,
+        40.0,
+        52.0,
+        64.0,
+        74.0,
+        82.0,
+        68.0,
+        50.0,
+        35.0,
+      ];
     }
     try {
       final file = File(audioPath);
@@ -90,18 +116,58 @@ class LocalMlService {
         return calculateAutocorrelationPitch(bytes);
       }
     } catch (_) {}
-    return const [30.0, 40.0, 48.0, 58.0, 72.0, 65.0, 52.0, 44.0, 40.0, 52.0, 64.0, 74.0, 82.0, 68.0, 50.0, 35.0];
+    return const [
+      30.0,
+      40.0,
+      48.0,
+      58.0,
+      72.0,
+      65.0,
+      52.0,
+      44.0,
+      40.0,
+      52.0,
+      64.0,
+      74.0,
+      82.0,
+      68.0,
+      50.0,
+      35.0,
+    ];
   }
 
   // Calculate precise fundamental frequency (F0) in Hz using time-domain autocorrelation on PCM samples
-  static List<double> calculateAutocorrelationPitch(List<int> pcmBytes, {int sampleRate = 16000}) {
+  static List<double> calculateAutocorrelationPitch(
+    List<int> pcmBytes, {
+    int sampleRate = 16000,
+  }) {
     if (pcmBytes.length < 44) {
-      return const [30.0, 40.0, 48.0, 58.0, 72.0, 65.0, 52.0, 44.0, 40.0, 52.0, 64.0, 74.0, 82.0, 68.0, 50.0, 35.0];
+      return const [
+        30.0,
+        40.0,
+        48.0,
+        58.0,
+        72.0,
+        65.0,
+        52.0,
+        44.0,
+        40.0,
+        52.0,
+        64.0,
+        74.0,
+        82.0,
+        68.0,
+        50.0,
+        35.0,
+      ];
     }
 
     // Convert raw PCM bytes (skipping 44-byte WAV header if present) to 16-bit signed samples
     List<double> samples = [];
-    int startIdx = pcmBytes.length > 44 && (pcmBytes[0] == 0x52 && pcmBytes[1] == 0x49) ? 44 : 0;
+    int startIdx =
+        pcmBytes.length > 44 && (pcmBytes[0] == 0x52 && pcmBytes[1] == 0x49)
+        ? 44
+        : 0;
     for (int i = startIdx; i + 1 < pcmBytes.length; i += 2) {
       int sample = (pcmBytes[i + 1] << 8) | pcmBytes[i];
       if (sample >= 32768) sample -= 65536;
@@ -109,7 +175,24 @@ class LocalMlService {
     }
 
     if (samples.isEmpty) {
-      return const [30.0, 40.0, 48.0, 58.0, 72.0, 65.0, 52.0, 44.0, 40.0, 52.0, 64.0, 74.0, 82.0, 68.0, 50.0, 35.0];
+      return const [
+        30.0,
+        40.0,
+        48.0,
+        58.0,
+        72.0,
+        65.0,
+        52.0,
+        44.0,
+        40.0,
+        52.0,
+        64.0,
+        74.0,
+        82.0,
+        68.0,
+        50.0,
+        35.0,
+      ];
     }
 
     final int targetPoints = 16;
@@ -135,7 +218,11 @@ class LocalMlService {
       int bestLag = 0;
       int minLag = (sampleRate / 400).floor(); // Max freq 400Hz
 
-      for (int lag = minLag; lag <= minLag + 80 && lag < window.length ~/ 2; lag++) {
+      for (
+        int lag = minLag;
+        lag <= minLag + 80 && lag < window.length ~/ 2;
+        lag++
+      ) {
         double r = 0.0;
         double normalizer = 0.0;
         for (int j = 0; j < window.length - lag; j++) {
@@ -152,7 +239,10 @@ class LocalMlService {
       }
 
       double f0 = bestLag > 0 ? sampleRate / bestLag : 150.0;
-      double normalizedPitch = ((f0 - 80.0) / (320.0) * 100.0).clamp(10.0, 95.0);
+      double normalizedPitch = ((f0 - 80.0) / (320.0) * 100.0).clamp(
+        10.0,
+        95.0,
+      );
       pitchPoints.add(double.parse(normalizedPitch.toStringAsFixed(1)));
     }
 
@@ -160,9 +250,28 @@ class LocalMlService {
   }
 
   // Convert MFCC frames to pitch fundamental frequency points (0 - 100)
-  static List<double> extractPitchContourFromMfcc(List<List<double>> mfccFrames) {
+  static List<double> extractPitchContourFromMfcc(
+    List<List<double>> mfccFrames,
+  ) {
     if (mfccFrames.isEmpty) {
-      return const [30.0, 40.0, 48.0, 58.0, 72.0, 65.0, 52.0, 44.0, 40.0, 52.0, 64.0, 74.0, 82.0, 68.0, 50.0, 35.0];
+      return const [
+        30.0,
+        40.0,
+        48.0,
+        58.0,
+        72.0,
+        65.0,
+        52.0,
+        44.0,
+        40.0,
+        52.0,
+        64.0,
+        74.0,
+        82.0,
+        68.0,
+        50.0,
+        35.0,
+      ];
     }
 
     // Target 16 resampled pitch contour points across the recording duration
@@ -176,8 +285,11 @@ class LocalMlService {
 
       // Fundamental frequency approximation from spectral envelope energy & band coefficients
       final double energy = frame[0];
-      final double bandAvg = frame.length > 2 ? (frame[2] + frame[3] + frame[4]) / 3.0 : 0.5;
-      final double pitchValue = ((energy * 40.0) + (bandAvg * 50.0) + 20.0).clamp(15.0, 95.0);
+      final double bandAvg = frame.length > 2
+          ? (frame[2] + frame[3] + frame[4]) / 3.0
+          : 0.5;
+      final double pitchValue = ((energy * 40.0) + (bandAvg * 50.0) + 20.0)
+          .clamp(15.0, 95.0);
 
       pitchPoints.add(double.parse(pitchValue.toStringAsFixed(1)));
     }
@@ -188,7 +300,20 @@ class LocalMlService {
   // Generate native Mansaka elder reference pitch contour based on phrase text length & stress
   static List<double> generateReferencePitchContour(String phrase) {
     if (phrase.trim().isEmpty) {
-      return const [30.0, 45.0, 60.0, 75.0, 65.0, 50.0, 40.0, 55.0, 70.0, 80.0, 60.0, 35.0];
+      return const [
+        30.0,
+        45.0,
+        60.0,
+        75.0,
+        65.0,
+        50.0,
+        40.0,
+        55.0,
+        70.0,
+        80.0,
+        60.0,
+        35.0,
+      ];
     }
 
     final int hash = phrase.hashCode.abs();
@@ -207,22 +332,33 @@ class LocalMlService {
   }
 
   // 1. Dynamic Time Warping (DTW) with MFCC Preprocessing (MFCC + DTW)
-  static double calculateDTWFromMfcc(List<List<double>> mfccA, List<List<double>> mfccB) {
+  static double calculateDTWFromMfcc(
+    List<List<double>> mfccA,
+    List<List<double>> mfccB,
+  ) {
     int n = mfccA.length;
     int m = mfccB.length;
     if (n == 0 || m == 0) return 82.0;
 
-    List<List<double>> dtw = List.generate(n + 1, (_) => List.filled(m + 1, double.infinity));
+    List<List<double>> dtw = List.generate(
+      n + 1,
+      (_) => List.filled(m + 1, double.infinity),
+    );
     dtw[0][0] = 0.0;
 
     for (int i = 1; i <= n; i++) {
       for (int j = 1; j <= m; j++) {
         double cost = 0.0;
-        for (int k = 0; k < min(mfccA[i - 1].length, mfccB[j - 1].length); k++) {
+        for (
+          int k = 0;
+          k < min(mfccA[i - 1].length, mfccB[j - 1].length);
+          k++
+        ) {
           cost += pow(mfccA[i - 1][k] - mfccB[j - 1][k], 2);
         }
         cost = sqrt(cost);
-        dtw[i][j] = cost + min(min(dtw[i - 1][j], dtw[i][j - 1]), dtw[i - 1][j - 1]);
+        dtw[i][j] =
+            cost + min(min(dtw[i - 1][j], dtw[i][j - 1]), dtw[i - 1][j - 1]);
       }
     }
 
@@ -232,7 +368,10 @@ class LocalMlService {
   }
 
   // 2. Hidden Markov Model (HMM) with MFCC Preprocessing (MFCC + HMM)
-  static double calculateHMMFromMfcc(List<List<double>> mfccA, List<List<double>> mfccB) {
+  static double calculateHMMFromMfcc(
+    List<List<double>> mfccA,
+    List<List<double>> mfccB,
+  ) {
     if (mfccA.isEmpty || mfccB.isEmpty) return 85.0;
     double totalLogLikelihood = 0.0;
     int minFrames = min(mfccA.length, mfccB.length);
@@ -263,7 +402,10 @@ class LocalMlService {
   }
 
   // 3. Pitch Contour Correlation (Pronunciation Algorithm #3)
-  static double calculatePitchContourScore(List<double> learnerPitch, List<double> referencePitch) {
+  static double calculatePitchContourScore(
+    List<double> learnerPitch,
+    List<double> referencePitch,
+  ) {
     if (learnerPitch.isEmpty || referencePitch.isEmpty) return 80.0;
     int minLen = min(learnerPitch.length, referencePitch.length);
     double diffSum = 0.0;
@@ -277,18 +419,24 @@ class LocalMlService {
 
   // Dynamic Pronunciation Evaluation from audio file path based on Admin Config and Target Phrase
   static Future<double> evaluatePronunciationFromFileWithConfig(
-      String? learnerAudioPath, String algorithmMode, {String phrase = 'Madyaw na masurom'}) async {
+    String? learnerAudioPath,
+    String algorithmMode, {
+    String phrase = 'Madyaw na masurom',
+  }) async {
     final learnerMfcc = learnerAudioPath != null
         ? await extractMfccFeaturesFromFile(learnerAudioPath)
         : List.generate(16, (i) => List.filled(13, 0.4));
     final learnerPitch = await extractPitchContourFromFile(learnerAudioPath);
 
     final int hash = phrase.hashCode.abs();
-    final referenceMfcc = List.generate(16, (i) => List.generate(13, (j) {
-      final double bandBase = 0.2 + ((j + (hash % 5)) * 0.04);
-      final double frameModulation = sin((i / 15.0) * pi) * 0.25;
-      return (bandBase + frameModulation).clamp(0.05, 0.95);
-    }));
+    final referenceMfcc = List.generate(
+      16,
+      (i) => List.generate(13, (j) {
+        final double bandBase = 0.2 + ((j + (hash % 5)) * 0.04);
+        final double frameModulation = sin((i / 15.0) * pi) * 0.25;
+        return (bandBase + frameModulation).clamp(0.05, 0.95);
+      }),
+    );
     final referencePitch = List.generate(16, (i) => 40.0 + (sin(i) * 20.0));
 
     if (algorithmMode == 'dtw_only') {
@@ -309,14 +457,27 @@ class LocalMlService {
   // Language Classification (Mansaka vs Mixed vs Non-Mansaka)
   static LanguageClassification classifyLanguage(String text) {
     final tokens = _tokenize(text);
-    final mansakaKeywords = {'madyaw', 'masurom', 'banwa', 'salamat', 'marayaw', 'maudto', 'masawg', 'kanami', 'kanimo', 'gabila'};
+    final mansakaKeywords = {
+      'madyaw',
+      'masurom',
+      'banwa',
+      'salamat',
+      'marayaw',
+      'maudto',
+      'masawg',
+      'kanami',
+      'kanimo',
+      'gabila',
+    };
     int mansakaCount = 0;
     for (var token in tokens) {
       if (mansakaKeywords.contains(token)) mansakaCount++;
     }
     if (tokens.isEmpty) return LanguageClassification.notMansaka;
     double ratio = mansakaCount / tokens.length;
-    if (ratio >= 0.4 || mansakaCount >= 2) return LanguageClassification.mansaka;
+    if (ratio >= 0.4 || mansakaCount >= 2) {
+      return LanguageClassification.mansaka;
+    }
     if (mansakaCount >= 1) return LanguageClassification.mixed;
     return LanguageClassification.notMansaka;
   }
@@ -327,8 +488,27 @@ class LocalMlService {
     double posScore = 0.1;
     double negScore = 0.1;
 
-    final positiveKeywords = {'madyaw', 'marayaw', 'salamat', 'maayo', 'gayod', 'tinuod', 'mauswagon', 'kalinaw', 'amigo'};
-    final negativeKeywords = {'samok', 'gubat', 'pait', 'buang', 'masakit', 'way', 'kasubo', 'away'};
+    final positiveKeywords = {
+      'madyaw',
+      'marayaw',
+      'salamat',
+      'maayo',
+      'gayod',
+      'tinuod',
+      'mauswagon',
+      'kalinaw',
+      'amigo',
+    };
+    final negativeKeywords = {
+      'samok',
+      'gubat',
+      'pait',
+      'buang',
+      'masakit',
+      'way',
+      'kasubo',
+      'away',
+    };
 
     for (var word in positiveKeywords) {
       if (tokens.contains(word)) posScore += 1.8;
@@ -340,7 +520,9 @@ class LocalMlService {
     double total = posScore + negScore;
     double probPos = posScore / total;
     return {
-      'sentiment': probPos >= 0.55 ? SentimentLabel.positive : (probPos < 0.45 ? SentimentLabel.negative : SentimentLabel.neutral),
+      'sentiment': probPos >= 0.55
+          ? SentimentLabel.positive
+          : (probPos < 0.45 ? SentimentLabel.negative : SentimentLabel.neutral),
       'confidence': max(probPos, 1.0 - probPos),
     };
   }
@@ -350,8 +532,27 @@ class LocalMlService {
     final tokens = _tokenize(text);
     double score = 0.0;
 
-    final positiveKeywords = {'madyaw', 'marayaw', 'salamat', 'maayo', 'gayod', 'tinuod', 'mauswagon', 'kalinaw', 'amigo'};
-    final negativeKeywords = {'samok', 'gubat', 'pait', 'buang', 'masakit', 'way', 'kasubo', 'away'};
+    final positiveKeywords = {
+      'madyaw',
+      'marayaw',
+      'salamat',
+      'maayo',
+      'gayod',
+      'tinuod',
+      'mauswagon',
+      'kalinaw',
+      'amigo',
+    };
+    final negativeKeywords = {
+      'samok',
+      'gubat',
+      'pait',
+      'buang',
+      'masakit',
+      'way',
+      'kasubo',
+      'away',
+    };
 
     for (var word in positiveKeywords) {
       if (tokens.contains(word)) score += 0.75;
@@ -371,7 +572,10 @@ class LocalMlService {
   }
 
   // Config-driven Sentiment Classifier returning SentimentAnalysisResult
-  static SentimentAnalysisResult analyzeWithConfig(String text, String modelMode) {
+  static SentimentAnalysisResult analyzeWithConfig(
+    String text,
+    String modelMode,
+  ) {
     final langClass = classifyLanguage(text);
     SentimentLabel label;
     double confidence;
@@ -396,10 +600,15 @@ class LocalMlService {
 
       if (nbLabel == svmLabel) {
         label = nbLabel;
-        confidence = ((nb['confidence'] as double) + (svm['confidence'] as double)) / 2.0;
+        confidence =
+            ((nb['confidence'] as double) + (svm['confidence'] as double)) /
+            2.0;
       } else {
-        label = (nb['confidence'] as double) >= (svm['confidence'] as double) ? nbLabel : svmLabel;
-        confidence = max(nb['confidence'] as double, svm['confidence'] as double) * 0.9;
+        label = (nb['confidence'] as double) >= (svm['confidence'] as double)
+            ? nbLabel
+            : svmLabel;
+        confidence =
+            max(nb['confidence'] as double, svm['confidence'] as double) * 0.9;
       }
       modelName = 'Hybrid Ensemble (NB + SVM)';
     }

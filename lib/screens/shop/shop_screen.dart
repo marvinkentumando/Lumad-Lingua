@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:confetti/confetti.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:go_router/go_router.dart';
+
 import '../../utils/constants.dart';
 import '../../providers/auth_provider.dart';
 import '../../providers/theme_provider.dart';
@@ -30,7 +31,9 @@ class _ShopScreenState extends ConsumerState<ShopScreen> {
   @override
   void initState() {
     super.initState();
-    _confettiController = ConfettiController(duration: const Duration(seconds: 3));
+    _confettiController = ConfettiController(
+      duration: const Duration(seconds: 3),
+    );
   }
 
   @override
@@ -60,7 +63,8 @@ class _ShopScreenState extends ConsumerState<ShopScreen> {
     ShopItemModel(
       id: 'frame_golden_weave',
       name: 'Golden Ancestral Weave Frame',
-      description: 'Sacred dual-tone golden regalia frame wrapping your profile avatar.',
+      description:
+          'Sacred dual-tone golden regalia frame wrapping your profile avatar.',
       priceCrystals: 200,
       type: ShopItemType.avatarFrame,
       badgeText: 'AVATAR FRAME',
@@ -76,7 +80,8 @@ class _ShopScreenState extends ConsumerState<ShopScreen> {
     ShopItemModel(
       id: 'frame_dagmay_woven',
       name: 'Dagmay Woven Regalia',
-      description: 'Intricate Mandaya & Mansaka woven pattern border for learners.',
+      description:
+          'Intricate Mandaya & Mansaka woven pattern border for learners.',
       priceCrystals: 180,
       type: ShopItemType.avatarFrame,
       badgeText: 'AVATAR FRAME',
@@ -108,7 +113,8 @@ class _ShopScreenState extends ConsumerState<ShopScreen> {
     ShopItemModel(
       id: 'custom_theme_pass',
       name: 'Royal Crimson & Gold Theme Pass',
-      description: 'Unlock alternate seasonal UI palettes across app cards and banners.',
+      description:
+          'Unlock alternate seasonal UI palettes across app cards and banners.',
       priceCrystals: 150,
       type: ShopItemType.themePass,
       badgeText: 'THEME PASS',
@@ -124,7 +130,8 @@ class _ShopScreenState extends ConsumerState<ShopScreen> {
     ShopItemModel(
       id: 'badge_inabal_weave',
       name: 'Inabal Weave Pin 🧵',
-      description: 'Exclusive woven pin representing sacred Mansaka textile geometry.',
+      description:
+          'Exclusive woven pin representing sacred Mansaka textile geometry.',
       priceCrystals: 120,
       type: ShopItemType.avatarFrame,
       badgeText: 'WEAVING BADGE',
@@ -132,7 +139,8 @@ class _ShopScreenState extends ConsumerState<ShopScreen> {
     ShopItemModel(
       id: 'badge_dagmay_pattern',
       name: 'Dagmay Pattern Badge 🪡',
-      description: 'Traditional Mandaya & Mansaka abaca indigo-dyed textile badge.',
+      description:
+          'Traditional Mandaya & Mansaka abaca indigo-dyed textile badge.',
       priceCrystals: 140,
       type: ShopItemType.avatarFrame,
       badgeText: 'WEAVING BADGE',
@@ -148,7 +156,8 @@ class _ShopScreenState extends ConsumerState<ShopScreen> {
     ShopItemModel(
       id: 'frame_river_wave',
       name: 'Mandaya River Wave Frame 🌊',
-      description: 'Flowing geometric border celebrating ancestral river settlements.',
+      description:
+          'Flowing geometric border celebrating ancestral river settlements.',
       priceCrystals: 300,
       type: ShopItemType.avatarFrame,
       badgeText: 'PREMIUM FRAME',
@@ -238,7 +247,10 @@ class _ShopScreenState extends ConsumerState<ShopScreen> {
   IconData _getIconForItem(ShopItemModel item) {
     if (item.id == 'heart_refill_elixir') return Icons.favorite;
     if (item.id == 'quest_3x_booster') return Icons.stars;
-    if (item.badgeText == 'MANSAKA BADGE' || item.badgeText == 'WEAVING BADGE') return Icons.military_tech;
+    if (item.badgeText == 'MANSAKA BADGE' ||
+        item.badgeText == 'WEAVING BADGE') {
+      return Icons.military_tech;
+    }
     switch (item.type) {
       case ShopItemType.streakFreeze:
         return Icons.ac_unit;
@@ -264,7 +276,11 @@ class _ShopScreenState extends ConsumerState<ShopScreen> {
 
     if (currentCrystals < item.priceCrystals) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Not enough crystals! Complete more lessons to earn crystals.')),
+        const SnackBar(
+          content: Text(
+            'Not enough crystals! Complete more lessons to earn crystals.',
+          ),
+        ),
       );
       return;
     }
@@ -274,27 +290,49 @@ class _ShopScreenState extends ConsumerState<ShopScreen> {
       context: context,
       builder: (dialogContext) => AlertDialog(
         backgroundColor: AppColors.cardColor(context),
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppRadius.modal)),
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(AppRadius.modal),
+        ),
         title: Row(
           children: [
             const Icon(Icons.diamond, color: AppColors.gold500, size: 28),
             const SizedBox(width: 8),
-            Text('Confirm Purchase', style: AppTypography.h3.copyWith(color: AppColors.textColor(context))),
+            Text(
+              'Confirm Purchase',
+              style: AppTypography.h3.copyWith(
+                color: AppColors.textColor(context),
+              ),
+            ),
           ],
         ),
         content: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text('Purchase "${item.name}" for ${item.priceCrystals} crystals?', style: AppTypography.body.copyWith(color: AppColors.textColor(context))),
+            Text(
+              'Purchase "${item.name}" for ${item.priceCrystals} crystals?',
+              style: AppTypography.body.copyWith(
+                color: AppColors.textColor(context),
+              ),
+            ),
             const SizedBox(height: 8),
-            Text('Remaining balance: ${currentCrystals - item.priceCrystals} Crystals', style: AppTypography.caption.copyWith(color: AppColors.subtitleColor(context))),
+            Text(
+              'Remaining balance: ${currentCrystals - item.priceCrystals} Crystals',
+              style: AppTypography.caption.copyWith(
+                color: AppColors.subtitleColor(context),
+              ),
+            ),
           ],
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.of(dialogContext).pop(),
-            child: Text('Cancel', style: AppTypography.body.copyWith(color: AppColors.subtitleColor(context))),
+            child: Text(
+              'Cancel',
+              style: AppTypography.body.copyWith(
+                color: AppColors.subtitleColor(context),
+              ),
+            ),
           ),
           BrandButton(
             text: 'Confirm Purchase',
@@ -307,14 +345,18 @@ class _ShopScreenState extends ConsumerState<ShopScreen> {
               if (mounted) {
                 if (success) {
                   if (item.type == ShopItemType.themePass) {
-                    ref.read(customThemeAccentProvider.notifier).setAccent(true);
+                    ref
+                        .read(customThemeAccentProvider.notifier)
+                        .setAccent(true);
                   }
                   _confettiController.play();
                   HapticFeedback.heavyImpact();
                   _showPurchaseSuccessDialog(item);
                 } else {
                   ScaffoldMessenger.of(context).showSnackBar(
-                    const SnackBar(content: Text('Purchase failed. Check crystal balance.')),
+                    const SnackBar(
+                      content: Text('Purchase failed. Check crystal balance.'),
+                    ),
                   );
                 }
               }
@@ -330,41 +372,64 @@ class _ShopScreenState extends ConsumerState<ShopScreen> {
       context: context,
       builder: (context) => AlertDialog(
         backgroundColor: AppColors.forest800,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppRadius.modal)),
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(AppRadius.modal),
+        ),
         title: Row(
           children: [
             const Icon(Icons.celebration, color: AppColors.gold500, size: 28),
             const SizedBox(width: 8),
-            Text('Purchase Successful! 🎉', style: AppTypography.h3.copyWith(color: Colors.white)),
+            Text(
+              'Purchase Successful! 🎉',
+              style: AppTypography.h3.copyWith(color: Colors.white),
+            ),
           ],
         ),
         content: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
             Container(
-              padding: const EdgeInsets.all(16),
-              decoration: BoxDecoration(
-                color: AppColors.gold500.withValues(alpha: 0.2),
-                shape: BoxShape.circle,
-                border: Border.all(color: AppColors.gold500, width: 2),
-                boxShadow: [
-                  BoxShadow(
-                    color: AppColors.gold500.withValues(alpha: 0.5),
-                    blurRadius: 16,
-                    spreadRadius: 2,
+                  padding: const EdgeInsets.all(16),
+                  decoration: BoxDecoration(
+                    color: AppColors.gold500.withValues(alpha: 0.2),
+                    shape: BoxShape.circle,
+                    border: Border.all(color: AppColors.gold500, width: 2),
+                    boxShadow: [
+                      BoxShadow(
+                        color: AppColors.gold500.withValues(alpha: 0.5),
+                        blurRadius: 16,
+                        spreadRadius: 2,
+                      ),
+                    ],
                   ),
-                ],
-              ),
-              child: Icon(_getIconForItem(item), color: AppColors.gold500, size: 40),
-            ).animate().scale(duration: 550.ms, curve: Curves.elasticOut)
-             .then()
-             .animate(onPlay: (c) => c.repeat(reverse: true))
-             .scale(begin: const Offset(1.0, 1.0), end: const Offset(1.08, 1.08), duration: 800.ms)
-             .shimmer(duration: 1200.ms, color: AppColors.gold300),
+                  child: Icon(
+                    _getIconForItem(item),
+                    color: AppColors.gold500,
+                    size: 40,
+                  ),
+                )
+                .animate()
+                .scale(duration: 550.ms, curve: Curves.elasticOut)
+                .then()
+                .animate(onPlay: (c) => c.repeat(reverse: true))
+                .scale(
+                  begin: const Offset(1.0, 1.0),
+                  end: const Offset(1.08, 1.08),
+                  duration: 800.ms,
+                )
+                .shimmer(duration: 1200.ms, color: AppColors.gold300),
             const SizedBox(height: AppSpacing.md),
-            Text('You have successfully acquired "${item.name}"!', style: AppTypography.bodyLarge.copyWith(color: Colors.white), textAlign: TextAlign.center),
+            Text(
+              'You have successfully acquired "${item.name}"!',
+              style: AppTypography.bodyLarge.copyWith(color: Colors.white),
+              textAlign: TextAlign.center,
+            ),
             const SizedBox(height: 6),
-            Text('It has been added to your inventory and automatically equipped!', style: AppTypography.caption.copyWith(color: AppColors.gold400), textAlign: TextAlign.center),
+            Text(
+              'It has been added to your inventory and automatically equipped!',
+              style: AppTypography.caption.copyWith(color: AppColors.gold400),
+              textAlign: TextAlign.center,
+            ),
           ],
         ),
         actions: [
@@ -386,12 +451,20 @@ class _ShopScreenState extends ConsumerState<ShopScreen> {
     );
   }
 
-  void _showItemDetailsModal(ShopItemModel item, bool isOwned, bool isEquipped, bool canAfford, int crystals) {
+  void _showItemDetailsModal(
+    ShopItemModel item,
+    bool isOwned,
+    bool isEquipped,
+    bool canAfford,
+    int crystals,
+  ) {
     showDialog(
       context: context,
       builder: (context) => AlertDialog(
         backgroundColor: AppColors.forest800,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppRadius.modal)),
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(AppRadius.modal),
+        ),
         title: Row(
           children: [
             Container(
@@ -401,13 +474,20 @@ class _ShopScreenState extends ConsumerState<ShopScreen> {
                 shape: BoxShape.circle,
                 border: Border.all(color: AppColors.gold500, width: 1.5),
               ),
-              child: Icon(_getIconForItem(item), color: AppColors.gold500, size: 24),
+              child: Icon(
+                _getIconForItem(item),
+                color: AppColors.gold500,
+                size: 24,
+              ),
             ),
             const SizedBox(width: 12),
             Expanded(
               child: Text(
                 item.name,
-                style: AppTypography.h3.copyWith(color: Colors.white, fontSize: 16),
+                style: AppTypography.h3.copyWith(
+                  color: Colors.white,
+                  fontSize: 16,
+                ),
               ),
             ),
           ],
@@ -422,16 +502,28 @@ class _ShopScreenState extends ConsumerState<ShopScreen> {
                 color: AppColors.gold100,
                 borderRadius: BorderRadius.circular(AppRadius.chip),
               ),
-              child: Text(item.badgeText ?? 'ITEM', style: AppTypography.labelBold.copyWith(color: AppColors.gold800, fontSize: 10)),
+              child: Text(
+                item.badgeText ?? 'ITEM',
+                style: AppTypography.labelBold.copyWith(
+                  color: AppColors.gold800,
+                  fontSize: 10,
+                ),
+              ),
             ),
             const SizedBox(height: 12),
-            Text(item.description, style: AppTypography.body.copyWith(color: Colors.white70)),
+            Text(
+              item.description,
+              style: AppTypography.body.copyWith(color: Colors.white70),
+            ),
             const SizedBox(height: 16),
             Row(
               children: [
                 const Icon(Icons.diamond, color: AppColors.gold500, size: 20),
                 const SizedBox(width: 6),
-                Text('${item.priceCrystals} Crystals', style: AppTypography.h3.copyWith(color: AppColors.gold400)),
+                Text(
+                  '${item.priceCrystals} Crystals',
+                  style: AppTypography.h3.copyWith(color: AppColors.gold400),
+                ),
               ],
             ),
           ],
@@ -439,12 +531,17 @@ class _ShopScreenState extends ConsumerState<ShopScreen> {
         actions: [
           TextButton(
             onPressed: () => Navigator.of(context).pop(),
-            child: const Text('Close', style: TextStyle(color: AppColors.creamBorder)),
+            child: const Text(
+              'Close',
+              style: TextStyle(color: AppColors.creamBorder),
+            ),
           ),
           if (!isOwned)
             BrandButton(
               text: 'Buy Now',
-              type: canAfford ? BrandButtonType.gold : BrandButtonType.secondary,
+              type: canAfford
+                  ? BrandButtonType.gold
+                  : BrandButtonType.secondary,
               onPressed: () {
                 Navigator.of(context).pop();
                 _confirmPurchase(item, crystals);
@@ -457,7 +554,8 @@ class _ShopScreenState extends ConsumerState<ShopScreen> {
               onPressed: () async {
                 Navigator.of(context).pop();
                 final authNotifier = ref.read(authStateProvider.notifier);
-                if (item.type == ShopItemType.avatarFrame || item.id.startsWith('badge_')) {
+                if (item.type == ShopItemType.avatarFrame ||
+                    item.id.startsWith('badge_')) {
                   await authNotifier.equipFrame(item.id);
                 }
                 if (context.mounted) {
@@ -483,25 +581,63 @@ class _ShopScreenState extends ConsumerState<ShopScreen> {
 
     final filteredItems = _items.where((item) {
       if (_selectedCategory == 'All') return true;
-      if (_selectedCategory.contains('Streak') && item.type == ShopItemType.streakFreeze) return true;
-      if (_selectedCategory.contains('Badges') && (item.badgeText == 'WEAVING BADGE' || item.badgeText == 'MANSAKA BADGE')) return true;
-      if (_selectedCategory.contains('Frames') && item.type == ShopItemType.avatarFrame && item.badgeText != 'WEAVING BADGE' && item.badgeText != 'MANSAKA BADGE') return true;
-      if (_selectedCategory.contains('Themes') && item.type == ShopItemType.themePass) return true;
-      if (_selectedCategory.contains('Power-ups') && (item.type == ShopItemType.powerUp || item.type == ShopItemType.streakFreeze)) return true;
+      if (_selectedCategory.contains('Streak') &&
+          item.type == ShopItemType.streakFreeze) {
+        return true;
+      }
+      if (_selectedCategory.contains('Badges') &&
+          (item.badgeText == 'WEAVING BADGE' ||
+              item.badgeText == 'MANSAKA BADGE')) {
+        return true;
+      }
+      if (_selectedCategory.contains('Frames') &&
+          item.type == ShopItemType.avatarFrame &&
+          item.badgeText != 'WEAVING BADGE' &&
+          item.badgeText != 'MANSAKA BADGE') {
+        return true;
+      }
+      if (_selectedCategory.contains('Themes') &&
+          item.type == ShopItemType.themePass) {
+        return true;
+      }
+      if (_selectedCategory.contains('Power-ups') &&
+          (item.type == ShopItemType.powerUp ||
+              item.type == ShopItemType.streakFreeze)) {
+        return true;
+      }
       return false;
     }).toList();
 
-    final isTodayClaimed = user?.lastDailyCrystalClaimDate != null &&
-        DateTime(user!.lastDailyCrystalClaimDate!.year, user.lastDailyCrystalClaimDate!.month, user.lastDailyCrystalClaimDate!.day)
-            .isAtSameMomentAs(DateTime(DateTime.now().year, DateTime.now().month, DateTime.now().day));
+    final isTodayClaimed =
+        user?.lastDailyCrystalClaimDate != null &&
+        DateTime(
+          user!.lastDailyCrystalClaimDate!.year,
+          user.lastDailyCrystalClaimDate!.month,
+          user.lastDailyCrystalClaimDate!.day,
+        ).isAtSameMomentAs(
+          DateTime(
+            DateTime.now().year,
+            DateTime.now().month,
+            DateTime.now().day,
+          ),
+        );
 
-    final hasThemePass = user != null && user.inventory.contains('custom_theme_pass');
+    final hasThemePass =
+        user != null && user.inventory.contains('custom_theme_pass');
     final isCustomActive = hasThemePass && ref.watch(customThemeAccentProvider);
 
     final cardGradient = LinearGradient(
       colors: isCustomActive
-          ? [const Color(0xFF7A1429), const Color(0xFFA91D3A), const Color(0xFF380912)]
-          : [const Color(0xFF2E5A36), AppColors.forest500, const Color(0xFF142917)],
+          ? [
+              const Color(0xFF7A1429),
+              const Color(0xFFA91D3A),
+              const Color(0xFF380912),
+            ]
+          : [
+              const Color(0xFF2E5A36),
+              AppColors.forest500,
+              const Color(0xFF142917),
+            ],
       begin: Alignment.topLeft,
       end: Alignment.bottomRight,
     );
@@ -517,7 +653,10 @@ class _ShopScreenState extends ConsumerState<ShopScreen> {
 
     return Scaffold(
       appBar: AppBar(
-        title: Text(RegionalStrings.get(langCode, 'shopTitle'), style: AppTypography.h2.copyWith(color: Colors.white)),
+        title: Text(
+          RegionalStrings.get(langCode, 'shopTitle'),
+          style: AppTypography.h2.copyWith(color: Colors.white),
+        ),
         backgroundColor: AppColors.forest700,
         elevation: 0,
       ),
@@ -527,298 +666,451 @@ class _ShopScreenState extends ConsumerState<ShopScreen> {
           LumadBackground(
             child: SafeArea(
               child: CustomScrollView(
-            slivers: [
-              SliverToBoxAdapter(
-                child: Padding(
-                  padding: const EdgeInsets.all(AppSpacing.md),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      const SizedBox(height: AppSpacing.xs),
+                slivers: [
+                  SliverToBoxAdapter(
+                    child: Padding(
+                      padding: const EdgeInsets.all(AppSpacing.md),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          const SizedBox(height: AppSpacing.xs),
 
-                      // Crystal Balance Banner
-                      Container(
-                        padding: const EdgeInsets.all(AppSpacing.md),
-                        decoration: BoxDecoration(
-                          gradient: const LinearGradient(
-                            colors: [Color(0xFFFFD54F), AppColors.gold500, Color(0xFFFFA000)],
-                            begin: Alignment.topLeft,
-                            end: Alignment.bottomRight,
-                          ),
-                          borderRadius: BorderRadius.circular(AppRadius.card),
-                          border: Border.all(color: AppColors.gold700, width: 2.0),
-                          boxShadow: const [
-                            BoxShadow(
-                              color: Color(0xFFC78C00),
-                              offset: Offset(0, 4),
-                              blurRadius: 0,
-                            ),
-                          ],
-                        ),
-                        child: Row(
-                          children: [
-                            const Icon(Icons.diamond, color: AppColors.forest900, size: 28),
-                            const SizedBox(width: 8),
-                            Text('$crystals Crystals Available', style: AppTypography.h3.copyWith(color: AppColors.forest900)),
-                          ],
-                        ),
-                      ),
-                      const SizedBox(height: AppSpacing.md),
-
-                      // Daily Crystal Claim Banner
-                      Container(
-                        padding: const EdgeInsets.all(AppSpacing.md),
-                        decoration: BoxDecoration(
-                          gradient: cardGradient,
-                          borderRadius: BorderRadius.circular(AppRadius.card),
-                          border: cardBorder,
-                          boxShadow: [cardShadow],
-                        ),
-                        child: Row(
-                          children: [
-                            const Icon(Icons.card_giftcard, color: AppColors.gold500, size: 28),
-                            const SizedBox(width: 12),
-                            Expanded(
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  Text('Daily Crystal Chest 🎁', style: AppTypography.labelBold.copyWith(color: Colors.white)),
-                                  const SizedBox(height: 2),
-                                  Text('Claim +25 Free Crystals Today!', style: AppTypography.caption.copyWith(color: AppColors.gold400), maxLines: 1, overflow: TextOverflow.ellipsis),
+                          // Crystal Balance Banner
+                          Container(
+                            padding: const EdgeInsets.all(AppSpacing.md),
+                            decoration: BoxDecoration(
+                              gradient: const LinearGradient(
+                                colors: [
+                                  Color(0xFFFFD54F),
+                                  AppColors.gold500,
+                                  Color(0xFFFFA000),
                                 ],
+                                begin: Alignment.topLeft,
+                                end: Alignment.bottomRight,
                               ),
-                            ),
-                            const SizedBox(width: 8),
-                            SizedBox(
-                              height: 38,
-                              child: BrandButton(
-                                text: isTodayClaimed ? 'Claimed' : 'Claim 25💎',
-                                type: BrandButtonType.gold,
-                                onPressed: isTodayClaimed
-                                    ? null
-                                    : () async {
-                                        final claimed = await ref.read(authStateProvider.notifier).claimDailyCrystals();
-                                        if (claimed) {
-                                          _confettiController.play();
-                                          HapticFeedback.heavyImpact();
-                                          if (context.mounted) {
-                                            ScaffoldMessenger.of(context).showSnackBar(
-                                              const SnackBar(content: Text('Claimed +25 Free Crystals! 🎉')),
-                                            );
-                                          }
-                                        } else {
-                                          if (context.mounted) {
-                                            ScaffoldMessenger.of(context).showSnackBar(
-                                              const SnackBar(content: Text('Already claimed today! Come back tomorrow.')),
-                                            );
-                                          }
-                                        }
-                                      },
+                              borderRadius: BorderRadius.circular(
+                                AppRadius.card,
                               ),
-                            ),
-                          ],
-                        ),
-                      ),
-                      const SizedBox(height: AppSpacing.md),
-
-                      // Category Filter Pills
-                      SingleChildScrollView(
-                        scrollDirection: Axis.horizontal,
-                        child: Row(
-                          children: _categories.map((cat) {
-                            final isSelected = _selectedCategory == cat;
-                            return Padding(
-                              padding: const EdgeInsets.only(right: 8.0),
-                              child: BrandFilterChip(
-                                label: cat,
-                                isSelected: isSelected,
-                                onSelected: (_) {
-                                  setState(() => _selectedCategory = cat);
-                                },
+                              border: Border.all(
+                                color: AppColors.gold700,
+                                width: 2.0,
                               ),
-                            );
-                          }).toList(),
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              ),
-              SliverPadding(
-                padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
-                sliver: SliverGrid(
-                  gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-                    crossAxisCount: 2,
-                    childAspectRatio: 0.68,
-                    crossAxisSpacing: AppSpacing.md,
-                    mainAxisSpacing: AppSpacing.md,
-                  ),
-                  delegate: SliverChildBuilderDelegate(
-                    (context, index) {
-                      final item = filteredItems[index];
-                      final isConsumable = item.type == ShopItemType.streakFreeze || item.type == ShopItemType.powerUp;
-                      final isOwned = !isConsumable && inventory.contains(item.id);
-                      final isEquipped = !isConsumable && (item.type == ShopItemType.avatarFrame && equippedFrame == item.id);
-                      final canAfford = crystals >= item.priceCrystals;
-
-                      return BrandCard(
-                        padding: const EdgeInsets.all(AppSpacing.sm),
-                        onTap: () => _showItemDetailsModal(item, isOwned, isEquipped, canAfford, crystals),
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Row(
-                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                              children: [
-                                Container(
-                                  padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-                                  decoration: BoxDecoration(
-                                    color: AppColors.gold100,
-                                    borderRadius: BorderRadius.circular(AppRadius.chip),
-                                  ),
-                                  child: Text(
-                                    item.badgeText ?? 'ITEM',
-                                    style: AppTypography.labelBold.copyWith(color: AppColors.gold800, fontSize: 8),
-                                  ),
-                                ),
-                                Row(
-                                  children: [
-                                    if (isEquipped)
-                                      Container(
-                                        padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-                                        decoration: BoxDecoration(
-                                          color: AppColors.semanticGreen,
-                                          borderRadius: BorderRadius.circular(AppRadius.chip),
-                                        ),
-                                        child: Text('EQUIPPED', style: AppTypography.labelBold.copyWith(color: Colors.white, fontSize: 8)),
-                                      )
-                                    else if (isOwned)
-                                      Container(
-                                        padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-                                        decoration: BoxDecoration(
-                                          color: AppColors.forest700,
-                                          borderRadius: BorderRadius.circular(AppRadius.chip),
-                                        ),
-                                        child: Text('OWNED', style: AppTypography.labelBold.copyWith(color: AppColors.gold400, fontSize: 8)),
-                                      )
-                                    else ...[
-                                      const Icon(Icons.diamond, color: AppColors.gold500, size: 12),
-                                      const SizedBox(width: 2),
-                                      Text(
-                                        '${item.priceCrystals}',
-                                        style: AppTypography.labelBold.copyWith(color: AppColors.gold400, fontSize: 11),
-                                      ),
-                                    ],
-                                  ],
+                              boxShadow: const [
+                                BoxShadow(
+                                  color: Color(0xFFC78C00),
+                                  offset: Offset(0, 4),
+                                  blurRadius: 0,
                                 ),
                               ],
                             ),
-                            const SizedBox(height: 8),
-                            Center(
-                              child: Container(
-                                padding: const EdgeInsets.all(10),
-                                decoration: BoxDecoration(
-                                  color: AppColors.gold500.withValues(alpha: 0.22),
-                                  shape: BoxShape.circle,
-                                  border: Border.all(color: AppColors.gold500.withValues(alpha: 0.4), width: 1.5),
+                            child: Row(
+                              children: [
+                                const Icon(
+                                  Icons.diamond,
+                                  color: AppColors.forest900,
+                                  size: 28,
                                 ),
-                                child: Icon(_getIconForItem(item), color: AppColors.gold500, size: 28),
-                              ).animate(onPlay: (c) => c.repeat(reverse: true))
-                               .scale(begin: const Offset(1.0, 1.0), end: const Offset(1.08, 1.08), duration: 1200.ms)
-                               .shimmer(duration: 2000.ms, color: AppColors.gold300.withValues(alpha: 0.5)),
+                                const SizedBox(width: 8),
+                                Text(
+                                  '$crystals Crystals Available',
+                                  style: AppTypography.h3.copyWith(
+                                    color: AppColors.forest900,
+                                  ),
+                                ),
+                              ],
                             ),
-                            const SizedBox(height: 8),
-                            Expanded(
-                              child: Center(
-                                child: Text(
-                                  item.name,
-                                  style: AppTypography.lessonTitle.copyWith(color: Colors.white, fontSize: 12),
-                                  maxLines: 2,
-                                  overflow: TextOverflow.ellipsis,
-                                  textAlign: TextAlign.center,
+                          ),
+                          const SizedBox(height: AppSpacing.md),
+
+                          // Daily Crystal Claim Banner
+                          Container(
+                            padding: const EdgeInsets.all(AppSpacing.md),
+                            decoration: BoxDecoration(
+                              gradient: cardGradient,
+                              borderRadius: BorderRadius.circular(
+                                AppRadius.card,
+                              ),
+                              border: cardBorder,
+                              boxShadow: [cardShadow],
+                            ),
+                            child: Row(
+                              children: [
+                                const Icon(
+                                  Icons.card_giftcard,
+                                  color: AppColors.gold500,
+                                  size: 28,
+                                ),
+                                const SizedBox(width: 12),
+                                Expanded(
+                                  child: Column(
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
+                                    children: [
+                                      Text(
+                                        'Daily Crystal Chest 🎁',
+                                        style: AppTypography.labelBold.copyWith(
+                                          color: Colors.white,
+                                        ),
+                                      ),
+                                      const SizedBox(height: 2),
+                                      Text(
+                                        'Claim +25 Free Crystals Today!',
+                                        style: AppTypography.caption.copyWith(
+                                          color: AppColors.gold400,
+                                        ),
+                                        maxLines: 1,
+                                        overflow: TextOverflow.ellipsis,
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                                const SizedBox(width: 8),
+                                SizedBox(
+                                  height: 38,
+                                  child: BrandButton(
+                                    text: isTodayClaimed
+                                        ? 'Claimed'
+                                        : 'Claim 25💎',
+                                    type: BrandButtonType.gold,
+                                    onPressed: isTodayClaimed
+                                        ? null
+                                        : () async {
+                                            final claimed = await ref
+                                                .read(
+                                                  authStateProvider.notifier,
+                                                )
+                                                .claimDailyCrystals();
+                                            if (claimed) {
+                                              _confettiController.play();
+                                              HapticFeedback.heavyImpact();
+                                              if (context.mounted) {
+                                                ScaffoldMessenger.of(context)
+                                                    .showSnackBar(
+                                                      const SnackBar(
+                                                        content: Text(
+                                                          'Claimed +25 Free Crystals! 🎉',
+                                                        ),
+                                                      ),
+                                                    );
+                                              }
+                                            } else {
+                                              if (context.mounted) {
+                                                ScaffoldMessenger.of(context)
+                                                    .showSnackBar(
+                                                      const SnackBar(
+                                                        content: Text(
+                                                          'Already claimed today! Come back tomorrow.',
+                                                        ),
+                                                      ),
+                                                    );
+                                              }
+                                            }
+                                          },
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                          const SizedBox(height: AppSpacing.md),
+
+                          // Category Filter Pills
+                          SingleChildScrollView(
+                            scrollDirection: Axis.horizontal,
+                            child: Row(
+                              children: _categories.map((cat) {
+                                final isSelected = _selectedCategory == cat;
+                                return Padding(
+                                  padding: const EdgeInsets.only(right: 8.0),
+                                  child: BrandFilterChip(
+                                    label: cat,
+                                    isSelected: isSelected,
+                                    onSelected: (_) {
+                                      setState(() => _selectedCategory = cat);
+                                    },
+                                  ),
+                                );
+                              }).toList(),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                  SliverPadding(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: AppSpacing.md,
+                    ),
+                    sliver: SliverGrid(
+                      gridDelegate:
+                          const SliverGridDelegateWithFixedCrossAxisCount(
+                            crossAxisCount: 2,
+                            childAspectRatio: 0.68,
+                            crossAxisSpacing: AppSpacing.md,
+                            mainAxisSpacing: AppSpacing.md,
+                          ),
+                      delegate: SliverChildBuilderDelegate((context, index) {
+                        final item = filteredItems[index];
+                        final isConsumable =
+                            item.type == ShopItemType.streakFreeze ||
+                            item.type == ShopItemType.powerUp;
+                        final isOwned =
+                            !isConsumable && inventory.contains(item.id);
+                        final isEquipped =
+                            !isConsumable &&
+                            (item.type == ShopItemType.avatarFrame &&
+                                equippedFrame == item.id);
+                        final canAfford = crystals >= item.priceCrystals;
+
+                        return BrandCard(
+                          padding: const EdgeInsets.all(AppSpacing.sm),
+                          onTap: () => _showItemDetailsModal(
+                            item,
+                            isOwned,
+                            isEquipped,
+                            canAfford,
+                            crystals,
+                          ),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Row(
+                                mainAxisAlignment:
+                                    MainAxisAlignment.spaceBetween,
+                                children: [
+                                  Container(
+                                    padding: const EdgeInsets.symmetric(
+                                      horizontal: 6,
+                                      vertical: 2,
+                                    ),
+                                    decoration: BoxDecoration(
+                                      color: AppColors.gold100,
+                                      borderRadius: BorderRadius.circular(
+                                        AppRadius.chip,
+                                      ),
+                                    ),
+                                    child: Text(
+                                      item.badgeText ?? 'ITEM',
+                                      style: AppTypography.labelBold.copyWith(
+                                        color: AppColors.gold800,
+                                        fontSize: 8,
+                                      ),
+                                    ),
+                                  ),
+                                  Row(
+                                    children: [
+                                      if (isEquipped)
+                                        Container(
+                                          padding: const EdgeInsets.symmetric(
+                                            horizontal: 6,
+                                            vertical: 2,
+                                          ),
+                                          decoration: BoxDecoration(
+                                            color: AppColors.semanticGreen,
+                                            borderRadius: BorderRadius.circular(
+                                              AppRadius.chip,
+                                            ),
+                                          ),
+                                          child: Text(
+                                            'EQUIPPED',
+                                            style: AppTypography.labelBold
+                                                .copyWith(
+                                                  color: Colors.white,
+                                                  fontSize: 8,
+                                                ),
+                                          ),
+                                        )
+                                      else if (isOwned)
+                                        Container(
+                                          padding: const EdgeInsets.symmetric(
+                                            horizontal: 6,
+                                            vertical: 2,
+                                          ),
+                                          decoration: BoxDecoration(
+                                            color: AppColors.forest700,
+                                            borderRadius: BorderRadius.circular(
+                                              AppRadius.chip,
+                                            ),
+                                          ),
+                                          child: Text(
+                                            'OWNED',
+                                            style: AppTypography.labelBold
+                                                .copyWith(
+                                                  color: AppColors.gold400,
+                                                  fontSize: 8,
+                                                ),
+                                          ),
+                                        )
+                                      else ...[
+                                        const Icon(
+                                          Icons.diamond,
+                                          color: AppColors.gold500,
+                                          size: 12,
+                                        ),
+                                        const SizedBox(width: 2),
+                                        Text(
+                                          '${item.priceCrystals}',
+                                          style: AppTypography.labelBold
+                                              .copyWith(
+                                                color: AppColors.gold400,
+                                                fontSize: 11,
+                                              ),
+                                        ),
+                                      ],
+                                    ],
+                                  ),
+                                ],
+                              ),
+                              const SizedBox(height: 8),
+                              Center(
+                                child:
+                                    Container(
+                                          padding: const EdgeInsets.all(10),
+                                          decoration: BoxDecoration(
+                                            color: AppColors.gold500.withValues(
+                                              alpha: 0.22,
+                                            ),
+                                            shape: BoxShape.circle,
+                                            border: Border.all(
+                                              color: AppColors.gold500
+                                                  .withValues(alpha: 0.4),
+                                              width: 1.5,
+                                            ),
+                                          ),
+                                          child: Icon(
+                                            _getIconForItem(item),
+                                            color: AppColors.gold500,
+                                            size: 28,
+                                          ),
+                                        )
+                                        .animate(
+                                          onPlay: (c) =>
+                                              c.repeat(reverse: true),
+                                        )
+                                        .scale(
+                                          begin: const Offset(1.0, 1.0),
+                                          end: const Offset(1.08, 1.08),
+                                          duration: 1200.ms,
+                                        )
+                                        .shimmer(
+                                          duration: 2000.ms,
+                                          color: AppColors.gold300.withValues(
+                                            alpha: 0.5,
+                                          ),
+                                        ),
+                              ),
+                              const SizedBox(height: 8),
+                              Expanded(
+                                child: Center(
+                                  child: Text(
+                                    item.name,
+                                    style: AppTypography.lessonTitle.copyWith(
+                                      color: Colors.white,
+                                      fontSize: 12,
+                                    ),
+                                    maxLines: 2,
+                                    overflow: TextOverflow.ellipsis,
+                                    textAlign: TextAlign.center,
+                                  ),
                                 ),
                               ),
-                            ),
-                            const SizedBox(height: 6),
-                            SizedBox(
-                              width: double.infinity,
-                              height: 34,
-                              child: Builder(
-                                builder: (context) {
-                                  if (isEquipped) {
-                                    return BrandButton(
-                                      text: 'Equipped',
-                                      type: BrandButtonType.secondary,
-                                      onPressed: null,
-                                    );
-                                  } else if (isOwned) {
-                                    final bool isEquippable = item.type == ShopItemType.avatarFrame || item.id.startsWith('badge_');
-                                    if (!isEquippable) {
+                              const SizedBox(height: 6),
+                              SizedBox(
+                                width: double.infinity,
+                                height: 34,
+                                child: Builder(
+                                  builder: (context) {
+                                    if (isEquipped) {
                                       return BrandButton(
-                                        text: 'Owned',
+                                        text: 'Equipped',
                                         type: BrandButtonType.secondary,
                                         onPressed: null,
                                       );
-                                    }
-                                    return BrandButton(
-                                      text: 'Equip',
-                                      type: BrandButtonType.gold,
-                                      onPressed: () async {
-                                        final user = ref.read(authStateProvider).value;
-                                        if (user == null) {
-                                          showGuestLockDialog(
-                                            context,
-                                            title: 'Equipping Cosmetics Locked 🔒',
-                                            message: 'Guests cannot equip avatar frames across sessions.',
-                                          );
-                                          return;
-                                        }
-
-                                        final authNotifier = ref.read(authStateProvider.notifier);
-                                        final messenger = ScaffoldMessenger.of(context);
-                                        final itemName = item.name;
-
-                                        await authNotifier.equipFrame(item.id);
-                                        messenger.showSnackBar(
-                                          SnackBar(content: Text('Equipped "$itemName"!')),
+                                    } else if (isOwned) {
+                                      final bool isEquippable =
+                                          item.type ==
+                                              ShopItemType.avatarFrame ||
+                                          item.id.startsWith('badge_');
+                                      if (!isEquippable) {
+                                        return BrandButton(
+                                          text: 'Owned',
+                                          type: BrandButtonType.secondary,
+                                          onPressed: null,
                                         );
-                                      },
-                                    );
-                                  } else {
-                                    return BrandButton(
-                                      text: isConsumable ? 'Buy More' : 'Buy',
-                                      type: canAfford ? BrandButtonType.gold : BrandButtonType.secondary,
-                                      onPressed: () => _confirmPurchase(item, crystals),
-                                    );
-                                  }
-                                },
+                                      }
+                                      return BrandButton(
+                                        text: 'Equip',
+                                        type: BrandButtonType.gold,
+                                        onPressed: () async {
+                                          final user = ref
+                                              .read(authStateProvider)
+                                              .value;
+                                          if (user == null) {
+                                            showGuestLockDialog(
+                                              context,
+                                              title: 'Equipping Cosmetics Locked 🔒',
+                                              message: 'Guests cannot equip avatar frames across sessions.',
+                                            );
+                                            return;
+                                          }
+
+                                          final authNotifier = ref.read(
+                                            authStateProvider.notifier,
+                                          );
+                                          final messenger =
+                                              ScaffoldMessenger.of(context);
+                                          final itemName = item.name;
+
+                                          await authNotifier.equipFrame(
+                                            item.id,
+                                          );
+                                          messenger.showSnackBar(
+                                            SnackBar(
+                                              content: Text(
+                                                'Equipped "$itemName"!',
+                                              ),
+                                            ),
+                                          );
+                                        },
+                                      );
+                                    } else {
+                                      return BrandButton(
+                                        text: isConsumable ? 'Buy More' : 'Buy',
+                                        type: canAfford
+                                            ? BrandButtonType.gold
+                                            : BrandButtonType.secondary,
+                                        onPressed: () =>
+                                            _confirmPurchase(item, crystals),
+                                      );
+                                    }
+                                  },
+                                ),
                               ),
-                            ),
-                          ],
-                        ),
-                      );
-                    },
-                    childCount: filteredItems.length,
+                            ],
+                          ),
+                        );
+                      }, childCount: filteredItems.length),
+                    ),
                   ),
-                ),
+                  const SliverToBoxAdapter(
+                    child: SizedBox(height: AppSpacing.xxl),
+                  ),
+                ],
               ),
-              const SliverToBoxAdapter(
-                child: SizedBox(height: AppSpacing.xxl),
-              ),
-            ],
+            ),
           ),
-        ),
-      ),
           ConfettiWidget(
             confettiController: _confettiController,
             blastDirectionality: BlastDirectionality.explosive,
             shouldLoop: false,
-            colors: const [AppColors.gold500, AppColors.forest500, Colors.white, AppColors.semanticGreen],
+            colors: const [
+              AppColors.gold500,
+              AppColors.forest500,
+              Colors.white,
+              AppColors.semanticGreen,
+            ],
           ),
         ],
       ),
     );
   }
-
 }
-

@@ -1,4 +1,5 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+
 import '../models/learning_unit_model.dart';
 import '../models/lesson_model.dart';
 import '../repositories/lesson_repository.dart';
@@ -15,7 +16,10 @@ final unitsProvider = StreamProvider<List<LearningUnitModel>>((ref) {
   return repo.watchUnits(userId: userId);
 });
 
-final unitLessonsProvider = StreamProvider.family<List<LessonModel>, String>((ref, unitId) {
+final unitLessonsProvider = StreamProvider.family<List<LessonModel>, String>((
+  ref,
+  unitId,
+) {
   final repo = ref.watch(lessonRepositoryProvider);
   final userId = ref.watch(authStateProvider.select((user) => user.value?.id));
   return repo.watchLessonsForUnit(unitId, userId: userId);

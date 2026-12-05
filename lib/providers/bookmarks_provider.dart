@@ -1,6 +1,8 @@
 import 'dart:convert';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+
 import '../models/vocabulary_model.dart';
 import 'auth_provider.dart';
 
@@ -57,11 +59,15 @@ class BookmarksNotifier extends Notifier<Map<String, VocabularyModel>> {
       final userId = user?.id ?? 'guest';
       final prefs = await SharedPreferences.getInstance();
       final listJson = map.values.map((v) => v.toJson()).toList();
-      await prefs.setString('lumad_saved_bookmarks_$userId', jsonEncode(listJson));
+      await prefs.setString(
+        'lumad_saved_bookmarks_$userId',
+        jsonEncode(listJson),
+      );
     } catch (_) {}
   }
 }
 
-final bookmarksProvider = NotifierProvider<BookmarksNotifier, Map<String, VocabularyModel>>(() {
-  return BookmarksNotifier();
-});
+final bookmarksProvider =
+    NotifierProvider<BookmarksNotifier, Map<String, VocabularyModel>>(() {
+      return BookmarksNotifier();
+    });

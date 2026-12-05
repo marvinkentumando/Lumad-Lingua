@@ -11,7 +11,8 @@ class NotificationService {
   factory NotificationService() => _instance;
   NotificationService._internal();
 
-  final FlutterLocalNotificationsPlugin _notificationsPlugin = FlutterLocalNotificationsPlugin();
+  final FlutterLocalNotificationsPlugin _notificationsPlugin =
+      FlutterLocalNotificationsPlugin();
 
   bool _isDailyReminderEnabled = true;
   int _reminderHour = 20; // 8:00 PM
@@ -25,11 +26,14 @@ class NotificationService {
   Future<void> initialize() async {
     try {
       final prefs = await SharedPreferences.getInstance();
-      _isDailyReminderEnabled = prefs.getBool(_prefDailyReminderEnabled) ?? true;
+      _isDailyReminderEnabled =
+          prefs.getBool(_prefDailyReminderEnabled) ?? true;
       _reminderHour = prefs.getInt(_prefDailyReminderHour) ?? 20;
       _reminderMinute = prefs.getInt(_prefDailyReminderMinute) ?? 0;
 
-      const initializationSettingsAndroid = AndroidInitializationSettings('@mipmap/ic_launcher');
+      const initializationSettingsAndroid = AndroidInitializationSettings(
+        '@mipmap/ic_launcher',
+      );
       const initializationSettingsDarwin = DarwinInitializationSettings(
         requestAlertPermission: true,
         requestBadgePermission: true,
@@ -45,11 +49,17 @@ class NotificationService {
       _isInitialized = true;
 
       if (_isDailyReminderEnabled) {
-        await scheduleDailyReminder(hour: _reminderHour, minute: _reminderMinute, showConfirmation: false);
+        await scheduleDailyReminder(
+          hour: _reminderHour,
+          minute: _reminderMinute,
+          showConfirmation: false,
+        );
       }
     } catch (e) {
       if (kDebugMode) {
-        debugPrint('NotificationService native initialization error/fallback: $e');
+        debugPrint(
+          'NotificationService native initialization error/fallback: $e',
+        );
       }
     }
   }
@@ -62,7 +72,11 @@ class NotificationService {
     } catch (_) {}
 
     if (enabled) {
-      await scheduleDailyReminder(hour: _reminderHour, minute: _reminderMinute, showConfirmation: true);
+      await scheduleDailyReminder(
+        hour: _reminderHour,
+        minute: _reminderMinute,
+        showConfirmation: true,
+      );
     } else {
       await cancelDailyReminder();
     }
@@ -89,13 +103,16 @@ class NotificationService {
     try {
       // Request notification permissions for Android 13+ / iOS
       await _notificationsPlugin
-          .resolvePlatformSpecificImplementation<AndroidFlutterLocalNotificationsPlugin>()
+          .resolvePlatformSpecificImplementation<
+            AndroidFlutterLocalNotificationsPlugin
+          >()
           ?.requestNotificationsPermission();
 
       const androidDetails = AndroidNotificationDetails(
         'lumad_reminders_channel',
         'Daily Practice Reminders',
-        channelDescription: 'Channel for Lumad Lingua daily streak study reminders',
+        channelDescription:
+            'Channel for Lumad Lingua daily streak study reminders',
         importance: Importance.high,
         priority: Priority.high,
         icon: '@mipmap/ic_launcher',

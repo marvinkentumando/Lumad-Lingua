@@ -1,7 +1,9 @@
 import 'dart:io';
+
 import 'package:flutter/foundation.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:http/http.dart' as http;
+
 import 'audio_helper.dart';
 
 class AudioCacheManager {
@@ -22,7 +24,9 @@ class AudioCacheManager {
     final uri = Uri.tryParse(audioUrl);
     if (uri != null && uri.pathSegments.isNotEmpty) {
       final lastSegment = uri.pathSegments.last;
-      if (lastSegment.endsWith('.mp3') || lastSegment.endsWith('.m4a') || lastSegment.endsWith('.wav')) {
+      if (lastSegment.endsWith('.mp3') ||
+          lastSegment.endsWith('.m4a') ||
+          lastSegment.endsWith('.wav')) {
         return lastSegment;
       }
     }
@@ -34,7 +38,12 @@ class AudioCacheManager {
   /// Downloads and caches the file if it is not already present locally.
   /// Returns null if offline and the file was not previously cached.
   static Future<String?> getOrCacheAudio(String rawAudioPath) async {
-    final resolvedUrl = AudioHelper.resolveSupabaseAudioUrl(rawAudioPath);
+    final trimmed = rawAudioPath.trim();
+    if (trimmed.startsWith('assets/')) {
+      return trimmed;
+    }
+
+    final resolvedUrl = AudioHelper.resolveSupabaseAudioUrl(trimmed);
     if (resolvedUrl == null) return null;
 
     if (kIsWeb) {
@@ -53,18 +62,24 @@ class AudioCacheManager {
       }
 
       // 2. Download and cache file if network is available
-      debugPrint('[AUDIO] AudioCacheManager: Cache miss. Downloading $resolvedUrl...');
-      final response = await http.get(Uri.parse(resolvedUrl)).timeout(
-        const Duration(seconds: 15),
+      debugPrint(
+        '[AUDIO] AudioCacheManager: Cache miss. Downloading $resolvedUrl...',
       );
+      final response = await http
+          .get(Uri.parse(resolvedUrl))
+          .timeout(const Duration(seconds: 15));
 
       if (response.statusCode == 200 && response.bodyBytes.isNotEmpty) {
         await localFile.writeAsBytes(response.bodyBytes);
-        debugPrint('[AUDIO] AudioCacheManager: Successfully cached $fileName (${response.bodyBytes.length} bytes)');
+        debugPrint(
+          '[AUDIO] AudioCacheManager: Successfully cached $fileName (${response.bodyBytes.length} bytes)',
+        );
         return localFile.path;
       }
     } catch (e) {
-      debugPrint('[WARN] AudioCacheManager: Error/Offline caching audio ($rawAudioPath): $e');
+      debugPrint(
+        '[WARN] AudioCacheManager: Error/Offline caching audio ($rawAudioPath): $e',
+      );
     }
 
     // Fallback: If download failed or offline, return null

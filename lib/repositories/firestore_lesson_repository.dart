@@ -1,4 +1,5 @@
 import 'package:firebase_auth/firebase_auth.dart';
+
 import '../models/learning_unit_model.dart';
 import '../models/lesson_model.dart';
 import '../models/activity_model.dart';
@@ -9,7 +10,7 @@ class FirestoreLessonRepository implements LessonRepository {
   final FirestoreService _firestoreService;
 
   FirestoreLessonRepository({FirestoreService? firestoreService})
-      : _firestoreService = firestoreService ?? FirestoreService();
+    : _firestoreService = firestoreService ?? FirestoreService();
 
   @override
   Future<List<LearningUnitModel>> getUnits({String? userId}) async {
@@ -17,7 +18,10 @@ class FirestoreLessonRepository implements LessonRepository {
   }
 
   @override
-  Future<List<LessonModel>> getLessonsForUnit(String unitId, {String? userId}) async {
+  Future<List<LessonModel>> getLessonsForUnit(
+    String unitId, {
+    String? userId,
+  }) async {
     return await _firestoreService.getLessonsForUnit(unitId, userId: userId);
   }
 
@@ -27,7 +31,12 @@ class FirestoreLessonRepository implements LessonRepository {
   }
 
   @override
-  Future<void> updateLessonProgress(String lessonId, int starsEarned, {int xpEarned = 50, String? userId}) async {
+  Future<void> updateLessonProgress(
+    String lessonId,
+    int starsEarned, {
+    int xpEarned = 50,
+    String? userId,
+  }) async {
     final uid = (userId != null && userId.isNotEmpty)
         ? userId
         : FirebaseAuth.instance.currentUser?.uid;
@@ -37,7 +46,12 @@ class FirestoreLessonRepository implements LessonRepository {
       return;
     }
 
-    await _firestoreService.updateLessonProgress(uid, lessonId, starsEarned, xpEarned: xpEarned);
+    await _firestoreService.updateLessonProgress(
+      uid,
+      lessonId,
+      starsEarned,
+      xpEarned: xpEarned,
+    );
   }
 
   @override
@@ -46,7 +60,10 @@ class FirestoreLessonRepository implements LessonRepository {
   }
 
   @override
-  Stream<List<LessonModel>> watchLessonsForUnit(String unitId, {String? userId}) {
+  Stream<List<LessonModel>> watchLessonsForUnit(
+    String unitId, {
+    String? userId,
+  }) {
     return _firestoreService.watchLessonsForUnit(unitId, userId: userId);
   }
 

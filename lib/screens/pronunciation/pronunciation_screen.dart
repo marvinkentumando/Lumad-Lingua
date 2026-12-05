@@ -1,4 +1,6 @@
 import 'dart:async';
+import 'dart:io';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -7,6 +9,7 @@ import 'package:record/record.dart';
 import 'package:permission_handler/permission_handler.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
+
 import '../../utils/constants.dart';
 import '../../config/app_config.dart';
 import '../../data/mock_lessons.dart';
@@ -45,7 +48,8 @@ class PronunciationScreen extends ConsumerStatefulWidget {
   const PronunciationScreen({super.key});
 
   @override
-  ConsumerState<PronunciationScreen> createState() => _PronunciationScreenState();
+  ConsumerState<PronunciationScreen> createState() =>
+      _PronunciationScreenState();
 }
 
 class _PronunciationScreenState extends ConsumerState<PronunciationScreen> {
@@ -60,17 +64,20 @@ class _PronunciationScreenState extends ConsumerState<PronunciationScreen> {
   double? _lastScore;
   int? _lastEarnedXp;
   int? _lastEarnedCrystals;
+  final List<String> _recordedTempFilePaths = [];
 
   List<PronunciationPhrase> _phrases = [
     const PronunciationPhrase(
       mansaka: 'Madyaw na masurom',
       meaning: 'Good morning',
-      audioPath: 'dataset/madyaw_na_masurom/madyaw_na_masurom_1__RUN-2026-0003.wav',
+      audioPath:
+          'dataset/madyaw_na_masurom/madyaw_na_masurom_1__RUN-2026-0003.wav',
     ),
     const PronunciationPhrase(
       mansaka: 'Madyaw na gabila',
       meaning: 'Good afternoon',
-      audioPath: 'dataset/madyaw_na_gabila/madyaw_na_gabila_1__RUN-2026-0003.wav',
+      audioPath:
+          'dataset/madyaw_na_gabila/madyaw_na_gabila_1__RUN-2026-0003.wav',
     ),
     const PronunciationPhrase(
       mansaka: 'Madyaw na gabi',
@@ -104,43 +111,61 @@ class _PronunciationScreenState extends ConsumerState<PronunciationScreen> {
       if (AppConfig.isMockBackend) {
         for (var lesson in mockLessons) {
           for (var f in lesson.flashcards) {
-            if (f.mansaka.isNotEmpty && f.audioPath != null && f.audioPath!.trim().isNotEmpty) {
+            if (f.mansaka.isNotEmpty &&
+                f.audioPath != null &&
+                f.audioPath!.trim().isNotEmpty) {
               if (!extractedPhrases.any((p) => p.mansaka == f.mansaka)) {
                 String path = f.audioPath!;
                 if (path.startsWith('audio/')) {
                   path = path.substring(6);
                 }
-                extractedPhrases.add(PronunciationPhrase(
-                  mansaka: f.mansaka,
-                  meaning: f.english,
-                  audioPath: path,
-                ));
+                extractedPhrases.add(
+                  PronunciationPhrase(
+                    mansaka: f.mansaka,
+                    meaning: f.english,
+                    audioPath: path,
+                  ),
+                );
               }
             }
           }
         }
       } else {
-        final snapshot = await FirebaseFirestore.instance.collection('lessons').get();
+        final snapshot = await FirebaseFirestore.instance
+            .collection('lessons')
+            .get();
         for (var doc in snapshot.docs) {
           final data = doc.data();
           final rawFlashcards = data['flashcards'] as List<dynamic>? ?? [];
           for (var f in rawFlashcards) {
             final flashcard = Map<String, dynamic>.from(f as Map);
-            final mansaka = flashcard['mansaka'] as String? ?? flashcard['targetMansaka'] as String? ?? '';
-            final english = flashcard['english'] as String? ?? flashcard['targetEnglish'] as String? ?? '';
-            final audioPath = flashcard['audioPath'] as String? ?? flashcard['audioAssetPath'] as String?;
+            final mansaka =
+                flashcard['mansaka'] as String? ??
+                flashcard['targetMansaka'] as String? ??
+                '';
+            final english =
+                flashcard['english'] as String? ??
+                flashcard['targetEnglish'] as String? ??
+                '';
+            final audioPath =
+                flashcard['audioPath'] as String? ??
+                flashcard['audioAssetPath'] as String?;
 
-            if (mansaka.isNotEmpty && audioPath != null && audioPath.trim().isNotEmpty) {
+            if (mansaka.isNotEmpty &&
+                audioPath != null &&
+                audioPath.trim().isNotEmpty) {
               if (!extractedPhrases.any((p) => p.mansaka == mansaka)) {
                 String path = audioPath;
                 if (path.startsWith('audio/')) {
                   path = path.substring(6);
                 }
-                extractedPhrases.add(PronunciationPhrase(
-                  mansaka: mansaka,
-                  meaning: english,
-                  audioPath: path,
-                ));
+                extractedPhrases.add(
+                  PronunciationPhrase(
+                    mansaka: mansaka,
+                    meaning: english,
+                    audioPath: path,
+                  ),
+                );
               }
             }
           }
@@ -168,6 +193,14 @@ class _PronunciationScreenState extends ConsumerState<PronunciationScreen> {
     _audioRecorder.dispose();
     _audioPlayer.stop();
     _audioPlayer.dispose();
+    for (final path in _recordedTempFilePaths) {
+      try {
+        final file = File(path);
+        if (file.existsSync()) {
+          file.deleteSync();
+        }
+      } catch (_) {}
+    }
     super.dispose();
   }
 
@@ -196,7 +229,9 @@ class _PronunciationScreenState extends ConsumerState<PronunciationScreen> {
 
   void _startAmplitudePolling() {
     _amplitudeTimer?.cancel();
-    _amplitudeTimer = Timer.periodic(const Duration(milliseconds: 100), (timer) async {
+    _amplitudeTimer = Timer.periodic(const Duration(milliseconds: 100), (
+      timer,
+    ) async {
       try {
         final amp = await _audioRecorder.getAmplitude();
         final dbfs = amp.current; // -160.0 to 0.0
@@ -247,22 +282,40 @@ class _PronunciationScreenState extends ConsumerState<PronunciationScreen> {
           context: context,
           builder: (dialogContext) => AlertDialog(
             backgroundColor: AppColors.cardColor(context),
-            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppRadius.modal)),
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(AppRadius.modal),
+            ),
             title: Row(
               children: [
-                const Icon(Icons.mic_none_rounded, color: AppColors.gold500, size: 28),
+                const Icon(
+                  Icons.mic_none_rounded,
+                  color: AppColors.gold500,
+                  size: 28,
+                ),
                 const SizedBox(width: 8),
-                Text('Re-record Phrase?', style: AppTypography.h3.copyWith(color: AppColors.textColor(context))),
+                Text(
+                  'Re-record Phrase?',
+                  style: AppTypography.h3.copyWith(
+                    color: AppColors.textColor(context),
+                  ),
+                ),
               ],
             ),
             content: Text(
               'Starting a new recording will overwrite your current voice attempt.',
-              style: AppTypography.body.copyWith(color: AppColors.textColor(context)),
+              style: AppTypography.body.copyWith(
+                color: AppColors.textColor(context),
+              ),
             ),
             actions: [
               TextButton(
                 onPressed: () => Navigator.of(dialogContext).pop(false),
-                child: Text('Cancel', style: AppTypography.body.copyWith(color: AppColors.subtitleColor(context))),
+                child: Text(
+                  'Cancel',
+                  style: AppTypography.body.copyWith(
+                    color: AppColors.subtitleColor(context),
+                  ),
+                ),
               ),
               BrandButton(
                 text: 'Re-record',
@@ -282,7 +335,9 @@ class _PronunciationScreenState extends ConsumerState<PronunciationScreen> {
           String recordPath = '';
           if (!kIsWeb) {
             final directory = await getTemporaryDirectory();
-            recordPath = '${directory.path}/mock_recording_${DateTime.now().millisecondsSinceEpoch}.m4a';
+            recordPath =
+                '${directory.path}/mock_recording_${DateTime.now().millisecondsSinceEpoch}.m4a';
+            _recordedTempFilePaths.add(recordPath);
           }
           setState(() {
             _amplitudes = List.generate(24, (_) => 12.0, growable: true);
@@ -303,11 +358,18 @@ class _PronunciationScreenState extends ConsumerState<PronunciationScreen> {
               context: context,
               builder: (context) => AlertDialog(
                 backgroundColor: AppColors.forest800,
-                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppRadius.modal)),
-                title: Text('Microphone Permission Required', style: AppTypography.h3.copyWith(color: Colors.white)),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(AppRadius.modal),
+                ),
+                title: Text(
+                  'Microphone Permission Required',
+                  style: AppTypography.h3.copyWith(color: Colors.white),
+                ),
                 content: Text(
                   'Microphone permission is permanently denied. Please enable microphone access in your device settings to practice pronunciation.',
-                  style: AppTypography.bodyLarge.copyWith(color: AppColors.creamBorder),
+                  style: AppTypography.bodyLarge.copyWith(
+                    color: AppColors.creamBorder,
+                  ),
                 ),
                 actions: [
                   BrandButton(
@@ -328,7 +390,11 @@ class _PronunciationScreenState extends ConsumerState<PronunciationScreen> {
             );
           } else {
             ScaffoldMessenger.of(context).showSnackBar(
-              const SnackBar(content: Text('Microphone permission is required to practice pronunciation.')),
+              const SnackBar(
+                content: Text(
+                  'Microphone permission is required to practice pronunciation.',
+                ),
+              ),
             );
           }
         }
@@ -345,9 +411,8 @@ class _PronunciationScreenState extends ConsumerState<PronunciationScreen> {
         await _audioPlayer.play();
       } catch (e) {
         if (mounted) {
-          ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(content: Text('Playback error: $e')),
-          );
+          ScaffoldMessenger.of(context)
+              .showSnackBar(SnackBar(content: Text('Playback error: $e')));
         }
       } finally {
         if (mounted) {
@@ -355,9 +420,9 @@ class _PronunciationScreenState extends ConsumerState<PronunciationScreen> {
         }
       }
     } else {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('No recorded audio found.')),
-      );
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(const SnackBar(content: Text('No recorded audio found.')));
     }
   }
 
@@ -372,11 +437,12 @@ class _PronunciationScreenState extends ConsumerState<PronunciationScreen> {
     final config = await adminConfig.getActiveAlgorithmConfig();
     final algoMode = config['pronunciation_algorithm'] as String? ?? 'dtw_hmm';
 
-    final finalScore = await LocalMlService.evaluatePronunciationFromFileWithConfig(
-      state.audioPath,
-      algoMode,
-      phrase: phraseObj.mansaka,
-    );
+    final finalScore =
+        await LocalMlService.evaluatePronunciationFromFileWithConfig(
+          state.audioPath,
+          algoMode,
+          phrase: phraseObj.mansaka,
+        );
 
     notifier.addAttempt(phraseObj.mansaka, finalScore, state.audioPath);
 
@@ -402,11 +468,17 @@ class _PronunciationScreenState extends ConsumerState<PronunciationScreen> {
     final user = ref.read(authStateProvider).value;
     if (user != null && finalScore >= 50) {
       ref.read(authStateProvider.notifier).addXp(earnedXp);
-      ref.read(authStateProvider.notifier).updateCrystals(user.crystals + earnedCrystals);
+      ref
+          .read(authStateProvider.notifier)
+          .updateCrystals(user.crystals + earnedCrystals);
     }
 
-    ref.read(dailyQuestsProvider.notifier).incrementProgress(QuestType.pronunciation);
-    ref.read(userProgressNotifierProvider.notifier).incrementPronunciationPractice();
+    ref
+        .read(dailyQuestsProvider.notifier)
+        .incrementProgress(QuestType.pronunciation);
+    ref
+        .read(userProgressNotifierProvider.notifier)
+        .incrementPronunciationPractice();
 
     notifier.setEvaluating(false);
 
@@ -428,7 +500,10 @@ class _PronunciationScreenState extends ConsumerState<PronunciationScreen> {
     return Scaffold(
       backgroundColor: Colors.transparent,
       appBar: AppBar(
-        title: Text(RegionalStrings.get(langCode, 'pronunciationLab'), style: AppTypography.h2.copyWith(color: Colors.white)),
+        title: Text(
+          RegionalStrings.get(langCode, 'pronunciationLab'),
+          style: AppTypography.h2.copyWith(color: Colors.white),
+        ),
         backgroundColor: AppColors.forest700,
         actions: [
           IconButton(
@@ -457,11 +532,18 @@ class _PronunciationScreenState extends ConsumerState<PronunciationScreen> {
                         mainAxisAlignment: MainAxisAlignment.center,
                         children: [
                           IconButton(
-                            icon: const Icon(Icons.arrow_back_ios, size: 18, color: AppColors.gold500),
+                            icon: const Icon(
+                              Icons.arrow_back_ios,
+                              size: 18,
+                              color: AppColors.gold500,
+                            ),
                             onPressed: () {
                               setState(() {
-                                _currentPhraseIndex = (_currentPhraseIndex - 1) % _phrases.length;
-                                if (_currentPhraseIndex < 0) _currentPhraseIndex = _phrases.length - 1;
+                                _currentPhraseIndex =
+                                    (_currentPhraseIndex - 1) % _phrases.length;
+                                if (_currentPhraseIndex < 0) {
+                                  _currentPhraseIndex = _phrases.length - 1;
+                                }
                                 _lastScore = null;
                               });
                               ref.read(pronunciationProvider.notifier).reset();
@@ -469,144 +551,21 @@ class _PronunciationScreenState extends ConsumerState<PronunciationScreen> {
                           ),
                           Text(
                             'PHRASE ${_currentPhraseIndex + 1} OF ${_phrases.length}',
-                            style: AppTypography.labelBold.copyWith(color: AppColors.gold500, letterSpacing: 1.2),
-                          ),
-                          IconButton(
-                            icon: const Icon(Icons.arrow_forward_ios, size: 18, color: AppColors.gold500),
-                            onPressed: () {
-                              setState(() {
-                                _currentPhraseIndex = (_currentPhraseIndex + 1) % _phrases.length;
-                                _lastScore = null;
-                              });
-                              ref.read(pronunciationProvider.notifier).reset();
-                            },
-                          ),
-                        ],
-                      ),
-                const SizedBox(height: 8),
-                Text(
-                  phraseObj.mansaka,
-                  style: AppTypography.flashcard.copyWith(color: AppColors.textColor(context), fontSize: 32),
-                  textAlign: TextAlign.center,
-                ),
-                Text(
-                  'Meaning: "${phraseObj.meaning}"',
-                  style: AppTypography.bodyLarge.copyWith(color: AppColors.subtitleColor(context)),
-                ),
-                const SizedBox(height: AppSpacing.lg),
-
-                AudioPlayerWidget(
-                  audioUrl: phraseObj.audioPath,
-                  title: 'Mansaka Speaker',
-                ),
-                const SizedBox(height: AppSpacing.xl),
-
-                if (_lastScore != null) ...[
-                  FutureBuilder<List<double>>(
-                    future: LocalMlService.extractPitchContourFromFile(state.audioPath),
-                    builder: (context, snapshot) {
-                      final learnerPitch = snapshot.data ?? const [28.0, 42.0, 58.0, 72.0, 62.0, 48.0, 42.0, 52.0, 68.0, 78.0, 58.0, 32.0];
-                      final referencePitch = LocalMlService.generateReferencePitchContour(phraseObj.mansaka);
-
-                      return PitchContourWidget(
-                        referencePitchPoints: referencePitch,
-                        learnerPitchPoints: learnerPitch,
-                        score: _lastScore!,
-                        phraseTitle: phraseObj.mansaka,
-                        earnedXp: _lastEarnedXp,
-                        earnedCrystals: _lastEarnedCrystals,
-                      );
-                    },
-                  ),
-                  const SizedBox(height: AppSpacing.lg),
-                  BrandButton(
-                    text: 'Practice Again',
-                    type: BrandButtonType.secondary,
-                    onPressed: () {
-                      setState(() {
-                        _lastScore = null;
-                      });
-                      ref.read(pronunciationProvider.notifier).reset();
-                    },
-                  ),
-                ] else ...[
-                  AudioWaveformWidget(
-                    isRecording: state.isRecording,
-                    amplitudes: _amplitudes,
-                  ),
-                  const SizedBox(height: AppSpacing.md),
-
-                  RecordingButton(
-                    isRecording: state.isRecording,
-                    onTap: _toggleRecording,
-                  ),
-                  if (state.isRecording) ...[
-                    const SizedBox(height: AppSpacing.lg),
-                    Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
-                      decoration: BoxDecoration(
-                        color: AppColors.semanticRed.withValues(alpha: 0.15),
-                        borderRadius: BorderRadius.circular(AppRadius.chip),
-                        border: Border.all(color: AppColors.semanticRed, width: 1.5),
-                      ),
-                      child: Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Container(
-                            width: 8,
-                            height: 8,
-                            decoration: const BoxDecoration(
-                              color: AppColors.semanticRed,
-                              shape: BoxShape.circle,
-                            ),
-                          ),
-                          const SizedBox(width: 8),
-                          Text(
-                            _formatTimer(_recordingSeconds),
                             style: AppTypography.labelBold.copyWith(
-                              color: AppColors.semanticRed,
-                              fontSize: 16,
+                              color: AppColors.gold500,
                               letterSpacing: 1.2,
                             ),
                           ),
-                        ],
-                      ),
-                    ),
-                  ],
-                  const SizedBox(height: AppSpacing.md),
-                  Text(
-                    state.isRecording
-                        ? 'Recording... Tap to stop'
-                        : (state.hasRecording ? 'Recording Saved' : 'Tap microphone to start recording'),
-                    style: AppTypography.labelBold.copyWith(color: AppColors.textColor(context)),
-                  ),
-                  if (state.hasRecording) ...[
-                    const SizedBox(height: AppSpacing.md),
-                    BrandCard(
-                      child: Row(
-                        children: [
                           IconButton(
-                            icon: Icon(
-                              _isPlayingRecorded ? Icons.pause_circle_filled : Icons.play_circle_fill,
-                              size: 36,
+                            icon: const Icon(
+                              Icons.arrow_forward_ios,
+                              size: 18,
                               color: AppColors.gold500,
                             ),
-                            onPressed: _playRecordedAudio,
-                          ),
-                          const SizedBox(width: 8),
-                          Expanded(
-                            child: Text(
-                              RegionalStrings.get(langCode, 'yourRecordingPreview'),
-                              style: AppTypography.h3.copyWith(
-                                color: Colors.white,
-                                fontSize: 16,
-                              ),
-                            ),
-                          ),
-                          IconButton(
-                            icon: const Icon(Icons.delete_outline, color: AppColors.semanticRed),
                             onPressed: () {
                               setState(() {
+                                _currentPhraseIndex =
+                                    (_currentPhraseIndex + 1) % _phrases.length;
                                 _lastScore = null;
                               });
                               ref.read(pronunciationProvider.notifier).reset();
@@ -614,19 +573,203 @@ class _PronunciationScreenState extends ConsumerState<PronunciationScreen> {
                           ),
                         ],
                       ),
-                    ),
-                    const SizedBox(height: AppSpacing.lg),
-                    BrandButton(
-                      text: state.isEvaluating ? 'Evaluating Pronunciation...' : 'Check My Pronunciation',
-                      type: BrandButtonType.gold,
-                      onPressed: state.isEvaluating ? null : _submitAssessment,
-                    ),
-                  ],
-                ],
-              ],
-            ),
-          ),
-        ),
+                      const SizedBox(height: 8),
+                      Text(
+                        phraseObj.mansaka,
+                        style: AppTypography.flashcard.copyWith(
+                          color: AppColors.textColor(context),
+                          fontSize: 32,
+                        ),
+                        textAlign: TextAlign.center,
+                      ),
+                      Text(
+                        'Meaning: "${phraseObj.meaning}"',
+                        style: AppTypography.bodyLarge.copyWith(
+                          color: AppColors.subtitleColor(context),
+                        ),
+                      ),
+                      const SizedBox(height: AppSpacing.lg),
+
+                      AudioPlayerWidget(
+                        audioUrl: phraseObj.audioPath,
+                        title: 'Mansaka Speaker',
+                      ),
+                      const SizedBox(height: AppSpacing.xl),
+
+                      if (_lastScore != null) ...[
+                        FutureBuilder<List<double>>(
+                          future: LocalMlService.extractPitchContourFromFile(
+                            state.audioPath,
+                          ),
+                          builder: (context, snapshot) {
+                            final learnerPitch =
+                                snapshot.data ??
+                                const [
+                                  28.0,
+                                  42.0,
+                                  58.0,
+                                  72.0,
+                                  62.0,
+                                  48.0,
+                                  42.0,
+                                  52.0,
+                                  68.0,
+                                  78.0,
+                                  58.0,
+                                  32.0,
+                                ];
+                            final referencePitch =
+                                LocalMlService.generateReferencePitchContour(
+                                  phraseObj.mansaka,
+                                );
+
+                            return PitchContourWidget(
+                              referencePitchPoints: referencePitch,
+                              learnerPitchPoints: learnerPitch,
+                              score: _lastScore!,
+                              phraseTitle: phraseObj.mansaka,
+                              earnedXp: _lastEarnedXp,
+                              earnedCrystals: _lastEarnedCrystals,
+                            );
+                          },
+                        ),
+                        const SizedBox(height: AppSpacing.lg),
+                        BrandButton(
+                          text: 'Practice Again',
+                          type: BrandButtonType.secondary,
+                          onPressed: () {
+                            setState(() {
+                              _lastScore = null;
+                            });
+                            ref.read(pronunciationProvider.notifier).reset();
+                          },
+                        ),
+                      ] else ...[
+                        AudioWaveformWidget(
+                          isRecording: state.isRecording,
+                          amplitudes: _amplitudes,
+                        ),
+                        const SizedBox(height: AppSpacing.md),
+
+                        RecordingButton(
+                          isRecording: state.isRecording,
+                          onTap: _toggleRecording,
+                        ),
+                        if (state.isRecording) ...[
+                          const SizedBox(height: AppSpacing.lg),
+                          Container(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 14,
+                              vertical: 6,
+                            ),
+                            decoration: BoxDecoration(
+                              color: AppColors.semanticRed.withValues(
+                                alpha: 0.15,
+                              ),
+                              borderRadius: BorderRadius.circular(
+                                AppRadius.chip,
+                              ),
+                              border: Border.all(
+                                color: AppColors.semanticRed,
+                                width: 1.5,
+                              ),
+                            ),
+                            child: Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                Container(
+                                  width: 8,
+                                  height: 8,
+                                  decoration: const BoxDecoration(
+                                    color: AppColors.semanticRed,
+                                    shape: BoxShape.circle,
+                                  ),
+                                ),
+                                const SizedBox(width: 8),
+                                Text(
+                                  _formatTimer(_recordingSeconds),
+                                  style: AppTypography.labelBold.copyWith(
+                                    color: AppColors.semanticRed,
+                                    fontSize: 16,
+                                    letterSpacing: 1.2,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ],
+                        const SizedBox(height: AppSpacing.md),
+                        Text(
+                          state.isRecording
+                              ? 'Recording... Tap to stop'
+                              : (state.hasRecording
+                                    ? 'Recording Saved'
+                                    : 'Tap microphone to start recording'),
+                          style: AppTypography.labelBold.copyWith(
+                            color: AppColors.textColor(context),
+                          ),
+                        ),
+                        if (state.hasRecording) ...[
+                          const SizedBox(height: AppSpacing.md),
+                          BrandCard(
+                            child: Row(
+                              children: [
+                                IconButton(
+                                  icon: Icon(
+                                    _isPlayingRecorded
+                                        ? Icons.pause_circle_filled
+                                        : Icons.play_circle_fill,
+                                    size: 36,
+                                    color: AppColors.gold500,
+                                  ),
+                                  onPressed: _playRecordedAudio,
+                                ),
+                                const SizedBox(width: 8),
+                                Expanded(
+                                  child: Text(
+                                    RegionalStrings.get(
+                                      langCode,
+                                      'yourRecordingPreview',
+                                    ),
+                                    style: AppTypography.h3.copyWith(
+                                      color: Colors.white,
+                                      fontSize: 16,
+                                    ),
+                                  ),
+                                ),
+                                IconButton(
+                                  icon: const Icon(
+                                    Icons.delete_outline,
+                                    color: AppColors.semanticRed,
+                                  ),
+                                  onPressed: () {
+                                    setState(() {
+                                      _lastScore = null;
+                                    });
+                                    ref
+                                        .read(pronunciationProvider.notifier)
+                                        .reset();
+                                  },
+                                ),
+                              ],
+                            ),
+                          ),
+                          const SizedBox(height: AppSpacing.lg),
+                          BrandButton(
+                            text: state.isEvaluating
+                                ? 'Evaluating Pronunciation...'
+                                : 'Check My Pronunciation',
+                            type: BrandButtonType.gold,
+                            onPressed: state.isEvaluating
+                                ? null
+                                : _submitAssessment,
+                          ),
+                        ],
+                      ],
+                    ],
+                  ),
+                ),
+              ),
       ),
     );
   }

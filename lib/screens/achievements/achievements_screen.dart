@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+
 import '../../utils/constants.dart';
 import '../../utils/app_localizations.dart';
 import '../../providers/localization_provider.dart';
@@ -28,13 +29,15 @@ class _AchievementsScreenState extends ConsumerState<AchievementsScreen> {
 
     Widget buildContent(List<AchievementModel> achievements) {
       final unlockedCount = achievements.where((a) => a.isUnlocked).length;
-      final progressRatio = achievements.isNotEmpty ? unlockedCount / achievements.length : 0.0;
+      final progressRatio = achievements.isNotEmpty
+          ? unlockedCount / achievements.length
+          : 0.0;
 
       final filtered = _selectedCategory == 'All'
           ? achievements
           : (_selectedCategory == 'Unlocked'
-              ? achievements.where((a) => a.isUnlocked).toList()
-              : achievements.where((a) => !a.isUnlocked).toList());
+                ? achievements.where((a) => a.isUnlocked).toList()
+                : achievements.where((a) => !a.isUnlocked).toList());
 
       return CustomScrollView(
         slivers: [
@@ -49,7 +52,11 @@ class _AchievementsScreenState extends ConsumerState<AchievementsScreen> {
                     padding: const EdgeInsets.all(AppSpacing.md),
                     decoration: BoxDecoration(
                       gradient: const LinearGradient(
-                        colors: [Color(0xFFFFD54F), AppColors.gold500, Color(0xFFFFA000)],
+                        colors: [
+                          Color(0xFFFFD54F),
+                          AppColors.gold500,
+                          Color(0xFFFFA000),
+                        ],
                         begin: Alignment.topLeft,
                         end: Alignment.bottomRight,
                       ),
@@ -71,9 +78,15 @@ class _AchievementsScreenState extends ConsumerState<AchievementsScreen> {
                             padding: const EdgeInsets.all(12),
                             decoration: BoxDecoration(
                               color: AppColors.forest900,
-                              borderRadius: BorderRadius.circular(AppRadius.chip),
+                              borderRadius: BorderRadius.circular(
+                                AppRadius.chip,
+                              ),
                             ),
-                            child: const Icon(Icons.emoji_events, color: AppColors.gold500, size: 28),
+                            child: const Icon(
+                              Icons.emoji_events,
+                              color: AppColors.gold500,
+                              size: 28,
+                            ),
                           ),
                           const SizedBox(width: AppSpacing.md),
                           Expanded(
@@ -82,19 +95,26 @@ class _AchievementsScreenState extends ConsumerState<AchievementsScreen> {
                               children: [
                                 Text(
                                   '$unlockedCount / ${achievements.length} ${RegionalStrings.get(langCode, 'badgesUnlocked')}',
-                                  style: AppTypography.h3.copyWith(color: AppColors.forest900, fontSize: 16),
+                                  style: AppTypography.h3.copyWith(
+                                    color: AppColors.forest900,
+                                    fontSize: 16,
+                                  ),
                                 ),
                                 const SizedBox(height: 2),
                                 Text(
                                   '${(progressRatio * 100).toInt()}% ${RegionalStrings.get(langCode, 'completionRate')}',
-                                  style: AppTypography.caption.copyWith(color: AppColors.forest800, fontWeight: FontWeight.bold),
+                                  style: AppTypography.caption.copyWith(
+                                    color: AppColors.forest800,
+                                    fontWeight: FontWeight.bold,
+                                  ),
                                 ),
                                 const SizedBox(height: 6),
                                 ClipRRect(
                                   borderRadius: BorderRadius.circular(4),
                                   child: LinearProgressIndicator(
                                     value: progressRatio,
-                                    backgroundColor: AppColors.forest900.withValues(alpha: 0.15),
+                                    backgroundColor: AppColors.forest900
+                                        .withValues(alpha: 0.15),
                                     color: AppColors.forest900,
                                     minHeight: 6,
                                   ),
@@ -117,8 +137,14 @@ class _AchievementsScreenState extends ConsumerState<AchievementsScreen> {
                         final label = cat == 'All'
                             ? RegionalStrings.get(langCode, 'filterAll')
                             : (cat == 'Unlocked'
-                                ? RegionalStrings.get(langCode, 'filterUnlocked')
-                                : RegionalStrings.get(langCode, 'filterLocked'));
+                                  ? RegionalStrings.get(
+                                      langCode,
+                                      'filterUnlocked',
+                                    )
+                                  : RegionalStrings.get(
+                                      langCode,
+                                      'filterLocked',
+                                    ));
 
                         return Padding(
                           padding: const EdgeInsets.only(right: 8.0),
@@ -147,18 +173,13 @@ class _AchievementsScreenState extends ConsumerState<AchievementsScreen> {
                 crossAxisSpacing: AppSpacing.md,
                 mainAxisSpacing: AppSpacing.md,
               ),
-              delegate: SliverChildBuilderDelegate(
-                (context, index) {
-                  final achievement = filtered[index];
-                  return AchievementBadgeWidget(achievement: achievement);
-                },
-                childCount: filtered.length,
-              ),
+              delegate: SliverChildBuilderDelegate((context, index) {
+                final achievement = filtered[index];
+                return AchievementBadgeWidget(achievement: achievement);
+              }, childCount: filtered.length),
             ),
           ),
-          const SliverToBoxAdapter(
-            child: SizedBox(height: AppSpacing.xxl),
-          ),
+          const SliverToBoxAdapter(child: SizedBox(height: AppSpacing.xxl)),
         ],
       );
     }
@@ -195,7 +216,8 @@ class _AchievementsScreenState extends ConsumerState<AchievementsScreen> {
           data: (achievements) => buildContent(achievements),
           loading: () => const LumadListSkeleton(itemCount: 4),
           error: (err, stack) => AppErrorWidget(
-            message: '${RegionalStrings.get(langCode, 'failedLoadAchievements')}: $err',
+            message:
+                '${RegionalStrings.get(langCode, 'failedLoadAchievements')}: $err',
             onRetry: () => ref.invalidate(achievementsProvider),
           ),
         ),

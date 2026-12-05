@@ -63,7 +63,10 @@ class MockAuthRepository implements AuthRepository {
   }
 
   @override
-  Future<void> updatePassword(String currentPassword, String newPassword) async {
+  Future<void> updatePassword(
+    String currentPassword,
+    String newPassword,
+  ) async {
     await Future.delayed(const Duration(milliseconds: 500));
   }
 }

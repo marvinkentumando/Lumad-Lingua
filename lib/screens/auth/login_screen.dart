@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+
 import '../../utils/constants.dart';
 import '../../utils/validators.dart';
 import '../../providers/auth_provider.dart';
@@ -18,7 +19,8 @@ class LoginScreen extends ConsumerStatefulWidget {
   ConsumerState<LoginScreen> createState() => _LoginScreenState();
 }
 
-class _LoginScreenState extends ConsumerState<LoginScreen> with SingleTickerProviderStateMixin {
+class _LoginScreenState extends ConsumerState<LoginScreen>
+    with SingleTickerProviderStateMixin {
   final _formKey = GlobalKey<FormState>();
   final _emailController = TextEditingController();
   final _passwordController = TextEditingController();
@@ -34,7 +36,10 @@ class _LoginScreenState extends ConsumerState<LoginScreen> with SingleTickerProv
       vsync: this,
       duration: const Duration(milliseconds: 800),
     );
-    _fadeAnimation = CurvedAnimation(parent: _fadeController, curve: Curves.easeIn);
+    _fadeAnimation = CurvedAnimation(
+      parent: _fadeController,
+      curve: Curves.easeIn,
+    );
     _fadeController.forward();
   }
 
@@ -48,10 +53,9 @@ class _LoginScreenState extends ConsumerState<LoginScreen> with SingleTickerProv
 
   void _handleLogin() async {
     if (_formKey.currentState?.validate() ?? false) {
-      final success = await ref.read(authStateProvider.notifier).login(
-            _emailController.text.trim(),
-            _passwordController.text,
-          );
+      final success = await ref
+          .read(authStateProvider.notifier)
+          .login(_emailController.text.trim(), _passwordController.text);
       if (success && mounted) {
         context.go('/home');
       } else if (mounted) {
@@ -61,12 +65,14 @@ class _LoginScreenState extends ConsumerState<LoginScreen> with SingleTickerProv
           final errStr = error.toString();
           if (errStr.contains('user-not-found')) {
             errorMessage = 'No account found with this email.';
-          } else if (errStr.contains('wrong-password') || errStr.contains('invalid-credential')) {
+          } else if (errStr.contains('wrong-password') ||
+              errStr.contains('invalid-credential')) {
             errorMessage = 'Incorrect email or password.';
           } else if (errStr.contains('invalid-email')) {
             errorMessage = 'Invalid email address format.';
           } else if (errStr.contains('network-request-failed')) {
-            errorMessage = 'Network error. Please check your internet connection.';
+            errorMessage =
+                'Network error. Please check your internet connection.';
           } else if (errStr.contains('user-disabled')) {
             errorMessage = 'This user account has been disabled.';
           }
@@ -105,13 +111,18 @@ class _LoginScreenState extends ConsumerState<LoginScreen> with SingleTickerProv
                     const SizedBox(height: AppSpacing.md),
                     Text(
                       RegionalStrings.get(langCode, 'welcome'),
-                      style: AppTypography.h1ExtraBold.copyWith(color: AppColors.textColor(context), fontSize: 28),
+                      style: AppTypography.h1ExtraBold.copyWith(
+                        color: AppColors.textColor(context),
+                        fontSize: 28,
+                      ),
                       textAlign: TextAlign.center,
                     ),
                     const SizedBox(height: 4),
                     Text(
                       RegionalStrings.get(langCode, 'loginSubtitle'),
-                      style: AppTypography.body.copyWith(color: AppColors.subtitleColor(context)),
+                      style: AppTypography.body.copyWith(
+                        color: AppColors.subtitleColor(context),
+                      ),
                       textAlign: TextAlign.center,
                     ),
                     const SizedBox(height: AppSpacing.xl),
@@ -123,7 +134,9 @@ class _LoginScreenState extends ConsumerState<LoginScreen> with SingleTickerProv
                         children: [
                           Text(
                             RegionalStrings.get(langCode, 'emailAddress'),
-                            style: AppTypography.labelBold.copyWith(color: Colors.white),
+                            style: AppTypography.labelBold.copyWith(
+                              color: Colors.white,
+                            ),
                           ),
                           const SizedBox(height: AppSpacing.xs),
                           TextFormField(
@@ -132,31 +145,58 @@ class _LoginScreenState extends ConsumerState<LoginScreen> with SingleTickerProv
                             keyboardType: TextInputType.emailAddress,
                             textInputAction: TextInputAction.next,
                             autofillHints: const [AutofillHints.email],
-                            style: AppTypography.bodyLarge.copyWith(color: AppColors.forest900),
+                            style: AppTypography.bodyLarge.copyWith(
+                              color: AppColors.forest900,
+                            ),
                             decoration: InputDecoration(
-                              hintText: RegionalStrings.get(langCode, 'emailHint'),
-                              hintStyle: AppTypography.body.copyWith(color: AppColors.creamText3),
-                              prefixIcon: const Icon(Icons.email_outlined, color: AppColors.forest500),
+                              hintText: RegionalStrings.get(
+                                langCode,
+                                'emailHint',
+                              ),
+                              hintStyle: AppTypography.body.copyWith(
+                                color: AppColors.creamText3,
+                              ),
+                              prefixIcon: const Icon(
+                                Icons.email_outlined,
+                                color: AppColors.forest500,
+                              ),
                               filled: true,
                               fillColor: AppColors.creamSurface,
                               border: OutlineInputBorder(
-                                borderRadius: BorderRadius.circular(AppRadius.button),
-                                borderSide: const BorderSide(color: AppColors.creamBorder, width: 1.0),
+                                borderRadius: BorderRadius.circular(
+                                  AppRadius.button,
+                                ),
+                                borderSide: const BorderSide(
+                                  color: AppColors.creamBorder,
+                                  width: 1.0,
+                                ),
                               ),
                               enabledBorder: OutlineInputBorder(
-                                borderRadius: BorderRadius.circular(AppRadius.button),
-                                borderSide: const BorderSide(color: AppColors.creamBorder, width: 1.0),
+                                borderRadius: BorderRadius.circular(
+                                  AppRadius.button,
+                                ),
+                                borderSide: const BorderSide(
+                                  color: AppColors.creamBorder,
+                                  width: 1.0,
+                                ),
                               ),
                               focusedBorder: OutlineInputBorder(
-                                borderRadius: BorderRadius.circular(AppRadius.button),
-                                borderSide: const BorderSide(color: AppColors.gold500, width: 2.0),
+                                borderRadius: BorderRadius.circular(
+                                  AppRadius.button,
+                                ),
+                                borderSide: const BorderSide(
+                                  color: AppColors.gold500,
+                                  width: 2.0,
+                                ),
                               ),
                             ),
                           ),
                           const SizedBox(height: AppSpacing.md),
                           Text(
                             RegionalStrings.get(langCode, 'password'),
-                            style: AppTypography.labelBold.copyWith(color: Colors.white),
+                            style: AppTypography.labelBold.copyWith(
+                              color: Colors.white,
+                            ),
                           ),
                           const SizedBox(height: AppSpacing.xs),
                           TextFormField(
@@ -166,31 +206,60 @@ class _LoginScreenState extends ConsumerState<LoginScreen> with SingleTickerProv
                             textInputAction: TextInputAction.done,
                             autofillHints: const [AutofillHints.password],
                             onFieldSubmitted: (_) => _handleLogin(),
-                            style: AppTypography.bodyLarge.copyWith(color: AppColors.forest900),
+                            style: AppTypography.bodyLarge.copyWith(
+                              color: AppColors.forest900,
+                            ),
                             decoration: InputDecoration(
-                              hintText: RegionalStrings.get(langCode, 'passwordHint'),
-                              hintStyle: AppTypography.body.copyWith(color: AppColors.creamText3),
-                              prefixIcon: const Icon(Icons.lock_outline, color: AppColors.forest500),
+                              hintText: RegionalStrings.get(
+                                langCode,
+                                'passwordHint',
+                              ),
+                              hintStyle: AppTypography.body.copyWith(
+                                color: AppColors.creamText3,
+                              ),
+                              prefixIcon: const Icon(
+                                Icons.lock_outline,
+                                color: AppColors.forest500,
+                              ),
                               suffixIcon: IconButton(
                                 icon: Icon(
-                                  _obscurePassword ? Icons.visibility_off : Icons.visibility,
+                                  _obscurePassword
+                                      ? Icons.visibility_off
+                                      : Icons.visibility,
                                   color: AppColors.forest500,
                                 ),
-                                onPressed: () => setState(() => _obscurePassword = !_obscurePassword),
+                                onPressed: () => setState(
+                                  () => _obscurePassword = !_obscurePassword,
+                                ),
                               ),
                               filled: true,
                               fillColor: AppColors.creamSurface,
                               border: OutlineInputBorder(
-                                borderRadius: BorderRadius.circular(AppRadius.button),
-                                borderSide: const BorderSide(color: AppColors.creamBorder, width: 1.0),
+                                borderRadius: BorderRadius.circular(
+                                  AppRadius.button,
+                                ),
+                                borderSide: const BorderSide(
+                                  color: AppColors.creamBorder,
+                                  width: 1.0,
+                                ),
                               ),
                               enabledBorder: OutlineInputBorder(
-                                borderRadius: BorderRadius.circular(AppRadius.button),
-                                borderSide: const BorderSide(color: AppColors.creamBorder, width: 1.0),
+                                borderRadius: BorderRadius.circular(
+                                  AppRadius.button,
+                                ),
+                                borderSide: const BorderSide(
+                                  color: AppColors.creamBorder,
+                                  width: 1.0,
+                                ),
                               ),
                               focusedBorder: OutlineInputBorder(
-                                borderRadius: BorderRadius.circular(AppRadius.button),
-                                borderSide: const BorderSide(color: AppColors.gold500, width: 2.0),
+                                borderRadius: BorderRadius.circular(
+                                  AppRadius.button,
+                                ),
+                                borderSide: const BorderSide(
+                                  color: AppColors.gold500,
+                                  width: 2.0,
+                                ),
                               ),
                             ),
                           ),
@@ -200,7 +269,9 @@ class _LoginScreenState extends ConsumerState<LoginScreen> with SingleTickerProv
                               onPressed: () => context.push('/forgot-password'),
                               child: Text(
                                 RegionalStrings.get(langCode, 'forgotPassword'),
-                                style: AppTypography.labelBold.copyWith(color: AppColors.gold500),
+                                style: AppTypography.labelBold.copyWith(
+                                  color: AppColors.gold500,
+                                ),
                               ),
                             ),
                           ),
@@ -231,7 +302,9 @@ class _LoginScreenState extends ConsumerState<LoginScreen> with SingleTickerProv
                       children: [
                         Text(
                           RegionalStrings.get(langCode, 'noAccount'),
-                          style: AppTypography.body.copyWith(color: AppColors.subtitleColor(context)),
+                          style: AppTypography.body.copyWith(
+                            color: AppColors.subtitleColor(context),
+                          ),
                         ),
                         const SizedBox(width: 4),
                         GestureDetector(

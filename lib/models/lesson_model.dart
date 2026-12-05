@@ -25,14 +25,19 @@ class LessonFlashcard {
 
   factory LessonFlashcard.fromJson(Map<String, dynamic> json) {
     return LessonFlashcard(
-      id: json['id'] as String? ?? DateTime.now().millisecondsSinceEpoch.toString(),
-      mansaka: json['mansaka'] as String? ?? json['targetMansaka'] as String? ?? '',
-      english: json['english'] as String? ?? json['targetEnglish'] as String? ?? '',
+      id:
+          json['id'] as String? ??
+          DateTime.now().millisecondsSinceEpoch.toString(),
+      mansaka:
+          json['mansaka'] as String? ?? json['targetMansaka'] as String? ?? '',
+      english:
+          json['english'] as String? ?? json['targetEnglish'] as String? ?? '',
       pronunciation: json['pronunciation'] as String?,
       partOfSpeech: json['partOfSpeech'] as String?,
       exampleMansaka: json['exampleMansaka'] as String?,
       exampleEnglish: json['exampleEnglish'] as String?,
-      audioPath: json['audioPath'] as String? ?? json['audioAssetPath'] as String?,
+      audioPath:
+          json['audioPath'] as String? ?? json['audioAssetPath'] as String?,
       vocabularyWordId: json['vocabularyWordId'] as String?,
     );
   }
@@ -116,7 +121,10 @@ class LessonModel {
     );
   }
 
-  factory LessonModel.fromJson(Map<String, dynamic> json, {String? documentId}) {
+  factory LessonModel.fromJson(
+    Map<String, dynamic> json, {
+    String? documentId,
+  }) {
     var rawFlashcards = json['flashcards'] as List<dynamic>? ?? [];
     List<LessonFlashcard> parsedFlashcards = rawFlashcards
         .map((f) => LessonFlashcard.fromJson(f as Map<String, dynamic>))

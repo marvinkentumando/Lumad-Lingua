@@ -21,7 +21,11 @@ class DuelQuestion {
       questionText: json['questionText'] as String? ?? '',
       targetMansaka: json['targetMansaka'] as String? ?? '',
       targetEnglish: json['targetEnglish'] as String? ?? '',
-      options: (json['options'] as List<dynamic>?)?.map((e) => e as String).toList() ?? [],
+      options:
+          (json['options'] as List<dynamic>?)
+              ?.map((e) => e as String)
+              .toList() ??
+          [],
       correctOptionIndex: json['correctOptionIndex'] as int? ?? 0,
     );
   }
@@ -87,9 +91,15 @@ class DuelSessionModel {
       player2Hp: json['player2Hp'] as int? ?? 100,
       status: json['status'] as String? ?? 'waiting',
       currentRound: json['currentRound'] as int? ?? 0,
-      questions: rawQuestions.map((q) => DuelQuestion.fromJson(Map<String, dynamic>.from(q as Map))).toList(),
+      questions: rawQuestions
+          .map(
+            (q) => DuelQuestion.fromJson(Map<String, dynamic>.from(q as Map)),
+          )
+          .toList(),
       winnerId: json['winnerId'] as String?,
-      createdAt: json['createdAt'] != null ? DateTime.tryParse(json['createdAt'] as String) : null,
+      createdAt: json['createdAt'] != null
+          ? DateTime.tryParse(json['createdAt'] as String)
+          : null,
       roomCode: json['roomCode'] as String?,
     );
   }

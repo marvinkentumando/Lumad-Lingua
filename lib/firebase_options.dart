@@ -15,6 +15,11 @@ import 'package:flutter/foundation.dart'
 /// );
 /// ```
 class DefaultFirebaseOptions {
+  static const String _firebaseApiKey = String.fromEnvironment(
+    'FIREBASE_API_KEY',
+    defaultValue: '',
+  );
+
   static FirebaseOptions get currentPlatform {
     if (kIsWeb) {
       return web;
@@ -41,7 +46,7 @@ class DefaultFirebaseOptions {
   }
 
   static const FirebaseOptions web = FirebaseOptions(
-    apiKey: 'AIzaSyAEoX3tPYhWij_6g6p8BbfBwlY8fa0DwNk',
+    apiKey: _firebaseApiKey,
     appId: '1:840659847924:web:cf268ef8f5b83d32796ca1',
     messagingSenderId: '840659847924',
     projectId: 'lumad-lingua',
@@ -50,7 +55,7 @@ class DefaultFirebaseOptions {
   );
 
   static const FirebaseOptions android = FirebaseOptions(
-    apiKey: 'AIzaSyAEoX3tPYhWij_6g6p8BbfBwlY8fa0DwNk',
+    apiKey: _firebaseApiKey,
     appId: '1:840659847924:android:037b61c4aba7b7bc796ca1',
     messagingSenderId: '840659847924',
     projectId: 'lumad-lingua',
@@ -58,7 +63,7 @@ class DefaultFirebaseOptions {
   );
 
   static const FirebaseOptions ios = FirebaseOptions(
-    apiKey: 'AIzaSyAEoX3tPYhWij_6g6p8BbfBwlY8fa0DwNk',
+    apiKey: _firebaseApiKey,
     appId: '1:840659847924:ios:037b61c4aba7b7bc796ca1',
     messagingSenderId: '840659847924',
     projectId: 'lumad-lingua',
@@ -67,7 +72,7 @@ class DefaultFirebaseOptions {
   );
 
   static const FirebaseOptions macos = FirebaseOptions(
-    apiKey: 'AIzaSyAEoX3tPYhWij_6g6p8BbfBwlY8fa0DwNk',
+    apiKey: _firebaseApiKey,
     appId: '1:840659847924:ios:037b61c4aba7b7bc796ca1',
     messagingSenderId: '840659847924',
     projectId: 'lumad-lingua',
@@ -76,7 +81,7 @@ class DefaultFirebaseOptions {
   );
 
   static const FirebaseOptions windows = FirebaseOptions(
-    apiKey: 'AIzaSyAEoX3tPYhWij_6g6p8BbfBwlY8fa0DwNk',
+    apiKey: _firebaseApiKey,
     appId: '1:840659847924:web:cf268ef8f5b83d32796ca1',
     messagingSenderId: '840659847924',
     projectId: 'lumad-lingua',

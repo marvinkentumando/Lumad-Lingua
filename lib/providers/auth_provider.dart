@@ -1,10 +1,13 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+
 import '../config/app_config.dart';
 import '../models/user_model.dart';
 import '../models/shop_item_model.dart';
 import '../repositories/auth_repository.dart';
 import '../repositories/firebase_auth_repository.dart';
 import '../services/offline_sync_service.dart';
+import '../services/local_cache_service.dart';
 import '../utils/level_helper.dart';
 
 const UserModel defaultGuestUser = UserModel(
@@ -43,6 +46,9 @@ class AuthNotifier extends AsyncNotifier<UserModel?> {
   @override
   Future<UserModel?> build() async {
     _repository = ref.watch(authRepositoryProvider);
+    final cacheService = LocalCacheService();
+    await cacheService.init();
+
     try {
       final rawUser = await _repository.getCurrentUser();
       if (rawUser != null) {
@@ -50,13 +56,28 @@ class AuthNotifier extends AsyncNotifier<UserModel?> {
         if (verifiedUser != rawUser) {
           _repository.saveUser(verifiedUser);
         }
+        await cacheService.cacheJson('current_user', verifiedUser.toJson());
         return verifiedUser;
       }
     } catch (e) {
-      if (e.toString().contains('user-token-expired') || e.toString().contains('user-disabled')) {
+      debugPrint(
+        '[AUTH] Offline or error fetching current user: $e. Falling back to local cache.',
+      );
+      if (e.toString().contains('user-token-expired') ||
+          e.toString().contains('user-disabled')) {
         await _repository.logout();
+        await cacheService.cacheJson('current_user', {});
+        return null;
       }
     }
+
+    final cachedUserJson = cacheService.getCachedJson('current_user');
+    if (cachedUserJson != null && cachedUserJson.isNotEmpty) {
+      try {
+        return UserModel.fromJson(cachedUserJson);
+      } catch (_) {}
+    }
+
     return null;
   }
 
@@ -92,10 +113,7 @@ class AuthNotifier extends AsyncNotifier<UserModel?> {
         );
       } else {
         // Reset streak if inactive without enough freeze protection
-        return user.copyWith(
-          streakDays: 0,
-          lastActiveDate: today,
-        );
+        return user.copyWith(streakDays: 0, lastActiveDate: today);
       }
     }
   }
@@ -137,7 +155,10 @@ class AuthNotifier extends AsyncNotifier<UserModel?> {
     }
   }
 
-  Future<bool> updatePassword(String currentPassword, String newPassword) async {
+  Future<bool> updatePassword(
+    String currentPassword,
+    String newPassword,
+  ) async {
     try {
       await _repository.updatePassword(currentPassword, newPassword);
       return true;
@@ -148,17 +169,29 @@ class AuthNotifier extends AsyncNotifier<UserModel?> {
 
   Future<void> logout() async {
     await _repository.logout();
+    final cacheService = LocalCacheService();
+    await cacheService.cacheJson('current_user', {});
     state = const AsyncValue.data(null);
   }
 
   Future<void> updateUser(UserModel updatedUser) async {
     state = AsyncValue.data(updatedUser);
+    final cacheService = LocalCacheService();
+    await cacheService.cacheJson('current_user', updatedUser.toJson());
+
     if (updatedUser.id != 'guest') {
       try {
         await _repository.saveUser(updatedUser);
       } catch (e) {
-        if (e.toString().contains('user-token-expired') || e.toString().contains('user-disabled') || e.toString().contains('requires-recent-login')) {
+        if (e.toString().contains('user-token-expired') ||
+            e.toString().contains('user-disabled') ||
+            e.toString().contains('requires-recent-login')) {
           await logout();
+        } else {
+          await OfflineSyncService().queueAction('update_profile', {
+            'userId': updatedUser.id,
+            'profileData': updatedUser.toJson(),
+          });
         }
       }
     }
@@ -172,7 +205,11 @@ class AuthNotifier extends AsyncNotifier<UserModel?> {
   }
 
   /// Grants XP and Crystals atomically to prevent race conditions and overwrites
-  Future<void> grantRewards({int xp = 0, int crystals = 0, bool isRepeatedDrill = false}) async {
+  Future<void> grantRewards({
+    int xp = 0,
+    int crystals = 0,
+    bool isRepeatedDrill = false,
+  }) async {
     final current = state.value;
     if (current == null) return;
 
@@ -187,19 +224,23 @@ class AuthNotifier extends AsyncNotifier<UserModel?> {
 
     if (newLevel > oldLevel) {
       _pendingLevelUp = newLevel;
-      await updateUser(current.copyWith(
-        totalXp: newXp,
-        weeklyXp: newWeeklyXp,
-        level: newLevel,
-        crystals: newCrystals + 50,
-      ));
+      await updateUser(
+        current.copyWith(
+          totalXp: newXp,
+          weeklyXp: newWeeklyXp,
+          level: newLevel,
+          crystals: newCrystals + 50,
+        ),
+      );
     } else {
-      await updateUser(current.copyWith(
-        totalXp: newXp,
-        weeklyXp: newWeeklyXp,
-        level: newLevel,
-        crystals: newCrystals,
-      ));
+      await updateUser(
+        current.copyWith(
+          totalXp: newXp,
+          weeklyXp: newWeeklyXp,
+          level: newLevel,
+          crystals: newCrystals,
+        ),
+      );
     }
   }
 
@@ -226,7 +267,8 @@ class AuthNotifier extends AsyncNotifier<UserModel?> {
 
     if (item.type == ShopItemType.streakFreeze) {
       newStreakFreezes++;
-    } else if (item.type == ShopItemType.avatarFrame || item.id.startsWith('badge_')) {
+    } else if (item.type == ShopItemType.avatarFrame ||
+        item.id.startsWith('badge_')) {
       newFrame = item.id;
     } else if (item.id.startsWith('banner_')) {
       newBanner = item.id;
@@ -234,7 +276,8 @@ class AuthNotifier extends AsyncNotifier<UserModel?> {
 
     if (item.type == ShopItemType.powerUp) {
       final currentExpiry = user.xpBoosterExpiresAt;
-      final baseTime = (currentExpiry != null && currentExpiry.isAfter(DateTime.now()))
+      final baseTime =
+          (currentExpiry != null && currentExpiry.isAfter(DateTime.now()))
           ? currentExpiry
           : DateTime.now();
       newXpBoosterExpiresAt = baseTime.add(const Duration(hours: 24));

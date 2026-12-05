@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+
 import '../../utils/constants.dart';
 import '../../models/lesson_model.dart';
 import '../../services/firestore_service.dart';
@@ -40,7 +41,9 @@ class _LessonStudyScreenState extends ConsumerState<LessonStudyScreen> {
       LessonModel? found;
 
       for (final unit in units) {
-        final unitLessons = await firestoreService.getLessonsForUnitInternal(unit.id);
+        final unitLessons = await firestoreService.getLessonsForUnitInternal(
+          unit.id,
+        );
         try {
           found = unitLessons.firstWhere((l) => l.id == widget.lessonId);
           break;
@@ -84,7 +87,9 @@ class _LessonStudyScreenState extends ConsumerState<LessonStudyScreen> {
     } else {
       ScaffoldMessenger.of(context).clearSnackBars();
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Playing reference pronunciation audio...')),
+        const SnackBar(
+          content: Text('Playing reference pronunciation audio...'),
+        ),
       );
     }
   }
@@ -94,7 +99,10 @@ class _LessonStudyScreenState extends ConsumerState<LessonStudyScreen> {
     if (_isLoading) {
       return Scaffold(
         appBar: AppBar(
-          title: Text('Lesson Overview', style: AppTypography.h2.copyWith(color: Colors.white)),
+          title: Text(
+            'Lesson Overview',
+            style: AppTypography.h2.copyWith(color: Colors.white),
+          ),
           backgroundColor: AppColors.forest700,
           elevation: 0,
         ),
@@ -107,7 +115,10 @@ class _LessonStudyScreenState extends ConsumerState<LessonStudyScreen> {
     if (_error != null || _lesson == null) {
       return Scaffold(
         appBar: AppBar(
-          title: Text('Lesson Overview', style: AppTypography.h2.copyWith(color: Colors.white)),
+          title: Text(
+            'Lesson Overview',
+            style: AppTypography.h2.copyWith(color: Colors.white),
+          ),
           backgroundColor: AppColors.forest700,
           elevation: 0,
         ),
@@ -124,7 +135,10 @@ class _LessonStudyScreenState extends ConsumerState<LessonStudyScreen> {
 
     return Scaffold(
       appBar: AppBar(
-        title: Text('Lesson Overview', style: AppTypography.h2.copyWith(color: Colors.white)),
+        title: Text(
+          'Lesson Overview',
+          style: AppTypography.h2.copyWith(color: Colors.white),
+        ),
         backgroundColor: AppColors.forest700,
         elevation: 0,
       ),
@@ -148,24 +162,38 @@ class _LessonStudyScreenState extends ConsumerState<LessonStudyScreen> {
                           Expanded(
                             child: Text(
                               lesson.title,
-                              style: AppTypography.h2.copyWith(color: Colors.white, fontSize: 22),
+                              style: AppTypography.h2.copyWith(
+                                color: Colors.white,
+                                fontSize: 22,
+                              ),
                             ),
                           ),
                           Container(
-                            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 10,
+                              vertical: 6,
+                            ),
                             decoration: BoxDecoration(
                               color: AppColors.gold500,
-                              borderRadius: BorderRadius.circular(AppRadius.chip),
+                              borderRadius: BorderRadius.circular(
+                                AppRadius.chip,
+                              ),
                               border: Border.all(color: AppColors.gold700),
                             ),
                             child: Row(
                               mainAxisSize: MainAxisSize.min,
                               children: [
-                                const Icon(Icons.bolt, size: 16, color: AppColors.forest900),
+                                const Icon(
+                                  Icons.bolt,
+                                  size: 16,
+                                  color: AppColors.forest900,
+                                ),
                                 const SizedBox(width: 4),
                                 Text(
                                   '+${lesson.xpReward} XP',
-                                  style: AppTypography.labelBold.copyWith(color: AppColors.forest900),
+                                  style: AppTypography.labelBold.copyWith(
+                                    color: AppColors.forest900,
+                                  ),
                                 ),
                               ],
                             ),
@@ -175,18 +203,38 @@ class _LessonStudyScreenState extends ConsumerState<LessonStudyScreen> {
                       const SizedBox(height: 8),
                       Text(
                         lesson.description,
-                        style: AppTypography.body.copyWith(color: AppColors.creamBorder),
+                        style: AppTypography.body.copyWith(
+                          color: AppColors.creamBorder,
+                        ),
                       ),
                       const SizedBox(height: AppSpacing.md),
                       Row(
                         children: [
-                          const Icon(Icons.style, size: 16, color: AppColors.gold500),
+                          const Icon(
+                            Icons.style,
+                            size: 16,
+                            color: AppColors.gold500,
+                          ),
                           const SizedBox(width: 6),
-                          Text('${lesson.flashcards.length} Flashcards', style: AppTypography.caption.copyWith(color: Colors.white)),
+                          Text(
+                            '${lesson.flashcards.length} Flashcards',
+                            style: AppTypography.caption.copyWith(
+                              color: Colors.white,
+                            ),
+                          ),
                           const SizedBox(width: 16),
-                          const Icon(Icons.quiz, size: 16, color: AppColors.gold500),
+                          const Icon(
+                            Icons.quiz,
+                            size: 16,
+                            color: AppColors.gold500,
+                          ),
                           const SizedBox(width: 6),
-                          Text('Interactive Drills', style: AppTypography.caption.copyWith(color: Colors.white)),
+                          Text(
+                            'Interactive Drills',
+                            style: AppTypography.caption.copyWith(
+                              color: Colors.white,
+                            ),
+                          ),
                         ],
                       ),
                     ],
@@ -196,10 +244,7 @@ class _LessonStudyScreenState extends ConsumerState<LessonStudyScreen> {
 
                 // Vocabulary Preview List
                 if (lesson.flashcards.isNotEmpty) ...[
-                  Text(
-                    'Vocabulary Preview',
-                    style: AppTypography.h3,
-                  ),
+                  Text('Vocabulary Preview', style: AppTypography.h3),
                   const SizedBox(height: AppSpacing.sm),
                   ListView.separated(
                     shrinkWrap: true,
@@ -219,12 +264,17 @@ class _LessonStudyScreenState extends ConsumerState<LessonStudyScreen> {
                                 children: [
                                   Text(
                                     card.mansaka,
-                                    style: AppTypography.lessonTitle.copyWith(color: Colors.white, fontSize: 18),
+                                    style: AppTypography.lessonTitle.copyWith(
+                                      color: Colors.white,
+                                      fontSize: 18,
+                                    ),
                                   ),
                                   const SizedBox(height: 2),
                                   Text(
                                     card.english,
-                                    style: AppTypography.bodyLarge.copyWith(color: AppColors.creamBorder),
+                                    style: AppTypography.bodyLarge.copyWith(
+                                      color: AppColors.creamBorder,
+                                    ),
                                   ),
                                 ],
                               ),
@@ -237,7 +287,9 @@ class _LessonStudyScreenState extends ConsumerState<LessonStudyScreen> {
                               child: Padding(
                                 padding: const EdgeInsets.all(8.0),
                                 child: Icon(
-                                  isPlaying ? Icons.pause_circle_filled_rounded : Icons.play_circle_fill_rounded,
+                                  isPlaying
+                                      ? Icons.pause_circle_filled_rounded
+                                      : Icons.play_circle_fill_rounded,
                                   color: AppColors.gold500,
                                   size: 28,
                                 ),
@@ -253,7 +305,9 @@ class _LessonStudyScreenState extends ConsumerState<LessonStudyScreen> {
 
                 // Action CTAs (Moved to lower part)
                 BrandButton(
-                  text: lesson.flashcards.isNotEmpty ? 'Start Flashcard Warm-up' : 'Start Lesson Activities',
+                  text: lesson.flashcards.isNotEmpty
+                      ? 'Start Flashcard Warm-up'
+                      : 'Start Lesson Activities',
                   type: BrandButtonType.gold,
                   icon: Icons.play_arrow_rounded,
                   onPressed: () {

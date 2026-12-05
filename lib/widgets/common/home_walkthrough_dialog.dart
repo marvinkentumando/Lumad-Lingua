@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+
 import '../../utils/constants.dart';
 import '../../utils/app_localizations.dart';
 import '../../providers/localization_provider.dart';
@@ -10,13 +11,11 @@ import 'brand_card.dart';
 class HomeWalkthroughDialog extends ConsumerStatefulWidget {
   final VoidCallback onFinished;
 
-  const HomeWalkthroughDialog({
-    super.key,
-    required this.onFinished,
-  });
+  const HomeWalkthroughDialog({super.key, required this.onFinished});
 
   @override
-  ConsumerState<HomeWalkthroughDialog> createState() => _HomeWalkthroughDialogState();
+  ConsumerState<HomeWalkthroughDialog> createState() =>
+      _HomeWalkthroughDialogState();
 }
 
 class _HomeWalkthroughDialogState extends ConsumerState<HomeWalkthroughDialog> {
@@ -89,7 +88,10 @@ class _HomeWalkthroughDialogState extends ConsumerState<HomeWalkthroughDialog> {
                 children: [
                   Text(
                     RegionalStrings.get(langCode, 'walkthroughTitle'),
-                    style: AppTypography.h3.copyWith(color: Colors.white, fontWeight: FontWeight.bold),
+                    style: AppTypography.h3.copyWith(
+                      color: Colors.white,
+                      fontWeight: FontWeight.bold,
+                    ),
                   ),
                   TextButton(
                     onPressed: () {
@@ -98,7 +100,9 @@ class _HomeWalkthroughDialogState extends ConsumerState<HomeWalkthroughDialog> {
                     },
                     child: Text(
                       RegionalStrings.get(langCode, 'skip'),
-                      style: AppTypography.labelBold.copyWith(color: AppColors.creamBorder),
+                      style: AppTypography.labelBold.copyWith(
+                        color: AppColors.creamBorder,
+                      ),
                     ),
                   ),
                 ],
@@ -106,7 +110,9 @@ class _HomeWalkthroughDialogState extends ConsumerState<HomeWalkthroughDialog> {
               const SizedBox(height: AppSpacing.sm),
               Text(
                 RegionalStrings.get(langCode, 'walkthroughSubtitle'),
-                style: AppTypography.caption.copyWith(color: AppColors.creamBorder),
+                style: AppTypography.caption.copyWith(
+                  color: AppColors.creamBorder,
+                ),
                 textAlign: TextAlign.center,
               ),
               const SizedBox(height: AppSpacing.lg),
@@ -121,8 +127,14 @@ class _HomeWalkthroughDialogState extends ConsumerState<HomeWalkthroughDialog> {
                     final step = steps[index];
                     final icon = step['icon'] as IconData;
                     final color = step['color'] as Color;
-                    final title = RegionalStrings.get(langCode, step['titleKey'] as String);
-                    final desc = RegionalStrings.get(langCode, step['descKey'] as String);
+                    final title = RegionalStrings.get(
+                      langCode,
+                      step['titleKey'] as String,
+                    );
+                    final desc = RegionalStrings.get(
+                      langCode,
+                      step['descKey'] as String,
+                    );
 
                     return Column(
                       mainAxisAlignment: MainAxisAlignment.center,
@@ -145,7 +157,9 @@ class _HomeWalkthroughDialogState extends ConsumerState<HomeWalkthroughDialog> {
                         const SizedBox(height: AppSpacing.sm),
                         Text(
                           desc,
-                          style: AppTypography.body.copyWith(color: AppColors.creamBorder),
+                          style: AppTypography.body.copyWith(
+                            color: AppColors.creamBorder,
+                          ),
                           textAlign: TextAlign.center,
                         ),
                       ],
@@ -166,7 +180,9 @@ class _HomeWalkthroughDialogState extends ConsumerState<HomeWalkthroughDialog> {
                         width: _currentPage == idx ? 16 : 8,
                         height: 8,
                         decoration: BoxDecoration(
-                          color: _currentPage == idx ? AppColors.gold500 : AppColors.creamBorder.withValues(alpha: 0.5),
+                          color: _currentPage == idx
+                              ? AppColors.gold500
+                              : AppColors.creamBorder.withValues(alpha: 0.5),
                           borderRadius: BorderRadius.circular(4),
                         ),
                       );

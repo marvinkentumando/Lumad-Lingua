@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+
 import '../../models/lesson_model.dart';
 import '../../utils/constants.dart';
 import '../common/brand_card.dart';
@@ -7,11 +8,7 @@ class LessonCard extends StatelessWidget {
   final LessonModel lesson;
   final VoidCallback? onTap;
 
-  const LessonCard({
-    super.key,
-    required this.lesson,
-    this.onTap,
-  });
+  const LessonCard({super.key, required this.lesson, this.onTap});
 
   @override
   Widget build(BuildContext context) {
@@ -54,14 +51,18 @@ class LessonCard extends StatelessWidget {
                 Text(
                   lesson.title,
                   style: AppTypography.lessonTitle.copyWith(
-                    color: isLocked ? AppColors.creamText3 : AppColors.creamText,
+                    color: isLocked
+                        ? AppColors.creamText3
+                        : AppColors.creamText,
                   ),
                 ),
                 const SizedBox(height: 4),
                 Text(
                   lesson.description,
                   style: AppTypography.body.copyWith(
-                    color: isLocked ? AppColors.creamText3 : AppColors.creamText2,
+                    color: isLocked
+                        ? AppColors.creamText3
+                        : AppColors.creamText2,
                   ),
                 ),
                 if (isCompleted) ...[
@@ -70,7 +71,9 @@ class LessonCard extends StatelessWidget {
                     children: List.generate(
                       3,
                       (index) => Icon(
-                        index < lesson.starsEarned ? Icons.star : Icons.star_border,
+                        index < lesson.starsEarned
+                            ? Icons.star
+                            : Icons.star_border,
                         size: 16,
                         color: AppColors.gold500,
                       ),
@@ -80,7 +83,6 @@ class LessonCard extends StatelessWidget {
               ],
             ),
           ),
-
         ],
       ),
     );

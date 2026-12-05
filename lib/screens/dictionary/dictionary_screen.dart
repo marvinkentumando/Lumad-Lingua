@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+
 import '../../utils/constants.dart';
 import '../../models/vocabulary_model.dart';
 import '../../providers/dictionary_provider.dart';
@@ -30,18 +31,25 @@ class _DictionaryScreenState extends ConsumerState<DictionaryScreen> {
   late ScrollController _scrollController;
   late FocusNode _searchFocusNode;
   bool _isSearchFocused = false;
-  List<String> _recentSearches = ['Madyaw', 'Salamat', 'Good morning', 'Water', 'Family'];
+  List<String> _recentSearches = [
+    'Madyaw',
+    'Salamat',
+    'Good morning',
+    'Water',
+    'Family',
+  ];
 
   @override
   void initState() {
     super.initState();
     _searchController = TextEditingController();
     _scrollController = ScrollController()..addListener(_onScroll);
-    _searchFocusNode = FocusNode()..addListener(() {
-      setState(() {
-        _isSearchFocused = _searchFocusNode.hasFocus;
+    _searchFocusNode = FocusNode()
+      ..addListener(() {
+        setState(() {
+          _isSearchFocused = _searchFocusNode.hasFocus;
+        });
       });
-    });
     _loadRecentSearches();
   }
 
@@ -54,7 +62,8 @@ class _DictionaryScreenState extends ConsumerState<DictionaryScreen> {
   }
 
   void _onScroll() {
-    if (_scrollController.position.pixels >= _scrollController.position.maxScrollExtent - 200) {
+    if (_scrollController.position.pixels >=
+        _scrollController.position.maxScrollExtent - 200) {
       ref.read(dictionaryPaginationProvider.notifier).loadMore();
     }
   }
@@ -112,8 +121,12 @@ class _DictionaryScreenState extends ConsumerState<DictionaryScreen> {
     final savedBookmarks = ref.watch(bookmarksProvider);
     final langCode = ref.watch(localizationProvider);
 
-    final rawParts = partsOfSpeechAsync.value ?? ['Noun', 'Verb', 'Phrase', 'Prefix', 'Suffix', 'Locative'];
-    final kidFriendlyParts = rawParts.where((p) => !['Prefix', 'Suffix', 'Locative'].contains(p)).toList();
+    final rawParts =
+        partsOfSpeechAsync.value ??
+        ['Noun', 'Verb', 'Phrase', 'Prefix', 'Suffix', 'Locative'];
+    final kidFriendlyParts = rawParts
+        .where((p) => !['Prefix', 'Suffix', 'Locative'].contains(p))
+        .toList();
     final categories = ['All', 'Saved', ...kidFriendlyParts];
     final selectedCategory = filterState.selectedCategory;
 
@@ -125,11 +138,11 @@ class _DictionaryScreenState extends ConsumerState<DictionaryScreen> {
             controller: _scrollController,
             padding: const EdgeInsets.all(AppSpacing.md),
             children: [
-                ScreenHeader(
-                  title: RegionalStrings.get(langCode, 'dictionary'),
-                  centerTitle: true,
-                ),
-                const SizedBox(height: AppSpacing.xs),
+              ScreenHeader(
+                title: RegionalStrings.get(langCode, 'dictionary'),
+                centerTitle: true,
+              ),
+              const SizedBox(height: AppSpacing.xs),
               TextField(
                 controller: _searchController,
                 focusNode: _searchFocusNode,
@@ -140,17 +153,29 @@ class _DictionaryScreenState extends ConsumerState<DictionaryScreen> {
                   _saveSearchTerm(val);
                   _searchFocusNode.unfocus();
                 },
-                style: AppTypography.bodyLarge.copyWith(color: AppColors.textColor(context)),
+                style: AppTypography.bodyLarge.copyWith(
+                  color: AppColors.textColor(context),
+                ),
                 decoration: InputDecoration(
                   hintText: RegionalStrings.get(langCode, 'searchHint'),
-                  hintStyle: AppTypography.body.copyWith(color: AppColors.subtitleColor(context)),
-                  prefixIcon: const Icon(Icons.search, color: AppColors.forest500),
+                  hintStyle: AppTypography.body.copyWith(
+                    color: AppColors.subtitleColor(context),
+                  ),
+                  prefixIcon: const Icon(
+                    Icons.search,
+                    color: AppColors.forest500,
+                  ),
                   suffixIcon: _searchController.text.isNotEmpty
                       ? IconButton(
-                          icon: Icon(Icons.clear, color: AppColors.subtitleColor(context)),
+                          icon: Icon(
+                            Icons.clear,
+                            color: AppColors.subtitleColor(context),
+                          ),
                           onPressed: () {
                             _searchController.clear();
-                            ref.read(dictionaryFilterProvider.notifier).updateQuery('');
+                            ref
+                                .read(dictionaryFilterProvider.notifier)
+                                .updateQuery('');
                           },
                         )
                       : null,
@@ -158,15 +183,28 @@ class _DictionaryScreenState extends ConsumerState<DictionaryScreen> {
                   fillColor: AppColors.cardColor(context),
                   border: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(AppRadius.button),
-                    borderSide: BorderSide(color: Theme.of(context).brightness == Brightness.dark ? AppColors.forest700 : AppColors.creamBorder, width: 1.0),
+                    borderSide: BorderSide(
+                      color: Theme.of(context).brightness == Brightness.dark
+                          ? AppColors.forest700
+                          : AppColors.creamBorder,
+                      width: 1.0,
+                    ),
                   ),
                   enabledBorder: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(AppRadius.button),
-                    borderSide: BorderSide(color: Theme.of(context).brightness == Brightness.dark ? AppColors.forest700 : AppColors.creamBorder, width: 1.0),
+                    borderSide: BorderSide(
+                      color: Theme.of(context).brightness == Brightness.dark
+                          ? AppColors.forest700
+                          : AppColors.creamBorder,
+                      width: 1.0,
+                    ),
                   ),
                   focusedBorder: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(AppRadius.button),
-                    borderSide: const BorderSide(color: AppColors.gold500, width: 2.0),
+                    borderSide: const BorderSide(
+                      color: AppColors.gold500,
+                      width: 2.0,
+                    ),
                   ),
                 ),
               ),
@@ -204,12 +242,24 @@ class _DictionaryScreenState extends ConsumerState<DictionaryScreen> {
                           children: [
                             Row(
                               children: [
-                                Icon(Icons.history, size: 14, color: Theme.of(context).brightness == Brightness.dark ? AppColors.gold500 : AppColors.forest500),
+                                Icon(
+                                  Icons.history,
+                                  size: 14,
+                                  color:
+                                      Theme.of(context).brightness ==
+                                          Brightness.dark
+                                      ? AppColors.gold500
+                                      : AppColors.forest500,
+                                ),
                                 const SizedBox(width: 6),
                                 Text(
                                   'Recent Lookups',
                                   style: AppTypography.labelBold.copyWith(
-                                    color: Theme.of(context).brightness == Brightness.dark ? AppColors.gold400 : AppColors.forest700,
+                                    color:
+                                        Theme.of(context).brightness ==
+                                            Brightness.dark
+                                        ? AppColors.gold400
+                                        : AppColors.forest700,
                                     fontSize: 12,
                                   ),
                                 ),
@@ -219,21 +269,35 @@ class _DictionaryScreenState extends ConsumerState<DictionaryScreen> {
                               onPressed: () async {
                                 setState(() => _recentSearches.clear());
                                 try {
-                                  final user = ref.read(authStateProvider).value;
+                                  final user = ref
+                                      .read(authStateProvider)
+                                      .value;
                                   final userId = user?.id ?? 'guest';
-                                  final prefs = await SharedPreferences.getInstance();
-                                  await prefs.remove('lumad_recent_searches_$userId');
+                                  final prefs =
+                                      await SharedPreferences.getInstance();
+                                  await prefs.remove(
+                                    'lumad_recent_searches_$userId',
+                                  );
                                 } catch (_) {}
                               },
                               style: TextButton.styleFrom(
-                                padding: EdgeInsets.zero,
-                                minimumSize: const Size(40, 24),
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 8,
+                                  vertical: 4,
+                                ),
+                                minimumSize: const Size(48, 48),
                                 tapTargetSize: MaterialTapTargetSize.shrinkWrap,
                               ),
                               child: Text(
                                 'Clear',
                                 style: AppTypography.caption.copyWith(
-                                  color: Theme.of(context).brightness == Brightness.dark ? AppColors.creamText3 : AppColors.forest500.withValues(alpha: 0.7),
+                                  color:
+                                      Theme.of(context).brightness ==
+                                          Brightness.dark
+                                      ? AppColors.creamText3
+                                      : AppColors.forest500.withValues(
+                                          alpha: 0.7,
+                                        ),
                                   fontSize: 11,
                                 ),
                               ),
@@ -242,7 +306,9 @@ class _DictionaryScreenState extends ConsumerState<DictionaryScreen> {
                         ),
                       ),
                       Divider(
-                        color: Theme.of(context).brightness == Brightness.dark ? AppColors.gold500.withValues(alpha: 0.4) : AppColors.creamBorder,
+                        color: Theme.of(context).brightness == Brightness.dark
+                            ? AppColors.gold500.withValues(alpha: 0.4)
+                            : AppColors.creamBorder,
                         height: 1,
                         thickness: 0.5,
                       ),
@@ -253,10 +319,21 @@ class _DictionaryScreenState extends ConsumerState<DictionaryScreen> {
                             _searchFocusNode.unfocus();
                           },
                           child: Padding(
-                            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 12,
+                              vertical: 10,
+                            ),
                             child: Row(
                               children: [
-                                Icon(Icons.search, size: 16, color: Theme.of(context).brightness == Brightness.dark ? AppColors.gold400 : AppColors.forest500),
+                                Icon(
+                                  Icons.search,
+                                  size: 16,
+                                  color:
+                                      Theme.of(context).brightness ==
+                                          Brightness.dark
+                                      ? AppColors.gold400
+                                      : AppColors.forest500,
+                                ),
                                 const SizedBox(width: 10),
                                 Expanded(
                                   child: Text(
@@ -267,7 +344,11 @@ class _DictionaryScreenState extends ConsumerState<DictionaryScreen> {
                                     ),
                                   ),
                                 ),
-                                Icon(Icons.north_west, size: 14, color: AppColors.subtitleColor(context)),
+                                Icon(
+                                  Icons.north_west,
+                                  size: 14,
+                                  color: AppColors.subtitleColor(context),
+                                ),
                               ],
                             ),
                           ),
@@ -291,7 +372,9 @@ class _DictionaryScreenState extends ConsumerState<DictionaryScreen> {
                         label: cat,
                         isSelected: isSelected,
                         onSelected: (_) {
-                          ref.read(dictionaryFilterProvider.notifier).updateCategory(cat);
+                          ref
+                              .read(dictionaryFilterProvider.notifier)
+                              .updateCategory(cat);
                         },
                       ),
                     );
@@ -305,35 +388,40 @@ class _DictionaryScreenState extends ConsumerState<DictionaryScreen> {
                   ? _buildWordList(
                       selectedCategory == 'Saved'
                           ? (filterState.searchQuery.isEmpty
-                              ? savedBookmarks.values.toList()
-                              : savedBookmarks.values.where((w) {
-                                  final q = filterState.searchQuery.toLowerCase();
-                                  return w.headword.toLowerCase().contains(q) || w.translation.toLowerCase().contains(q);
-                                }).toList())
+                                ? savedBookmarks.values.toList()
+                                : savedBookmarks.values.where((w) {
+                                    final q = filterState.searchQuery
+                                        .toLowerCase();
+                                    return w.headword.toLowerCase().contains(
+                                          q,
+                                        ) ||
+                                        w.translation.toLowerCase().contains(q);
+                                  }).toList())
                           : [],
                       selectedCategory,
                       false,
                     )
                   : paginationAsync.hasValue
-                      ? _buildWordList(
-                          paginationAsync.requireValue.words,
-                          selectedCategory,
-                          paginationAsync.requireValue.isLoadingMore,
-                        )
-                      : paginationAsync.when(
-                          skipLoadingOnReload: true,
-                          skipLoadingOnRefresh: true,
-                          data: (pagedState) => _buildWordList(
-                            pagedState.words,
-                            selectedCategory,
-                            pagedState.isLoadingMore,
-                          ),
-                          loading: () => const LumadListSkeleton(itemCount: 4),
-                          error: (err, stack) => AppErrorWidget(
-                            message: 'Failed to search dictionary: $err',
-                            onRetry: () => ref.invalidate(dictionaryPaginationProvider),
-                          ),
-                        ),
+                  ? _buildWordList(
+                      paginationAsync.requireValue.words,
+                      selectedCategory,
+                      paginationAsync.requireValue.isLoadingMore,
+                    )
+                  : paginationAsync.when(
+                      skipLoadingOnReload: true,
+                      skipLoadingOnRefresh: true,
+                      data: (pagedState) => _buildWordList(
+                        pagedState.words,
+                        selectedCategory,
+                        pagedState.isLoadingMore,
+                      ),
+                      loading: () => const LumadListSkeleton(itemCount: 4),
+                      error: (err, stack) => AppErrorWidget(
+                        message: 'Failed to search dictionary: $err',
+                        onRetry: () =>
+                            ref.invalidate(dictionaryPaginationProvider),
+                      ),
+                    ),
             ],
           ),
         ),
@@ -341,7 +429,11 @@ class _DictionaryScreenState extends ConsumerState<DictionaryScreen> {
     );
   }
 
-  Widget _buildWordList(List<VocabularyModel> filteredWords, String selectedCategory, bool isLoadingMore) {
+  Widget _buildWordList(
+    List<VocabularyModel> filteredWords,
+    String selectedCategory,
+    bool isLoadingMore,
+  ) {
     if (filteredWords.isEmpty) {
       return Padding(
         padding: const EdgeInsets.all(AppSpacing.lg),
@@ -349,7 +441,9 @@ class _DictionaryScreenState extends ConsumerState<DictionaryScreen> {
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
             Icon(
-              selectedCategory == 'Saved' ? Icons.bookmark_border : Icons.search_off,
+              selectedCategory == 'Saved'
+                  ? Icons.bookmark_border
+                  : Icons.search_off,
               size: 64,
               color: AppColors.creamText3,
             ),
@@ -358,7 +452,9 @@ class _DictionaryScreenState extends ConsumerState<DictionaryScreen> {
               selectedCategory == 'Saved'
                   ? 'No saved study bookmarks yet.\nTap the bookmark icon on any word to save it!'
                   : 'No dictionary entries match your search.',
-              style: AppTypography.h3.copyWith(color: AppColors.subtitleColor(context)),
+              style: AppTypography.h3.copyWith(
+                color: AppColors.subtitleColor(context),
+              ),
               textAlign: TextAlign.center,
             ),
             const SizedBox(height: AppSpacing.lg),
@@ -370,7 +466,9 @@ class _DictionaryScreenState extends ConsumerState<DictionaryScreen> {
               onPressed: () {
                 _searchController.clear();
                 ref.read(dictionaryFilterProvider.notifier).updateQuery('');
-                ref.read(dictionaryFilterProvider.notifier).updateCategory('All');
+                ref
+                    .read(dictionaryFilterProvider.notifier)
+                    .updateCategory('All');
               },
             ),
           ],
@@ -381,7 +479,9 @@ class _DictionaryScreenState extends ConsumerState<DictionaryScreen> {
     return Column(
       children: [
         ...filteredWords.map((vocab) {
-          final isBookmarked = ref.read(bookmarksProvider.notifier).isBookmarked(vocab);
+          final isBookmarked = ref
+              .read(bookmarksProvider.notifier)
+              .isBookmarked(vocab);
 
           return Padding(
             padding: const EdgeInsets.only(bottom: AppSpacing.sm),
@@ -400,12 +500,17 @@ class _DictionaryScreenState extends ConsumerState<DictionaryScreen> {
                       children: [
                         Text(
                           vocab.headword,
-                          style: AppTypography.lessonTitle.copyWith(color: Colors.white, fontSize: 18),
+                          style: AppTypography.lessonTitle.copyWith(
+                            color: Colors.white,
+                            fontSize: 18,
+                          ),
                         ),
                         const SizedBox(height: 4),
                         Text(
                           vocab.translation,
-                          style: AppTypography.bodyLarge.copyWith(color: AppColors.creamBorder),
+                          style: AppTypography.bodyLarge.copyWith(
+                            color: AppColors.creamBorder,
+                          ),
                         ),
                       ],
                     ),
@@ -418,14 +523,18 @@ class _DictionaryScreenState extends ConsumerState<DictionaryScreen> {
                       GestureDetector(
                         onTap: () async {
                           final messenger = ScaffoldMessenger.of(context);
-                          final nowSaved = await ref.read(bookmarksProvider.notifier).toggleBookmark(vocab);
+                          final nowSaved = await ref
+                              .read(bookmarksProvider.notifier)
+                              .toggleBookmark(vocab);
                           if (context.mounted) {
                             messenger.clearSnackBars();
                             messenger.showSnackBar(
                               SnackBar(
-                                content: Text(nowSaved
-                                    ? 'Saved "${vocab.headword}" to study bookmarks!'
-                                    : 'Removed "${vocab.headword}" from bookmarks.'),
+                                content: Text(
+                                  nowSaved
+                                      ? 'Saved "${vocab.headword}" to study bookmarks!'
+                                      : 'Removed "${vocab.headword}" from bookmarks.',
+                                ),
                                 duration: const Duration(seconds: 1),
                               ),
                             );
@@ -434,8 +543,12 @@ class _DictionaryScreenState extends ConsumerState<DictionaryScreen> {
                         child: Padding(
                           padding: const EdgeInsets.all(6.0),
                           child: Icon(
-                            isBookmarked ? Icons.bookmark : Icons.bookmark_border,
-                            color: isBookmarked ? AppColors.gold500 : AppColors.creamText3,
+                            isBookmarked
+                                ? Icons.bookmark
+                                : Icons.bookmark_border,
+                            color: isBookmarked
+                                ? AppColors.gold500
+                                : AppColors.creamText3,
                             size: 22,
                           ),
                         ),
@@ -456,7 +569,9 @@ class _DictionaryScreenState extends ConsumerState<DictionaryScreen> {
         if (selectedCategory != 'Saved' && isLoadingMore) ...[
           const Padding(
             padding: EdgeInsets.all(AppSpacing.md),
-            child: Center(child: CircularProgressIndicator(color: AppColors.gold500)),
+            child: Center(
+              child: CircularProgressIndicator(color: AppColors.gold500),
+            ),
           ),
         ],
       ],

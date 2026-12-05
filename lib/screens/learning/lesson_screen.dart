@@ -1,10 +1,12 @@
 import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:go_router/go_router.dart';
+
 import '../../utils/constants.dart';
 import '../../models/activity_model.dart';
 import '../../models/route_args.dart';
@@ -91,17 +93,27 @@ class _LessonScreenState extends ConsumerState<LessonScreen> {
   void _checkMatch(List<MatchingPair> pairs) {
     if (_selectedMansakaWord != null && _selectedEnglishWord != null) {
       final isValidPair = pairs.any(
-        (p) => p.mansaka == _selectedMansakaWord && p.english == _selectedEnglishWord,
+        (p) =>
+            p.mansaka == _selectedMansakaWord &&
+            p.english == _selectedEnglishWord,
       );
 
       final soundEffectsEnabled = ref.read(soundEffectsProvider);
       if (isValidPair) {
         HapticFeedback.lightImpact();
-        AudioHelper.playSfx(AudioHelper.sfxCorrect, enabled: soundEffectsEnabled);
-        final pairIndex = pairs.indexWhere(
-          (p) => p.mansaka == _selectedMansakaWord && p.english == _selectedEnglishWord,
+        AudioHelper.playSfx(
+          AudioHelper.sfxCorrect,
+          enabled: soundEffectsEnabled,
         );
-        final color = _pairColors[pairIndex >= 0 ? (pairIndex % _pairColors.length) : (_matchedWords.length ~/ 2) % _pairColors.length];
+        final pairIndex = pairs.indexWhere(
+          (p) =>
+              p.mansaka == _selectedMansakaWord &&
+              p.english == _selectedEnglishWord,
+        );
+        final color =
+            _pairColors[pairIndex >= 0
+                ? (pairIndex % _pairColors.length)
+                : (_matchedWords.length ~/ 2) % _pairColors.length];
         setState(() {
           _matchedWords.add(_selectedMansakaWord!);
           _matchedWords.add(_selectedEnglishWord!);
@@ -130,9 +142,13 @@ class _LessonScreenState extends ConsumerState<LessonScreen> {
         activity.type == ActivityType.listeningExercise) {
       correct = _selectedOptionIndex == activity.correctOptionIndex;
     } else if (activity.type == ActivityType.wordArrangement) {
-      if (activity.correctArrangement != null && activity.wordsToArrange != null) {
-        final arrangedWords = _selectedWordIndices.map((i) => activity.wordsToArrange![i]).toList();
-        correct = arrangedWords.join(' ') == activity.correctArrangement!.join(' ');
+      if (activity.correctArrangement != null &&
+          activity.wordsToArrange != null) {
+        final arrangedWords = _selectedWordIndices
+            .map((i) => activity.wordsToArrange![i])
+            .toList();
+        correct =
+            arrangedWords.join(' ') == activity.correctArrangement!.join(' ');
       }
     } else if (activity.type == ActivityType.wordMatching) {
       final totalPairs = activity.matchingPairs?.length ?? 0;
@@ -173,7 +189,9 @@ class _LessonScreenState extends ConsumerState<LessonScreen> {
   void _nextActivity(ActivityModel activity) {
     final multiplier = (1.0 + (_comboStreak * 0.1).clamp(0.0, 1.0));
     final bonusXp = (activity.xpReward * multiplier).round();
-    ref.read(lessonSessionProvider.notifier).answerCurrentActivity(_isCorrect, bonusXp);
+    ref
+        .read(lessonSessionProvider.notifier)
+        .answerCurrentActivity(_isCorrect, bonusXp);
     _resetSelection();
   }
 
@@ -187,7 +205,9 @@ class _LessonScreenState extends ConsumerState<LessonScreen> {
           ref.read(lessonSessionProvider.notifier).refillHearts();
           _isOutOfHeartsDialogShown = false;
           ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(content: Text('Practice completed! +1 Heart restored. 💖')),
+            const SnackBar(
+              content: Text('Practice completed! +1 Heart restored. 💖'),
+            ),
           );
         },
       ),
@@ -208,20 +228,29 @@ class _LessonScreenState extends ConsumerState<LessonScreen> {
               const Spacer(),
               GestureDetector(
                 onTap: () => _showHeartInfoModal(session.hearts),
-                child: Row(
-                  children: [
-                    ...List.generate(
-                      5,
-                      (index) => Icon(
-                        index < session.hearts ? Icons.favorite : Icons.favorite_border,
-                        color: AppColors.semanticRed,
-                        size: 18,
-                      ),
-                    ),
-                    const SizedBox(width: 4),
-                    const Icon(Icons.timer, color: AppColors.gold500, size: 14),
-                  ],
-                ).animate(target: _shouldShakeHearts ? 1 : 0).shake(hz: 5, offset: const Offset(6, 0)),
+                child:
+                    Row(
+                          children: [
+                            ...List.generate(
+                              5,
+                              (index) => Icon(
+                                index < session.hearts
+                                    ? Icons.favorite
+                                    : Icons.favorite_border,
+                                color: AppColors.semanticRed,
+                                size: 18,
+                              ),
+                            ),
+                            const SizedBox(width: 4),
+                            const Icon(
+                              Icons.timer,
+                              color: AppColors.gold500,
+                              size: 14,
+                            ),
+                          ],
+                        )
+                        .animate(target: _shouldShakeHearts ? 1 : 0)
+                        .shake(hz: 5, offset: const Offset(6, 0)),
               ),
             ],
           ),
@@ -238,7 +267,11 @@ class _LessonScreenState extends ConsumerState<LessonScreen> {
             tooltip: 'Report Question',
             onPressed: () {
               ScaffoldMessenger.of(context).showSnackBar(
-                const SnackBar(content: Text('Question reported to instructors. Thank you! 🚩')),
+                const SnackBar(
+                  content: Text(
+                    'Question reported to instructors. Thank you! 🚩',
+                  ),
+                ),
               );
             },
           ),
@@ -247,628 +280,1015 @@ class _LessonScreenState extends ConsumerState<LessonScreen> {
       body: LumadBackground(
         child: sessionAsync.when(
           data: (session) {
-          if (session.hearts == 0) {
-            if (!_isOutOfHeartsDialogShown) {
-              _isOutOfHeartsDialogShown = true;
-              final user = ref.read(authStateProvider).value;
-              final streak = user?.streakDays ?? 0;
-              final refillCost = streak >= 7 ? 15 : 30;
+            if (session.hearts == 0) {
+              if (!_isOutOfHeartsDialogShown) {
+                _isOutOfHeartsDialogShown = true;
+                final user = ref.read(authStateProvider).value;
+                final streak = user?.streakDays ?? 0;
+                final refillCost = streak >= 7 ? 15 : 30;
 
-              WidgetsBinding.instance.addPostFrameCallback((_) {
-                showDialog(
-                  context: context,
-                  barrierDismissible: false,
-                  builder: (dialogContext) => AlertDialog(
-                    title: Text('Out of Hearts! 💔', style: AppTypography.h3),
-                    content: Text(
-                      'You have lost all 5 hearts due to mistakes. Refill your hearts with $refillCost crystals${streak >= 7 ? " (⚡ 50% 7-Day Streak Discount!)" : ""} or exit the lesson.',
-                      style: AppTypography.body,
-                    ),
-                    actions: [
-                      TextButton(
-                        onPressed: () {
-                          Navigator.of(dialogContext).pop();
-                          if (context.mounted) context.pop();
-                        },
-                        child: const Text('Exit Lesson'),
+                WidgetsBinding.instance.addPostFrameCallback((_) {
+                  showDialog(
+                    context: context,
+                    barrierDismissible: false,
+                    builder: (dialogContext) => AlertDialog(
+                      title: Text('Out of Hearts! 💔', style: AppTypography.h3),
+                      content: Text(
+                        'You have lost all 5 hearts due to mistakes. Refill your hearts with $refillCost crystals${streak >= 7 ? " (⚡ 50% 7-Day Streak Discount!)" : ""} or exit the lesson.',
+                        style: AppTypography.body,
                       ),
-                      BrandButton(
-                        text: 'Practice Drills',
-                        type: BrandButtonType.primary,
-                        onPressed: () {
-                          ref.read(lessonSessionProvider.notifier).refillHearts();
-                          _isOutOfHeartsDialogShown = false;
-                          Navigator.of(dialogContext).pop();
-                          ScaffoldMessenger.of(context).showSnackBar(
-                            const SnackBar(content: Text('Quick practice completed! Hearts restored. 💖')),
-                          );
-                        },
-                      ),
-                      const SizedBox(height: 8),
-                      BrandButton(
-                        text: 'Refill Hearts (-$refillCost Crystals)',
-                        type: BrandButtonType.gold,
-                        onPressed: () {
-                          final currentUser = ref.read(authStateProvider).value;
-                          if (currentUser != null && currentUser.crystals >= refillCost) {
-                            ref.read(authStateProvider.notifier).updateCrystals(currentUser.crystals - refillCost);
-                            ref.read(lessonSessionProvider.notifier).refillHearts();
+                      actions: [
+                        TextButton(
+                          onPressed: () {
+                            Navigator.of(dialogContext).pop();
+                            if (context.mounted) context.pop();
+                          },
+                          child: const Text('Exit Lesson'),
+                        ),
+                        BrandButton(
+                          text: 'Practice Drills',
+                          type: BrandButtonType.primary,
+                          onPressed: () {
+                            ref
+                                .read(lessonSessionProvider.notifier)
+                                .refillHearts();
                             _isOutOfHeartsDialogShown = false;
                             Navigator.of(dialogContext).pop();
-                          } else {
                             ScaffoldMessenger.of(context).showSnackBar(
-                              const SnackBar(content: Text('Not enough crystals for heart refill!')),
+                              const SnackBar(
+                                content: Text(
+                                  'Quick practice completed! Hearts restored. 💖',
+                                ),
+                              ),
                             );
-                          }
-                        },
-                      ),
-                    ],
-                  ),
-                );
-              });
-            }
-            return const Center(child: Text('Out of hearts.'));
-          }
-
-          if (session.isFinished) {
-            WidgetsBinding.instance.addPostFrameCallback((_) {
-              context.go(
-                '/lesson-result',
-                extra: LessonResultArgs(
-                  lessonId: session.lessonId,
-                  earnedXp: session.earnedXp,
-                  stars: session.stars,
-                  score: session.score,
-                  total: session.activities.length,
-                ),
-              );
-            });
-            return const LoadingWidget(message: 'Calculating rewards...');
-          }
-
-          final activity = session.currentActivity;
-          if (activity == null) {
-            return const Center(child: Text('No activity found.'));
-          }
-
-          if (activity.type == ActivityType.wordMatching && activity.matchingPairs != null && _shuffledMansaka.isEmpty) {
-            _shuffledMansaka = activity.matchingPairs!.map((p) => p.mansaka).toList()..shuffle();
-            _shuffledEnglish = activity.matchingPairs!.map((p) => p.english).toList()..shuffle();
-          }
-
-          final isDark = Theme.of(context).brightness == Brightness.dark;
-
-          return SafeArea(
-            child: Stack(
-              children: [
-                Column(
-                  children: [
-                Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md, vertical: 8),
-                  child: LessonProgressBar(
-                    currentStep: session.currentIndex,
-                    totalSteps: session.activities.length,
-                  ),
-                ),
-                if (session.isReviewMode) ...[
-                  Container(
-                    margin: const EdgeInsets.symmetric(horizontal: AppSpacing.md, vertical: 4),
-                    padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-                    decoration: BoxDecoration(
-                      color: AppColors.gold500.withValues(alpha: 0.2),
-                      borderRadius: BorderRadius.circular(12),
-                      border: Border.all(color: AppColors.gold500.withValues(alpha: 0.5)),
-                    ),
-                    child: Row(
-                      children: [
-                        const Icon(Icons.replay_circle_filled, color: AppColors.gold500, size: 22),
-                        const SizedBox(width: 8),
-                        Expanded(
-                          child: Text(
-                            'Review Mistakes Round! 🔁 Correctly retry missed questions to earn +1 💖 heart back!',
-                            style: AppTypography.caption.copyWith(color: AppColors.gold400, fontWeight: FontWeight.bold),
-                          ),
+                          },
+                        ),
+                        const SizedBox(height: 8),
+                        BrandButton(
+                          text: 'Refill Hearts (-$refillCost Crystals)',
+                          type: BrandButtonType.gold,
+                          onPressed: () {
+                            final currentUser = ref
+                                .read(authStateProvider)
+                                .value;
+                            if (currentUser != null &&
+                                currentUser.crystals >= refillCost) {
+                              ref
+                                  .read(authStateProvider.notifier)
+                                  .updateCrystals(
+                                    currentUser.crystals - refillCost,
+                                  );
+                              ref
+                                  .read(lessonSessionProvider.notifier)
+                                  .refillHearts();
+                              _isOutOfHeartsDialogShown = false;
+                              Navigator.of(dialogContext).pop();
+                            } else {
+                              ScaffoldMessenger.of(context).showSnackBar(
+                                const SnackBar(
+                                  content: Text(
+                                    'Not enough crystals for heart refill!',
+                                  ),
+                                ),
+                              );
+                            }
+                          },
                         ),
                       ],
                     ),
-                  ).animate().fadeIn(duration: 300.ms).slideY(begin: -0.2, end: 0),
-                ],
-                Expanded(
-                  child: AnimatedSwitcher(
-                    duration: const Duration(milliseconds: 320),
-                    transitionBuilder: (Widget child, Animation<double> animation) {
-                      return SlideTransition(
-                        position: Tween<Offset>(
-                          begin: const Offset(0.25, 0.0),
-                          end: Offset.zero,
-                        ).animate(CurvedAnimation(parent: animation, curve: Curves.easeOutCubic)),
-                        child: FadeTransition(
-                          opacity: animation,
-                          child: child,
-                        ),
-                      );
-                    },
-                    child: KeyedSubtree(
-                      key: ValueKey('activity_${session.currentIndex}_${session.isReviewMode}'),
-                      child: SingleChildScrollView(
-                        padding: const EdgeInsets.all(AppSpacing.lg),
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            if (_comboStreak >= 2) ...[
-                              Container(
-                                margin: const EdgeInsets.only(bottom: 12),
-                                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-                                decoration: BoxDecoration(
-                                  gradient: const LinearGradient(
-                                    colors: [Color(0xFFFF8F00), Color(0xFFFF6F00), Color(0xFFD84315)],
-                                  ),
-                                  borderRadius: BorderRadius.circular(16),
-                                  boxShadow: [
-                                    BoxShadow(
-                                      color: const Color(0xFFFF6F00).withValues(alpha: 0.4),
-                                      blurRadius: 8,
-                                      offset: const Offset(0, 2),
-                                    ),
-                                  ],
-                                ),
-                                child: Row(
-                                  mainAxisSize: MainAxisSize.min,
-                                  children: [
-                                    const Icon(Icons.local_fire_department, color: AppColors.gold400, size: 18),
-                                    const SizedBox(width: 6),
-                                    Text(
-                                      '$_comboStreak IN A ROW! 🔥 ${(1.0 + (_comboStreak * 0.1).clamp(0.0, 1.0)).toStringAsFixed(1)}x XP Multiplier',
-                                      style: AppTypography.labelBold.copyWith(
-                                        color: Colors.white,
-                                        fontSize: 12,
-                                        letterSpacing: 0.8,
-                                      ),
-                                    ),
-                                  ],
-                                ),
-                              ).animate().scale(duration: 300.ms, curve: Curves.elasticOut),
-                            ],
-                            Row(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Expanded(
-                                  child: Text(
-                                    activity.questionText,
-                                    style: TextStyle(
-                                      fontSize: 20,
-                                      fontWeight: FontWeight.bold,
-                                      color: isDark ? Colors.white : AppColors.darkCharcoal,
-                                    ),
-                                  ),
-                                ),
-                                if (activity.audioAssetPath != null && activity.audioAssetPath!.isNotEmpty) ...[
-                                  IconButton(
-                                    icon: const Icon(Icons.volume_up, color: AppColors.gold500),
-                                    onPressed: () {
-                                      AudioHelper.playAudio(activity.audioAssetPath!);
-                                    },
-                                  ),
-                                ],
-                                if (activity.type == ActivityType.multipleChoice && activity.options != null && activity.correctOptionIndex != null) ...[
-                                  IconButton(
-                                    icon: const Icon(Icons.lightbulb_outline, color: AppColors.gold500),
-                                    tooltip: 'Smart Hint (-5 Crystals)',
-                                    onPressed: () {
-                                      final user = ref.read(authStateProvider).value;
-                                      if (user != null && user.crystals >= 5) {
-                                        final wrongIndices = activity.options!
-                                            .asMap()
-                                            .keys
-                                            .where((i) => i != activity.correctOptionIndex && !_disabledOptionIndices.contains(i))
-                                            .toList()..shuffle();
-                                        if (wrongIndices.isNotEmpty) {
-                                          ref.read(authStateProvider.notifier).updateCrystals(user.crystals - 5);
-                                          final toEliminate = wrongIndices.take(2);
-                                          setState(() {
-                                            _disabledOptionIndices.addAll(toEliminate);
-                                          });
-                                          ScaffoldMessenger.of(context).showSnackBar(
-                                            const SnackBar(content: Text('Smart Hint applied! 2 wrong options eliminated (-5 Crystals). 💡')),
-                                          );
-                                        } else {
-                                          ScaffoldMessenger.of(context).showSnackBar(
-                                            const SnackBar(content: Text('Hint already eliminated wrong options!')),
-                                          );
-                                        }
-                                      } else {
-                                        ScaffoldMessenger.of(context).showSnackBar(
-                                          const SnackBar(content: Text('Not enough crystals for a hint!')),
-                                        );
-                                      }
-                                    },
-                                  ),
-                                ],
-                              ],
-                            ).animate(target: _isAnswerChecked == true && !_isCorrect ? 1 : 0).shake(hz: 4, offset: const Offset(6, 0)),
-                            const SizedBox(height: AppSpacing.lg),
+                  );
+                });
+              }
+              return const Center(child: Text('Out of hearts.'));
+            }
 
-                            // Render based on Activity Type
-                            if (activity.type == ActivityType.multipleChoice) ...[
-                              if (activity.options != null)
-                                ...List.generate(
-                                  activity.options!.length,
-                                  (index) {
-                                    final isDisabled = _disabledOptionIndices.contains(index);
-                                    return Opacity(
-                                      opacity: isDisabled ? 0.35 : 1.0,
-                                      child: AnswerOptionCard(
-                                        text: isDisabled ? '${activity.options![index]} (Eliminated 💡)' : activity.options![index],
-                                        isSelected: _selectedOptionIndex == index,
-                                        isCorrect: _isAnswerChecked == true ? _isCorrect : null,
-                                        onTap: (isDisabled || _isAnswerChecked == true)
-                                            ? () {}
-                                            : () {
-                                                setState(() => _selectedOptionIndex = index);
-                                              },
-                                      ),
-                                    );
-                                  },
-                                ),
-                            ] else if (activity.type == ActivityType.listeningExercise) ...[
-                              AudioPlayerWidget(
-                                audioUrl: activity.audioAssetPath,
-                                title: 'Listen to Audio',
+            if (session.isFinished) {
+              WidgetsBinding.instance.addPostFrameCallback((_) {
+                context.go(
+                  '/lesson-result',
+                  extra: LessonResultArgs(
+                    lessonId: session.lessonId,
+                    earnedXp: session.earnedXp,
+                    stars: session.stars,
+                    score: session.score,
+                    total: session.activities.length,
+                  ),
+                );
+              });
+              return const LoadingWidget(message: 'Calculating rewards...');
+            }
+
+            final activity = session.currentActivity;
+            if (activity == null) {
+              return const Center(child: Text('No activity found.'));
+            }
+
+            if (activity.type == ActivityType.wordMatching &&
+                activity.matchingPairs != null &&
+                _shuffledMansaka.isEmpty) {
+              _shuffledMansaka =
+                  activity.matchingPairs!.map((p) => p.mansaka).toList()
+                    ..shuffle();
+              _shuffledEnglish =
+                  activity.matchingPairs!.map((p) => p.english).toList()
+                    ..shuffle();
+            }
+
+            final isDark = Theme.of(context).brightness == Brightness.dark;
+
+            return SafeArea(
+              child: Stack(
+                children: [
+                  Column(
+                    children: [
+                      Padding(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: AppSpacing.md,
+                          vertical: 8,
+                        ),
+                        child: LessonProgressBar(
+                          currentStep: session.currentIndex,
+                          totalSteps: session.activities.length,
+                        ),
+                      ),
+                      if (session.isReviewMode) ...[
+                        Container(
+                              margin: const EdgeInsets.symmetric(
+                                horizontal: AppSpacing.md,
+                                vertical: 4,
                               ),
-                              const SizedBox(height: AppSpacing.lg),
-                              if (activity.options != null)
-                                ...List.generate(
-                                  activity.options!.length,
-                                  (index) {
-                                    final isDisabled = _disabledOptionIndices.contains(index);
-                                    return Opacity(
-                                      opacity: isDisabled ? 0.35 : 1.0,
-                                      child: AnswerOptionCard(
-                                        text: isDisabled ? '${activity.options![index]} (Eliminated 💡)' : activity.options![index],
-                                        isSelected: _selectedOptionIndex == index,
-                                        isCorrect: _isAnswerChecked == true ? _isCorrect : null,
-                                        onTap: (isDisabled || _isAnswerChecked == true)
-                                            ? () {}
-                                            : () {
-                                                setState(() => _selectedOptionIndex = index);
-                                              },
-                                      ),
-                                    );
-                                  },
-                                ),
-                            ] else if (activity.type == ActivityType.wordArrangement) ...[
-                              Row(
-                                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                                children: [
-                                  Text(
-                                    'Arranged Words:',
-                                    style: AppTypography.caption.copyWith(color: AppColors.subtitleColor(context)),
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 12,
+                                vertical: 8,
+                              ),
+                              decoration: BoxDecoration(
+                                color: AppColors.gold500.withValues(alpha: 0.2),
+                                borderRadius: BorderRadius.circular(12),
+                                border: Border.all(
+                                  color: AppColors.gold500.withValues(
+                                    alpha: 0.5,
                                   ),
-                                  if (_selectedWordIndices.isNotEmpty && _isAnswerChecked != true)
-                                    GestureDetector(
-                                      onTap: () {
-                                        HapticFeedback.lightImpact();
-                                        setState(() {
-                                          _selectedWordIndices.clear();
-                                        });
-                                      },
+                                ),
+                              ),
+                              child: Row(
+                                children: [
+                                  const Icon(
+                                    Icons.replay_circle_filled,
+                                    color: AppColors.gold500,
+                                    size: 22,
+                                  ),
+                                  const SizedBox(width: 8),
+                                  Expanded(
+                                    child: Text(
+                                      'Review Mistakes Round! 🔁 Correctly retry missed questions to earn +1 💖 heart back!',
+                                      style: AppTypography.caption.copyWith(
+                                        color: AppColors.gold400,
+                                        fontWeight: FontWeight.bold,
+                                      ),
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            )
+                            .animate()
+                            .fadeIn(duration: 300.ms)
+                            .slideY(begin: -0.2, end: 0),
+                      ],
+                      Expanded(
+                        child: AnimatedSwitcher(
+                          duration: const Duration(milliseconds: 320),
+                          transitionBuilder:
+                              (Widget child, Animation<double> animation) {
+                                return SlideTransition(
+                                  position:
+                                      Tween<Offset>(
+                                        begin: const Offset(0.25, 0.0),
+                                        end: Offset.zero,
+                                      ).animate(
+                                        CurvedAnimation(
+                                          parent: animation,
+                                          curve: Curves.easeOutCubic,
+                                        ),
+                                      ),
+                                  child: FadeTransition(
+                                    opacity: animation,
+                                    child: child,
+                                  ),
+                                );
+                              },
+                          child: KeyedSubtree(
+                            key: ValueKey(
+                              'activity_${session.currentIndex}_${session.isReviewMode}',
+                            ),
+                            child: SingleChildScrollView(
+                              padding: const EdgeInsets.all(AppSpacing.lg),
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  if (_comboStreak >= 2) ...[
+                                    Container(
+                                      margin: const EdgeInsets.only(bottom: 12),
+                                      padding: const EdgeInsets.symmetric(
+                                        horizontal: 12,
+                                        vertical: 6,
+                                      ),
+                                      decoration: BoxDecoration(
+                                        gradient: const LinearGradient(
+                                          colors: [
+                                            Color(0xFFFF8F00),
+                                            Color(0xFFFF6F00),
+                                            Color(0xFFD84315),
+                                          ],
+                                        ),
+                                        borderRadius: BorderRadius.circular(16),
+                                        boxShadow: [
+                                          BoxShadow(
+                                            color: const Color(0xFFFF6F00)
+                                                .withValues(alpha: 0.4),
+                                            blurRadius: 8,
+                                            offset: const Offset(0, 2),
+                                          ),
+                                        ],
+                                      ),
                                       child: Row(
+                                        mainAxisSize: MainAxisSize.min,
                                         children: [
-                                          const Icon(Icons.refresh, size: 14, color: AppColors.semanticRed),
-                                          const SizedBox(width: 4),
+                                          const Icon(
+                                            Icons.local_fire_department,
+                                            color: AppColors.gold400,
+                                            size: 18,
+                                          ),
+                                          const SizedBox(width: 6),
                                           Text(
-                                            'Clear All',
-                                            style: AppTypography.caption.copyWith(
-                                              color: AppColors.semanticRed,
+                                            '$_comboStreak IN A ROW! 🔥 ${(1.0 + (_comboStreak * 0.1).clamp(0.0, 1.0)).toStringAsFixed(1)}x XP Multiplier',
+                                            style: AppTypography.labelBold
+                                                .copyWith(
+                                                  color: Colors.white,
+                                                  fontSize: 12,
+                                                  letterSpacing: 0.8,
+                                                ),
+                                          ),
+                                        ],
+                                      ),
+                                    ).animate().scale(
+                                      duration: 300.ms,
+                                      curve: Curves.elasticOut,
+                                    ),
+                                  ],
+                                  Row(
+                                        crossAxisAlignment:
+                                            CrossAxisAlignment.start,
+                                        children: [
+                                          Expanded(
+                                            child: Text(
+                                              activity.questionText,
+                                              style: TextStyle(
+                                                fontSize: 20,
+                                                fontWeight: FontWeight.bold,
+                                                color: isDark
+                                                    ? Colors.white
+                                                    : AppColors.darkCharcoal,
+                                              ),
+                                            ),
+                                          ),
+                                          if (activity.audioAssetPath != null &&
+                                              activity
+                                                  .audioAssetPath!
+                                                  .isNotEmpty) ...[
+                                            IconButton(
+                                              icon: const Icon(
+                                                Icons.volume_up,
+                                                color: AppColors.gold500,
+                                              ),
+                                              onPressed: () {
+                                                AudioHelper.playAudio(
+                                                  activity.audioAssetPath!,
+                                                );
+                                              },
+                                            ),
+                                          ],
+                                          if (activity.type ==
+                                                  ActivityType.multipleChoice &&
+                                              activity.options != null &&
+                                              activity.correctOptionIndex !=
+                                                  null) ...[
+                                            IconButton(
+                                              icon: const Icon(
+                                                Icons.lightbulb_outline,
+                                                color: AppColors.gold500,
+                                              ),
+                                              tooltip:
+                                                  'Smart Hint (-5 Crystals)',
+                                              onPressed: () {
+                                                final user = ref
+                                                    .read(authStateProvider)
+                                                    .value;
+                                                if (user != null &&
+                                                    user.crystals >= 5) {
+                                                  final wrongIndices =
+                                                      activity.options!
+                                                          .asMap()
+                                                          .keys
+                                                          .where(
+                                                            (i) =>
+                                                                i !=
+                                                                    activity
+                                                                        .correctOptionIndex &&
+                                                                !_disabledOptionIndices
+                                                                    .contains(
+                                                                      i,
+                                                                    ),
+                                                          )
+                                                          .toList()
+                                                        ..shuffle();
+                                                  if (wrongIndices.isNotEmpty) {
+                                                    ref
+                                                        .read(
+                                                          authStateProvider
+                                                              .notifier,
+                                                        )
+                                                        .updateCrystals(
+                                                          user.crystals - 5,
+                                                        );
+                                                    final toEliminate =
+                                                        wrongIndices.take(2);
+                                                    setState(() {
+                                                      _disabledOptionIndices
+                                                          .addAll(toEliminate);
+                                                    });
+                                                    ScaffoldMessenger.of(
+                                                      context,
+                                                    ).showSnackBar(
+                                                      const SnackBar(
+                                                        content: Text(
+                                                          'Smart Hint applied! 2 wrong options eliminated (-5 Crystals). 💡',
+                                                        ),
+                                                      ),
+                                                    );
+                                                  } else {
+                                                    ScaffoldMessenger.of(
+                                                      context,
+                                                    ).showSnackBar(
+                                                      const SnackBar(
+                                                        content: Text(
+                                                          'Hint already eliminated wrong options!',
+                                                        ),
+                                                      ),
+                                                    );
+                                                  }
+                                                } else {
+                                                  ScaffoldMessenger.of(context)
+                                                      .showSnackBar(
+                                                        const SnackBar(
+                                                          content: Text(
+                                                            'Not enough crystals for a hint!',
+                                                          ),
+                                                        ),
+                                                      );
+                                                }
+                                              },
+                                            ),
+                                          ],
+                                        ],
+                                      )
+                                      .animate(
+                                        target:
+                                            _isAnswerChecked == true &&
+                                                !_isCorrect
+                                            ? 1
+                                            : 0,
+                                      )
+                                      .shake(hz: 4, offset: const Offset(6, 0)),
+                                  const SizedBox(height: AppSpacing.lg),
+
+                                  // Render based on Activity Type
+                                  if (activity.type ==
+                                      ActivityType.multipleChoice) ...[
+                                    if (activity.options != null)
+                                      ...List.generate(activity.options!.length, (
+                                        index,
+                                      ) {
+                                        final isDisabled =
+                                            _disabledOptionIndices.contains(
+                                              index,
+                                            );
+                                        return Opacity(
+                                          opacity: isDisabled ? 0.35 : 1.0,
+                                          child: AnswerOptionCard(
+                                            text: isDisabled
+                                                ? '${activity.options![index]} (Eliminated 💡)'
+                                                : activity.options![index],
+                                            isSelected:
+                                                _selectedOptionIndex == index,
+                                            isCorrect: _isAnswerChecked == true
+                                                ? _isCorrect
+                                                : null,
+                                            onTap:
+                                                (isDisabled ||
+                                                    _isAnswerChecked == true)
+                                                ? () {}
+                                                : () {
+                                                    setState(
+                                                      () =>
+                                                          _selectedOptionIndex =
+                                                              index,
+                                                    );
+                                                  },
+                                          ),
+                                        );
+                                      }),
+                                  ] else if (activity.type ==
+                                      ActivityType.listeningExercise) ...[
+                                    AudioPlayerWidget(
+                                      audioUrl: activity.audioAssetPath,
+                                      title: 'Listen to Audio',
+                                    ),
+                                    const SizedBox(height: AppSpacing.lg),
+                                    if (activity.options != null)
+                                      ...List.generate(activity.options!.length, (
+                                        index,
+                                      ) {
+                                        final isDisabled =
+                                            _disabledOptionIndices.contains(
+                                              index,
+                                            );
+                                        return Opacity(
+                                          opacity: isDisabled ? 0.35 : 1.0,
+                                          child: AnswerOptionCard(
+                                            text: isDisabled
+                                                ? '${activity.options![index]} (Eliminated 💡)'
+                                                : activity.options![index],
+                                            isSelected:
+                                                _selectedOptionIndex == index,
+                                            isCorrect: _isAnswerChecked == true
+                                                ? _isCorrect
+                                                : null,
+                                            onTap:
+                                                (isDisabled ||
+                                                    _isAnswerChecked == true)
+                                                ? () {}
+                                                : () {
+                                                    setState(
+                                                      () =>
+                                                          _selectedOptionIndex =
+                                                              index,
+                                                    );
+                                                  },
+                                          ),
+                                        );
+                                      }),
+                                  ] else if (activity.type ==
+                                      ActivityType.wordArrangement) ...[
+                                    Row(
+                                      mainAxisAlignment:
+                                          MainAxisAlignment.spaceBetween,
+                                      children: [
+                                        Text(
+                                          'Arranged Words:',
+                                          style: AppTypography.caption.copyWith(
+                                            color: AppColors.subtitleColor(
+                                              context,
+                                            ),
+                                          ),
+                                        ),
+                                        if (_selectedWordIndices.isNotEmpty &&
+                                            _isAnswerChecked != true)
+                                          GestureDetector(
+                                            onTap: () {
+                                              HapticFeedback.lightImpact();
+                                              setState(() {
+                                                _selectedWordIndices.clear();
+                                              });
+                                            },
+                                            child: Row(
+                                              children: [
+                                                const Icon(
+                                                  Icons.refresh,
+                                                  size: 14,
+                                                  color: AppColors.semanticRed,
+                                                ),
+                                                const SizedBox(width: 4),
+                                                Text(
+                                                  'Clear All',
+                                                  style: AppTypography.caption
+                                                      .copyWith(
+                                                        color: AppColors
+                                                            .semanticRed,
+                                                        fontWeight:
+                                                            FontWeight.bold,
+                                                      ),
+                                                ),
+                                              ],
+                                            ),
+                                          ),
+                                      ],
+                                    ),
+                                    const SizedBox(height: 6),
+                                    Container(
+                                      padding: const EdgeInsets.all(
+                                        AppSpacing.md,
+                                      ),
+                                      constraints: const BoxConstraints(
+                                        minHeight: 60,
+                                      ),
+                                      decoration: BoxDecoration(
+                                        color: isDark
+                                            ? AppColors.forest800
+                                            : Colors.grey[100],
+                                        borderRadius: BorderRadius.circular(
+                                          AppRadius.button,
+                                        ),
+                                        border: Border.all(
+                                          color: AppColors.borderGray,
+                                        ),
+                                      ),
+                                      child: Wrap(
+                                        spacing: 8,
+                                        children: _selectedWordIndices
+                                            .where(
+                                              (i) =>
+                                                  activity.wordsToArrange !=
+                                                      null &&
+                                                  i <
+                                                      activity
+                                                          .wordsToArrange!
+                                                          .length,
+                                            )
+                                            .map(
+                                              (i) => Chip(
+                                                label: Text(
+                                                  activity.wordsToArrange![i],
+                                                ),
+                                                onDeleted:
+                                                    _isAnswerChecked == true
+                                                    ? null
+                                                    : () {
+                                                        setState(() {
+                                                          _selectedWordIndices
+                                                              .remove(i);
+                                                        });
+                                                      },
+                                              ),
+                                            )
+                                            .toList(),
+                                      ),
+                                    ),
+                                    const SizedBox(height: AppSpacing.lg),
+                                    if (activity.wordsToArrange != null)
+                                      Wrap(
+                                        spacing: 8,
+                                        runSpacing: 8,
+                                        children: activity.wordsToArrange!
+                                            .asMap()
+                                            .entries
+                                            .where(
+                                              (entry) => !_selectedWordIndices
+                                                  .contains(entry.key),
+                                            )
+                                            .map(
+                                              (entry) => ActionChip(
+                                                label: Text(
+                                                  entry.value,
+                                                  style: const TextStyle(
+                                                    fontSize: 16,
+                                                  ),
+                                                ),
+                                                onPressed:
+                                                    _isAnswerChecked == true
+                                                    ? null
+                                                    : () {
+                                                        setState(() {
+                                                          _selectedWordIndices
+                                                              .add(entry.key);
+                                                        });
+                                                      },
+                                              ),
+                                            )
+                                            .toList(),
+                                      ),
+                                  ] else if (activity.type ==
+                                          ActivityType.wordMatching &&
+                                      activity.matchingPairs != null) ...[
+                                    Row(
+                                      crossAxisAlignment:
+                                          CrossAxisAlignment.start,
+                                      children: [
+                                        Expanded(
+                                          child: Column(
+                                            children: _shuffledMansaka.map((
+                                              word,
+                                            ) {
+                                              final isMatched = _matchedWords
+                                                  .contains(word);
+                                              final isSelected =
+                                                  _selectedMansakaWord == word;
+                                              final pairColor =
+                                                  _matchedWordColors[word] ??
+                                                  AppColors.semanticGreen;
+                                              return Padding(
+                                                padding: const EdgeInsets.only(
+                                                  bottom: 8.0,
+                                                ),
+                                                child: InkWell(
+                                                  onTap:
+                                                      isMatched ||
+                                                          _isAnswerChecked ==
+                                                              true
+                                                      ? null
+                                                      : () {
+                                                          setState(() {
+                                                            _selectedMansakaWord =
+                                                                word;
+                                                            _checkMatch(
+                                                              activity
+                                                                  .matchingPairs!,
+                                                            );
+                                                          });
+                                                        },
+                                                  child: Container(
+                                                    padding:
+                                                        const EdgeInsets.all(
+                                                          16,
+                                                        ),
+                                                    decoration: BoxDecoration(
+                                                      color: isMatched
+                                                          ? pairColor
+                                                                .withValues(
+                                                                  alpha: 0.2,
+                                                                )
+                                                          : (isSelected
+                                                                ? AppColors
+                                                                      .gold500
+                                                                      .withValues(
+                                                                        alpha:
+                                                                            0.3,
+                                                                      )
+                                                                : (isDark
+                                                                      ? AppColors
+                                                                            .forest800
+                                                                      : Colors
+                                                                            .white)),
+                                                      borderRadius:
+                                                          BorderRadius.circular(
+                                                            AppRadius.card,
+                                                          ),
+                                                      border: Border.all(
+                                                        color: isMatched
+                                                            ? pairColor
+                                                            : (isSelected
+                                                                  ? AppColors
+                                                                        .gold500
+                                                                  : (isDark
+                                                                        ? AppColors
+                                                                              .forest700
+                                                                        : AppColors
+                                                                              .creamBorder)),
+                                                        width:
+                                                            isSelected ||
+                                                                isMatched
+                                                            ? 2
+                                                            : 1,
+                                                      ),
+                                                    ),
+                                                    child: Center(
+                                                      child: Text(
+                                                        word,
+                                                        style: TextStyle(
+                                                          color: isMatched
+                                                              ? pairColor
+                                                              : (isDark
+                                                                    ? Colors
+                                                                          .white
+                                                                    : AppColors
+                                                                          .darkCharcoal),
+                                                          fontWeight:
+                                                              FontWeight.bold,
+                                                        ),
+                                                        textAlign:
+                                                            TextAlign.center,
+                                                      ),
+                                                    ),
+                                                  ),
+                                                ),
+                                              );
+                                            }).toList(),
+                                          ),
+                                        ),
+                                        const SizedBox(width: AppSpacing.md),
+                                        Expanded(
+                                          child: Column(
+                                            children: _shuffledEnglish.map((
+                                              word,
+                                            ) {
+                                              final isMatched = _matchedWords
+                                                  .contains(word);
+                                              final isSelected =
+                                                  _selectedEnglishWord == word;
+                                              final pairColor =
+                                                  _matchedWordColors[word] ??
+                                                  AppColors.semanticGreen;
+                                              return Padding(
+                                                padding: const EdgeInsets.only(
+                                                  bottom: 8.0,
+                                                ),
+                                                child: InkWell(
+                                                  onTap:
+                                                      isMatched ||
+                                                          _isAnswerChecked ==
+                                                              true
+                                                      ? null
+                                                      : () {
+                                                          setState(() {
+                                                            _selectedEnglishWord =
+                                                                word;
+                                                            _checkMatch(
+                                                              activity
+                                                                  .matchingPairs!,
+                                                            );
+                                                          });
+                                                        },
+                                                  child: Container(
+                                                    padding:
+                                                        const EdgeInsets.all(
+                                                          16,
+                                                        ),
+                                                    decoration: BoxDecoration(
+                                                      color: isMatched
+                                                          ? pairColor
+                                                                .withValues(
+                                                                  alpha: 0.2,
+                                                                )
+                                                          : (isSelected
+                                                                ? AppColors
+                                                                      .gold500
+                                                                      .withValues(
+                                                                        alpha:
+                                                                            0.3,
+                                                                      )
+                                                                : (isDark
+                                                                      ? AppColors
+                                                                            .forest800
+                                                                      : Colors
+                                                                            .white)),
+                                                      borderRadius:
+                                                          BorderRadius.circular(
+                                                            AppRadius.card,
+                                                          ),
+                                                      border: Border.all(
+                                                        color: isMatched
+                                                            ? pairColor
+                                                            : (isSelected
+                                                                  ? AppColors
+                                                                        .gold500
+                                                                  : (isDark
+                                                                        ? AppColors
+                                                                              .forest700
+                                                                        : AppColors
+                                                                              .creamBorder)),
+                                                        width:
+                                                            isSelected ||
+                                                                isMatched
+                                                            ? 2
+                                                            : 1,
+                                                      ),
+                                                    ),
+                                                    child: Center(
+                                                      child: Text(
+                                                        word,
+                                                        style: TextStyle(
+                                                          color: isMatched
+                                                              ? pairColor
+                                                              : (isDark
+                                                                    ? Colors
+                                                                          .white
+                                                                    : AppColors
+                                                                          .darkCharcoal),
+                                                          fontWeight:
+                                                              FontWeight.bold,
+                                                        ),
+                                                        textAlign:
+                                                            TextAlign.center,
+                                                      ),
+                                                    ),
+                                                  ),
+                                                ),
+                                              );
+                                            }).toList(),
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                                  ] else if (activity.type ==
+                                      ActivityType.pronunciationPractice) ...[
+                                    AudioPlayerWidget(
+                                      audioUrl: null,
+                                      title:
+                                          activity.targetMansaka ??
+                                          'Madyaw na masurom',
+                                    ),
+                                    const SizedBox(height: AppSpacing.lg),
+                                    Center(
+                                      child: Column(
+                                        children: [
+                                          RecordingButton(
+                                            isRecording: _isRecording,
+                                            onTap: () {
+                                              setState(() {
+                                                _isRecording = !_isRecording;
+                                                _hasAttemptedPronunciation =
+                                                    true;
+                                              });
+                                            },
+                                          ),
+                                          const SizedBox(height: 12),
+                                          Text(
+                                            _isRecording
+                                                ? 'Listening to your speech...'
+                                                : 'Tap mic to record pronunciation',
+                                            style: TextStyle(
+                                              fontSize: 14,
                                               fontWeight: FontWeight.bold,
+                                              color: _isRecording
+                                                  ? AppColors.semanticRed
+                                                  : AppColors.forestGreen,
                                             ),
                                           ),
                                         ],
                                       ),
                                     ),
+                                    const SizedBox(height: AppSpacing.md),
+                                    PitchContourWidget(
+                                      referencePitchPoints:
+                                          LocalMlService.generateReferencePitchContour(
+                                            activity.targetMansaka ??
+                                                'Madyaw na masurom',
+                                          ),
+                                      score: _hasAttemptedPronunciation
+                                          ? (_isAnswerChecked == true
+                                                ? 92.0
+                                                : 85.0)
+                                          : null,
+                                      phraseTitle:
+                                          activity.targetMansaka ??
+                                          'Madyaw na masurom',
+                                    ),
+                                  ] else ...[
+                                    const Text(
+                                      'Follow question instructions above.',
+                                    ),
+                                  ],
                                 ],
                               ),
-                              const SizedBox(height: 6),
-                              Container(
-                                padding: const EdgeInsets.all(AppSpacing.md),
-                                constraints: const BoxConstraints(minHeight: 60),
-                                decoration: BoxDecoration(
-                                  color: isDark ? AppColors.forest800 : Colors.grey[100],
-                                  borderRadius: BorderRadius.circular(AppRadius.button),
-                                  border: Border.all(color: AppColors.borderGray),
-                                ),
-                                child: Wrap(
-                                  spacing: 8,
-                                  children: _selectedWordIndices
-                                      .where((i) => activity.wordsToArrange != null && i < activity.wordsToArrange!.length)
-                                      .map(
-                                        (i) => Chip(
-                                          label: Text(activity.wordsToArrange![i]),
-                                          onDeleted: _isAnswerChecked == true
-                                              ? null
-                                              : () {
-                                                  setState(() {
-                                                    _selectedWordIndices.remove(i);
-                                                  });
-                                                },
-                                        ),
-                                      )
-                                      .toList(),
-                                ),
-                              ),
-                              const SizedBox(height: AppSpacing.lg),
-                              if (activity.wordsToArrange != null)
-                                Wrap(
-                                  spacing: 8,
-                                  runSpacing: 8,
-                                  children: activity.wordsToArrange!
-                                      .asMap()
-                                      .entries
-                                      .where((entry) => !_selectedWordIndices.contains(entry.key))
-                                      .map(
-                                        (entry) => ActionChip(
-                                          label: Text(entry.value, style: const TextStyle(fontSize: 16)),
-                                          onPressed: _isAnswerChecked == true
-                                              ? null
-                                              : () {
-                                                  setState(() {
-                                                    _selectedWordIndices.add(entry.key);
-                                                  });
-                                                },
-                                        ),
-                                      )
-                                      .toList(),
-                                ),
-                            ] else if (activity.type == ActivityType.wordMatching && activity.matchingPairs != null) ...[
+                            ),
+                          ),
+                        ),
+                      ),
+
+                      // Bottom Action Feedback Bar
+                      Container(
+                        padding: const EdgeInsets.all(AppSpacing.md),
+                        decoration: BoxDecoration(
+                          color: _isAnswerChecked == true
+                              ? (_isCorrect
+                                    ? (isDark
+                                          ? const Color(0xFF1B3822)
+                                          : AppColors.lightGreenBackground)
+                                    : (isDark
+                                          ? const Color(0xFF381518)
+                                          : AppColors.coralRed.withValues(
+                                              alpha: 0.1,
+                                            )))
+                              : (isDark ? AppColors.forest800 : Colors.white),
+                          boxShadow: const [
+                            BoxShadow(
+                              color: Colors.black12,
+                              blurRadius: 4,
+                              offset: Offset(0, -2),
+                            ),
+                          ],
+                        ),
+                        child: Column(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            if (_isAnswerChecked == true) ...[
                               Row(
-                                crossAxisAlignment: CrossAxisAlignment.start,
+                                mainAxisAlignment:
+                                    MainAxisAlignment.spaceBetween,
                                 children: [
-                                  Expanded(
-                                    child: Column(
-                                      children: _shuffledMansaka.map((word) {
-                                        final isMatched = _matchedWords.contains(word);
-                                        final isSelected = _selectedMansakaWord == word;
-                                        final pairColor = _matchedWordColors[word] ?? AppColors.semanticGreen;
-                                        return Padding(
-                                          padding: const EdgeInsets.only(bottom: 8.0),
-                                          child: InkWell(
-                                            onTap: isMatched || _isAnswerChecked == true
-                                                ? null
-                                                : () {
-                                                    setState(() {
-                                                      _selectedMansakaWord = word;
-                                                      _checkMatch(activity.matchingPairs!);
-                                                    });
-                                                  },
-                                            child: Container(
-                                              padding: const EdgeInsets.all(16),
-                                              decoration: BoxDecoration(
-                                                color: isMatched
-                                                    ? pairColor.withValues(alpha: 0.2)
-                                                    : (isSelected ? AppColors.gold500.withValues(alpha: 0.3) : (isDark ? AppColors.forest800 : Colors.white)),
-                                                borderRadius: BorderRadius.circular(AppRadius.card),
-                                                border: Border.all(
-                                                  color: isMatched
-                                                      ? pairColor
-                                                      : (isSelected ? AppColors.gold500 : (isDark ? AppColors.forest700 : AppColors.creamBorder)),
-                                                  width: isSelected || isMatched ? 2 : 1,
-                                                ),
-                                              ),
-                                              child: Center(
-                                                child: Text(
-                                                  word,
-                                                  style: TextStyle(
-                                                    color: isMatched
-                                                        ? pairColor
-                                                        : (isDark ? Colors.white : AppColors.darkCharcoal),
-                                                    fontWeight: FontWeight.bold,
-                                                  ),
-                                                  textAlign: TextAlign.center,
-                                                ),
-                                              ),
-                                            ),
-                                          ),
-                                        );
-                                      }).toList(),
-                                    ),
+                                  Row(
+                                    children: [
+                                      Icon(
+                                        _isCorrect
+                                            ? Icons.check_circle
+                                            : Icons.error,
+                                        color: _isCorrect
+                                            ? AppColors.forestGreen
+                                            : AppColors.coralRed,
+                                      ),
+                                      const SizedBox(width: 8),
+                                      Text(
+                                        _isCorrect
+                                            ? (session.isReviewMode
+                                                  ? 'Great job! Missed question corrected (+1 💖 Heart Restored).'
+                                                  : 'Excellent! Correct Answer.')
+                                            : 'Not quite right.',
+                                        style: TextStyle(
+                                          fontWeight: FontWeight.bold,
+                                          color: _isCorrect
+                                              ? AppColors.forestGreen
+                                              : AppColors.coralRed,
+                                        ),
+                                      ),
+                                    ],
                                   ),
-                                  const SizedBox(width: AppSpacing.md),
-                                  Expanded(
-                                    child: Column(
-                                      children: _shuffledEnglish.map((word) {
-                                        final isMatched = _matchedWords.contains(word);
-                                        final isSelected = _selectedEnglishWord == word;
-                                        final pairColor = _matchedWordColors[word] ?? AppColors.semanticGreen;
-                                        return Padding(
-                                          padding: const EdgeInsets.only(bottom: 8.0),
-                                          child: InkWell(
-                                            onTap: isMatched || _isAnswerChecked == true
-                                                ? null
-                                                : () {
-                                                    setState(() {
-                                                      _selectedEnglishWord = word;
-                                                      _checkMatch(activity.matchingPairs!);
-                                                    });
-                                                  },
-                                            child: Container(
-                                              padding: const EdgeInsets.all(16),
-                                              decoration: BoxDecoration(
-                                                color: isMatched
-                                                    ? pairColor.withValues(alpha: 0.2)
-                                                    : (isSelected ? AppColors.gold500.withValues(alpha: 0.3) : (isDark ? AppColors.forest800 : Colors.white)),
-                                                borderRadius: BorderRadius.circular(AppRadius.card),
-                                                border: Border.all(
-                                                  color: isMatched
-                                                      ? pairColor
-                                                      : (isSelected ? AppColors.gold500 : (isDark ? AppColors.forest700 : AppColors.creamBorder)),
-                                                  width: isSelected || isMatched ? 2 : 1,
-                                                ),
-                                              ),
-                                              child: Center(
-                                                child: Text(
-                                                  word,
-                                                  style: TextStyle(
-                                                    color: isMatched
-                                                        ? pairColor
-                                                        : (isDark ? Colors.white : AppColors.darkCharcoal),
-                                                    fontWeight: FontWeight.bold,
-                                                  ),
-                                                  textAlign: TextAlign.center,
-                                                ),
-                                              ),
-                                            ),
-                                          ),
-                                        );
-                                      }).toList(),
+                                  if (_isCorrect) ...[
+                                    Container(
+                                      padding: const EdgeInsets.symmetric(
+                                        horizontal: 10,
+                                        vertical: 4,
+                                      ),
+                                      decoration: BoxDecoration(
+                                        color: AppColors.gold500,
+                                        borderRadius: BorderRadius.circular(
+                                          AppRadius.chip,
+                                        ),
+                                      ),
+                                      child: Text(
+                                        '+${activity.xpReward} XP',
+                                        style: AppTypography.labelBold.copyWith(
+                                          color: AppColors.forest900,
+                                          fontSize: 12,
+                                        ),
+                                      ),
+                                    ).animate().scale(
+                                      duration: 300.ms,
+                                      curve: Curves.elasticOut,
                                     ),
-                                  ),
+                                  ],
                                 ],
                               ),
-                            ] else if (activity.type == ActivityType.pronunciationPractice) ...[
-                              AudioPlayerWidget(
-                                audioUrl: null,
-                                title: activity.targetMansaka ?? 'Madyaw na masurom',
-                              ),
-                              const SizedBox(height: AppSpacing.lg),
-                              Center(
-                                child: Column(
-                                  children: [
-                                    RecordingButton(
-                                      isRecording: _isRecording,
-                                      onTap: () {
-                                        setState(() {
-                                          _isRecording = !_isRecording;
-                                          _hasAttemptedPronunciation = true;
-                                        });
-                                      },
-                                    ),
-                                    const SizedBox(height: 12),
-                                    Text(
-                                      _isRecording ? 'Listening to your speech...' : 'Tap mic to record pronunciation',
-                                      style: TextStyle(
-                                        fontSize: 14,
-                                        fontWeight: FontWeight.bold,
-                                        color: _isRecording ? AppColors.semanticRed : AppColors.forestGreen,
-                                      ),
+                              const SizedBox(height: AppSpacing.sm),
+                            ],
+                            AppButton(
+                              text: _isAnswerChecked == true
+                                  ? 'Continue'
+                                  : 'Check Answer',
+                              onPressed: _isAnswerChecked == true
+                                  ? () => _nextActivity(activity)
+                                  : () => _checkAnswer(activity),
+                            ),
+                          ],
+                        ),
+                      ).animate().fadeIn(duration: 200.ms),
+                    ],
+                  ),
+                  if (_showHeartLossOverlay)
+                    Positioned(
+                      top: 12,
+                      right: 16,
+                      child:
+                          Container(
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 12,
+                                  vertical: 6,
+                                ),
+                                decoration: BoxDecoration(
+                                  color: AppColors.semanticRed,
+                                  borderRadius: BorderRadius.circular(20),
+                                  boxShadow: const [
+                                    BoxShadow(
+                                      color: Colors.black26,
+                                      blurRadius: 6,
                                     ),
                                   ],
                                 ),
-                              ),
-                              const SizedBox(height: AppSpacing.md),
-                              PitchContourWidget(
-                                referencePitchPoints: LocalMlService.generateReferencePitchContour(activity.targetMansaka ?? 'Madyaw na masurom'),
-                                score: _hasAttemptedPronunciation ? (_isAnswerChecked == true ? 92.0 : 85.0) : null,
-                                phraseTitle: activity.targetMansaka ?? 'Madyaw na masurom',
-                              ),
-                        ] else ...[
-                          const Text('Follow question instructions above.'),
-                        ],
-                      ],
-                    ),
-                  ),
-                ),
-              ),
-            ),
-
-                // Bottom Action Feedback Bar
-                Container(
-                  padding: const EdgeInsets.all(AppSpacing.md),
-                  decoration: BoxDecoration(
-                    color: _isAnswerChecked == true
-                        ? (_isCorrect
-                            ? (isDark ? const Color(0xFF1B3822) : AppColors.lightGreenBackground)
-                            : (isDark ? const Color(0xFF381518) : AppColors.coralRed.withValues(alpha: 0.1)))
-                        : (isDark ? AppColors.forest800 : Colors.white),
-                    boxShadow: const [
-                      BoxShadow(color: Colors.black12, blurRadius: 4, offset: Offset(0, -2)),
-                    ],
-                  ),
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      if (_isAnswerChecked == true) ...[
-                        Row(
-                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                          children: [
-                            Row(
-                              children: [
-                                Icon(
-                                  _isCorrect ? Icons.check_circle : Icons.error,
-                                  color: _isCorrect ? AppColors.forestGreen : AppColors.coralRed,
-                                ),
-                                const SizedBox(width: 8),
-                                Text(
-                                  _isCorrect
-                                      ? (session.isReviewMode
-                                          ? 'Great job! Missed question corrected (+1 💖 Heart Restored).'
-                                          : 'Excellent! Correct Answer.')
-                                      : 'Not quite right.',
+                                child: const Text(
+                                  '-1 💔',
                                   style: TextStyle(
+                                    color: Colors.white,
                                     fontWeight: FontWeight.bold,
-                                    color: _isCorrect ? AppColors.forestGreen : AppColors.coralRed,
+                                    fontSize: 16,
                                   ),
                                 ),
-                              ],
-                            ),
-                            if (_isCorrect) ...[
-                              Container(
-                                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-                                decoration: BoxDecoration(
-                                  color: AppColors.gold500,
-                                  borderRadius: BorderRadius.circular(AppRadius.chip),
-                                ),
-                                child: Text(
-                                  '+${activity.xpReward} XP',
-                                  style: AppTypography.labelBold.copyWith(color: AppColors.forest900, fontSize: 12),
-                                ),
-                              ).animate().scale(duration: 300.ms, curve: Curves.elasticOut),
-                            ],
-                          ],
-                        ),
-                        const SizedBox(height: AppSpacing.sm),
-                      ],
-                      AppButton(
-                        text: _isAnswerChecked == true
-                            ? 'Continue'
-                            : 'Check Answer',
-                        onPressed: _isAnswerChecked == true
-                            ? () => _nextActivity(activity)
-                            : () => _checkAnswer(activity),
-                      ),
-                    ],
-                  ),
-                ).animate().fadeIn(duration: 200.ms),
-              ],
-            ),
-            if (_showHeartLossOverlay)
-              Positioned(
-                top: 12,
-                right: 16,
-                child: Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-                  decoration: BoxDecoration(
-                    color: AppColors.semanticRed,
-                    borderRadius: BorderRadius.circular(20),
-                    boxShadow: const [BoxShadow(color: Colors.black26, blurRadius: 6)],
-                  ),
-                  child: const Text(
-                    '-1 💔',
-                    style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 16),
-                  ),
-                ).animate().slideY(begin: 0, end: -0.6, duration: 800.ms).fadeOut(duration: 800.ms),
+                              )
+                              .animate()
+                              .slideY(begin: 0, end: -0.6, duration: 800.ms)
+                              .fadeOut(duration: 800.ms),
+                    ),
+                ],
               ),
-          ],
+            );
+          },
+          loading: () => const LumadCardSkeleton(),
+          error: (err, stack) => AppErrorWidget(
+            message: 'Error starting lesson: $err',
+            onRetry: () => ref
+                .read(lessonSessionProvider.notifier)
+                .startLesson(widget.lessonId),
+          ),
         ),
-      );
-    },
-    loading: () => const LumadCardSkeleton(),
-    error: (err, stack) => AppErrorWidget(
-      message: 'Error starting lesson: $err',
-      onRetry: () => ref.read(lessonSessionProvider.notifier).startLesson(widget.lessonId),
-    ),
-  ),
-),
-);
+      ),
+    );
   }
 }
 
@@ -882,7 +1302,8 @@ class _HeartRefillModalDialog extends StatefulWidget {
   });
 
   @override
-  State<_HeartRefillModalDialog> createState() => _HeartRefillModalDialogState();
+  State<_HeartRefillModalDialog> createState() =>
+      _HeartRefillModalDialogState();
 }
 
 class _HeartRefillModalDialogState extends State<_HeartRefillModalDialog> {
@@ -905,7 +1326,9 @@ class _HeartRefillModalDialogState extends State<_HeartRefillModalDialog> {
   void _calculateRemaining() async {
     try {
       final prefs = await SharedPreferences.getInstance();
-      final lastTimestamp = prefs.getInt('lumad_last_heart_timestamp') ?? DateTime.now().millisecondsSinceEpoch;
+      final lastTimestamp =
+          prefs.getInt('lumad_last_heart_timestamp') ??
+          DateTime.now().millisecondsSinceEpoch;
       final now = DateTime.now().millisecondsSinceEpoch;
       final elapsedSeconds = (now - lastTimestamp) ~/ 1000;
       final rem = 1800 - (elapsedSeconds % 1800);
@@ -937,19 +1360,27 @@ class _HeartRefillModalDialogState extends State<_HeartRefillModalDialog> {
 
     return AlertDialog(
       backgroundColor: AppColors.forest800,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppRadius.modal)),
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(AppRadius.modal),
+      ),
       title: Row(
         children: [
           const Icon(Icons.favorite, color: AppColors.semanticRed, size: 28),
           const SizedBox(width: 8),
-          Text('Heart Regeneration', style: AppTypography.h3.copyWith(color: Colors.white)),
+          Text(
+            'Heart Regeneration',
+            style: AppTypography.h3.copyWith(color: Colors.white),
+          ),
         ],
       ),
       content: Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text('You have ${widget.currentHearts} / 5 hearts remaining.', style: AppTypography.body.copyWith(color: Colors.white)),
+          Text(
+            'You have ${widget.currentHearts} / 5 hearts remaining.',
+            style: AppTypography.body.copyWith(color: Colors.white),
+          ),
           const SizedBox(height: 12),
           Container(
             padding: const EdgeInsets.all(12),
@@ -960,17 +1391,31 @@ class _HeartRefillModalDialogState extends State<_HeartRefillModalDialog> {
             ),
             child: Row(
               children: [
-                const Icon(Icons.timer_outlined, color: AppColors.gold500, size: 24),
+                const Icon(
+                  Icons.timer_outlined,
+                  color: AppColors.gold500,
+                  size: 24,
+                ),
                 const SizedBox(width: 12),
                 Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text('Next Heart Refill in', style: AppTypography.caption.copyWith(color: AppColors.creamBorder)),
+                      Text(
+                        'Next Heart Refill in',
+                        style: AppTypography.caption.copyWith(
+                          color: AppColors.creamBorder,
+                        ),
+                      ),
                       const SizedBox(height: 2),
                       Text(
-                        isFull ? 'Full Hearts 💖' : _formatMMSS(_remainingSeconds),
-                        style: AppTypography.labelBold.copyWith(color: AppColors.gold400, fontSize: 16),
+                        isFull
+                            ? 'Full Hearts 💖'
+                            : _formatMMSS(_remainingSeconds),
+                        style: AppTypography.labelBold.copyWith(
+                          color: AppColors.gold400,
+                          fontSize: 16,
+                        ),
                       ),
                     ],
                   ),
@@ -995,4 +1440,3 @@ class _HeartRefillModalDialogState extends State<_HeartRefillModalDialog> {
     );
   }
 }
-

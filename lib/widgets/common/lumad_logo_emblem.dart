@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+
 import '../../config/theme/app_colors.dart';
 
 class LumadLogoEmblem extends StatelessWidget {
@@ -27,7 +28,11 @@ class LumadLogoEmblem extends StatelessWidget {
             return Container(
               color: AppColors.forest700,
               alignment: Alignment.center,
-              child: Icon(Icons.menu_book, color: AppColors.gold500, size: size * 0.5),
+              child: Icon(
+                Icons.menu_book,
+                color: AppColors.gold500,
+                size: size * 0.5,
+              ),
             );
           },
         ),

@@ -12,7 +12,7 @@ class FirestoreProgressRepository implements ProgressRepository {
   final LocalCacheService _cacheService = LocalCacheService();
 
   FirestoreProgressRepository({FirestoreService? firestoreService})
-      : _firestoreService = firestoreService ?? FirestoreService();
+    : _firestoreService = firestoreService ?? FirestoreService();
 
   @override
   Future<UserProgressModel> getUserProgress(String userId) async {
@@ -48,7 +48,10 @@ class FirestoreProgressRepository implements ProgressRepository {
   }
 
   @override
-  Future<void> updateUserProgress(String userId, UserProgressModel progress) async {
+  Future<void> updateUserProgress(
+    String userId,
+    UserProgressModel progress,
+  ) async {
     try {
       await _firestoreService.updateUserProgress(userId, progress);
       await _cacheService.cacheJson('progress_$userId', progress.toJson());

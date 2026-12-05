@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+
 import '../../utils/constants.dart';
 import '../../utils/audio_helper.dart';
 import '../../providers/theme_provider.dart';
@@ -22,7 +23,10 @@ class BrandFilterChip extends ConsumerWidget {
     return GestureDetector(
       onTap: () {
         HapticFeedback.selectionClick();
-        AudioHelper.playSfx(AudioHelper.sfxClick, enabled: ref.read(soundEffectsProvider));
+        AudioHelper.playSfx(
+          AudioHelper.sfxClick,
+          enabled: ref.read(soundEffectsProvider),
+        );
         onSelected(!isSelected);
       },
       child: AnimatedScale(
@@ -34,7 +38,9 @@ class BrandFilterChip extends ConsumerWidget {
           curve: Curves.easeOutCubic,
           padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
           decoration: BoxDecoration(
-            color: isSelected ? AppColors.gold500 : AppColors.cardColor(context),
+            color: isSelected
+                ? AppColors.gold500
+                : AppColors.cardColor(context),
             borderRadius: BorderRadius.circular(AppRadius.chip),
             border: Border.all(
               color: isSelected ? AppColors.gold700 : AppColors.creamBorder,
@@ -53,7 +59,9 @@ class BrandFilterChip extends ConsumerWidget {
           child: Text(
             label,
             style: AppTypography.labelBold.copyWith(
-              color: isSelected ? AppColors.forest900 : AppColors.textColor(context),
+              color: isSelected
+                  ? AppColors.forest900
+                  : AppColors.textColor(context),
               fontSize: 13,
             ),
           ),

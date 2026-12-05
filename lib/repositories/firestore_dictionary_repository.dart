@@ -1,4 +1,5 @@
 import 'package:flutter/foundation.dart';
+
 import '../models/vocabulary_model.dart';
 import '../services/firestore_service.dart';
 import '../services/database_service.dart';
@@ -14,14 +15,16 @@ class FirestoreDictionaryRepository implements DictionaryRepository {
   FirestoreDictionaryRepository({
     FirestoreService? firestoreService,
     DatabaseService? databaseService,
-  })  : _firestoreService = firestoreService ?? FirestoreService(),
-        _databaseService = databaseService ?? DatabaseService();
+  }) : _firestoreService = firestoreService ?? FirestoreService(),
+       _databaseService = databaseService ?? DatabaseService();
 
   Future<void> _syncToLocalIfNeeded({bool forceRefresh = false}) async {
     if (kIsWeb) {
       if (_webCache == null || _webCache!.isEmpty || forceRefresh) {
         try {
-          _webCache = await _firestoreService.getVocabulary(forceRefresh: forceRefresh);
+          _webCache = await _firestoreService.getVocabulary(
+            forceRefresh: forceRefresh,
+          );
         } catch (_) {
           _webCache = [];
         }
@@ -32,7 +35,9 @@ class FirestoreDictionaryRepository implements DictionaryRepository {
     try {
       final count = await _databaseService.getVocabularyCount();
       if (count == 0 || forceRefresh) {
-        final remoteWords = await _firestoreService.getVocabulary(forceRefresh: forceRefresh);
+        final remoteWords = await _firestoreService.getVocabulary(
+          forceRefresh: forceRefresh,
+        );
         if (remoteWords.isNotEmpty) {
           await _databaseService.insertVocabularyBatch(remoteWords);
         }
@@ -55,22 +60,31 @@ class FirestoreDictionaryRepository implements DictionaryRepository {
 
       if (searchQuery != null && searchQuery.trim().isNotEmpty) {
         final q = searchQuery.trim().toLowerCase();
-        results = results.where((w) =>
-          w.headword.toLowerCase().contains(q) ||
-          w.translation.toLowerCase().contains(q) ||
-          (w.notes != null && w.notes!.toLowerCase().contains(q))
-        ).toList();
+        results = results
+            .where(
+              (w) =>
+                  w.headword.toLowerCase().contains(q) ||
+                  w.translation.toLowerCase().contains(q) ||
+                  (w.notes != null && w.notes!.toLowerCase().contains(q)),
+            )
+            .toList();
       }
 
-      if (partOfSpeech != null && partOfSpeech.trim().isNotEmpty && partOfSpeech != 'All') {
+      if (partOfSpeech != null &&
+          partOfSpeech.trim().isNotEmpty &&
+          partOfSpeech != 'All') {
         final pos = partOfSpeech.trim().toLowerCase();
-        results = results.where((w) => w.partOfSpeech.toLowerCase() == pos).toList();
+        results = results
+            .where((w) => w.partOfSpeech.toLowerCase() == pos)
+            .toList();
       }
 
       results.sort((a, b) => a.headword.compareTo(b.headword));
 
       final start = offset < results.length ? offset : results.length;
-      final end = (start + limit) < results.length ? (start + limit) : results.length;
+      final end = (start + limit) < results.length
+          ? (start + limit)
+          : results.length;
       return results.sublist(start, end);
     }
 
@@ -83,22 +97,32 @@ class FirestoreDictionaryRepository implements DictionaryRepository {
   }
 
   @override
-  Future<int> getVocabularyCount({String? searchQuery, String? partOfSpeech}) async {
+  Future<int> getVocabularyCount({
+    String? searchQuery,
+    String? partOfSpeech,
+  }) async {
     if (kIsWeb) {
       await _syncToLocalIfNeeded();
       List<VocabularyModel> results = _webCache ?? [];
 
       if (searchQuery != null && searchQuery.trim().isNotEmpty) {
         final q = searchQuery.trim().toLowerCase();
-        results = results.where((w) =>
-          w.headword.toLowerCase().contains(q) ||
-          w.translation.toLowerCase().contains(q)
-        ).toList();
+        results = results
+            .where(
+              (w) =>
+                  w.headword.toLowerCase().contains(q) ||
+                  w.translation.toLowerCase().contains(q),
+            )
+            .toList();
       }
 
-      if (partOfSpeech != null && partOfSpeech.trim().isNotEmpty && partOfSpeech != 'All') {
+      if (partOfSpeech != null &&
+          partOfSpeech.trim().isNotEmpty &&
+          partOfSpeech != 'All') {
         final pos = partOfSpeech.trim().toLowerCase();
-        results = results.where((w) => w.partOfSpeech.toLowerCase() == pos).toList();
+        results = results
+            .where((w) => w.partOfSpeech.toLowerCase() == pos)
+            .toList();
       }
 
       return results.length;
@@ -114,7 +138,11 @@ class FirestoreDictionaryRepository implements DictionaryRepository {
   Future<List<String>> getAllPartsOfSpeech() async {
     await _syncToLocalIfNeeded();
     if (kIsWeb) {
-      final posList = (_webCache ?? []).map((w) => w.partOfSpeech).where((s) => s.isNotEmpty).toSet().toList();
+      final posList = (_webCache ?? [])
+          .map((w) => w.partOfSpeech)
+          .where((s) => s.isNotEmpty)
+          .toSet()
+          .toList();
       posList.sort();
       return posList;
     }
@@ -128,7 +156,9 @@ class FirestoreDictionaryRepository implements DictionaryRepository {
   }
 
   @override
-  Future<List<VocabularyModel>> getVocabulary({bool forceRefresh = false}) async {
+  Future<List<VocabularyModel>> getVocabulary({
+    bool forceRefresh = false,
+  }) async {
     await _syncToLocalIfNeeded(forceRefresh: forceRefresh);
     if (kIsWeb) {
       return _webCache ?? [];

@@ -1,10 +1,4 @@
-enum QuestType {
-  lesson,
-  pronunciation,
-  duel,
-  dictionary,
-  flashcards,
-}
+enum QuestType { lesson, pronunciation, duel, dictionary, flashcards }
 
 class DailyQuestModel {
   final String id;
@@ -34,10 +28,7 @@ class DailyQuestModel {
   bool get isCompleted => currentCount >= targetCount;
   double get progress => (currentCount / targetCount).clamp(0.0, 1.0);
 
-  DailyQuestModel copyWith({
-    int? currentCount,
-    bool? isClaimed,
-  }) {
+  DailyQuestModel copyWith({int? currentCount, bool? isClaimed}) {
     return DailyQuestModel(
       id: id,
       title: title,
@@ -53,14 +44,13 @@ class DailyQuestModel {
   }
 
   Map<String, dynamic> toJson() {
-    return {
-      'id': id,
-      'currentCount': currentCount,
-      'isClaimed': isClaimed,
-    };
+    return {'id': id, 'currentCount': currentCount, 'isClaimed': isClaimed};
   }
 
-  factory DailyQuestModel.fromJson(DailyQuestModel base, Map<String, dynamic> json) {
+  factory DailyQuestModel.fromJson(
+    DailyQuestModel base,
+    Map<String, dynamic> json,
+  ) {
     return base.copyWith(
       currentCount: json['currentCount'] as int? ?? base.currentCount,
       isClaimed: json['isClaimed'] as bool? ?? base.isClaimed,

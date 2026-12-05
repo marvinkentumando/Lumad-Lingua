@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+
 import '../../config/theme/app_colors.dart';
 import '../../config/theme/app_radius.dart';
 import '../../config/theme/app_spacing.dart';
@@ -38,7 +39,10 @@ class _BrandButtonState extends ConsumerState<BrandButton> {
     if (_isDebouncing || widget.isLoading || widget.onPressed == null) return;
 
     HapticFeedback.lightImpact();
-    AudioHelper.playSfx(AudioHelper.sfxClick, enabled: ref.read(soundEffectsProvider));
+    AudioHelper.playSfx(
+      AudioHelper.sfxClick,
+      enabled: ref.read(soundEffectsProvider),
+    );
 
     setState(() => _isDebouncing = true);
     widget.onPressed!();
@@ -80,9 +84,13 @@ class _BrandButtonState extends ConsumerState<BrandButton> {
     switch (widget.type) {
       case BrandButtonType.primary:
       case BrandButtonType.small:
-        bgColor = isCustomActive ? const Color(0xFFA91D3A) : AppColors.forest500;
+        bgColor = isCustomActive
+            ? const Color(0xFFA91D3A)
+            : AppColors.forest500;
         fgColor = Colors.white;
-        lipColor = isCustomActive ? const Color(0xFF5C0E1E) : AppColors.forest700;
+        lipColor = isCustomActive
+            ? const Color(0xFF5C0E1E)
+            : AppColors.forest700;
         break;
       case BrandButtonType.gold:
         bgGradient = const LinearGradient(
@@ -113,7 +121,9 @@ class _BrandButtonState extends ConsumerState<BrandButton> {
         break;
       case BrandButtonType.text:
         bgColor = Colors.transparent;
-        fgColor = isDark ? AppColors.gold500 : (isCustomActive ? const Color(0xFFA91D3A) : AppColors.forest500);
+        fgColor = isDark
+            ? AppColors.gold500
+            : (isCustomActive ? const Color(0xFFA91D3A) : AppColors.forest500);
         lipColor = Colors.transparent;
         lipHeight = 0.0;
         break;
@@ -125,7 +135,9 @@ class _BrandButtonState extends ConsumerState<BrandButton> {
       lipColor = AppColors.creamBorder;
     }
 
-    final buttonHeight = widget.type == BrandButtonType.small ? 40.0 : AppSpacing.buttonHeight;
+    final buttonHeight = widget.type == BrandButtonType.small
+        ? 40.0
+        : AppSpacing.buttonHeight;
     final borderRadius = BorderRadius.circular(AppRadius.button);
 
     // Tactile press offset: shifts down by 2px when pressed, lip height shrinks from 3px/2px to 1px
@@ -137,7 +149,9 @@ class _BrandButtonState extends ConsumerState<BrandButton> {
       enabled: widget.onPressed != null,
       label: widget.text,
       child: MouseRegion(
-        cursor: widget.onPressed != null ? SystemMouseCursors.click : SystemMouseCursors.basic,
+        cursor: widget.onPressed != null
+            ? SystemMouseCursors.click
+            : SystemMouseCursors.basic,
         child: GestureDetector(
           onTapDown: _onTapDown,
           onTapUp: _onTapUp,
@@ -151,7 +165,9 @@ class _BrandButtonState extends ConsumerState<BrandButton> {
               gradient: bgGradient,
               borderRadius: borderRadius,
               border: border,
-              boxShadow: widget.type == BrandButtonType.text || widget.onPressed == null
+              boxShadow:
+                  widget.type == BrandButtonType.text ||
+                      widget.onPressed == null
                   ? []
                   : [
                       BoxShadow(
@@ -175,7 +191,11 @@ class _BrandButtonState extends ConsumerState<BrandButton> {
                         ),
                       )
                     : Padding(
-                        padding: EdgeInsets.symmetric(horizontal: widget.type == BrandButtonType.small ? 8 : 16),
+                        padding: EdgeInsets.symmetric(
+                          horizontal: widget.type == BrandButtonType.small
+                              ? 8
+                              : 16,
+                        ),
                         child: Row(
                           mainAxisAlignment: MainAxisAlignment.center,
                           mainAxisSize: MainAxisSize.min,
@@ -189,7 +209,9 @@ class _BrandButtonState extends ConsumerState<BrandButton> {
                                 widget.text,
                                 style: AppTypography.labelBold.copyWith(
                                   color: fgColor,
-                                  fontSize: widget.type == BrandButtonType.small ? 13 : 16,
+                                  fontSize: widget.type == BrandButtonType.small
+                                      ? 13
+                                      : 16,
                                 ),
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,

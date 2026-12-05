@@ -1,4 +1,5 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+
 import '../models/progress_model.dart';
 import '../models/achievement_model.dart';
 import '../repositories/progress_repository.dart';
@@ -30,7 +31,9 @@ class ProgressNotifier extends AsyncNotifier<UserProgressModel> {
   Future<void> incrementDictionarySearch() async {
     final current = state.value;
     if (current == null) return;
-    final updated = current.copyWith(totalDictionarySearches: current.totalDictionarySearches + 1);
+    final updated = current.copyWith(
+      totalDictionarySearches: current.totalDictionarySearches + 1,
+    );
     state = AsyncValue.data(updated);
     final user = ref.read(authStateProvider).value;
     if (user != null) {
@@ -43,7 +46,9 @@ class ProgressNotifier extends AsyncNotifier<UserProgressModel> {
   Future<void> incrementPronunciationPractice() async {
     final current = state.value;
     if (current == null) return;
-    final updated = current.copyWith(totalPronunciationsPracticed: current.totalPronunciationsPracticed + 1);
+    final updated = current.copyWith(
+      totalPronunciationsPracticed: current.totalPronunciationsPracticed + 1,
+    );
     state = AsyncValue.data(updated);
     final user = ref.read(authStateProvider).value;
     if (user != null) {
@@ -67,11 +72,14 @@ class ProgressNotifier extends AsyncNotifier<UserProgressModel> {
   }
 }
 
-final userProgressNotifierProvider = AsyncNotifierProvider<ProgressNotifier, UserProgressModel>(() {
-  return ProgressNotifier();
-});
+final userProgressNotifierProvider =
+    AsyncNotifierProvider<ProgressNotifier, UserProgressModel>(() {
+      return ProgressNotifier();
+    });
 
-final achievementsProvider = FutureProvider<List<AchievementModel>>((ref) async {
+final achievementsProvider = FutureProvider<List<AchievementModel>>((
+  ref,
+) async {
   final repo = ref.watch(progressRepositoryProvider);
   final user = ref.watch(authStateProvider).value;
   final userProgress = ref.watch(userProgressProvider).value;
@@ -124,7 +132,9 @@ final achievementsProvider = FutureProvider<List<AchievementModel>>((ref) async 
     return ach.copyWith(
       isUnlocked: unlocked,
       progressRatio: unlocked ? 1.0 : ratio,
-      unlockedAt: unlocked && ach.unlockedAt == null ? DateTime.now() : ach.unlockedAt,
+      unlockedAt: unlocked && ach.unlockedAt == null
+          ? DateTime.now()
+          : ach.unlockedAt,
     );
   }).toList();
 });

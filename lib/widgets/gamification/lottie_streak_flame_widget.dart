@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_animate/flutter_animate.dart';
+
 import '../../utils/constants.dart';
 
 class LottieStreakFlameWidget extends StatefulWidget {
@@ -8,10 +9,12 @@ class LottieStreakFlameWidget extends StatefulWidget {
   const LottieStreakFlameWidget({super.key, required this.streakDays});
 
   @override
-  State<LottieStreakFlameWidget> createState() => _LottieStreakFlameWidgetState();
+  State<LottieStreakFlameWidget> createState() =>
+      _LottieStreakFlameWidgetState();
 }
 
-class _LottieStreakFlameWidgetState extends State<LottieStreakFlameWidget> with SingleTickerProviderStateMixin {
+class _LottieStreakFlameWidgetState extends State<LottieStreakFlameWidget>
+    with SingleTickerProviderStateMixin {
   late AnimationController _flickerController;
   late Animation<double> _scaleAnimation;
   late Animation<double> _opacityAnimation;
@@ -25,17 +28,11 @@ class _LottieStreakFlameWidgetState extends State<LottieStreakFlameWidget> with 
     )..repeat(reverse: true);
 
     _scaleAnimation = Tween<double>(begin: 0.94, end: 1.18).animate(
-      CurvedAnimation(
-        parent: _flickerController,
-        curve: Curves.easeInOutSine,
-      ),
+      CurvedAnimation(parent: _flickerController, curve: Curves.easeInOutSine),
     );
 
     _opacityAnimation = Tween<double>(begin: 0.75, end: 1.0).animate(
-      CurvedAnimation(
-        parent: _flickerController,
-        curve: Curves.easeInOut,
-      ),
+      CurvedAnimation(parent: _flickerController, curve: Curves.easeInOut),
     );
   }
 
@@ -48,7 +45,9 @@ class _LottieStreakFlameWidgetState extends State<LottieStreakFlameWidget> with 
   @override
   Widget build(BuildContext context) {
     final bool hasStreak = widget.streakDays > 0;
-    final double scale = widget.streakDays >= 8 ? 1.25 : (widget.streakDays >= 4 ? 1.1 : 0.95);
+    final double scale = widget.streakDays >= 8
+        ? 1.25
+        : (widget.streakDays >= 4 ? 1.1 : 0.95);
     final Color primaryAuraColor = widget.streakDays >= 8
         ? AppColors.gold500
         : (widget.streakDays >= 4 ? AppColors.terracotta : AppColors.gold400);
@@ -65,18 +64,26 @@ class _LottieStreakFlameWidgetState extends State<LottieStreakFlameWidget> with 
           children: [
             // Outer Glowing Flickering Aura Ring
             Transform.scale(
-              scale: _scaleAnimation.value * (widget.streakDays >= 8 ? 1.1 : 1.0),
+              scale:
+                  _scaleAnimation.value * (widget.streakDays >= 8 ? 1.1 : 1.0),
               child: Container(
                 width: 42 * scale,
                 height: 42 * scale,
                 decoration: BoxDecoration(
                   shape: BoxShape.circle,
-                  color: primaryAuraColor.withValues(alpha: (hasStreak ? 0.35 : 0.08) * _opacityAnimation.value),
+                  color: primaryAuraColor.withValues(
+                    alpha: (hasStreak ? 0.35 : 0.08) * _opacityAnimation.value,
+                  ),
                   boxShadow: [
                     if (hasStreak)
                       BoxShadow(
-                        color: primaryAuraColor.withValues(alpha: 0.65 * _opacityAnimation.value),
-                        blurRadius: (widget.streakDays >= 8 ? 18 : 12) * scale * _scaleAnimation.value,
+                        color: primaryAuraColor.withValues(
+                          alpha: 0.65 * _opacityAnimation.value,
+                        ),
+                        blurRadius:
+                            (widget.streakDays >= 8 ? 18 : 12) *
+                            scale *
+                            _scaleAnimation.value,
                         spreadRadius: (widget.streakDays >= 8 ? 4 : 2) * scale,
                       ),
                   ],
@@ -94,7 +101,9 @@ class _LottieStreakFlameWidgetState extends State<LottieStreakFlameWidget> with 
                   decoration: BoxDecoration(
                     shape: BoxShape.circle,
                     border: Border.all(
-                      color: AppColors.gold400.withValues(alpha: 0.5 * _opacityAnimation.value),
+                      color: AppColors.gold400.withValues(
+                        alpha: 0.5 * _opacityAnimation.value,
+                      ),
                       width: 1.5,
                     ),
                   ),
@@ -103,18 +112,21 @@ class _LottieStreakFlameWidgetState extends State<LottieStreakFlameWidget> with 
 
             // Dynamic Flame Icon with Shimmer & Scale Bounce
             Transform.scale(
-              scale: _scaleAnimation.value,
-              child: Icon(
-                Icons.local_fire_department,
-                color: flameColor,
-                size: 28 * scale,
-              ),
-            ).animate(onPlay: (c) => c.repeat(reverse: true))
-             .shimmer(duration: (widget.streakDays >= 8 ? 800.ms : 1300.ms), color: AppColors.gold300),
+                  scale: _scaleAnimation.value,
+                  child: Icon(
+                    Icons.local_fire_department,
+                    color: flameColor,
+                    size: 28 * scale,
+                  ),
+                )
+                .animate(onPlay: (c) => c.repeat(reverse: true))
+                .shimmer(
+                  duration: (widget.streakDays >= 8 ? 800.ms : 1300.ms),
+                  color: AppColors.gold300,
+                ),
           ],
         );
       },
     );
   }
 }
-
