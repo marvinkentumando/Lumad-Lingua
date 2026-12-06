@@ -8,6 +8,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../../utils/constants.dart';
 import '../../providers/auth_provider.dart';
 import '../../providers/daily_quests_provider.dart';
+import '../../providers/theme_provider.dart';
 import '../../models/daily_quest_model.dart';
 import '../../utils/audio_helper.dart';
 import '../../widgets/common/brand_button.dart';
@@ -131,9 +132,15 @@ class _SentimentQuizScreenState extends ConsumerState<SentimentQuizScreen> {
       _hasAnswered = true;
       if (isCorrect) {
         _score++;
-        AudioHelper.playSfx(AudioHelper.sfxSuccess);
+        AudioHelper.playSfx(
+          AudioHelper.sfxSuccess,
+          enabled: ref.read(soundEffectsProvider),
+        );
       } else {
-        AudioHelper.playSfx(AudioHelper.sfxError);
+        AudioHelper.playSfx(
+          AudioHelper.sfxError,
+          enabled: ref.read(soundEffectsProvider),
+        );
       }
     });
   }

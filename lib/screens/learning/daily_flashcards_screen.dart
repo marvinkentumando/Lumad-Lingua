@@ -14,6 +14,7 @@ import '../../data/mock_vocabulary.dart';
 import '../../providers/auth_provider.dart';
 import '../../providers/dictionary_provider.dart';
 import '../../providers/daily_quests_provider.dart';
+import '../../providers/theme_provider.dart';
 import '../../models/daily_quest_model.dart';
 import '../../utils/audio_helper.dart';
 import '../../widgets/common/brand_button.dart';
@@ -100,6 +101,10 @@ class _DailyFlashcardsScreenState extends ConsumerState<DailyFlashcardsScreen>
   void _flipCard() {
     HapticFeedback.lightImpact();
     if (_flipController.isAnimating) return;
+    AudioHelper.playSfx(
+      AudioHelper.sfxClick,
+      enabled: ref.read(soundEffectsProvider),
+    );
     if (_isFlipped) {
       _flipController.reverse().then((_) {
         if (mounted) setState(() => _isFlipped = false);
@@ -115,6 +120,10 @@ class _DailyFlashcardsScreenState extends ConsumerState<DailyFlashcardsScreen>
     if (_isThrowing) return;
     if (_currentIndex < _dailyWords.length - 1) {
       HapticFeedback.mediumImpact();
+      AudioHelper.playSfx(
+        AudioHelper.sfxCorrect,
+        enabled: ref.read(soundEffectsProvider),
+      );
       setState(() {
         _isThrowing = true;
       });
@@ -132,7 +141,10 @@ class _DailyFlashcardsScreenState extends ConsumerState<DailyFlashcardsScreen>
         _isCompleted = true;
       });
       _confettiController.play();
-      AudioHelper.playSfx(AudioHelper.sfxSuccess);
+      AudioHelper.playSfx(
+        AudioHelper.sfxSuccess,
+        enabled: ref.read(soundEffectsProvider),
+      );
 
       // Increment daily quest progress for flashcards
       ref

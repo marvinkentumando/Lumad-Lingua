@@ -1,10 +1,10 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:shared_preferences/shared_preferences.dart';
 
 import '../models/activity_model.dart';
 import '../repositories/lesson_repository.dart';
 import 'lesson_provider.dart';
 import 'auth_provider.dart';
+import 'hearts_provider.dart';
 
 class LessonSessionState {
   final String lessonId;
@@ -70,44 +70,11 @@ class LessonSessionNotifier extends AsyncNotifier<LessonSessionState> {
   }
 
   Future<int> _calculatePersistentHearts() async {
-    try {
-      final prefs = await SharedPreferences.getInstance();
-      final user = ref.read(authStateProvider).value;
-      if (user != null && user.inventory.contains('powerup_unlimited_hearts')) {
-        return 5;
-      }
-
-      int hearts = prefs.getInt('lumad_hearts_count') ?? 5;
-      int lastTimestamp =
-          prefs.getInt('lumad_last_heart_timestamp') ??
-          DateTime.now().millisecondsSinceEpoch;
-
-      final now = DateTime.now().millisecondsSinceEpoch;
-      final elapsedSeconds = (now - lastTimestamp) ~/ 1000;
-
-      if (elapsedSeconds >= 1800 && hearts < 5) {
-        final regenerated = elapsedSeconds ~/ 1800;
-        hearts = (hearts + regenerated).clamp(0, 5);
-        final remainderSeconds = elapsedSeconds % 1800;
-        final newLastTimestamp = now - (remainderSeconds * 1000);
-        await prefs.setInt('lumad_hearts_count', hearts);
-        await prefs.setInt('lumad_last_heart_timestamp', newLastTimestamp);
-      }
-      return hearts;
-    } catch (_) {
-      return 5;
-    }
+    return ref.read(heartsProvider.notifier).calculatePersistentHearts();
   }
 
   Future<void> _savePersistentHearts(int count) async {
-    try {
-      final prefs = await SharedPreferences.getInstance();
-      await prefs.setInt('lumad_hearts_count', count.clamp(0, 5));
-      await prefs.setInt(
-        'lumad_last_heart_timestamp',
-        DateTime.now().millisecondsSinceEpoch,
-      );
-    } catch (_) {}
+    await ref.read(heartsProvider.notifier).saveHearts(count);
   }
 
   Future<void> startLesson(String lessonId) async {
@@ -155,16 +122,7 @@ class LessonSessionNotifier extends AsyncNotifier<LessonSessionState> {
 
     final newMissed = List<ActivityModel>.from(session.missedActivities);
 
-    if (session.isReviewMode) {
-      if (isCorrect) {
-        newHearts = hasUnlimitedHearts
-            ? 5
-            : (session.hearts + 1).clamp(
-                0,
-                5,
-              ); // Restore +1 heart on correct review retry!
-      }
-    } else {
+    if (!session.isReviewMode) {
       if (!isCorrect) {
         newHearts = hasUnlimitedHearts ? 5 : (session.hearts - 1).clamp(0, 5);
         if (session.currentActivity != null &&

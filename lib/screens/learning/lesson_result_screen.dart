@@ -4,6 +4,8 @@ import 'package:flutter_animate/flutter_animate.dart';
 import 'package:go_router/go_router.dart';
 import 'package:confetti/confetti.dart';
 
+import '../../utils/audio_helper.dart';
+import '../../providers/theme_provider.dart';
 import '../../utils/constants.dart';
 import '../../models/daily_quest_model.dart';
 import '../../models/route_args.dart';
@@ -39,6 +41,11 @@ class _LessonResultScreenState extends ConsumerState<LessonResultScreen> {
     _confettiController.play();
 
     WidgetsBinding.instance.addPostFrameCallback((_) {
+      AudioHelper.playSfx(
+        AudioHelper.sfxSuccess,
+        enabled: ref.read(soundEffectsProvider),
+      );
+
       ref
           .read(dailyQuestsProvider.notifier)
           .incrementProgress(QuestType.lesson);

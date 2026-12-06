@@ -6,6 +6,7 @@ import 'package:flutter_animate/flutter_animate.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../utils/constants.dart';
+import '../../utils/audio_helper.dart';
 import '../../providers/auth_provider.dart';
 import '../../providers/theme_provider.dart';
 import '../../providers/localization_provider.dart';
@@ -276,6 +277,10 @@ class _ShopScreenState extends ConsumerState<ShopScreen> {
     }
 
     if (currentCrystals < item.priceCrystals) {
+      AudioHelper.playSfx(
+        AudioHelper.sfxError,
+        enabled: ref.read(soundEffectsProvider),
+      );
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
           content: Text(
@@ -369,6 +374,10 @@ class _ShopScreenState extends ConsumerState<ShopScreen> {
   }
 
   void _showPurchaseSuccessDialog(ShopItemModel item) {
+    AudioHelper.playSfx(
+      AudioHelper.sfxSuccess,
+      enabled: ref.read(soundEffectsProvider),
+    );
     showDialog(
       context: context,
       builder: (context) => AlertDialog(
@@ -779,6 +788,10 @@ class _ShopScreenState extends ConsumerState<ShopScreen> {
                                             if (claimed) {
                                               _confettiController.play();
                                               HapticFeedback.heavyImpact();
+                                              AudioHelper.playSfx(
+                                                AudioHelper.sfxSuccess,
+                                                enabled: ref.read(soundEffectsProvider),
+                                              );
                                               if (context.mounted) {
                                                 ScaffoldMessenger.of(context)
                                                     .showSnackBar(

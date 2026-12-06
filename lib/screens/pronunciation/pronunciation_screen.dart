@@ -11,6 +11,8 @@ import 'package:path_provider/path_provider.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 
 import '../../utils/constants.dart';
+import '../../utils/audio_helper.dart';
+import '../../providers/theme_provider.dart';
 import '../../config/app_config.dart';
 import '../../data/mock_lessons.dart';
 import '../../models/daily_quest_model.dart';
@@ -489,6 +491,10 @@ class _PronunciationScreenState extends ConsumerState<PronunciationScreen> {
         _lastEarnedXp = earnedXp;
         _lastEarnedCrystals = earnedCrystals;
       });
+      AudioHelper.playSfx(
+        finalScore >= 70 ? AudioHelper.sfxSuccess : AudioHelper.sfxError,
+        enabled: ref.read(soundEffectsProvider),
+      );
     }
   }
 

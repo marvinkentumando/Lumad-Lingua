@@ -14,6 +14,7 @@ import '../../providers/daily_quests_provider.dart';
 import '../../providers/progress_provider.dart';
 import '../../providers/auth_provider.dart';
 import '../../providers/duel_provider.dart';
+import '../../providers/theme_provider.dart';
 import '../../widgets/common/app_card.dart';
 import '../../widgets/common/brand_button.dart';
 import '../../widgets/common/lumad_background.dart';
@@ -152,7 +153,10 @@ class _DuelBattleScreenState extends ConsumerState<DuelBattleScreen> {
     });
 
     if (isCorrect) {
-      AudioHelper.playSfx(AudioHelper.sfxCorrect);
+      AudioHelper.playSfx(
+        AudioHelper.sfxCorrect,
+        enabled: ref.read(soundEffectsProvider),
+      );
       if (responseTimeMs < 3500) {
         _speedStreakCount++;
         _slashTitle = _speedStreakCount > 1
@@ -163,7 +167,10 @@ class _DuelBattleScreenState extends ConsumerState<DuelBattleScreen> {
         HapticFeedback.heavyImpact();
       }
     } else {
-      AudioHelper.playSfx(AudioHelper.sfxError);
+      AudioHelper.playSfx(
+        AudioHelper.sfxError,
+        enabled: ref.read(soundEffectsProvider),
+      );
       _speedStreakCount = 0;
     }
 
@@ -225,6 +232,10 @@ class _DuelBattleScreenState extends ConsumerState<DuelBattleScreen> {
 
     if (mounted) {
       HapticFeedback.heavyImpact();
+      AudioHelper.playSfx(
+        isWinner ? AudioHelper.sfxSuccess : AudioHelper.sfxError,
+        enabled: ref.read(soundEffectsProvider),
+      );
       showDialog(
         context: context,
         barrierDismissible: false,

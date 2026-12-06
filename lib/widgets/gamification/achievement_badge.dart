@@ -4,6 +4,8 @@ import 'package:flutter_animate/flutter_animate.dart';
 
 import '../../models/achievement_model.dart';
 import '../../utils/constants.dart';
+import '../../utils/audio_helper.dart';
+import '../../providers/theme_provider.dart';
 import '../common/brand_card.dart';
 import '../common/brand_button.dart';
 
@@ -17,7 +19,12 @@ class AchievementBadgeWidget extends ConsumerWidget {
     bool isUnlocked,
     double progress,
     String remainingText,
+    WidgetRef ref,
   ) {
+    AudioHelper.playSfx(
+      isUnlocked ? AudioHelper.sfxSuccess : AudioHelper.sfxClick,
+      enabled: ref.read(soundEffectsProvider),
+    );
     showDialog(
       context: context,
       builder: (context) => AlertDialog(
@@ -193,7 +200,7 @@ class AchievementBadgeWidget extends ConsumerWidget {
 
     return BrandCard(
       onTap: () =>
-          _showBadgeDetailsDialog(context, isUnlocked, progress, remainingText),
+          _showBadgeDetailsDialog(context, isUnlocked, progress, remainingText, ref),
       backgroundColor: isUnlocked ? AppColors.gold500 : lockedBg,
       border: Border.all(
         color: isUnlocked ? AppColors.gold700 : lockedBorderColor,

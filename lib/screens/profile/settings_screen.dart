@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../utils/constants.dart';
+import '../../utils/audio_helper.dart';
 import '../../providers/theme_provider.dart';
 import '../../providers/auth_provider.dart';
 import '../../providers/localization_provider.dart';
@@ -156,8 +157,12 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                     ),
                     value: soundEffects,
                     activeThumbColor: AppColors.gold500,
-                    onChanged: (val) =>
-                        ref.read(soundEffectsProvider.notifier).toggle(val),
+                    onChanged: (val) {
+                      ref.read(soundEffectsProvider.notifier).toggle(val);
+                      if (val) {
+                        AudioHelper.playSfx(AudioHelper.sfxClick, enabled: true);
+                      }
+                    },
                   ),
                   const Divider(color: AppColors.forest700),
                   SwitchListTile(

@@ -1,0 +1,155 @@
+import 'dart:async';
+import 'package:flutter/material.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+import '../../utils/constants.dart';
+import 'brand_button.dart';
+
+class HeartRefillModalDialog extends StatefulWidget {
+  final int currentHearts;
+  final VoidCallback onRefillPractice;
+
+  const HeartRefillModalDialog({
+    super.key,
+    required this.currentHearts,
+    required this.onRefillPractice,
+  });
+
+  @override
+  State<HeartRefillModalDialog> createState() => _HeartRefillModalDialogState();
+}
+
+class _HeartRefillModalDialogState extends State<HeartRefillModalDialog> {
+  late Timer _ticker;
+  int _remainingSeconds = 1800;
+
+  @override
+  void initState() {
+    super.initState();
+    _calculateRemaining();
+    _ticker = Timer.periodic(const Duration(seconds: 1), (_) {
+      if (mounted) {
+        setState(() {
+          _calculateRemaining();
+        });
+      }
+    });
+  }
+
+  void _calculateRemaining() async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      final lastTimestamp =
+          prefs.getInt('lumad_last_heart_timestamp') ??
+          DateTime.now().millisecondsSinceEpoch;
+      final now = DateTime.now().millisecondsSinceEpoch;
+      final elapsedSeconds = (now - lastTimestamp) ~/ 1000;
+      final rem = 1800 - (elapsedSeconds % 1800);
+      if (mounted) {
+        setState(() {
+          _remainingSeconds = rem.clamp(0, 1800);
+        });
+      }
+    } catch (_) {
+      _remainingSeconds = 1800;
+    }
+  }
+
+  @override
+  void dispose() {
+    _ticker.cancel();
+    super.dispose();
+  }
+
+  String _formatMMSS(int seconds) {
+    final m = (seconds ~/ 60).toString().padLeft(2, '0');
+    final s = (seconds % 60).toString().padLeft(2, '0');
+    return '$m:$s mins';
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final isFull = widget.currentHearts >= 5;
+
+    return AlertDialog(
+      backgroundColor: AppColors.forest800,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(AppRadius.modal),
+      ),
+      title: Row(
+        children: [
+          const Icon(Icons.favorite, color: AppColors.semanticRed, size: 28),
+          const SizedBox(width: 8),
+          Text(
+            'Heart Regeneration',
+            style: AppTypography.h3.copyWith(color: Colors.white),
+          ),
+        ],
+      ),
+      content: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            'You have ${widget.currentHearts} / 5 hearts remaining.',
+            style: AppTypography.body.copyWith(color: Colors.white),
+          ),
+          const SizedBox(height: 12),
+          Container(
+            padding: const EdgeInsets.all(12),
+            decoration: BoxDecoration(
+              color: AppColors.forest900,
+              borderRadius: BorderRadius.circular(AppRadius.card),
+              border: Border.all(color: AppColors.forest700),
+            ),
+            child: Row(
+              children: [
+                const Icon(
+                  Icons.timer_outlined,
+                  color: AppColors.gold500,
+                  size: 24,
+                ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        'Next Heart Refill in',
+                        style: AppTypography.caption.copyWith(
+                          color: AppColors.creamBorder,
+                        ),
+                      ),
+                      const SizedBox(height: 2),
+                      Text(
+                        isFull
+                            ? 'Full Hearts 💖'
+                            : _formatMMSS(_remainingSeconds),
+                        style: AppTypography.labelBold.copyWith(
+                          color: AppColors.gold400,
+                          fontSize: 16,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.of(context).pop(),
+          child: const Text('Close'),
+        ),
+        if (!isFull)
+          BrandButton(
+            text: 'Practice to Earn Heart',
+            type: BrandButtonType.primary,
+            onPressed: widget.onRefillPractice,
+          ),
+      ],
+    );
+  }
+}

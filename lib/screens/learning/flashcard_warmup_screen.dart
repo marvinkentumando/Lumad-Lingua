@@ -2,26 +2,29 @@ import 'dart:math';
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../utils/constants.dart';
 import '../../models/lesson_model.dart';
+import '../../providers/theme_provider.dart';
 import '../../widgets/common/brand_card.dart';
 import '../../widgets/common/brand_button.dart';
 import '../../widgets/common/lumad_background.dart';
 import '../../widgets/common/lumad_detail_navbar.dart';
 import '../../utils/audio_helper.dart';
 
-class FlashcardWarmupScreen extends StatefulWidget {
+class FlashcardWarmupScreen extends ConsumerStatefulWidget {
   final LessonModel lesson;
 
   const FlashcardWarmupScreen({super.key, required this.lesson});
 
   @override
-  State<FlashcardWarmupScreen> createState() => _FlashcardWarmupScreenState();
+  ConsumerState<FlashcardWarmupScreen> createState() =>
+      _FlashcardWarmupScreenState();
 }
 
-class _FlashcardWarmupScreenState extends State<FlashcardWarmupScreen> {
+class _FlashcardWarmupScreenState extends ConsumerState<FlashcardWarmupScreen> {
   int _currentIndex = 0;
   bool _isFlipped = false;
   bool _isPlayingAudio = false;
@@ -76,6 +79,10 @@ class _FlashcardWarmupScreenState extends State<FlashcardWarmupScreen> {
   }
 
   void _showCompletionDialog() {
+    AudioHelper.playSfx(
+      AudioHelper.sfxSuccess,
+      enabled: ref.read(soundEffectsProvider),
+    );
     showDialog(
       context: context,
       barrierDismissible: false,
@@ -204,6 +211,10 @@ class _FlashcardWarmupScreenState extends State<FlashcardWarmupScreen> {
                     child: GestureDetector(
                       onTap: () {
                         HapticFeedback.lightImpact();
+                        AudioHelper.playSfx(
+                          AudioHelper.sfxClick,
+                          enabled: ref.read(soundEffectsProvider),
+                        );
                         setState(() => _isFlipped = !_isFlipped);
                       },
                       child: TweenAnimationBuilder<double>(

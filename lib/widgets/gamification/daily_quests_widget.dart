@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../utils/constants.dart';
+import '../../utils/audio_helper.dart';
 import '../../providers/theme_provider.dart';
 import '../../providers/daily_quests_provider.dart';
 import '../../providers/auth_provider.dart';
@@ -243,6 +244,10 @@ class _DailyQuestsWidgetState extends ConsumerState<DailyQuestsWidget> {
                                                       .claimQuest(quest.id);
                                                   if (claimed &&
                                                       sheetContext.mounted) {
+                                                    AudioHelper.playSfx(
+                                                      AudioHelper.sfxSuccess,
+                                                      enabled: ref.read(soundEffectsProvider),
+                                                    );
                                                     ScaffoldMessenger.of(
                                                       sheetContext,
                                                     ).showSnackBar(

@@ -1,3 +1,4 @@
+import 'package:flutter/services.dart';
 import 'package:just_audio/just_audio.dart';
 
 import 'audio_cache_manager.dart';
@@ -14,6 +15,14 @@ class AudioHelper {
   static const String sfxError = 'assets/audio/error.MP3';
   static const String sfxSuccess =
       'assets/audio/success_1.MP3'; // Level up & quest completion
+
+  /// Plays system native tap sound (instant zero-latency tactile feedback)
+  static Future<void> playSystemClick({bool enabled = true}) async {
+    if (!enabled) return;
+    try {
+      await SystemSound.play(SystemSoundType.click);
+    } catch (_) {}
+  }
 
   /// Resolves relative audio paths into public Supabase Storage URLs.
   static String? resolveSupabaseAudioUrl(String? audioPath) {
@@ -65,19 +74,38 @@ class AudioHelper {
     } catch (_) {}
   }
 
-  /// Plays a sound effect asset if sound effects are enabled.
-  static Future<void> playSfx(String assetPath, {bool enabled = true}) async {
+  /// Plays a sound effect asset or online CDN URL if enabled, with native system sound fallback.
+  static Future<void> playSfx(String assetOrUrl, {bool enabled = true}) async {
     if (!enabled) return;
     try {
       final sfxPlayer = AudioPlayer();
-      await sfxPlayer.setAsset(assetPath);
+      final trimmed = assetOrUrl.trim();
+
+      if (trimmed.startsWith('assets/')) {
+        await sfxPlayer.setAsset(trimmed);
+      } else if (trimmed.startsWith('http://') || trimmed.startsWith('https://')) {
+        final cachedPath = await AudioCacheManager.getOrCacheAudio(trimmed);
+        if (cachedPath != null) {
+          await sfxPlayer.setFilePath(cachedPath);
+        } else {
+          await sfxPlayer.setUrl(trimmed);
+        }
+      } else {
+        // Fall back to system click for unspecified assets
+        await playSystemClick(enabled: enabled);
+        return;
+      }
+
       sfxPlayer.playerStateStream.listen((state) {
         if (state.processingState == ProcessingState.completed) {
           sfxPlayer.dispose();
         }
       });
       await sfxPlayer.play();
-    } catch (_) {}
+    } catch (_) {
+      // Fallback to system click if asset or network playback fails
+      await playSystemClick(enabled: enabled);
+    }
   }
 
   /// Stops any currently active audio playback

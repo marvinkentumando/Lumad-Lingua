@@ -11,8 +11,10 @@ import '../../providers/auth_provider.dart';
 import '../../providers/theme_provider.dart';
 import '../../providers/localization_provider.dart';
 import '../../providers/notification_history_provider.dart';
+import '../../providers/hearts_provider.dart';
 import '../../models/notification_item_model.dart';
 import 'lumad_logo_emblem.dart';
+import 'heart_refill_modal.dart';
 import '../gamification/streak_indicator.dart';
 
 ImageProvider? getAvatarImage(String? url) {
@@ -39,6 +41,8 @@ class LumadTopNavbar extends ConsumerWidget implements PreferredSizeWidget {
     final isCustomActive = ref.watch(customThemeAccentProvider);
     final langCode = ref.watch(localizationProvider);
     final notifications = ref.watch(notificationHistoryProvider);
+    final heartsAsync = ref.watch(heartsProvider);
+    final heartsCount = heartsAsync.value ?? 5;
     final unreadCount = notifications
         .where((AppNotification n) => !n.isRead)
         .length;
@@ -120,6 +124,71 @@ class LumadTopNavbar extends ConsumerWidget implements PreferredSizeWidget {
               StreakIndicator(
                 streakDays: user?.streakDays ?? 0,
                 onTap: () => context.push('/streak'),
+              ),
+              const SizedBox(width: 8),
+              GestureDetector(
+                onTap: () {
+                  showDialog(
+                    context: context,
+                    builder: (dialogContext) => HeartRefillModalDialog(
+                      currentHearts: heartsCount,
+                      onRefillPractice: () {
+                        Navigator.of(dialogContext).pop();
+                        ref.read(heartsProvider.notifier).refillHearts();
+                        ScaffoldMessenger.of(context).showSnackBar(
+                          const SnackBar(
+                            content: Text(
+                              'Practice completed! +1 Heart restored. 💖',
+                            ),
+                          ),
+                        );
+                      },
+                    ),
+                  );
+                },
+                child: Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 10,
+                    vertical: 5,
+                  ),
+                  decoration: BoxDecoration(
+                    color: AppColors.semanticRed.withValues(alpha: 0.18),
+                    borderRadius: BorderRadius.circular(20),
+                    border: Border.all(
+                      color: AppColors.semanticRed.withValues(alpha: 0.5),
+                      width: 1.2,
+                    ),
+                    boxShadow: [
+                      BoxShadow(
+                        color: Colors.black.withValues(alpha: 0.15),
+                        offset: const Offset(0, 2),
+                        blurRadius: 4,
+                      ),
+                    ],
+                  ),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      const Icon(
+                        Icons.favorite,
+                        color: AppColors.semanticRed,
+                        size: 16,
+                      ),
+                      const SizedBox(width: 4),
+                      Text(
+                        '$heartsCount',
+                        key: ValueKey('hearts_$heartsCount'),
+                        style: AppTypography.labelBold.copyWith(
+                          color: Colors.white,
+                          fontSize: 13,
+                        ),
+                      ).animate().scale(
+                        duration: 300.ms,
+                        curve: Curves.easeOutBack,
+                      ),
+                    ],
+                  ),
+                ),
               ),
               const SizedBox(width: 8),
               GestureDetector(
