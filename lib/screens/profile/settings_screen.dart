@@ -12,6 +12,7 @@ import '../../services/database_service.dart';
 import '../../providers/dictionary_provider.dart';
 import '../../widgets/common/app_card.dart';
 import '../../widgets/common/lumad_background.dart';
+import '../../widgets/common/lumad_detail_navbar.dart';
 
 class SettingsScreen extends ConsumerStatefulWidget {
   const SettingsScreen({super.key});
@@ -89,12 +90,8 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
     final isCustomAccentActive = ref.watch(customThemeAccentProvider);
 
     return Scaffold(
-      appBar: AppBar(
-        title: Text(
-          'App Settings',
-          style: AppTypography.h2.copyWith(color: Colors.white),
-        ),
-        backgroundColor: AppColors.forest700,
+      appBar: const LumadDetailNavbar(
+        title: 'App Settings',
       ),
       body: LumadBackground(
         child: ListView(

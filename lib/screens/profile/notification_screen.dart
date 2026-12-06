@@ -9,6 +9,7 @@ import '../../providers/notification_history_provider.dart';
 import '../../widgets/common/brand_card.dart';
 import '../../widgets/common/brand_button.dart';
 import '../../widgets/common/lumad_background.dart';
+import '../../widgets/common/lumad_detail_navbar.dart';
 import '../../services/notification_service.dart';
 
 class NotificationScreen extends ConsumerStatefulWidget {
@@ -132,13 +133,8 @@ class _NotificationScreenState extends ConsumerState<NotificationScreen> {
     }).toList();
 
     return Scaffold(
-      appBar: AppBar(
-        title: Text(
-          RegionalStrings.get(langCode, 'notificationsTitle'),
-          style: AppTypography.h2.copyWith(color: Colors.white),
-        ),
-        backgroundColor: AppColors.forest700,
-        elevation: 0,
+      appBar: LumadDetailNavbar(
+        title: RegionalStrings.get(langCode, 'notificationsTitle'),
         actions: [
           IconButton(
             icon: const Icon(Icons.settings_outlined, color: Colors.white70),

@@ -9,6 +9,7 @@ import '../../providers/theme_provider.dart';
 import '../../widgets/common/app_card.dart';
 import '../../widgets/common/brand_button.dart';
 import '../../widgets/common/lumad_background.dart';
+import '../../widgets/common/lumad_detail_navbar.dart';
 import '../../widgets/gamification/xp_badge.dart';
 
 class StreaksXpDashboardScreen extends ConsumerWidget {
@@ -59,12 +60,8 @@ class StreaksXpDashboardScreen extends ConsumerWidget {
     final progress = xpInCurrentLevel / xpNeededForNextLevel;
 
     return Scaffold(
-      appBar: AppBar(
-        title: Text(
-          'Streaks & XP Dashboard',
-          style: AppTypography.h2.copyWith(color: Colors.white),
-        ),
-        backgroundColor: AppColors.forest700,
+      appBar: LumadDetailNavbar(
+        title: 'Streaks & XP Dashboard',
         actions: [
           Padding(
             padding: const EdgeInsets.only(right: 16.0),

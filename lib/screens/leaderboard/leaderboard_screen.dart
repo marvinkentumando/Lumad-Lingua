@@ -18,11 +18,11 @@ import '../../widgets/common/app_card.dart';
 import '../../widgets/common/brand_card.dart';
 import '../../widgets/common/brand_button.dart';
 import '../../widgets/common/brand_filter_chip.dart';
-import '../../widgets/common/screen_header.dart';
 import '../../widgets/gamification/xp_badge.dart';
 import '../../widgets/gamification/streak_indicator.dart';
 import '../../widgets/common/guest_lock_dialog.dart';
 import '../../widgets/common/lumad_background.dart';
+import '../../widgets/common/lumad_detail_navbar.dart';
 
 ImageProvider? getAvatarImage(String? url) {
   if (url == null || url.isEmpty) return null;
@@ -271,16 +271,13 @@ class _LeaderboardScreenState extends ConsumerState<LeaderboardScreen> {
     final langCode = ref.watch(localizationProvider);
 
     return Scaffold(
+      appBar: LumadDetailNavbar(
+        title: RegionalStrings.get(langCode, 'globalLeaderboard'),
+      ),
       body: LumadBackground(
         child: SafeArea(
           child: Column(
             children: [
-              Padding(
-                padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
-                child: ScreenHeader(
-                  title: RegionalStrings.get(langCode, 'globalLeaderboard'),
-                ),
-              ),
               Expanded(
                 child: StreamBuilder<QuerySnapshot<Map<String, dynamic>>>(
                   stream: FirebaseFirestore.instance

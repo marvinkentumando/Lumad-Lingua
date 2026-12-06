@@ -10,6 +10,7 @@ import '../../models/achievement_model.dart';
 import '../../widgets/common/lumad_skeleton.dart';
 import '../../widgets/common/error_widget.dart';
 import '../../widgets/common/lumad_background.dart';
+import '../../widgets/common/lumad_detail_navbar.dart';
 import '../../widgets/common/brand_filter_chip.dart';
 
 class AchievementsScreen extends ConsumerStatefulWidget {
@@ -186,13 +187,8 @@ class _AchievementsScreenState extends ConsumerState<AchievementsScreen> {
 
     if (achievementsAsync.hasValue) {
       return Scaffold(
-        appBar: AppBar(
-          title: Text(
-            RegionalStrings.get(langCode, 'trophyRoom'),
-            style: AppTypography.h2.copyWith(color: Colors.white),
-          ),
-          backgroundColor: AppColors.forest700,
-          elevation: 0,
+        appBar: LumadDetailNavbar(
+          title: RegionalStrings.get(langCode, 'trophyRoom'),
         ),
         body: LumadBackground(
           child: buildContent(achievementsAsync.requireValue),
@@ -201,13 +197,8 @@ class _AchievementsScreenState extends ConsumerState<AchievementsScreen> {
     }
 
     return Scaffold(
-      appBar: AppBar(
-        title: Text(
-          RegionalStrings.get(langCode, 'trophyRoom'),
-          style: AppTypography.h2.copyWith(color: Colors.white),
-        ),
-        backgroundColor: AppColors.forest700,
-        elevation: 0,
+      appBar: LumadDetailNavbar(
+        title: RegionalStrings.get(langCode, 'trophyRoom'),
       ),
       body: LumadBackground(
         child: achievementsAsync.when(

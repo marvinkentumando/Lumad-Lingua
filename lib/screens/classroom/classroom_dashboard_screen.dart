@@ -11,6 +11,7 @@ import '../../widgets/gamification/xp_badge.dart';
 import '../../widgets/gamification/streak_indicator.dart';
 import '../../models/route_args.dart';
 import '../../widgets/common/lumad_background.dart';
+import '../../widgets/common/lumad_detail_navbar.dart';
 import '../../providers/auth_provider.dart';
 import '../../providers/classroom_provider.dart';
 import '../../providers/localization_provider.dart';
@@ -391,13 +392,8 @@ class _ClassroomDashboardScreenState
 
     if (user == null) {
       return Scaffold(
-        appBar: AppBar(
-          title: Text(
-            RegionalStrings.get(langCode, 'classroomDashboard'),
-            style: AppTypography.h2.copyWith(color: Colors.white),
-          ),
-          backgroundColor: AppColors.forest700,
-          iconTheme: const IconThemeData(color: Colors.white),
+        appBar: LumadDetailNavbar(
+          title: RegionalStrings.get(langCode, 'classroomDashboard'),
         ),
         body: LumadBackground(
           child: SafeArea(
@@ -464,13 +460,8 @@ class _ClassroomDashboardScreenState
         final studentsAsync = ref.watch(classroomStudentsProvider(studentIds));
 
         return Scaffold(
-          appBar: AppBar(
-            title: Text(
-              className,
-              style: AppTypography.h2.copyWith(color: Colors.white),
-            ),
-            backgroundColor: AppColors.forest700,
-            iconTheme: const IconThemeData(color: Colors.white),
+          appBar: LumadDetailNavbar(
+            title: className,
             actions: [
               PopupMenuButton<String>(
                 icon: const Icon(Icons.more_vert, color: Colors.white70),
@@ -847,12 +838,8 @@ class _ClassroomDashboardScreenState
         );
       },
       loading: () => Scaffold(
-        appBar: AppBar(
-          title: Text(
-            RegionalStrings.get(langCode, 'classroomDashboard'),
-            style: AppTypography.h2.copyWith(color: Colors.white),
-          ),
-          backgroundColor: AppColors.forest700,
+        appBar: LumadDetailNavbar(
+          title: RegionalStrings.get(langCode, 'classroomDashboard'),
         ),
         body: const LumadBackground(
           child: SafeArea(
@@ -864,12 +851,8 @@ class _ClassroomDashboardScreenState
         ),
       ),
       error: (e, _) => Scaffold(
-        appBar: AppBar(
-          title: Text(
-            RegionalStrings.get(langCode, 'classroomDashboard'),
-            style: AppTypography.h2.copyWith(color: Colors.white),
-          ),
-          backgroundColor: AppColors.forest700,
+        appBar: LumadDetailNavbar(
+          title: RegionalStrings.get(langCode, 'classroomDashboard'),
         ),
         body: LumadBackground(
           child: SafeArea(

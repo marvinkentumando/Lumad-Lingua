@@ -12,6 +12,7 @@ import '../../repositories/sentiment_repository.dart';
 import '../../widgets/common/brand_button.dart';
 import '../../widgets/common/brand_card.dart';
 import '../../widgets/common/lumad_background.dart';
+import '../../widgets/common/lumad_detail_navbar.dart';
 
 final sentimentRepositoryProvider = Provider<SentimentRepository>((ref) {
   return FirestoreSentimentRepository();
@@ -99,13 +100,8 @@ class _SentimentScreenState extends ConsumerState<SentimentScreen> {
     final langCode = ref.watch(localizationProvider);
 
     return Scaffold(
-      appBar: AppBar(
-        title: Text(
-          RegionalStrings.get(langCode, 'sentimentTitle'),
-          style: AppTypography.h2.copyWith(color: Colors.white),
-        ),
-        backgroundColor: AppColors.forest700,
-        iconTheme: const IconThemeData(color: Colors.white),
+      appBar: LumadDetailNavbar(
+        title: RegionalStrings.get(langCode, 'sentimentTitle'),
       ),
       body: LumadBackground(
         child: SafeArea(

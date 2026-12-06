@@ -11,6 +11,7 @@ import '../../widgets/common/brand_button.dart';
 import '../../widgets/common/brand_card.dart';
 import '../../widgets/common/lumad_logo_emblem.dart';
 import '../../widgets/common/lumad_background.dart';
+import '../../widgets/common/lumad_detail_navbar.dart';
 
 class RegisterScreen extends ConsumerStatefulWidget {
   const RegisterScreen({super.key});
@@ -135,13 +136,8 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen>
     );
 
     return Scaffold(
-      appBar: AppBar(
-        title: Text(
-          RegionalStrings.get(langCode, 'register'),
-          style: AppTypography.h2.copyWith(color: Colors.white),
-        ),
-        backgroundColor: AppColors.forest700,
-        elevation: 0,
+      appBar: LumadDetailNavbar(
+        title: RegionalStrings.get(langCode, 'register'),
       ),
       body: LumadBackground(
         child: SafeArea(

@@ -8,6 +8,7 @@ import '../../widgets/learning/lesson_card.dart';
 import '../../widgets/common/loading_widget.dart';
 import '../../widgets/common/error_widget.dart';
 import '../../widgets/common/lumad_background.dart';
+import '../../widgets/common/lumad_detail_navbar.dart';
 
 class UnitDetailsScreen extends ConsumerWidget {
   final String unitId;
@@ -19,13 +20,8 @@ class UnitDetailsScreen extends ConsumerWidget {
     final lessonsAsync = ref.watch(unitLessonsProvider(unitId));
 
     return Scaffold(
-      appBar: AppBar(
-        title: Text(
-          'Unit Lessons',
-          style: AppTypography.h2.copyWith(color: Colors.white),
-        ),
-        backgroundColor: AppColors.forest700,
-        elevation: 0,
+      appBar: const LumadDetailNavbar(
+        title: 'Unit Lessons',
       ),
       body: LumadBackground(
         child: SafeArea(

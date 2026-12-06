@@ -9,6 +9,7 @@ import '../../providers/daily_quests_provider.dart';
 import '../../providers/progress_provider.dart';
 import '../../widgets/common/brand_card.dart';
 import '../../widgets/common/lumad_background.dart';
+import '../../widgets/common/lumad_detail_navbar.dart';
 import '../../widgets/audio/audio_player_widget.dart';
 
 class WordDetailsScreen extends ConsumerWidget {
@@ -34,12 +35,9 @@ class WordDetailsScreen extends ConsumerWidget {
     });
 
     return Scaffold(
-      appBar: AppBar(
-        title: Text(
-          vocabulary.headword,
-          style: AppTypography.h2.copyWith(color: Colors.white),
-        ),
-        backgroundColor: AppColors.forest700,
+      appBar: LumadDetailNavbar(
+        title: vocabulary.headword,
+        subtitle: vocabulary.partOfSpeech.isNotEmpty ? vocabulary.partOfSpeech : null,
         actions: [
           IconButton(
             icon: Icon(

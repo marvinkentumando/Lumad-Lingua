@@ -13,6 +13,7 @@ import '../../utils/audio_helper.dart';
 import '../../widgets/common/brand_button.dart';
 import '../../widgets/common/brand_card.dart';
 import '../../widgets/common/lumad_background.dart';
+import '../../widgets/common/lumad_detail_navbar.dart';
 
 enum SentimentTone { positive, neutral, negative }
 
@@ -185,13 +186,8 @@ class _SentimentQuizScreenState extends ConsumerState<SentimentQuizScreen> {
   Widget build(BuildContext context) {
     if (_isCompleted) {
       return Scaffold(
-        appBar: AppBar(
-          title: Text(
-            'Sentiment Quiz Results',
-            style: AppTypography.h2.copyWith(color: Colors.white),
-          ),
-          backgroundColor: AppColors.forest700,
-          elevation: 0,
+        appBar: const LumadDetailNavbar(
+          title: 'Sentiment Quiz Results',
         ),
         body: LumadBackground(
           child: Stack(
@@ -292,13 +288,8 @@ class _SentimentQuizScreenState extends ConsumerState<SentimentQuizScreen> {
     final currentItem = _quizItems[_currentIndex];
 
     return Scaffold(
-      appBar: AppBar(
-        title: Text(
-          'Sentiment Quiz',
-          style: AppTypography.h2.copyWith(color: Colors.white),
-        ),
-        backgroundColor: AppColors.forest700,
-        elevation: 0,
+      appBar: const LumadDetailNavbar(
+        title: 'Sentiment Quiz',
       ),
       body: LumadBackground(
         child: SafeArea(

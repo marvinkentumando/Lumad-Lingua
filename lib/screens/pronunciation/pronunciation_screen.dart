@@ -25,6 +25,7 @@ import '../../services/admin_config_service.dart';
 import '../../widgets/common/brand_button.dart';
 import '../../widgets/common/brand_card.dart';
 import '../../widgets/common/lumad_background.dart';
+import '../../widgets/common/lumad_detail_navbar.dart';
 import '../../widgets/common/loading_widget.dart';
 import '../../widgets/audio/recording_button.dart';
 import '../../widgets/audio/audio_player_widget.dart';
@@ -499,12 +500,8 @@ class _PronunciationScreenState extends ConsumerState<PronunciationScreen> {
 
     return Scaffold(
       backgroundColor: Colors.transparent,
-      appBar: AppBar(
-        title: Text(
-          RegionalStrings.get(langCode, 'pronunciationLab'),
-          style: AppTypography.h2.copyWith(color: Colors.white),
-        ),
-        backgroundColor: AppColors.forest700,
+      appBar: LumadDetailNavbar(
+        title: RegionalStrings.get(langCode, 'pronunciationLab'),
         actions: [
           IconButton(
             icon: const Icon(Icons.history, color: AppColors.gold500),

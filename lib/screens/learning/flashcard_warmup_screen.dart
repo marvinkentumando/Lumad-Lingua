@@ -9,6 +9,7 @@ import '../../models/lesson_model.dart';
 import '../../widgets/common/brand_card.dart';
 import '../../widgets/common/brand_button.dart';
 import '../../widgets/common/lumad_background.dart';
+import '../../widgets/common/lumad_detail_navbar.dart';
 import '../../utils/audio_helper.dart';
 
 class FlashcardWarmupScreen extends StatefulWidget {
@@ -117,13 +118,8 @@ class _FlashcardWarmupScreenState extends State<FlashcardWarmupScreen> {
 
     if (flashcards.isEmpty) {
       return Scaffold(
-        appBar: AppBar(
-          title: Text(
-            'Flashcard Warm-up',
-            style: AppTypography.h2.copyWith(color: Colors.white),
-          ),
-          backgroundColor: AppColors.forest700,
-          elevation: 0,
+        appBar: const LumadDetailNavbar(
+          title: 'Flashcard Warm-up',
         ),
         body: LumadBackground(
           child: Center(
@@ -161,13 +157,8 @@ class _FlashcardWarmupScreenState extends State<FlashcardWarmupScreen> {
     final progress = (_currentIndex + 1) / flashcards.length;
 
     return Scaffold(
-      appBar: AppBar(
-        title: Text(
-          'Flashcard Warm-up',
-          style: AppTypography.h2.copyWith(color: Colors.white),
-        ),
-        backgroundColor: AppColors.forest700,
-        elevation: 0,
+      appBar: const LumadDetailNavbar(
+        title: 'Flashcard Warm-up',
       ),
       body: LumadBackground(
         child: SafeArea(

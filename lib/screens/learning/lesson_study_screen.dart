@@ -11,6 +11,7 @@ import '../../widgets/common/brand_button.dart';
 import '../../widgets/common/lumad_background.dart';
 import '../../widgets/common/loading_widget.dart';
 import '../../widgets/common/error_widget.dart';
+import '../../widgets/common/lumad_detail_navbar.dart';
 import '../../utils/audio_helper.dart';
 
 class LessonStudyScreen extends ConsumerStatefulWidget {
@@ -98,13 +99,8 @@ class _LessonStudyScreenState extends ConsumerState<LessonStudyScreen> {
   Widget build(BuildContext context) {
     if (_isLoading) {
       return Scaffold(
-        appBar: AppBar(
-          title: Text(
-            'Lesson Overview',
-            style: AppTypography.h2.copyWith(color: Colors.white),
-          ),
-          backgroundColor: AppColors.forest700,
-          elevation: 0,
+        appBar: const LumadDetailNavbar(
+          title: 'Lesson Overview',
         ),
         body: LumadBackground(
           child: const LoadingWidget(message: 'Loading lesson details...'),
@@ -114,13 +110,8 @@ class _LessonStudyScreenState extends ConsumerState<LessonStudyScreen> {
 
     if (_error != null || _lesson == null) {
       return Scaffold(
-        appBar: AppBar(
-          title: Text(
-            'Lesson Overview',
-            style: AppTypography.h2.copyWith(color: Colors.white),
-          ),
-          backgroundColor: AppColors.forest700,
-          elevation: 0,
+        appBar: const LumadDetailNavbar(
+          title: 'Lesson Overview',
         ),
         body: LumadBackground(
           child: AppErrorWidget(
@@ -134,13 +125,8 @@ class _LessonStudyScreenState extends ConsumerState<LessonStudyScreen> {
     final lesson = _lesson!;
 
     return Scaffold(
-      appBar: AppBar(
-        title: Text(
-          'Lesson Overview',
-          style: AppTypography.h2.copyWith(color: Colors.white),
-        ),
-        backgroundColor: AppColors.forest700,
-        elevation: 0,
+      appBar: const LumadDetailNavbar(
+        title: 'Lesson Overview',
       ),
       body: LumadBackground(
         child: SafeArea(

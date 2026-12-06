@@ -43,6 +43,7 @@ class _DuelBattleScreenState extends ConsumerState<DuelBattleScreen> {
   bool _hasAnswered = false;
   bool _isSubmitting = false;
   int? _selectedOption;
+  int _lastRound = -1;
 
   bool _showVsSplash = true;
   bool _showSlashEffect = false;
@@ -151,7 +152,7 @@ class _DuelBattleScreenState extends ConsumerState<DuelBattleScreen> {
     });
 
     if (isCorrect) {
-      AudioHelper.playSfx(AudioHelper.sfxSuccess);
+      AudioHelper.playSfx(AudioHelper.sfxCorrect);
       if (responseTimeMs < 3500) {
         _speedStreakCount++;
         _slashTitle = _speedStreakCount > 1
@@ -459,6 +460,21 @@ class _DuelBattleScreenState extends ConsumerState<DuelBattleScreen> {
                 0,
                 session.questions.isEmpty ? 0 : session.questions.length - 1,
               );
+
+              if (_lastRound != currentRound) {
+                _lastRound = currentRound;
+                if (_hasAnswered || _selectedOption != null) {
+                  WidgetsBinding.instance.addPostFrameCallback((_) {
+                    if (mounted) {
+                      setState(() {
+                        _hasAnswered = false;
+                        _selectedOption = null;
+                      });
+                    }
+                  });
+                }
+              }
+
               final question = session.questions.isNotEmpty
                   ? session.questions[currentRound]
                   : null;

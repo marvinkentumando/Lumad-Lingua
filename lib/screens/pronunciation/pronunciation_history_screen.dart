@@ -10,6 +10,7 @@ import '../../providers/pronunciation_provider.dart';
 import '../../widgets/common/brand_card.dart';
 import '../../widgets/common/brand_button.dart';
 import '../../widgets/common/lumad_background.dart';
+import '../../widgets/common/lumad_detail_navbar.dart';
 import '../../widgets/audio/audio_player_widget.dart';
 
 class PronunciationHistoryScreen extends ConsumerWidget {
@@ -21,13 +22,8 @@ class PronunciationHistoryScreen extends ConsumerWidget {
     final history = state.history;
 
     return Scaffold(
-      appBar: AppBar(
-        title: Text(
-          'Practice History',
-          style: AppTypography.h2.copyWith(color: Colors.white),
-        ),
-        backgroundColor: AppColors.forest700,
-        elevation: 0,
+      appBar: const LumadDetailNavbar(
+        title: 'Practice History',
       ),
       body: LumadBackground(
         child: SafeArea(

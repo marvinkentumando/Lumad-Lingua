@@ -19,6 +19,7 @@ import '../../utils/audio_helper.dart';
 import '../../widgets/common/brand_button.dart';
 import '../../widgets/common/brand_card.dart';
 import '../../widgets/common/lumad_background.dart';
+import '../../widgets/common/lumad_detail_navbar.dart';
 
 class DailyFlashcardsScreen extends ConsumerStatefulWidget {
   const DailyFlashcardsScreen({super.key});
@@ -257,13 +258,8 @@ class _DailyFlashcardsScreenState extends ConsumerState<DailyFlashcardsScreen>
   Widget build(BuildContext context) {
     if (_dailyWords.isEmpty) {
       return Scaffold(
-        appBar: AppBar(
-          title: Text(
-            'Daily Flashcards',
-            style: AppTypography.h2.copyWith(color: Colors.white),
-          ),
-          backgroundColor: AppColors.forest700,
-          elevation: 0,
+        appBar: const LumadDetailNavbar(
+          title: 'Daily Flashcards',
         ),
         body: LumadBackground(
           child: Center(
@@ -278,13 +274,8 @@ class _DailyFlashcardsScreenState extends ConsumerState<DailyFlashcardsScreen>
 
     if (_isCompleted) {
       return Scaffold(
-        appBar: AppBar(
-          title: Text(
-            'Daily Flashcards',
-            style: AppTypography.h2.copyWith(color: Colors.white),
-          ),
-          backgroundColor: AppColors.forest700,
-          elevation: 0,
+        appBar: const LumadDetailNavbar(
+          title: 'Daily Flashcards',
         ),
         body: LumadBackground(
           child: Stack(
@@ -385,13 +376,8 @@ class _DailyFlashcardsScreenState extends ConsumerState<DailyFlashcardsScreen>
     final word = _dailyWords[_currentIndex];
 
     return Scaffold(
-      appBar: AppBar(
-        title: Text(
-          'Daily Flashcards',
-          style: AppTypography.h2.copyWith(color: Colors.white),
-        ),
-        backgroundColor: AppColors.forest700,
-        elevation: 0,
+      appBar: const LumadDetailNavbar(
+        title: 'Daily Flashcards',
       ),
       body: LumadBackground(
         child: SafeArea(

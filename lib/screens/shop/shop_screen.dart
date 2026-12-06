@@ -15,6 +15,7 @@ import '../../widgets/common/brand_card.dart';
 import '../../widgets/common/brand_button.dart';
 import '../../widgets/common/brand_filter_chip.dart';
 import '../../widgets/common/lumad_background.dart';
+import '../../widgets/common/lumad_detail_navbar.dart';
 import '../../widgets/common/guest_lock_dialog.dart';
 
 class ShopScreen extends ConsumerStatefulWidget {
@@ -652,13 +653,8 @@ class _ShopScreenState extends ConsumerState<ShopScreen> {
     );
 
     return Scaffold(
-      appBar: AppBar(
-        title: Text(
-          RegionalStrings.get(langCode, 'shopTitle'),
-          style: AppTypography.h2.copyWith(color: Colors.white),
-        ),
-        backgroundColor: AppColors.forest700,
-        elevation: 0,
+      appBar: LumadDetailNavbar(
+        title: RegionalStrings.get(langCode, 'shopTitle'),
       ),
       body: Stack(
         alignment: Alignment.topCenter,

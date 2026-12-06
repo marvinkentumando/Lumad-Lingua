@@ -10,6 +10,7 @@ import '../../providers/localization_provider.dart';
 import '../../widgets/common/brand_button.dart';
 import '../../widgets/common/brand_card.dart';
 import '../../widgets/common/lumad_background.dart';
+import '../../widgets/common/lumad_detail_navbar.dart';
 
 class ChangePasswordScreen extends ConsumerStatefulWidget {
   const ChangePasswordScreen({super.key});
@@ -79,13 +80,8 @@ class _ChangePasswordScreenState extends ConsumerState<ChangePasswordScreen> {
     final langCode = ref.watch(localizationProvider);
 
     return Scaffold(
-      appBar: AppBar(
-        title: Text(
-          RegionalStrings.get(langCode, 'changePassword'),
-          style: AppTypography.h2.copyWith(color: Colors.white),
-        ),
-        backgroundColor: AppColors.forest700,
-        elevation: 0,
+      appBar: LumadDetailNavbar(
+        title: RegionalStrings.get(langCode, 'changePassword'),
       ),
       body: LumadBackground(
         child: SafeArea(
