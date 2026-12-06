@@ -222,11 +222,20 @@ class _LoginScreenState extends ConsumerState<LoginScreen>
                                 color: AppColors.forest500,
                               ),
                               suffixIcon: IconButton(
-                                icon: Icon(
-                                  _obscurePassword
-                                      ? Icons.visibility_off
-                                      : Icons.visibility,
-                                  color: AppColors.forest500,
+                                icon: AnimatedSwitcher(
+                                  duration: const Duration(milliseconds: 200),
+                                  transitionBuilder: (child, anim) =>
+                                      ScaleTransition(
+                                        scale: anim,
+                                        child: child,
+                                      ),
+                                  child: Icon(
+                                    _obscurePassword
+                                        ? Icons.visibility_off
+                                        : Icons.visibility,
+                                    key: ValueKey(_obscurePassword),
+                                    color: AppColors.forest500,
+                                  ),
                                 ),
                                 onPressed: () => setState(
                                   () => _obscurePassword = !_obscurePassword,

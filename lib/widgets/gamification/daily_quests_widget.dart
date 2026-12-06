@@ -221,7 +221,7 @@ class _DailyQuestsWidgetState extends ConsumerState<DailyQuestsWidget> {
                                       height: 34,
                                       child: BrandButton(
                                         text: quest.isClaimed
-                                            ? 'Claimed'
+                                            ? 'Claimed ✓'
                                             : (quest.isCompleted
                                                   ? 'Claim'
                                                   : 'Go'),

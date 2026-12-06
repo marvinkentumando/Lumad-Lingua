@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
@@ -302,9 +303,17 @@ class _SentimentScreenState extends ConsumerState<SentimentScreen> {
                             ),
                             const SizedBox(width: 8),
                             Text(
-                              _getSentimentEmoji(_result!.sentiment),
-                              style: const TextStyle(fontSize: 32),
-                            ),
+                                  _getSentimentEmoji(_result!.sentiment),
+                                  style: const TextStyle(fontSize: 32),
+                                )
+                                .animate(key: ValueKey(_result!.sentiment))
+                                .scale(
+                                  duration: 400.ms,
+                                  curve: Curves.elasticOut,
+                                )
+                                .then()
+                                .animate(onPlay: (c) => c.repeat(reverse: true))
+                                .slideY(begin: 0, end: -0.1, duration: 800.ms),
                           ],
                         ),
                         const SizedBox(height: 12),

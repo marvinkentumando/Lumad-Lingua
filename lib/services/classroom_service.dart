@@ -82,4 +82,70 @@ class ClassroomService {
         .where('studentIds', arrayContains: uid)
         .snapshots();
   }
+
+  /// Stream a single classroom document by [classId].
+  Stream<DocumentSnapshot<Map<String, dynamic>>> watchClassroomDetails(
+    String classId,
+  ) {
+    return _firestore.collection('classrooms').doc(classId).snapshots();
+  }
+
+  /// Robustly fetch students in parallel chunks of 10 to bypass Firestore whereIn limit.
+  Future<List<Map<String, dynamic>>> fetchStudentsInParallel(
+    List<String> ids,
+  ) async {
+    if (ids.isEmpty) return [];
+
+    final List<List<String>> chunks = [];
+    for (var i = 0; i < ids.length; i += 10) {
+      chunks.add(ids.sublist(i, i + 10 > ids.length ? ids.length : i + 10));
+    }
+
+    final futures = chunks.map((chunk) {
+      return _firestore
+          .collection('users')
+          .where(FieldPath.documentId, whereIn: chunk)
+          .get();
+    });
+
+    final snapshots = await Future.wait(futures);
+
+    final List<Map<String, dynamic>> allStudents = [];
+    for (var snapshot in snapshots) {
+      for (var doc in snapshot.docs) {
+        final data = doc.data();
+        data['id'] = doc.id;
+        allStudents.add(data);
+      }
+    }
+
+    return allStudents;
+  }
+
+  /// Claims class milestone reward (bonus XP & milestone badge) for current user.
+  Future<void> claimClassMilestoneReward(String classId) async {
+    final user = _auth.currentUser;
+    if (user == null) return;
+
+    final userRef = _firestore.collection('users').doc(user.uid);
+    await _firestore.runTransaction((transaction) async {
+      final snapshot = await transaction.get(userRef);
+      if (!snapshot.exists) return;
+
+      final data = snapshot.data() ?? {};
+      final inventory = List<String>.from(data['inventory'] ?? []);
+      final currentXp = (data['totalXp'] ?? 0) as int;
+
+      final rewardKey = 'milestone_claimed_$classId';
+      if (!inventory.contains(rewardKey)) {
+        transaction.update(userRef, {
+          'totalXp': currentXp + 100,
+          'inventory': FieldValue.arrayUnion([
+            rewardKey,
+            'class_milestone_badge',
+          ]),
+        });
+      }
+    });
+  }
 }

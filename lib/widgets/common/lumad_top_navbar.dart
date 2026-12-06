@@ -155,10 +155,14 @@ class LumadTopNavbar extends ConsumerWidget implements PreferredSizeWidget {
                       const SizedBox(width: 4),
                       Text(
                         '${user?.crystals ?? 0}',
+                        key: ValueKey('crystals_${user?.crystals ?? 0}'),
                         style: AppTypography.labelBold.copyWith(
                           color: AppColors.gold400,
                           fontSize: 13,
                         ),
+                      ).animate().scale(
+                        duration: 300.ms,
+                        curve: Curves.easeOutBack,
                       ),
                     ],
                   ),

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_animate/flutter_animate.dart';
 import 'package:go_router/go_router.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -71,7 +72,13 @@ class _SplashScreenState extends State<SplashScreen>
                 child: Column(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
-                    const LumadLogoEmblem(size: 88, borderRadius: 24),
+                    const LumadLogoEmblem(size: 88, borderRadius: 24)
+                        .animate(onPlay: (c) => c.repeat(reverse: true))
+                        .scale(
+                          begin: const Offset(0.96, 0.96),
+                          end: const Offset(1.04, 1.04),
+                          duration: 1200.ms,
+                        ),
                     const SizedBox(height: AppSpacing.lg),
                     Text(
                       'Lumad',

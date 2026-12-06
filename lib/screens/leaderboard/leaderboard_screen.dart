@@ -463,34 +463,73 @@ class _LeaderboardScreenState extends ConsumerState<LeaderboardScreen> {
                                                   // Rank 2 (Silver)
                                                   if (top2 != null)
                                                     Expanded(
-                                                      child: _buildPodiumUser(
-                                                        context,
-                                                        top2,
-                                                        2,
-                                                        AppColors.forest700,
-                                                      ),
+                                                      child:
+                                                          _buildPodiumUser(
+                                                                context,
+                                                                top2,
+                                                                2,
+                                                                AppColors
+                                                                    .forest700,
+                                                              )
+                                                              .animate()
+                                                              .slideY(
+                                                                begin: 0.3,
+                                                                end: 0,
+                                                                duration:
+                                                                    400.ms,
+                                                                curve: Curves
+                                                                    .easeOutBack,
+                                                                delay: 150.ms,
+                                                              )
+                                                              .fadeIn(),
                                                     ),
 
                                                   // Rank 1 (Gold)
                                                   if (top1 != null)
                                                     Expanded(
-                                                      child: _buildPodiumUser(
-                                                        context,
-                                                        top1,
-                                                        1,
-                                                        AppColors.forest900,
-                                                      ),
+                                                      child:
+                                                          _buildPodiumUser(
+                                                                context,
+                                                                top1,
+                                                                1,
+                                                                AppColors
+                                                                    .forest900,
+                                                              )
+                                                              .animate()
+                                                              .slideY(
+                                                                begin: 0.3,
+                                                                end: 0,
+                                                                duration:
+                                                                    400.ms,
+                                                                curve: Curves
+                                                                    .easeOutBack,
+                                                                delay: 300.ms,
+                                                              )
+                                                              .fadeIn(),
                                                     ),
 
                                                   // Rank 3 (Bronze)
                                                   if (top3 != null)
                                                     Expanded(
-                                                      child: _buildPodiumUser(
-                                                        context,
-                                                        top3,
-                                                        3,
-                                                        AppColors.forest700,
-                                                      ),
+                                                      child:
+                                                          _buildPodiumUser(
+                                                                context,
+                                                                top3,
+                                                                3,
+                                                                AppColors
+                                                                    .forest700,
+                                                              )
+                                                              .animate()
+                                                              .slideY(
+                                                                begin: 0.3,
+                                                                end: 0,
+                                                                duration:
+                                                                    400.ms,
+                                                                curve: Curves
+                                                                    .easeOutBack,
+                                                                delay: 50.ms,
+                                                              )
+                                                              .fadeIn(),
                                                     ),
                                                 ],
                                               ),

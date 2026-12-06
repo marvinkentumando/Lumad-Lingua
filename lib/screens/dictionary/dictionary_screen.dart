@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -542,15 +543,25 @@ class _DictionaryScreenState extends ConsumerState<DictionaryScreen> {
                         },
                         child: Padding(
                           padding: const EdgeInsets.all(6.0),
-                          child: Icon(
-                            isBookmarked
-                                ? Icons.bookmark
-                                : Icons.bookmark_border,
-                            color: isBookmarked
-                                ? AppColors.gold500
-                                : AppColors.creamText3,
-                            size: 22,
-                          ),
+                          child:
+                              Icon(
+                                    isBookmarked
+                                        ? Icons.bookmark
+                                        : Icons.bookmark_border,
+                                    color: isBookmarked
+                                        ? AppColors.gold500
+                                        : AppColors.creamText3,
+                                    size: 22,
+                                  )
+                                  .animate(
+                                    key: ValueKey(
+                                      'bm_${vocab.id}_$isBookmarked',
+                                    ),
+                                  )
+                                  .scale(
+                                    duration: 250.ms,
+                                    curve: Curves.easeOutBack,
+                                  ),
                         ),
                       ),
                       const SizedBox(width: 2),

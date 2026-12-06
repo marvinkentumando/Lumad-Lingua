@@ -376,13 +376,25 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen>
                                 Expanded(
                                   child: ClipRRect(
                                     borderRadius: BorderRadius.circular(4),
-                                    child: LinearProgressIndicator(
-                                      value: passwordStrength,
-                                      backgroundColor: AppColors.forest700,
-                                      color: _getStrengthColor(
-                                        passwordStrength,
+                                    child: TweenAnimationBuilder<double>(
+                                      tween: Tween<double>(
+                                        begin: 0.0,
+                                        end: passwordStrength,
                                       ),
-                                      minHeight: 6,
+                                      duration: const Duration(
+                                        milliseconds: 250,
+                                      ),
+                                      curve: Curves.easeOutCubic,
+                                      builder: (context, val, child) {
+                                        return LinearProgressIndicator(
+                                          value: val,
+                                          backgroundColor: AppColors.forest700,
+                                          color: _getStrengthColor(
+                                            passwordStrength,
+                                          ),
+                                          minHeight: 6,
+                                        );
+                                      },
                                     ),
                                   ),
                                 ),
