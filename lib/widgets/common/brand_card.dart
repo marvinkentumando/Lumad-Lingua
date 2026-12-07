@@ -90,7 +90,15 @@ class BrandCard extends ConsumerWidget {
         borderRadius: BorderRadius.circular(r),
         child: Material(
           color: Colors.transparent,
-          child: Padding(padding: padding, child: child),
+          child: Padding(
+            padding: padding,
+            child: DefaultTextStyle.merge(
+              style: TextStyle(
+                color: isGoldCard ? AppColors.forest900 : Colors.white,
+              ),
+              child: child,
+            ),
+          ),
         ),
       ),
     );

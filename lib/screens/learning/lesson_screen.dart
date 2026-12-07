@@ -857,11 +857,15 @@ class _LessonScreenState extends ConsumerState<LessonScreen> {
                                                     _isAnswerChecked == true
                                                     ? null
                                                     : () {
+                                                        HapticFeedback.selectionClick();
                                                         setState(() {
                                                           _selectedWordIndices
                                                               .add(entry.key);
                                                         });
                                                       },
+                                              ).animate().scale(
+                                                duration: 200.ms,
+                                                curve: Curves.easeOutCubic,
                                               ),
                                             )
                                             .toList(),

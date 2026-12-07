@@ -6,6 +6,8 @@ import 'package:go_router/go_router.dart';
 import 'package:just_audio/just_audio.dart';
 
 import '../../utils/constants.dart';
+import '../../utils/app_localizations.dart';
+import '../../providers/localization_provider.dart';
 import '../../providers/pronunciation_provider.dart';
 import '../../widgets/common/brand_card.dart';
 import '../../widgets/common/brand_button.dart';
@@ -20,10 +22,11 @@ class PronunciationHistoryScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final state = ref.watch(pronunciationProvider);
     final history = state.history;
+    final langCode = ref.watch(localizationProvider);
 
     return Scaffold(
-      appBar: const LumadDetailNavbar(
-        title: 'Practice History',
+      appBar: LumadDetailNavbar(
+        title: RegionalStrings.get(langCode, 'practiceHistory'),
       ),
       body: LumadBackground(
         child: SafeArea(
@@ -44,7 +47,7 @@ class PronunciationHistoryScreen extends ConsumerWidget {
                       ),
                       const SizedBox(height: AppSpacing.md),
                       Text(
-                        'No practice history yet. Record some phrases in the Pronunciation Lab!',
+                        RegionalStrings.get(langCode, 'noPracticeHistory'),
                         style: AppTypography.h3.copyWith(
                           color: AppColors.subtitleColor(context),
                         ),
@@ -52,7 +55,7 @@ class PronunciationHistoryScreen extends ConsumerWidget {
                       ),
                       const SizedBox(height: AppSpacing.lg),
                       BrandButton(
-                        text: 'Go to Pronunciation Lab',
+                        text: RegionalStrings.get(langCode, 'goToPronunciationLab'),
                         type: BrandButtonType.gold,
                         onPressed: () => context.push('/pronunciation'),
                       ),

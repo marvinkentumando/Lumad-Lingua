@@ -189,7 +189,10 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                 const SizedBox(height: AppSpacing.lg),
 
                 // Enhanced Continue Learning Section Card with Dynamic Theme Accent Support
-                Text('Continue Learning', style: AppTypography.h3),
+                Text(
+                  RegionalStrings.get(langCode, 'continueLearning'),
+                  style: AppTypography.h3,
+                ),
                 const SizedBox(height: AppSpacing.sm),
                 _ContinueLearningCard(
                   cardGradient: cardGradient,
@@ -200,7 +203,10 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                 const SizedBox(height: AppSpacing.lg),
 
                 // Quick Practice & Tools
-                Text('Quick Practice & Tools', style: AppTypography.h3),
+                Text(
+                  RegionalStrings.get(langCode, 'quickPracticeAndTools'),
+                  style: AppTypography.h3,
+                ),
                 const SizedBox(height: AppSpacing.sm),
                 Row(
                   children: [
@@ -216,7 +222,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                             ),
                             const SizedBox(height: 8),
                             Text(
-                              'Pronunciation',
+                              RegionalStrings.get(langCode, 'pronunciation'),
                               textAlign: TextAlign.center,
                               style: AppTypography.labelBold.copyWith(
                                 color: Colors.white,
@@ -225,7 +231,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                             ),
                             const SizedBox(height: 2),
                             Text(
-                              'Audio Practice',
+                              RegionalStrings.get(langCode, 'audioPractice'),
                               style: AppTypography.caption.copyWith(
                                 color: AppColors.creamBorder,
                               ),
@@ -256,7 +262,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                             ),
                             const SizedBox(height: 2),
                             Text(
-                              'Research Tool',
+                              RegionalStrings.get(langCode, 'researchTool'),
                               style: AppTypography.caption.copyWith(
                                 color: AppColors.creamBorder,
                               ),
@@ -275,8 +281,11 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                     if (user == null) {
                       showGuestLockDialog(
                         context,
-                        title: 'Arena Locked',
-                        message: 'Join the Arena and duel learners live! Sign in to enter multiplayer battles.',
+                        title: RegionalStrings.get(langCode, 'arenaLocked'),
+                        message: RegionalStrings.get(
+                          langCode,
+                          'arenaLockedMessage',
+                        ),
                       );
                     } else {
                       context.push('/arena');
@@ -319,14 +328,20 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
                                 Text(
-                                  'Lingua Duels Arena (PvP)',
+                                  RegionalStrings.get(
+                                    langCode,
+                                    'linguaDuelsArenaPvP',
+                                  ),
                                   style: AppTypography.h3.copyWith(
                                     color: AppColors.forest900,
                                   ),
                                 ),
                                 const SizedBox(height: 2),
                                 Text(
-                                  'Compete in rapid-fire trivia duels',
+                                  RegionalStrings.get(
+                                    langCode,
+                                    'arenaCardSubtitle',
+                                  ),
                                   style: AppTypography.body.copyWith(
                                     color: AppColors.forest800,
                                   ),
@@ -589,7 +604,10 @@ class _ContinueLearningCard extends ConsumerWidget {
           ),
           const SizedBox(height: AppSpacing.md),
           BrandButton(
-            text: 'Continue Lesson',
+            text: RegionalStrings.get(
+              ref.watch(localizationProvider),
+              'continueLesson',
+            ),
             icon: Icons.play_arrow_rounded,
             type: BrandButtonType.gold,
             onPressed: () {

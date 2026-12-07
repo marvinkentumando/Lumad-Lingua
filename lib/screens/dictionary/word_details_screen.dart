@@ -119,7 +119,8 @@ class WordDetailsScreen extends ConsumerWidget {
                         Text(
                           '[ ${vocabulary.pronunciation} ]',
                           style: AppTypography.phoneticGuide.copyWith(
-                            color: AppColors.gold900,
+                            color: AppColors.forest900,
+                            fontWeight: FontWeight.bold,
                             fontSize: 14,
                           ),
                         ),

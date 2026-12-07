@@ -77,70 +77,74 @@ class ClassroomPodium extends ConsumerWidget {
     final medalEmoji = rank == 1 ? '🥇' : (rank == 2 ? '🥈' : '🥉');
     final delayMs = rank == 1 ? 300 : (rank == 2 ? 100 : 200);
 
-    Widget content = GestureDetector(
-      onTap: () => onSelectStudent(student, rank),
-      child: Column(
-        mainAxisAlignment: MainAxisAlignment.end,
-        children: [
-          Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              if (rank == 1) const Text('✨', style: TextStyle(fontSize: 14)),
-              Text(medalEmoji, style: TextStyle(fontSize: rank == 1 ? 28 : 22)),
-              if (rank == 1) const Text('✨', style: TextStyle(fontSize: 14)),
-            ],
-          ),
-          const SizedBox(height: 4),
-          Container(
-            padding: EdgeInsets.all(rank == 1 ? 3 : 0),
-            decoration: BoxDecoration(
-              shape: BoxShape.circle,
-              border: rank == 1
-                  ? Border.all(color: AppColors.gold400, width: 2)
-                  : null,
-              boxShadow: rank == 1
-                  ? [
-                      BoxShadow(
-                        color: AppColors.gold500.withValues(alpha: 0.3),
-                        blurRadius: 8,
-                        spreadRadius: 2,
-                      ),
-                    ]
-                  : null,
+    Widget content = Semantics(
+      button: true,
+      label: 'Rank #$rank podium, Student $name, $xp XP',
+      child: GestureDetector(
+        onTap: () => onSelectStudent(student, rank),
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.end,
+          children: [
+            Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                if (rank == 1) const Text('✨', style: TextStyle(fontSize: 14)),
+                Text(medalEmoji, style: TextStyle(fontSize: rank == 1 ? 28 : 22)),
+                if (rank == 1) const Text('✨', style: TextStyle(fontSize: 14)),
+              ],
             ),
-            child: CircleAvatar(
-              radius: rank == 1 ? 28 : 22,
-              backgroundColor: badgeColor,
-              child: Text(
-                name.isNotEmpty ? name.substring(0, 1).toUpperCase() : 'L',
-                style: AppTypography.displayNumber.copyWith(
-                  color: rank == 1 ? AppColors.forest900 : Colors.white,
-                  fontSize: 18,
+            const SizedBox(height: 4),
+            Container(
+              padding: EdgeInsets.all(rank == 1 ? 3 : 0),
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                border: rank == 1
+                    ? Border.all(color: AppColors.gold400, width: 2)
+                    : null,
+                boxShadow: rank == 1
+                    ? [
+                        BoxShadow(
+                          color: AppColors.gold500.withValues(alpha: 0.3),
+                          blurRadius: 8,
+                          spreadRadius: 2,
+                        ),
+                      ]
+                    : null,
+              ),
+              child: CircleAvatar(
+                radius: rank == 1 ? 28 : 22,
+                backgroundColor: badgeColor,
+                child: Text(
+                  name.isNotEmpty ? name.substring(0, 1).toUpperCase() : 'L',
+                  style: AppTypography.displayNumber.copyWith(
+                    color: rank == 1 ? AppColors.forest900 : Colors.white,
+                    fontSize: 18,
+                  ),
                 ),
               ),
             ),
-          ),
-          const SizedBox(height: 6),
-          SizedBox(
-            width: 82,
-            child: Text(
-              name,
-              style: AppTypography.lessonTitle.copyWith(
-                color: Colors.white,
-                fontSize: 13,
-                fontWeight: rank == 1 ? FontWeight.w900 : FontWeight.bold,
+            const SizedBox(height: 6),
+            SizedBox(
+              width: 82,
+              child: Text(
+                name,
+                style: AppTypography.lessonTitle.copyWith(
+                  color: Colors.white,
+                  fontSize: 13,
+                  fontWeight: rank == 1 ? FontWeight.w900 : FontWeight.bold,
+                ),
+                textAlign: TextAlign.center,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
               ),
-              textAlign: TextAlign.center,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
             ),
-          ),
-          const SizedBox(height: 2),
-          Text(
-            '$xp XP',
-            style: AppTypography.xpValue.copyWith(color: AppColors.gold400),
-          ),
-        ],
+            const SizedBox(height: 2),
+            Text(
+              '$xp XP',
+              style: AppTypography.xpValue.copyWith(color: AppColors.gold400),
+            ),
+          ],
+        ),
       ),
     );
 

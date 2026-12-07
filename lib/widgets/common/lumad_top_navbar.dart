@@ -55,62 +55,66 @@ class LumadTopNavbar extends ConsumerWidget implements PreferredSizeWidget {
       backgroundColor: navbarBg,
       elevation: 0,
       automaticallyImplyLeading: false,
-      titleSpacing: AppSpacing.md,
+      titleSpacing: AppSpacing.sm,
       title: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
-          const LumadLogoEmblem(size: 36, borderRadius: 10),
-          Row(
-            children: [
-              if (user != null && user.isXpBoosterActive) ...[
-                GestureDetector(
-                  onTap: () {
-                    ScaffoldMessenger.of(context).showSnackBar(
-                      const SnackBar(
-                        content: Text(
-                          '⚡ 2X XP Booster Active! All completed lessons earn double XP.',
+          const LumadLogoEmblem(size: 34, borderRadius: 10),
+          const SizedBox(width: 4),
+          Expanded(
+            child: SingleChildScrollView(
+              scrollDirection: Axis.horizontal,
+              reverse: true,
+              physics: const BouncingScrollPhysics(),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  if (user != null && user.isXpBoosterActive) ...[
+                    GestureDetector(
+                      onTap: () {
+                        ScaffoldMessenger.of(context).showSnackBar(
+                          const SnackBar(
+                            content: Text(
+                              '⚡ 2X XP Booster Active! All completed lessons earn double XP.',
+                            ),
+                          ),
+                        );
+                      },
+                      child: Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 6,
+                          vertical: 4,
                         ),
-                      ),
-                    );
-                  },
-                  child:
-                      Container(
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 8,
-                              vertical: 4,
+                        decoration: BoxDecoration(
+                          color: AppColors.gold500,
+                          borderRadius: BorderRadius.circular(AppRadius.chip),
+                          boxShadow: const [
+                            BoxShadow(
+                              color: AppColors.gold700,
+                              blurRadius: 4,
+                              offset: Offset(0, 2),
                             ),
-                            decoration: BoxDecoration(
-                              color: AppColors.gold500,
-                              borderRadius: BorderRadius.circular(
-                                AppRadius.chip,
+                          ],
+                        ),
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            const Icon(
+                              Icons.bolt,
+                              color: AppColors.forest900,
+                              size: 14,
+                            ),
+                            const SizedBox(width: 2),
+                            Text(
+                              '2X',
+                              style: AppTypography.labelBold.copyWith(
+                                color: AppColors.forest900,
+                                fontSize: 11,
                               ),
-                              boxShadow: const [
-                                BoxShadow(
-                                  color: AppColors.gold700,
-                                  blurRadius: 4,
-                                  offset: Offset(0, 2),
-                                ),
-                              ],
                             ),
-                            child: Row(
-                              mainAxisSize: MainAxisSize.min,
-                              children: [
-                                const Icon(
-                                  Icons.bolt,
-                                  color: AppColors.forest900,
-                                  size: 16,
-                                ),
-                                const SizedBox(width: 2),
-                                Text(
-                                  '2X',
-                                  style: AppTypography.labelBold.copyWith(
-                                    color: AppColors.forest900,
-                                    fontSize: 11,
-                                  ),
-                                ),
-                              ],
-                            ),
-                          )
+                          ],
+                        ),
+                      )
                           .animate(onPlay: (c) => c.repeat(reverse: true))
                           .shimmer(duration: 1200.ms, color: Colors.white70)
                           .scale(
@@ -118,170 +122,170 @@ class LumadTopNavbar extends ConsumerWidget implements PreferredSizeWidget {
                             end: const Offset(1.04, 1.04),
                             duration: 800.ms,
                           ),
-                ),
-                const SizedBox(width: 5),
-              ],
-              StreakIndicator(
-                streakDays: user?.streakDays ?? 0,
-                onTap: () => context.push('/streak'),
-              ),
-              const SizedBox(width: 5),
-              GestureDetector(
-                onTap: () {
-                  showDialog(
-                    context: context,
-                    builder: (dialogContext) => HeartRefillModalDialog(
-                      currentHearts: heartsCount,
-                      onRefillPractice: () {
-                        Navigator.of(dialogContext).pop();
-                        ref.read(heartsProvider.notifier).refillHearts();
-                        ScaffoldMessenger.of(context).showSnackBar(
-                          const SnackBar(
-                            content: Text(
-                              'Practice completed! +1 Heart restored. 💖',
-                            ),
+                    ),
+                    const SizedBox(width: 4),
+                  ],
+                  StreakIndicator(
+                    streakDays: user?.streakDays ?? 0,
+                    onTap: () => context.push('/streak'),
+                  ),
+                  const SizedBox(width: 4),
+                  GestureDetector(
+                    onTap: () {
+                      showDialog(
+                        context: context,
+                        builder: (dialogContext) => HeartRefillModalDialog(
+                          currentHearts: heartsCount,
+                          onRefillPractice: () {
+                            Navigator.of(dialogContext).pop();
+                            ref.read(heartsProvider.notifier).refillHearts();
+                            ScaffoldMessenger.of(context).showSnackBar(
+                              const SnackBar(
+                                content: Text(
+                                  'Practice completed! +1 Heart restored. 💖',
+                                ),
+                              ),
+                            );
+                          },
+                        ),
+                      );
+                    },
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 7,
+                        vertical: 4,
+                      ),
+                      decoration: BoxDecoration(
+                        color: AppColors.semanticRed.withValues(alpha: 0.18),
+                        borderRadius: BorderRadius.circular(20),
+                        border: Border.all(
+                          color: AppColors.semanticRed.withValues(alpha: 0.5),
+                          width: 1.2,
+                        ),
+                        boxShadow: [
+                          BoxShadow(
+                            color: Colors.black.withValues(alpha: 0.15),
+                            offset: const Offset(0, 2),
+                            blurRadius: 4,
                           ),
-                        );
-                      },
-                    ),
-                  );
-                },
-                child: Container(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 8,
-                    vertical: 5,
-                  ),
-                  decoration: BoxDecoration(
-                    color: AppColors.semanticRed.withValues(alpha: 0.18),
-                    borderRadius: BorderRadius.circular(20),
-                    border: Border.all(
-                      color: AppColors.semanticRed.withValues(alpha: 0.5),
-                      width: 1.2,
-                    ),
-                    boxShadow: [
-                      BoxShadow(
-                        color: Colors.black.withValues(alpha: 0.15),
-                        offset: const Offset(0, 2),
-                        blurRadius: 4,
+                        ],
                       ),
-                    ],
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          const Icon(
+                            Icons.favorite,
+                            color: AppColors.semanticRed,
+                            size: 15,
+                          ),
+                          const SizedBox(width: 3),
+                          Text(
+                            '$heartsCount',
+                            key: ValueKey('hearts_$heartsCount'),
+                            style: AppTypography.labelBold.copyWith(
+                              color: Colors.white,
+                              fontSize: 12,
+                            ),
+                          ).animate().scale(
+                            duration: 300.ms,
+                            curve: Curves.easeOutBack,
+                          ),
+                        ],
+                      ),
+                    ),
                   ),
-                  child: Row(
-                    mainAxisSize: MainAxisSize.min,
+                  const SizedBox(width: 4),
+                  GestureDetector(
+                    onTap: () => context.push('/shop'),
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 7,
+                        vertical: 4,
+                      ),
+                      decoration: BoxDecoration(
+                        color: AppColors.gold500.withValues(alpha: 0.18),
+                        borderRadius: BorderRadius.circular(20),
+                        border: Border.all(
+                          color: AppColors.gold500.withValues(alpha: 0.5),
+                          width: 1.2,
+                        ),
+                        boxShadow: [
+                          BoxShadow(
+                            color: Colors.black.withValues(alpha: 0.15),
+                            offset: const Offset(0, 2),
+                            blurRadius: 4,
+                          ),
+                        ],
+                      ),
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          const Icon(
+                            Icons.diamond,
+                            color: AppColors.gold400,
+                            size: 16,
+                          ),
+                          const SizedBox(width: 3),
+                          Text(
+                            '${user?.crystals ?? 0}',
+                            key: ValueKey('crystals_${user?.crystals ?? 0}'),
+                            style: AppTypography.labelBold.copyWith(
+                              color: AppColors.gold400,
+                              fontSize: 12,
+                            ),
+                          ).animate().scale(
+                            duration: 300.ms,
+                            curve: Curves.easeOutBack,
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                  const SizedBox(width: 2),
+                  Stack(
+                    alignment: Alignment.center,
                     children: [
-                      const Icon(
-                        Icons.favorite,
-                        color: AppColors.semanticRed,
-                        size: 16,
-                      ),
-                      const SizedBox(width: 4),
-                      Text(
-                        '$heartsCount',
-                        key: ValueKey('hearts_$heartsCount'),
-                        style: AppTypography.labelBold.copyWith(
+                      IconButton(
+                        icon: const Icon(
+                          Icons.notifications_outlined,
                           color: Colors.white,
-                          fontSize: 13,
+                          size: 22,
                         ),
-                      ).animate().scale(
-                        duration: 300.ms,
-                        curve: Curves.easeOutBack,
-                      ),
-                    ],
-                  ),
-                ),
-              ),
-              const SizedBox(width: 5),
-              GestureDetector(
-                onTap: () => context.push('/shop'),
-                child: Container(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 8,
-                    vertical: 5,
-                  ),
-                  decoration: BoxDecoration(
-                    color: AppColors.gold500.withValues(alpha: 0.18),
-                    borderRadius: BorderRadius.circular(20),
-                    border: Border.all(
-                      color: AppColors.gold500.withValues(alpha: 0.5),
-                      width: 1.2,
-                    ),
-                    boxShadow: [
-                      BoxShadow(
-                        color: Colors.black.withValues(alpha: 0.15),
-                        offset: const Offset(0, 2),
-                        blurRadius: 4,
-                      ),
-                    ],
-                  ),
-                  child: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      const Icon(
-                        Icons.diamond,
-                        color: AppColors.gold400,
-                        size: 18,
-                      ),
-                      const SizedBox(width: 4),
-                      Text(
-                        '${user?.crystals ?? 0}',
-                        key: ValueKey('crystals_${user?.crystals ?? 0}'),
-                        style: AppTypography.labelBold.copyWith(
-                          color: AppColors.gold400,
-                          fontSize: 13,
+                        onPressed: () => context.push('/notifications'),
+                        tooltip: RegionalStrings.get(
+                          langCode,
+                          'notificationsTitle',
                         ),
-                      ).animate().scale(
-                        duration: 300.ms,
-                        curve: Curves.easeOutBack,
+                        constraints: const BoxConstraints(
+                          minWidth: 48,
+                          minHeight: 48,
+                        ),
+                        padding: EdgeInsets.zero,
                       ),
-                    ],
-                  ),
-                ),
-              ),
-              const SizedBox(width: 2),
-              Stack(
-                children: [
-                  IconButton(
-                    icon: const Icon(
-                      Icons.notifications_outlined,
-                      color: Colors.white,
-                      size: 22,
-                    ),
-                    onPressed: () => context.push('/notifications'),
-                    tooltip: RegionalStrings.get(
-                      langCode,
-                      'notificationsTitle',
-                    ),
-                    constraints: const BoxConstraints(
-                      minWidth: 36,
-                      minHeight: 36,
-                    ),
-                    padding: EdgeInsets.zero,
-                  ),
-                  if (unreadCount > 0)
-                    Positioned(
-                      right: 2,
-                      top: 2,
-                      child:
-                          Container(
-                                padding: const EdgeInsets.all(3),
-                                decoration: const BoxDecoration(
-                                  color: AppColors.semanticRed,
-                                  shape: BoxShape.circle,
-                                ),
-                                constraints: const BoxConstraints(
-                                  minWidth: 14,
-                                  minHeight: 14,
-                                ),
-                                child: Text(
-                                  '$unreadCount',
-                                  style: const TextStyle(
-                                    color: Colors.white,
-                                    fontSize: 9,
-                                    fontWeight: FontWeight.bold,
-                                  ),
-                                  textAlign: TextAlign.center,
-                                ),
-                              )
+                      if (unreadCount > 0)
+                        Positioned(
+                          right: 4,
+                          top: 4,
+                          child: Container(
+                            padding: const EdgeInsets.all(3),
+                            decoration: const BoxDecoration(
+                              color: AppColors.semanticRed,
+                              shape: BoxShape.circle,
+                            ),
+                            constraints: const BoxConstraints(
+                              minWidth: 14,
+                              minHeight: 14,
+                            ),
+                            child: Text(
+                              '$unreadCount',
+                              style: const TextStyle(
+                                color: Colors.white,
+                                fontSize: 9,
+                                fontWeight: FontWeight.bold,
+                              ),
+                              textAlign: TextAlign.center,
+                            ),
+                          )
                               .animate(onPlay: (c) => c.repeat(reverse: true))
                               .scale(
                                 begin: const Offset(0.9, 0.9),
@@ -289,58 +293,60 @@ class LumadTopNavbar extends ConsumerWidget implements PreferredSizeWidget {
                                 duration: 700.ms,
                                 curve: Curves.easeInOut,
                               ),
+                        ),
+                    ],
+                  ),
+                  const SizedBox(width: 2),
+                  GestureDetector(
+                    onTap: () => context.go('/profile'),
+                    child: Container(
+                      padding: hasFrame ? const EdgeInsets.all(2) : EdgeInsets.zero,
+                      decoration: hasFrame
+                          ? BoxDecoration(
+                              shape: BoxShape.circle,
+                              gradient: AppColors.getFrameGradient(
+                                user?.equippedFrame,
+                              ),
+                              border:
+                                  AppColors.getFrameGradient(user?.equippedFrame) ==
+                                      null
+                                  ? Border.all(color: AppColors.gold500, width: 2.0)
+                                  : null,
+                              boxShadow: [
+                                BoxShadow(
+                                  color: AppColors.getFrameShadowColor(
+                                    user?.equippedFrame,
+                                  ).withValues(alpha: 0.6),
+                                  blurRadius: 4,
+                                  spreadRadius: 0.5,
+                                ),
+                              ],
+                            )
+                          : null,
+                      child: CircleAvatar(
+                        radius: 17,
+                        backgroundColor: AppColors.gold500,
+                        backgroundImage: getAvatarImage(user?.avatarUrl),
+                        child:
+                            (user == null ||
+                                user.avatarUrl == null ||
+                                user.avatarUrl!.isEmpty)
+                            ? Text(
+                                (user != null && user.name.isNotEmpty)
+                                    ? user.name.substring(0, 1).toUpperCase()
+                                    : 'L',
+                                style: AppTypography.labelBold.copyWith(
+                                  color: AppColors.forest900,
+                                  fontSize: 13,
+                                ),
+                              )
+                            : null,
+                      ),
                     ),
+                  ),
                 ],
               ),
-              const SizedBox(width: 4),
-              GestureDetector(
-                onTap: () => context.go('/profile'),
-                child: Container(
-                  padding: hasFrame ? const EdgeInsets.all(2) : EdgeInsets.zero,
-                  decoration: hasFrame
-                      ? BoxDecoration(
-                          shape: BoxShape.circle,
-                          gradient: AppColors.getFrameGradient(
-                            user?.equippedFrame,
-                          ),
-                          border:
-                              AppColors.getFrameGradient(user?.equippedFrame) ==
-                                  null
-                              ? Border.all(color: AppColors.gold500, width: 2.0)
-                              : null,
-                          boxShadow: [
-                            BoxShadow(
-                              color: AppColors.getFrameShadowColor(
-                                user?.equippedFrame,
-                              ).withValues(alpha: 0.6),
-                              blurRadius: 4,
-                              spreadRadius: 0.5,
-                            ),
-                          ],
-                        )
-                      : null,
-                  child: CircleAvatar(
-                    radius: 17,
-                    backgroundColor: AppColors.gold500,
-                    backgroundImage: getAvatarImage(user?.avatarUrl),
-                    child:
-                        (user == null ||
-                            user.avatarUrl == null ||
-                            user.avatarUrl!.isEmpty)
-                        ? Text(
-                            (user != null && user.name.isNotEmpty)
-                                ? user.name.substring(0, 1).toUpperCase()
-                                : 'L',
-                            style: AppTypography.labelBold.copyWith(
-                              color: AppColors.forest900,
-                              fontSize: 13,
-                            ),
-                          )
-                        : null,
-                  ),
-                ),
-              ),
-            ],
+            ),
           ),
         ],
       ),

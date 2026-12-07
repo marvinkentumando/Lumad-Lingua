@@ -521,47 +521,47 @@ class _DictionaryScreenState extends ConsumerState<DictionaryScreen> {
                   Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      GestureDetector(
-                        onTap: () async {
-                          final messenger = ScaffoldMessenger.of(context);
-                          final nowSaved = await ref
-                              .read(bookmarksProvider.notifier)
-                              .toggleBookmark(vocab);
-                          if (context.mounted) {
-                            messenger.clearSnackBars();
-                            messenger.showSnackBar(
-                              SnackBar(
-                                content: Text(
-                                  nowSaved
-                                      ? 'Saved "${vocab.headword}" to study bookmarks!'
-                                      : 'Removed "${vocab.headword}" from bookmarks.',
-                                ),
-                                duration: const Duration(seconds: 1),
-                              ),
-                            );
-                          }
-                        },
-                        child: Padding(
-                          padding: const EdgeInsets.all(6.0),
-                          child:
-                              Icon(
-                                    isBookmarked
-                                        ? Icons.bookmark
-                                        : Icons.bookmark_border,
-                                    color: isBookmarked
-                                        ? AppColors.gold500
-                                        : AppColors.creamBorder,
-                                    size: 22,
-                                  )
-                                  .animate(
-                                    key: ValueKey(
-                                      'bm_${vocab.id}_$isBookmarked',
-                                    ),
-                                  )
-                                  .scale(
-                                    duration: 250.ms,
-                                    curve: Curves.easeOutBack,
+                      Semantics(
+                        button: true,
+                        label: isBookmarked ? 'Remove Bookmark' : 'Save Bookmark',
+                        child: IconButton(
+                          constraints: const BoxConstraints(
+                            minWidth: 48,
+                            minHeight: 48,
+                          ),
+                          icon: Icon(
+                            isBookmarked
+                                ? Icons.bookmark
+                                : Icons.bookmark_border,
+                            color: isBookmarked
+                                ? AppColors.gold500
+                                : AppColors.creamBorder,
+                            size: 24,
+                          ).animate(
+                            key: ValueKey('bm_${vocab.id}_$isBookmarked'),
+                          ).scale(
+                            duration: 250.ms,
+                            curve: Curves.easeOutBack,
+                          ),
+                          onPressed: () async {
+                            final messenger = ScaffoldMessenger.of(context);
+                            final nowSaved = await ref
+                                .read(bookmarksProvider.notifier)
+                                .toggleBookmark(vocab);
+                            if (context.mounted) {
+                              messenger.clearSnackBars();
+                              messenger.showSnackBar(
+                                SnackBar(
+                                  content: Text(
+                                    nowSaved
+                                        ? 'Saved "${vocab.headword}" to study bookmarks!'
+                                        : 'Removed "${vocab.headword}" from bookmarks.',
                                   ),
+                                  duration: const Duration(seconds: 1),
+                                ),
+                              );
+                            }
+                          },
                         ),
                       ),
                       const SizedBox(width: 2),

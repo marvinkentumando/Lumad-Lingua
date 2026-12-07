@@ -131,6 +131,7 @@ class _ClassCodeCopyPillState extends ConsumerState<ClassCodeCopyPill> {
   bool _pressed = false;
 
   void _handleCopy() {
+    if (widget.joinCode.isEmpty || widget.joinCode == 'CODE') return;
     final langCode = ref.read(localizationProvider);
     Clipboard.setData(ClipboardData(text: widget.joinCode));
     HapticFeedback.lightImpact();
@@ -140,7 +141,7 @@ class _ClassCodeCopyPillState extends ConsumerState<ClassCodeCopyPill> {
     });
 
     final copiedMsg = RegionalStrings.get(langCode, 'copiedClassCode');
-    final codeMsg = widget.joinCode.isNotEmpty ? widget.joinCode : '';
+    final codeMsg = widget.joinCode;
 
     ScaffoldMessenger.of(context).hideCurrentSnackBar();
     ScaffoldMessenger.of(context)
@@ -161,55 +162,59 @@ class _ClassCodeCopyPillState extends ConsumerState<ClassCodeCopyPill> {
     final codeLabelText = RegionalStrings.get(langCode, 'codeLabel');
     final copiedText = RegionalStrings.get(langCode, 'copied');
 
-    return GestureDetector(
-      onTapDown: (_) => setState(() => _pressed = true),
-      onTapCancel: () => setState(() => _pressed = false),
-      onTap: _handleCopy,
-      child: AnimatedScale(
-        scale: _pressed ? 0.92 : 1.0,
-        duration: const Duration(milliseconds: 120),
-        curve: Curves.easeOutBack,
-        child: AnimatedContainer(
-          duration: const Duration(milliseconds: 250),
-          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-          decoration: BoxDecoration(
-            color: _copied ? AppColors.semanticGreen : AppColors.gold500,
-            borderRadius: BorderRadius.circular(AppRadius.chip),
-            border: Border.all(
-              color: _copied ? AppColors.semanticGreen : AppColors.gold700,
-              width: 1.5,
-            ),
-            boxShadow: [
-              BoxShadow(
-                color: _copied
-                    ? AppColors.semanticGreen.withValues(alpha: 0.6)
-                    : AppColors.gold700,
-                offset: const Offset(0, 3),
-                blurRadius: 0,
+    return Semantics(
+      button: true,
+      label: 'Copy classroom join code ${widget.joinCode}',
+      child: GestureDetector(
+        onTapDown: (_) => setState(() => _pressed = true),
+        onTapCancel: () => setState(() => _pressed = false),
+        onTap: _handleCopy,
+        child: AnimatedScale(
+          scale: _pressed ? 0.92 : 1.0,
+          duration: const Duration(milliseconds: 120),
+          curve: Curves.easeOutBack,
+          child: AnimatedContainer(
+            duration: const Duration(milliseconds: 250),
+            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+            decoration: BoxDecoration(
+              color: _copied ? AppColors.semanticGreen : AppColors.gold500,
+              borderRadius: BorderRadius.circular(AppRadius.chip),
+              border: Border.all(
+                color: _copied ? AppColors.semanticGreen : AppColors.gold700,
+                width: 1.5,
               ),
-            ],
-          ),
-          child: AnimatedSwitcher(
-            duration: const Duration(milliseconds: 200),
-            transitionBuilder: (child, anim) =>
-                ScaleTransition(scale: anim, child: child),
-            child: Row(
-              key: ValueKey(_copied),
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Text(
-                  _copied ? copiedText : '$codeLabelText ${widget.joinCode}',
-                  style: AppTypography.labelBold.copyWith(
-                    color: _copied ? Colors.white : AppColors.forest900,
-                  ),
-                ),
-                const SizedBox(width: 4),
-                Icon(
-                  _copied ? Icons.check_circle_rounded : Icons.copy_rounded,
-                  size: 14,
-                  color: _copied ? Colors.white : AppColors.forest900,
+              boxShadow: [
+                BoxShadow(
+                  color: _copied
+                      ? AppColors.semanticGreen.withValues(alpha: 0.6)
+                      : AppColors.gold700,
+                  offset: const Offset(0, 3),
+                  blurRadius: 0,
                 ),
               ],
+            ),
+            child: AnimatedSwitcher(
+              duration: const Duration(milliseconds: 200),
+              transitionBuilder: (child, anim) =>
+                  ScaleTransition(scale: anim, child: child),
+              child: Row(
+                key: ValueKey(_copied),
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Text(
+                    _copied ? copiedText : '$codeLabelText ${widget.joinCode}',
+                    style: AppTypography.labelBold.copyWith(
+                      color: _copied ? Colors.white : AppColors.forest900,
+                    ),
+                  ),
+                  const SizedBox(width: 4),
+                  Icon(
+                    _copied ? Icons.check_circle_rounded : Icons.copy_rounded,
+                    size: 14,
+                    color: _copied ? Colors.white : AppColors.forest900,
+                  ),
+                ],
+              ),
             ),
           ),
         ),

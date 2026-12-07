@@ -36,7 +36,9 @@ class BrandFilterChip extends ConsumerWidget {
         child: AnimatedContainer(
           duration: const Duration(milliseconds: 200),
           curve: Curves.easeOutCubic,
-          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+          constraints: const BoxConstraints(minHeight: 44),
+          alignment: Alignment.center,
           decoration: BoxDecoration(
             color: isSelected
                 ? AppColors.gold500

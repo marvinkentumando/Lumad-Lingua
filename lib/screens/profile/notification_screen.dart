@@ -333,10 +333,34 @@ class _NotificationScreenState extends ConsumerState<NotificationScreen> {
                               ),
                             ),
                             onDismissed: (direction) {
+                              final deletedNotif = notif;
                               ref
                                   .read(notificationHistoryProvider.notifier)
                                   .deleteNotification(notif.id);
                               HapticFeedback.mediumImpact();
+                              ScaffoldMessenger.of(context).clearSnackBars();
+                              ScaffoldMessenger.of(context).showSnackBar(
+                                SnackBar(
+                                  content: const Text('Notification removed'),
+                                  duration: const Duration(seconds: 4),
+                                  action: SnackBarAction(
+                                    label: 'Undo',
+                                    textColor: AppColors.gold500,
+                                    onPressed: () {
+                                      ref
+                                          .read(
+                                            notificationHistoryProvider
+                                                .notifier,
+                                          )
+                                          .addNotification(
+                                            title: deletedNotif.title,
+                                            message: deletedNotif.message,
+                                            type: deletedNotif.type,
+                                          );
+                                    },
+                                  ),
+                                ),
+                              );
                             },
                             child: Padding(
                               padding: const EdgeInsets.only(

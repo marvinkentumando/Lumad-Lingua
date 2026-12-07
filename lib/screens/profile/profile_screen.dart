@@ -189,7 +189,10 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
-              'Edit Profile Options',
+              RegionalStrings.get(
+                ref.watch(localizationProvider),
+                'editProfileOptions',
+              ),
               style: AppTypography.h3.copyWith(
                 color: AppColors.headerColor(context),
               ),
@@ -198,7 +201,10 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
             ListTile(
               leading: const Icon(Icons.edit, color: AppColors.gold500),
               title: Text(
-                'Edit Display Name',
+                RegionalStrings.get(
+                  ref.watch(localizationProvider),
+                  'editDisplayName',
+                ),
                 style: AppTypography.bodyLarge.copyWith(
                   color: AppColors.textColor(context),
                 ),
@@ -220,7 +226,10 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
             ListTile(
               leading: const Icon(Icons.camera_alt, color: AppColors.gold500),
               title: Text(
-                'Change Profile Picture',
+                RegionalStrings.get(
+                  ref.watch(localizationProvider),
+                  'changeProfilePicture',
+                ),
                 style: AppTypography.bodyLarge.copyWith(
                   color: AppColors.textColor(context),
                 ),
@@ -246,7 +255,10 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                   color: AppColors.gold500,
                 ),
                 title: Text(
-                  'Equip Frame & Badges',
+                  RegionalStrings.get(
+                    ref.watch(localizationProvider),
+                    'equipFrameAndBadges',
+                  ),
                   style: AppTypography.bodyLarge.copyWith(
                     color: AppColors.textColor(context),
                   ),
@@ -664,6 +676,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
 
     final achievementsAsync = ref.watch(achievementsProvider);
     final classroomsAsync = ref.watch(myClassroomsStreamProvider);
+    final langCode = ref.watch(localizationProvider);
 
     return Scaffold(
       appBar: const LumadTopNavbar(),
@@ -939,11 +952,14 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    Text('Recent Achievements', style: AppTypography.h3),
+                    Text(
+                      RegionalStrings.get(langCode, 'recentAchievements'),
+                      style: AppTypography.h3,
+                    ),
                     TextButton(
                       onPressed: () => context.push('/achievements'),
                       child: Text(
-                        'View All',
+                        RegionalStrings.get(langCode, 'viewAll'),
                         style: AppTypography.labelBold.copyWith(
                           color: AppColors.gold500,
                         ),
@@ -1196,7 +1212,10 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
                                 Text(
-                                  'Join a Classroom',
+                                  RegionalStrings.get(
+                                    langCode,
+                                    'joinClassroom',
+                                  ),
                                   style: AppTypography.h3.copyWith(
                                     color: Colors.white,
                                   ),
@@ -1242,7 +1261,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Text(
-                              'Crystal Shop',
+                              RegionalStrings.get(langCode, 'shopTitle'),
                               style: AppTypography.h3.copyWith(
                                 color: Colors.white,
                               ),
@@ -1278,7 +1297,10 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Text(
-                              'Global Leaderboard',
+                              RegionalStrings.get(
+                                langCode,
+                                'globalLeaderboard',
+                              ),
                               style: AppTypography.h3.copyWith(
                                 color: Colors.white,
                               ),
@@ -1314,7 +1336,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Text(
-                              'App Settings',
+                              RegionalStrings.get(langCode, 'appSettings'),
                               style: AppTypography.h3.copyWith(
                                 color: Colors.white,
                               ),

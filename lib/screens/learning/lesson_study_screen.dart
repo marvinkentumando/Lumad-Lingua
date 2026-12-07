@@ -6,6 +6,8 @@ import 'package:go_router/go_router.dart';
 import '../../utils/constants.dart';
 import '../../models/lesson_model.dart';
 import '../../services/firestore_service.dart';
+import '../../providers/localization_provider.dart';
+import '../../utils/app_localizations.dart';
 import '../../widgets/common/brand_card.dart';
 import '../../widgets/common/brand_button.dart';
 import '../../widgets/common/lumad_background.dart';
@@ -97,10 +99,12 @@ class _LessonStudyScreenState extends ConsumerState<LessonStudyScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final langCode = ref.watch(localizationProvider);
+
     if (_isLoading) {
       return Scaffold(
-        appBar: const LumadDetailNavbar(
-          title: 'Lesson Overview',
+        appBar: LumadDetailNavbar(
+          title: RegionalStrings.get(langCode, 'lessonOverview'),
         ),
         body: LumadBackground(
           child: const LoadingWidget(message: 'Loading lesson details...'),
@@ -110,8 +114,8 @@ class _LessonStudyScreenState extends ConsumerState<LessonStudyScreen> {
 
     if (_error != null || _lesson == null) {
       return Scaffold(
-        appBar: const LumadDetailNavbar(
-          title: 'Lesson Overview',
+        appBar: LumadDetailNavbar(
+          title: RegionalStrings.get(langCode, 'lessonOverview'),
         ),
         body: LumadBackground(
           child: AppErrorWidget(
@@ -125,8 +129,8 @@ class _LessonStudyScreenState extends ConsumerState<LessonStudyScreen> {
     final lesson = _lesson!;
 
     return Scaffold(
-      appBar: const LumadDetailNavbar(
-        title: 'Lesson Overview',
+      appBar: LumadDetailNavbar(
+        title: RegionalStrings.get(langCode, 'lessonOverview'),
       ),
       body: LumadBackground(
         child: SafeArea(
@@ -216,7 +220,7 @@ class _LessonStudyScreenState extends ConsumerState<LessonStudyScreen> {
                           ),
                           const SizedBox(width: 6),
                           Text(
-                            'Interactive Drills',
+                            RegionalStrings.get(langCode, 'interactiveDrills'),
                             style: AppTypography.caption.copyWith(
                               color: Colors.white,
                             ),
@@ -230,7 +234,10 @@ class _LessonStudyScreenState extends ConsumerState<LessonStudyScreen> {
 
                 // Vocabulary Preview List
                 if (lesson.flashcards.isNotEmpty) ...[
-                  Text('Vocabulary Preview', style: AppTypography.h3),
+                  Text(
+                    RegionalStrings.get(langCode, 'vocabularyPreview'),
+                    style: AppTypography.h3,
+                  ),
                   const SizedBox(height: AppSpacing.sm),
                   ListView.separated(
                     shrinkWrap: true,
@@ -289,11 +296,11 @@ class _LessonStudyScreenState extends ConsumerState<LessonStudyScreen> {
                   const SizedBox(height: AppSpacing.xl),
                 ],
 
-                // Action CTAs (Moved to lower part)
+                // Action CTAs
                 BrandButton(
                   text: lesson.flashcards.isNotEmpty
-                      ? 'Start Flashcard Warm-up'
-                      : 'Start Lesson Activities',
+                      ? RegionalStrings.get(langCode, 'startFlashcardWarmup')
+                      : RegionalStrings.get(langCode, 'startLessonActivities'),
                   type: BrandButtonType.gold,
                   icon: Icons.play_arrow_rounded,
                   onPressed: () {
@@ -307,7 +314,7 @@ class _LessonStudyScreenState extends ConsumerState<LessonStudyScreen> {
                 ),
                 const SizedBox(height: AppSpacing.sm),
                 BrandButton(
-                  text: 'Back to Learning Path',
+                  text: RegionalStrings.get(langCode, 'backToLearningPath'),
                   type: BrandButtonType.secondary,
                   icon: Icons.arrow_back,
                   onPressed: () => context.pop(),

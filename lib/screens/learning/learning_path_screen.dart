@@ -390,13 +390,15 @@ class _UnitPathSectionState extends ConsumerState<_UnitPathSection> {
                         children: [
                           ...List.generate(lessons.length, (index) {
                             final lesson = lessons[index];
+                            final screenWidth = MediaQuery.of(context).size.width;
+                            final maxOffset = (screenWidth * 0.12).clamp(24.0, 56.0);
                             final offsets = [
                               0.0,
-                              -40.0,
-                              40.0,
+                              -maxOffset,
+                              maxOffset,
                               0.0,
-                              -40.0,
-                              40.0,
+                              -maxOffset,
+                              maxOffset,
                             ];
                             final horizontalOffset =
                                 offsets[index % offsets.length];
@@ -585,9 +587,13 @@ class _LessonNode extends StatelessWidget {
 
     final isActive = isInProgress || (!isLocked && !isCompleted);
 
-    return Column(
-      mainAxisSize: MainAxisSize.min,
-      children: [
+    return Semantics(
+      button: true,
+      enabled: !isLocked,
+      label: 'Lesson $index: ${lesson.title}. ${isCompleted ? "Completed, ${lesson.starsEarned} stars" : (isLocked ? "Locked" : "Available")}',
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
         // Floating Active Node Tooltip Badge
         if (isActive) ...[
           Container(
@@ -730,6 +736,7 @@ class _LessonNode extends StatelessWidget {
           ),
         ],
       ],
-    );
-  }
+    ),
+  );
+}
 }

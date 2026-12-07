@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../utils/constants.dart';
 import '../../utils/audio_helper.dart';
+import '../../utils/app_localizations.dart';
 import '../../providers/theme_provider.dart';
 import '../../providers/auth_provider.dart';
 import '../../providers/localization_provider.dart';
@@ -91,15 +92,15 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
     final isCustomAccentActive = ref.watch(customThemeAccentProvider);
 
     return Scaffold(
-      appBar: const LumadDetailNavbar(
-        title: 'App Settings',
+      appBar: LumadDetailNavbar(
+        title: RegionalStrings.get(currentLang, 'appSettings'),
       ),
       body: LumadBackground(
         child: ListView(
           padding: const EdgeInsets.all(AppSpacing.md),
           children: [
             Text(
-              'Security & Account',
+              RegionalStrings.get(currentLang, 'securityAndAccount'),
               style: AppTypography.labelBold.copyWith(
                 color: AppColors.subtitleColor(context),
                 fontSize: 13,
@@ -110,14 +111,14 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
               child: ListTile(
                 leading: const Icon(Icons.lock_reset, color: AppColors.gold500),
                 title: Text(
-                  'Change Password',
+                  RegionalStrings.get(currentLang, 'changePassword'),
                   style: AppTypography.bodyLarge.copyWith(
                     color: Colors.white,
                     fontWeight: FontWeight.bold,
                   ),
                 ),
                 subtitle: Text(
-                  'Update your account password securely',
+                  RegionalStrings.get(currentLang, 'updatePasswordSecurly'),
                   style: AppTypography.caption.copyWith(
                     color: AppColors.creamBorder,
                   ),
@@ -131,7 +132,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
             ),
             const SizedBox(height: AppSpacing.lg),
             Text(
-              'Preferences',
+              RegionalStrings.get(currentLang, 'preferences'),
               style: AppTypography.labelBold.copyWith(
                 color: AppColors.subtitleColor(context),
                 fontSize: 13,
@@ -143,14 +144,14 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                 children: [
                   SwitchListTile(
                     title: Text(
-                      'Sound Effects',
+                      RegionalStrings.get(currentLang, 'soundEffects'),
                       style: AppTypography.bodyLarge.copyWith(
                         color: Colors.white,
                         fontWeight: FontWeight.bold,
                       ),
                     ),
                     subtitle: Text(
-                      'Play audio feedback on lesson actions',
+                      RegionalStrings.get(currentLang, 'soundEffectsDesc'),
                       style: AppTypography.caption.copyWith(
                         color: AppColors.creamBorder,
                       ),
@@ -167,14 +168,14 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                   const Divider(color: AppColors.forest700),
                   SwitchListTile(
                     title: Text(
-                      'Haptic Feedback',
+                      RegionalStrings.get(currentLang, 'hapticFeedback'),
                       style: AppTypography.bodyLarge.copyWith(
                         color: Colors.white,
                         fontWeight: FontWeight.bold,
                       ),
                     ),
                     subtitle: Text(
-                      'Vibrate on correct/incorrect answers',
+                      RegionalStrings.get(currentLang, 'hapticFeedbackDesc'),
                       style: AppTypography.caption.copyWith(
                         color: AppColors.creamBorder,
                       ),
@@ -187,14 +188,14 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                   const Divider(color: AppColors.forest700),
                   SwitchListTile(
                     title: Text(
-                      'Dark Mode',
+                      RegionalStrings.get(currentLang, 'darkMode'),
                       style: AppTypography.bodyLarge.copyWith(
                         color: Colors.white,
                         fontWeight: FontWeight.bold,
                       ),
                     ),
                     subtitle: Text(
-                      'Use dark theme palette',
+                      RegionalStrings.get(currentLang, 'darkModeDesc'),
                       style: AppTypography.caption.copyWith(
                         color: AppColors.creamBorder,
                       ),
@@ -208,14 +209,14 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                   const Divider(color: AppColors.forest700),
                   SwitchListTile(
                     title: Text(
-                      'Offline Dictionary Mode',
+                      RegionalStrings.get(currentLang, 'offlineDictionaryMode'),
                       style: AppTypography.bodyLarge.copyWith(
                         color: Colors.white,
                         fontWeight: FontWeight.bold,
                       ),
                     ),
                     subtitle: Text(
-                      'Download full Mansaka dictionary and audio for offline study',
+                      RegionalStrings.get(currentLang, 'offlineDictionaryDesc'),
                       style: AppTypography.caption.copyWith(
                         color: AppColors.creamBorder,
                       ),
@@ -241,7 +242,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
 
             const SizedBox(height: AppSpacing.lg),
             Text(
-              'Accessibility & Elder Support',
+              RegionalStrings.get(currentLang, 'accessibilityElderSupport'),
               style: AppTypography.labelBold.copyWith(
                 color: AppColors.subtitleColor(context),
                 fontSize: 13,
@@ -251,14 +252,14 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
             AppCard(
               child: SwitchListTile(
                 title: Text(
-                  'Large Text & Easy-Read High Contrast',
+                  RegionalStrings.get(currentLang, 'largeTextEasyRead'),
                   style: AppTypography.bodyLarge.copyWith(
                     color: Colors.white,
                     fontWeight: FontWeight.bold,
                   ),
                 ),
                 subtitle: Text(
-                  'Provides enlarged text (+25% scale) and high contrast for easy reading',
+                  RegionalStrings.get(currentLang, 'largeTextEasyReadDesc'),
                   style: AppTypography.caption.copyWith(
                     color: AppColors.creamBorder,
                   ),
@@ -283,7 +284,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
 
             const SizedBox(height: AppSpacing.lg),
             Text(
-              'Regional UI Language (Lingua Franca)',
+              RegionalStrings.get(currentLang, 'regionalUiLanguage'),
               style: AppTypography.labelBold.copyWith(
                 color: AppColors.subtitleColor(context),
                 fontSize: 13,
@@ -376,7 +377,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
 
             const SizedBox(height: AppSpacing.lg),
             Text(
-              'Cultural Theme Presets',
+              RegionalStrings.get(currentLang, 'culturalThemePresets'),
               style: AppTypography.labelBold.copyWith(
                 color: AppColors.subtitleColor(context),
                 fontSize: 13,
@@ -596,7 +597,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
 
             const SizedBox(height: AppSpacing.lg),
             Text(
-              'Notifications',
+              RegionalStrings.get(currentLang, 'notificationsTitle'),
               style: AppTypography.labelBold.copyWith(
                 color: AppColors.subtitleColor(context),
                 fontSize: 13,
@@ -608,7 +609,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                 children: [
                   SwitchListTile(
                     title: Text(
-                      'Daily Practice Reminders',
+                      RegionalStrings.get(currentLang, 'dailyPracticeReminders'),
                       style: AppTypography.bodyLarge.copyWith(
                         color: Colors.white,
                         fontWeight: FontWeight.bold,
@@ -634,7 +635,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                     ListTile(
                       onTap: _selectReminderTime,
                       title: Text(
-                        'Reminder Time',
+                        RegionalStrings.get(currentLang, 'reminderTime'),
                         style: AppTypography.bodyLarge.copyWith(
                           color: Colors.white,
                           fontWeight: FontWeight.bold,
@@ -672,7 +673,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
 
             const SizedBox(height: AppSpacing.lg),
             Text(
-              'Data & Storage',
+              RegionalStrings.get(currentLang, 'dataAndStorage'),
               style: AppTypography.labelBold.copyWith(
                 color: AppColors.subtitleColor(context),
                 fontSize: 13,
@@ -682,19 +683,64 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
             AppCard(
               child: ListTile(
                 title: Text(
-                  'Refresh Dictionary & Saved Downloads',
+                  RegionalStrings.get(currentLang, 'refreshDictionaryDownloads'),
                   style: AppTypography.bodyLarge.copyWith(
                     color: Colors.white,
                     fontWeight: FontWeight.bold,
                   ),
                 ),
                 subtitle: Text(
-                  'Clear saved downloads and fetch latest vocabulary updates',
+                  RegionalStrings.get(currentLang, 'refreshDictionaryDesc'),
                   style: AppTypography.caption.copyWith(
                     color: AppColors.creamBorder,
                   ),
                 ),
                 onTap: () async {
+                  final confirm = await showDialog<bool>(
+                    context: context,
+                    builder: (dialogContext) => AlertDialog(
+                      backgroundColor: AppColors.cardColor(dialogContext),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(AppRadius.modal),
+                      ),
+                      title: Text(
+                        'Refresh Dictionary Downloads?',
+                        style: AppTypography.h3.copyWith(
+                          color: AppColors.textColor(dialogContext),
+                        ),
+                      ),
+                      content: Text(
+                        'This will clear local dictionary caches and re-download the latest vocabulary data.',
+                        style: AppTypography.body.copyWith(
+                          color: AppColors.textColor(dialogContext),
+                        ),
+                      ),
+                      actions: [
+                        TextButton(
+                          onPressed: () => Navigator.of(dialogContext).pop(false),
+                          child: Text(
+                            'Cancel',
+                            style: AppTypography.body.copyWith(
+                              color: AppColors.subtitleColor(dialogContext),
+                            ),
+                          ),
+                        ),
+                        TextButton(
+                          onPressed: () => Navigator.of(dialogContext).pop(true),
+                          child: const Text(
+                            'Refresh',
+                            style: TextStyle(
+                              color: AppColors.gold500,
+                              fontWeight: FontWeight.bold,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  );
+
+                  if (confirm != true) return;
+
                   final messenger = ScaffoldMessenger.of(context);
                   if (!kIsWeb) {
                     await DatabaseService().clear();
@@ -717,7 +763,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
 
             const SizedBox(height: AppSpacing.lg),
             Text(
-              'About Lumad Lingua',
+              RegionalStrings.get(currentLang, 'aboutLumadLingua'),
               style: AppTypography.labelBold.copyWith(
                 color: AppColors.subtitleColor(context),
                 fontSize: 13,
@@ -729,7 +775,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                 children: [
                   ListTile(
                     title: Text(
-                      'Version',
+                      RegionalStrings.get(currentLang, 'version'),
                       style: AppTypography.bodyLarge.copyWith(
                         color: Colors.white,
                         fontWeight: FontWeight.bold,
@@ -745,14 +791,14 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                   const Divider(color: AppColors.forest700),
                   ListTile(
                     title: Text(
-                      'Preserving Mansaka Language',
+                      RegionalStrings.get(currentLang, 'preservingMansakaLanguage'),
                       style: AppTypography.bodyLarge.copyWith(
                         color: AppColors.gold500,
                         fontWeight: FontWeight.bold,
                       ),
                     ),
                     subtitle: Text(
-                      'Built for cultural heritage and learning',
+                      RegionalStrings.get(currentLang, 'builtForHeritage'),
                       style: AppTypography.caption.copyWith(
                         color: AppColors.creamBorder,
                       ),

@@ -62,7 +62,10 @@ class _PronunciationScreenState extends ConsumerState<PronunciationScreen> {
   Timer? _amplitudeTimer;
   Timer? _recordingTimer;
   int _recordingSeconds = 0;
-  List<double> _amplitudes = List.generate(24, (_) => 12.0, growable: true);
+  final ValueNotifier<List<double>> _amplitudesNotifier =
+      ValueNotifier<List<double>>(
+        List.generate(24, (_) => 12.0, growable: true),
+      );
   int _currentPhraseIndex = 0;
   double? _lastScore;
   int? _lastEarnedXp;
@@ -196,12 +199,13 @@ class _PronunciationScreenState extends ConsumerState<PronunciationScreen> {
     _audioRecorder.dispose();
     _audioPlayer.stop();
     _audioPlayer.dispose();
+    _amplitudesNotifier.dispose();
     for (final path in _recordedTempFilePaths) {
       try {
         final file = File(path);
-        if (file.existsSync()) {
-          file.deleteSync();
-        }
+        file.exists().then((exists) {
+          if (exists) file.delete();
+        });
       } catch (_) {}
     }
     super.dispose();
@@ -241,24 +245,19 @@ class _PronunciationScreenState extends ConsumerState<PronunciationScreen> {
         final normalized = ((dbfs + 45) / 45).clamp(0.05, 1.0);
         final height = 12.0 + (normalized * 75.0);
 
-        if (mounted) {
-          setState(() {
-            _amplitudes.add(height);
-            if (_amplitudes.length > 30) {
-              _amplitudes.removeAt(0);
-            }
-          });
+        final current = List<double>.from(_amplitudesNotifier.value);
+        current.add(height);
+        if (current.length > 30) {
+          current.removeAt(0);
         }
+        _amplitudesNotifier.value = current;
       } catch (_) {
-        if (mounted) {
-          setState(() {
-            // Fallback baseline height when live amplitude is unavailable on web/platform
-            _amplitudes.add(15.0);
-            if (_amplitudes.length > 30) {
-              _amplitudes.removeAt(0);
-            }
-          });
+        final current = List<double>.from(_amplitudesNotifier.value);
+        current.add(15.0);
+        if (current.length > 30) {
+          current.removeAt(0);
         }
+        _amplitudesNotifier.value = current;
       }
     });
   }
@@ -342,8 +341,8 @@ class _PronunciationScreenState extends ConsumerState<PronunciationScreen> {
                 '${directory.path}/mock_recording_${DateTime.now().millisecondsSinceEpoch}.m4a';
             _recordedTempFilePaths.add(recordPath);
           }
+          _amplitudesNotifier.value = List.generate(24, (_) => 12.0);
           setState(() {
-            _amplitudes = List.generate(24, (_) => 12.0, growable: true);
             _lastScore = null;
           });
           notifier.startRecording();
@@ -648,9 +647,14 @@ class _PronunciationScreenState extends ConsumerState<PronunciationScreen> {
                           },
                         ),
                       ] else ...[
-                        AudioWaveformWidget(
-                          isRecording: state.isRecording,
-                          amplitudes: _amplitudes,
+                        ValueListenableBuilder<List<double>>(
+                          valueListenable: _amplitudesNotifier,
+                          builder: (context, amplitudes, child) {
+                            return AudioWaveformWidget(
+                              isRecording: state.isRecording,
+                              amplitudes: amplitudes,
+                            );
+                          },
                         ),
                         const SizedBox(height: AppSpacing.md),
 

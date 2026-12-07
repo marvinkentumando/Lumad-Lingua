@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:flutter_animate/flutter_animate.dart';
 
 import '../../utils/constants.dart';
 import '../../widgets/common/brand_button.dart';
@@ -24,6 +23,9 @@ import '../../widgets/classroom/classroom_header_card.dart';
 import '../../widgets/classroom/classroom_team_scorecard.dart';
 import '../../widgets/classroom/classroom_podium.dart';
 import '../../widgets/classroom/classroom_roster_list.dart';
+import '../../widgets/classroom/classroom_announcement_ribbon.dart';
+import '../../widgets/classroom/classroom_learning_journey_card.dart';
+import '../../widgets/classroom/classroom_milestone_chest_modal.dart';
 
 class ClassroomDashboardScreen extends ConsumerStatefulWidget {
   final String classId;
@@ -287,102 +289,22 @@ class _ClassroomDashboardScreenState
     double progress,
   ) {
     HapticFeedback.mediumImpact();
-    final langCode = ref.read(localizationProvider);
-    final messenger = ScaffoldMessenger.of(context);
-    final isUnlocked = progress >= 1.0;
-
     showDialog(
       context: context,
-      builder: (context) => AlertDialog(
-        backgroundColor: AppColors.forest800,
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(AppRadius.modal),
-        ),
-        title: Row(
-          children: [
-            Icon(
-              isUnlocked ? Icons.stars_rounded : Icons.card_giftcard_rounded,
-              color: AppColors.gold400,
-              size: 32,
-            ),
-            const SizedBox(width: 8),
-            Expanded(
-              child: Text(
-                isUnlocked
-                    ? RegionalStrings.get(langCode, 'classGoalAchieved')
-                    : RegionalStrings.get(langCode, 'classMilestoneChest'),
-                style: AppTypography.h3.copyWith(color: Colors.white),
-              ),
-            ),
-          ],
-        ),
-        content: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Container(
-                  padding: const EdgeInsets.all(20),
-                  decoration: BoxDecoration(
-                    shape: BoxShape.circle,
-                    color: AppColors.gold500.withValues(alpha: 0.2),
-                    border: Border.all(color: AppColors.gold500, width: 2),
-                  ),
-                  child: Text(
-                    isUnlocked ? '👑' : '🎁',
-                    style: const TextStyle(fontSize: 48),
-                  ),
-                )
-                .animate(onPlay: (c) => c.repeat(reverse: true))
-                .scale(
-                  begin: const Offset(0.9, 0.9),
-                  end: const Offset(1.1, 1.1),
-                  duration: 800.ms,
-                ),
-            const SizedBox(height: 16),
-            Text(
-              isUnlocked
-                  ? RegionalStrings.get(langCode, 'congratulationsClassXp')
-                  : 'Current Class XP: $totalXp / $targetXp XP.\nKeep completing daily lessons to reach 100%!',
-              style: AppTypography.body.copyWith(color: AppColors.creamText),
-              textAlign: TextAlign.center,
-            ),
-          ],
-        ),
-        actions: [
-          BrandButton(
-            text: isUnlocked
-                ? RegionalStrings.get(langCode, 'claimVictoryGlory')
-                : RegionalStrings.get(langCode, 'close'),
-            type: BrandButtonType.gold,
-            onPressed: () async {
-              Navigator.of(context).pop();
-              if (isUnlocked) {
-                try {
-                  await ref
-                      .read(classroomServiceProvider)
-                      .claimClassMilestoneReward(widget.classId);
-                  messenger.showSnackBar(
-                    const SnackBar(
-                      content: Text(
-                        '🎉 Claimed 100 Bonus XP & Class Milestone Badge!',
-                      ),
-                    ),
-                  );
-                } catch (e) {
-                  messenger.showSnackBar(
-                    SnackBar(content: Text('Error claiming reward: $e')),
-                  );
-                }
-              }
-            },
-          ),
-        ],
+      builder: (context) => ClassroomMilestoneChestModal(
+        classId: widget.classId,
+        totalXp: totalXp,
+        targetXp: targetXp,
+        progress: progress,
       ),
     );
   }
 
   Future<void> _handleRefresh(List<String> studentIds) async {
     ref.invalidate(classroomDocStreamProvider(widget.classId));
-    ref.invalidate(classroomStudentsProvider(studentIds));
+    if (studentIds.isNotEmpty) {
+      ref.invalidate(classroomStudentsProvider(studentIds));
+    }
   }
 
   @override
@@ -443,400 +365,271 @@ class _ClassroomDashboardScreenState
     }
 
     final classDocAsync = ref.watch(classroomDocStreamProvider(widget.classId));
+    final classData = classDocAsync.value?.data() ?? widget.classroomData;
 
-    return classDocAsync.when(
-      data: (classSnapshot) {
-        final classData = classSnapshot.data() ?? widget.classroomData;
-        final className = classData['name'] ?? 'Classroom Dashboard';
-        final school = classData['schoolOrCenter'] ?? 'School / Center';
-        final rawSy = (classData['schoolYear'] as String?)?.trim();
-        final schoolYear = (rawSy != null && rawSy.isNotEmpty) ? rawSy : null;
-        final joinCode = classData['joinCode'] ?? 'CODE';
-        final studentIds = List<String>.from(classData['studentIds'] ?? []);
-        final announcement =
-            classData['announcement'] as String? ??
-            'Welcome to class! Complete daily lessons and practice pronunciation to boost our class XP goal.';
-        final progressAsync = ref.watch(userProgressProvider);
-        final studentsAsync = ref.watch(classroomStudentsProvider(studentIds));
+    if (classData.isNotEmpty) {
+      final className = classData['name'] ?? 'Classroom Dashboard';
+      final school = classData['schoolOrCenter'] ?? 'School / Center';
+      final rawSy = (classData['schoolYear'] as String?)?.trim();
+      final schoolYear = (rawSy != null && rawSy.isNotEmpty) ? rawSy : null;
+      final joinCode = classData['joinCode'] ?? 'CODE';
+      final studentIds = List<String>.from(classData['studentIds'] ?? []);
+      final announcement =
+          classData['announcement'] as String? ??
+          'Welcome to class! Complete daily lessons and practice pronunciation to boost our class XP goal.';
+      final progressAsync = ref.watch(userProgressProvider);
 
-        return Scaffold(
-          appBar: LumadDetailNavbar(
-            title: className,
-            actions: [
-              PopupMenuButton<String>(
-                icon: const Icon(Icons.more_vert, color: Colors.white),
-                onSelected: (value) {
-                  if (value == 'leave') {
-                    _leaveClass(context);
-                  }
-                },
-                itemBuilder: (context) => [
-                  PopupMenuItem(
-                    value: 'leave',
-                    child: Row(
+      return Scaffold(
+        appBar: LumadDetailNavbar(
+          title: className,
+          actions: [
+            PopupMenuButton<String>(
+              icon: const Icon(Icons.more_vert, color: Colors.white),
+              onSelected: (value) {
+                if (value == 'leave') {
+                  _leaveClass(context);
+                }
+              },
+              itemBuilder: (context) => [
+                PopupMenuItem(
+                  value: 'leave',
+                  child: Row(
+                    children: [
+                      const Icon(
+                        Icons.exit_to_app,
+                        color: AppColors.semanticRed,
+                        size: 20,
+                      ),
+                      const SizedBox(width: 8),
+                      Text(
+                        RegionalStrings.get(langCode, 'classroomLeave'),
+                        style: const TextStyle(color: AppColors.semanticRed),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+          ],
+        ),
+        body: LumadBackground(
+          child: SafeArea(
+            child: RefreshIndicator(
+              onRefresh: () => _handleRefresh(studentIds),
+              color: AppColors.gold500,
+              backgroundColor: AppColors.forest800,
+              child: SingleChildScrollView(
+                physics: const AlwaysScrollableScrollPhysics(),
+                padding: const EdgeInsets.all(AppSpacing.md),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    ClassroomHeaderCard(
+                      className: className,
+                      school: school,
+                      schoolYear: schoolYear,
+                      joinCode: joinCode,
+                    ),
+                    const SizedBox(height: AppSpacing.md),
+                    ClassroomAnnouncementRibbon(announcement: announcement),
+                    const SizedBox(height: AppSpacing.lg),
+                    Text(
+                      RegionalStrings.get(langCode, 'myLearningJourney'),
+                      style: AppTypography.h3,
+                    ),
+                    const SizedBox(height: AppSpacing.sm),
+                    progressAsync.when(
+                      data: (progress) => ClassroomLearningJourneyCard(
+                        progress: progress,
+                        langCode: langCode,
+                      ),
+                      loading: () => const LumadCardSkeleton(),
+                      error: (e, _) => Text(
+                        'Error loading stats: $e',
+                        style: const TextStyle(color: AppColors.semanticRed),
+                      ),
+                    ),
+                    const SizedBox(height: AppSpacing.lg),
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
-                        const Icon(
-                          Icons.exit_to_app,
-                          color: AppColors.semanticRed,
-                          size: 20,
-                        ),
-                        const SizedBox(width: 8),
                         Text(
-                          RegionalStrings.get(langCode, 'classroomLeave'),
-                          style: const TextStyle(color: AppColors.semanticRed),
+                          RegionalStrings.get(
+                            langCode,
+                            'classmatesAndLeaders',
+                          ),
+                          style: AppTypography.h3,
+                        ),
+                        Chip(
+                          label: Text(
+                            '${studentIds.length} ${RegionalStrings.get(langCode, 'enrolled')}',
+                            style: AppTypography.labelBold.copyWith(
+                              color: AppColors.gold800,
+                            ),
+                          ),
+                          backgroundColor: AppColors.gold100,
+                          side: const BorderSide(color: AppColors.gold300),
                         ),
                       ],
                     ),
-                  ),
-                ],
-              ),
-            ],
-          ),
-          body: LumadBackground(
-            child: SafeArea(
-              child: RefreshIndicator(
-                onRefresh: () => _handleRefresh(studentIds),
-                color: AppColors.gold500,
-                backgroundColor: AppColors.forest800,
-                child: SingleChildScrollView(
-                  physics: const AlwaysScrollableScrollPhysics(),
-                  padding: const EdgeInsets.all(AppSpacing.md),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      // Modular Tactile Classroom Header Card
-                      ClassroomHeaderCard(
-                        className: className,
-                        school: school,
-                        schoolYear: schoolYear,
-                        joinCode: joinCode,
-                      ),
-                      const SizedBox(height: AppSpacing.md),
-
-                      // Class Announcement Ribbon
-                      Container(
-                        width: double.infinity,
+                    const SizedBox(height: AppSpacing.sm),
+                    if (studentIds.isEmpty)
+                      Padding(
                         padding: const EdgeInsets.symmetric(
-                          horizontal: AppSpacing.md,
-                          vertical: 12,
+                          vertical: AppSpacing.md,
                         ),
-                        decoration: BoxDecoration(
-                          color: AppColors.gold500.withValues(alpha: 0.12),
-                          borderRadius: BorderRadius.circular(AppRadius.md),
-                          border: const Border(
-                            left: BorderSide(
-                              color: AppColors.gold500,
-                              width: 4.0,
-                            ),
-                          ),
-                        ),
-                        child: Row(
-                          children: [
-                            const Icon(
-                              Icons.campaign_rounded,
-                              color: AppColors.gold400,
-                              size: 22,
-                            ),
-                            const SizedBox(width: 10),
-                            Expanded(
-                              child: Text(
-                                announcement,
-                                style: AppTypography.body.copyWith(
-                                  color: Colors.white,
-                                  fontSize: 13,
-                                ),
-                                maxLines: 2,
-                                overflow: TextOverflow.ellipsis,
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                      const SizedBox(height: AppSpacing.lg),
-
-                      // Learning Journey Section Header & Progress Card
-                      Text(
-                        RegionalStrings.get(langCode, 'myLearningJourney'),
-                        style: AppTypography.h3,
-                      ),
-                      const SizedBox(height: AppSpacing.sm),
-                      progressAsync.when(
-                        data: (progress) => Container(
-                          padding: const EdgeInsets.symmetric(
-                            vertical: 14,
-                            horizontal: 16,
-                          ),
-                          decoration: BoxDecoration(
-                            color: AppColors.forest800.withValues(alpha: 0.5),
-                            borderRadius: BorderRadius.circular(AppRadius.card),
-                          ),
-                          child: Row(
+                        child: BrandCard(
+                          child: Column(
                             children: [
-                              Expanded(
-                                child: Row(
-                                  mainAxisAlignment: MainAxisAlignment.center,
-                                  children: [
-                                    const Icon(
-                                      Icons.check_circle_outline,
-                                      color: AppColors.gold500,
-                                      size: 28,
-                                    ),
-                                    const SizedBox(width: 12),
-                                    Column(
-                                      crossAxisAlignment:
-                                          CrossAxisAlignment.start,
-                                      children: [
-                                        Text(
-                                          '${progress.totalLessonsCompleted}',
-                                          style: AppTypography.displayNumber
-                                              .copyWith(
-                                                color: Colors.white,
-                                                fontSize: 22,
-                                              ),
-                                        ),
-                                        Text(
-                                          RegionalStrings.get(
-                                            langCode,
-                                            'lessonsFinished',
-                                          ),
-                                          style: AppTypography.caption.copyWith(
-                                            color: AppColors.creamBorder,
-                                          ),
-                                        ),
-                                      ],
-                                    ),
-                                  ],
+                              const Icon(
+                                Icons.people_outline,
+                                size: 56,
+                                color: AppColors.gold500,
+                              ),
+                              const SizedBox(height: AppSpacing.md),
+                              Text(
+                                RegionalStrings.get(
+                                  langCode,
+                                  'noClassmatesEnrolled',
+                                ),
+                                style: AppTypography.h3.copyWith(
+                                  color: Colors.white,
                                 ),
                               ),
-                              Container(
-                                width: 1,
-                                height: 36,
-                                color: AppColors.forest700,
-                              ),
-                              Expanded(
-                                child: Row(
-                                  mainAxisAlignment: MainAxisAlignment.center,
-                                  children: [
-                                    const Icon(
-                                      Icons.star_outline,
-                                      color: AppColors.gold500,
-                                      size: 28,
-                                    ),
-                                    const SizedBox(width: 12),
-                                    Column(
-                                      crossAxisAlignment:
-                                          CrossAxisAlignment.start,
-                                      children: [
-                                        Text(
-                                          '${progress.overallMasteryPercentage.toInt()}%',
-                                          style: AppTypography.displayNumber
-                                              .copyWith(
-                                                color: Colors.white,
-                                                fontSize: 22,
-                                              ),
-                                        ),
-                                        Text(
-                                          RegionalStrings.get(
-                                            langCode,
-                                            'skillsMastered',
-                                          ),
-                                          style: AppTypography.caption.copyWith(
-                                            color: AppColors.creamBorder,
-                                          ),
-                                        ),
-                                      ],
-                                    ),
-                                  ],
+                              const SizedBox(height: AppSpacing.xs),
+                              Text(
+                                RegionalStrings.get(
+                                  langCode,
+                                  'shareJoinCodeDesc',
                                 ),
+                                style: AppTypography.body.copyWith(
+                                  color: AppColors.creamBorder,
+                                ),
+                                textAlign: TextAlign.center,
                               ),
+                              const SizedBox(height: AppSpacing.md),
+                              ClassCodeCopyPill(joinCode: joinCode),
                             ],
                           ),
                         ),
-                        loading: () => const LumadCardSkeleton(),
-                        error: (e, _) => Text(
-                          'Error loading stats: $e',
-                          style: const TextStyle(color: AppColors.semanticRed),
-                        ),
+                      )
+                    else
+                      Consumer(
+                        builder: (context, ref, _) {
+                          final studentsAsync = ref.watch(
+                            classroomStudentsProvider(studentIds),
+                          );
+                          return studentsAsync.when(
+                            data: (studentsList) {
+                              final students = List<Map<String, dynamic>>.from(
+                                studentsList,
+                              );
+                              final totalClassXp = students.fold<int>(
+                                0,
+                                (acc, s) =>
+                                    acc + ((s['totalXp'] ?? 0) as num).toInt(),
+                              );
+                              final avgStreak = students.isEmpty
+                                  ? 0.0
+                                  : students.fold<int>(
+                                          0,
+                                          (acc, s) =>
+                                              acc +
+                                              ((s['streakDays'] ?? 0) as num)
+                                                  .toInt(),
+                                        ) /
+                                        students.length;
+                              final targetXp = (students.length * 500).clamp(
+                                5000,
+                                50000,
+                              );
+                              final milestoneProgress = (totalClassXp / targetXp)
+                                  .clamp(0.0, 1.0);
+
+                              students.sort(
+                                (a, b) => (b['totalXp'] ?? 0).compareTo(
+                                  a['totalXp'] ?? 0,
+                                ),
+                              );
+
+                              final top1 = students.isNotEmpty
+                                  ? students[0]
+                                  : null;
+                              final top2 = students.length > 1
+                                  ? students[1]
+                                  : null;
+                              final top3 = students.length > 2
+                                  ? students[2]
+                                  : null;
+                              final rest = students.length > 3
+                                  ? students.sublist(3)
+                                  : <Map<String, dynamic>>[];
+
+                              return Column(
+                                children: [
+                                  ClassroomTeamScorecard(
+                                    totalClassXp: totalClassXp,
+                                    avgStreak: avgStreak,
+                                    targetXp: targetXp,
+                                    milestoneProgress: milestoneProgress,
+                                    onOpenMilestoneChest: () =>
+                                        _showMilestoneChestDialog(
+                                          context,
+                                          totalClassXp,
+                                          targetXp,
+                                          milestoneProgress,
+                                        ),
+                                  ),
+                                  const SizedBox(height: AppSpacing.lg),
+                                  ClassroomPodium(
+                                    top1: top1,
+                                    top2: top2,
+                                    top3: top3,
+                                    onSelectStudent: (student, rank) =>
+                                        _showStudentDetailsDialog(
+                                          context,
+                                          student,
+                                          rank,
+                                        ),
+                                  ),
+                                  const SizedBox(height: AppSpacing.md),
+                                  ClassroomRosterList(
+                                    restStudents: rest,
+                                    onSelectStudent: (student, rank) =>
+                                        _showStudentDetailsDialog(
+                                          context,
+                                          student,
+                                          rank,
+                                        ),
+                                  ),
+                                ],
+                              );
+                            },
+                            loading: () => const LumadListSkeleton(itemCount: 3),
+                            error: (e, _) => Padding(
+                              padding: const EdgeInsets.all(16.0),
+                              child: Text(
+                                'Error loading student roster: $e',
+                                style: const TextStyle(
+                                  color: AppColors.semanticRed,
+                                ),
+                              ),
+                            ),
+                          );
+                        },
                       ),
-                      const SizedBox(height: AppSpacing.lg),
-
-                      // Class Roster & Leaderboard Section Header
-                      Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                        children: [
-                          Text(
-                            RegionalStrings.get(
-                              langCode,
-                              'classmatesAndLeaders',
-                            ),
-                            style: AppTypography.h3,
-                          ),
-                          Chip(
-                            label: Text(
-                              '${studentIds.length} ${RegionalStrings.get(langCode, 'enrolled')}',
-                              style: AppTypography.labelBold.copyWith(
-                                color: AppColors.gold800,
-                              ),
-                            ),
-                            backgroundColor: AppColors.gold100,
-                            side: const BorderSide(color: AppColors.gold300),
-                          ),
-                        ],
-                      ),
-                      const SizedBox(height: AppSpacing.sm),
-
-                      if (studentIds.isEmpty)
-                        Padding(
-                          padding: const EdgeInsets.symmetric(
-                            vertical: AppSpacing.md,
-                          ),
-                          child: BrandCard(
-                            child: Column(
-                              children: [
-                                const Icon(
-                                  Icons.people_outline,
-                                  size: 56,
-                                  color: AppColors.gold500,
-                                ),
-                                const SizedBox(height: AppSpacing.md),
-                                Text(
-                                  RegionalStrings.get(
-                                    langCode,
-                                    'noClassmatesEnrolled',
-                                  ),
-                                  style: AppTypography.h3.copyWith(
-                                    color: Colors.white,
-                                  ),
-                                ),
-                                const SizedBox(height: AppSpacing.xs),
-                                Text(
-                                  RegionalStrings.get(
-                                    langCode,
-                                    'shareJoinCodeDesc',
-                                  ),
-                                  style: AppTypography.body.copyWith(
-                                    color: AppColors.creamBorder,
-                                  ),
-                                  textAlign: TextAlign.center,
-                                ),
-                                const SizedBox(height: AppSpacing.md),
-                                ClassCodeCopyPill(joinCode: joinCode),
-                              ],
-                            ),
-                          ),
-                        )
-                      else
-                        studentsAsync.when(
-                          data: (studentsList) {
-                            final students = List<Map<String, dynamic>>.from(
-                              studentsList,
-                            );
-                            final totalClassXp = students.fold<int>(
-                              0,
-                              (acc, s) =>
-                                  acc + ((s['totalXp'] ?? 0) as num).toInt(),
-                            );
-                            final avgStreak = students.isEmpty
-                                ? 0.0
-                                : students.fold<int>(
-                                        0,
-                                        (acc, s) =>
-                                            acc +
-                                            ((s['streakDays'] ?? 0) as num)
-                                                .toInt(),
-                                      ) /
-                                      students.length;
-                            final targetXp = (students.length * 500).clamp(
-                              5000,
-                              50000,
-                            );
-                            final milestoneProgress = (totalClassXp / targetXp)
-                                .clamp(0.0, 1.0);
-
-                            students.sort(
-                              (a, b) => (b['totalXp'] ?? 0).compareTo(
-                                a['totalXp'] ?? 0,
-                              ),
-                            );
-
-                            final top1 = students.isNotEmpty
-                                ? students[0]
-                                : null;
-                            final top2 = students.length > 1
-                                ? students[1]
-                                : null;
-                            final top3 = students.length > 2
-                                ? students[2]
-                                : null;
-                            final rest = students.length > 3
-                                ? students.sublist(3)
-                                : <Map<String, dynamic>>[];
-
-                            return Column(
-                              children: [
-                                // Modular Team Analytics Panel Scorecard
-                                ClassroomTeamScorecard(
-                                  totalClassXp: totalClassXp,
-                                  avgStreak: avgStreak,
-                                  targetXp: targetXp,
-                                  milestoneProgress: milestoneProgress,
-                                  onOpenMilestoneChest: () =>
-                                      _showMilestoneChestDialog(
-                                        context,
-                                        totalClassXp,
-                                        targetXp,
-                                        milestoneProgress,
-                                      ),
-                                ),
-                                const SizedBox(height: AppSpacing.lg),
-
-                                // Modular Top 3 Podium
-                                ClassroomPodium(
-                                  top1: top1,
-                                  top2: top2,
-                                  top3: top3,
-                                  onSelectStudent: (student, rank) =>
-                                      _showStudentDetailsDialog(
-                                        context,
-                                        student,
-                                        rank,
-                                      ),
-                                ),
-                                const SizedBox(height: AppSpacing.md),
-
-                                // Modular Roster List (#4 and beyond)
-                                ClassroomRosterList(
-                                  restStudents: rest,
-                                  onSelectStudent: (student, rank) =>
-                                      _showStudentDetailsDialog(
-                                        context,
-                                        student,
-                                        rank,
-                                      ),
-                                ),
-                              ],
-                            );
-                          },
-                          loading: () => const LumadListSkeleton(itemCount: 3),
-                          error: (e, _) => Padding(
-                            padding: const EdgeInsets.all(16.0),
-                            child: Text(
-                              'Error loading student roster: $e',
-                              style: const TextStyle(
-                                color: AppColors.semanticRed,
-                              ),
-                            ),
-                          ),
-                        ),
-                      const SizedBox(height: AppSpacing.lg),
-                    ],
-                  ),
+                    const SizedBox(height: AppSpacing.lg),
+                  ],
                 ),
               ),
             ),
           ),
-        );
-      },
+        ),
+      );
+    }
+
+    return classDocAsync.when(
+      data: (_) => const SizedBox.shrink(),
       loading: () => Scaffold(
         appBar: LumadDetailNavbar(
           title: RegionalStrings.get(langCode, 'classroomDashboard'),

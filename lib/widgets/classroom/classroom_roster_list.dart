@@ -17,11 +17,16 @@ class ClassroomRosterList extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     if (restStudents.isEmpty) return const SizedBox.shrink();
+    final isDark = Theme.of(context).brightness == Brightness.dark;
 
     return Container(
       decoration: BoxDecoration(
-        color: AppColors.forest800.withValues(alpha: 0.4),
+        color: isDark ? AppColors.forest800.withValues(alpha: 0.4) : AppColors.creamSurface,
         borderRadius: BorderRadius.circular(AppRadius.card),
+        border: Border.all(
+          color: isDark ? AppColors.forest700 : AppColors.creamBorder,
+          width: 1.0,
+        ),
       ),
       child: ListView.separated(
         shrinkWrap: true,
@@ -30,7 +35,7 @@ class ClassroomRosterList extends StatelessWidget {
         separatorBuilder: (_, index) => Divider(
           height: 1,
           thickness: 1,
-          color: AppColors.forest700.withValues(alpha: 0.4),
+          color: isDark ? AppColors.forest700.withValues(alpha: 0.4) : AppColors.creamBorder,
           indent: 16,
           endIndent: 16,
         ),
@@ -43,60 +48,68 @@ class ClassroomRosterList extends StatelessWidget {
           final streak = student['streakDays'] ?? 0;
           final rank = index + 4;
 
-          return InkWell(
-            onTap: () => onSelectStudent(student, rank),
-            borderRadius: BorderRadius.circular(AppRadius.card),
-            child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-              child: Row(
-                children: [
-                  Container(
-                    width: 32,
-                    height: 32,
-                    decoration: const BoxDecoration(
-                      color: AppColors.forest700,
-                      shape: BoxShape.circle,
-                    ),
-                    child: Center(
-                      child: Text(
-                        '#$rank',
-                        style: AppTypography.mono.copyWith(
-                          color: AppColors.creamBorder,
-                          fontSize: 12,
-                          fontWeight: FontWeight.bold,
+          return Semantics(
+            button: true,
+            label: 'Rank #$rank, Student $name, $xp XP, $streak days streak',
+            child: InkWell(
+              onTap: () => onSelectStudent(student, rank),
+              borderRadius: BorderRadius.circular(AppRadius.card),
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(minHeight: 48),
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+                  child: Row(
+                    children: [
+                      Container(
+                        width: 32,
+                        height: 32,
+                        decoration: BoxDecoration(
+                          color: isDark ? AppColors.forest700 : AppColors.gold500.withValues(alpha: 0.2),
+                          shape: BoxShape.circle,
                         ),
-                      ),
-                    ),
-                  ),
-                  const SizedBox(width: AppSpacing.md),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          name,
-                          style: AppTypography.lessonTitle.copyWith(
-                            color: Colors.white,
-                            fontSize: 15,
+                        child: Center(
+                          child: Text(
+                            '#$rank',
+                            style: AppTypography.mono.copyWith(
+                              color: isDark ? AppColors.creamBorder : AppColors.forest900,
+                              fontSize: 12,
+                              fontWeight: FontWeight.bold,
+                            ),
                           ),
                         ),
-                        const SizedBox(height: 2),
-                        Row(
+                      ),
+                      const SizedBox(width: AppSpacing.md),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          mainAxisAlignment: MainAxisAlignment.center,
                           children: [
-                            StreakIndicator(streakDays: streak),
-                            const SizedBox(width: 8),
-                            XPBadge(xp: xp),
+                            Text(
+                              name,
+                              style: AppTypography.lessonTitle.copyWith(
+                                color: isDark ? Colors.white : AppColors.forest900,
+                                fontSize: 15,
+                              ),
+                            ),
+                            const SizedBox(height: 2),
+                            Row(
+                              children: [
+                                StreakIndicator(streakDays: streak),
+                                const SizedBox(width: 8),
+                                XPBadge(xp: xp),
+                              ],
+                            ),
                           ],
                         ),
-                      ],
-                    ),
+                      ),
+                      Icon(
+                        Icons.chevron_right_rounded,
+                        color: AppColors.subtitleColor(context),
+                        size: 20,
+                      ),
+                    ],
                   ),
-                  Icon(
-                    Icons.chevron_right_rounded,
-                    color: AppColors.subtitleColor(context),
-                    size: 20,
-                  ),
-                ],
+                ),
               ),
             ),
           );
