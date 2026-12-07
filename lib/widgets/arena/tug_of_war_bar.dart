@@ -81,7 +81,7 @@ class DuelTugOfWarBar extends StatelessWidget {
                         player1Name,
                         style: AppTypography.labelBold.copyWith(
                           fontSize: 13,
-                          color: AppColors.textColor(context),
+                          color: Colors.white,
                         ),
                         overflow: TextOverflow.ellipsis,
                       ),
@@ -126,7 +126,7 @@ class DuelTugOfWarBar extends StatelessWidget {
                         player2Name,
                         style: AppTypography.labelBold.copyWith(
                           fontSize: 13,
-                          color: AppColors.textColor(context),
+                          color: Colors.white,
                         ),
                         textAlign: TextAlign.end,
                         overflow: TextOverflow.ellipsis,

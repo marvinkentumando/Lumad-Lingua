@@ -263,7 +263,7 @@ class _LessonScreenState extends ConsumerState<LessonScreen> {
         ),
         actions: [
           IconButton(
-            icon: const Icon(Icons.flag_outlined, color: Colors.white70),
+            icon: const Icon(Icons.flag_outlined, color: Colors.white),
             tooltip: 'Report Question',
             onPressed: () {
               ScaffoldMessenger.of(context).showSnackBar(

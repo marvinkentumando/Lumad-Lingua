@@ -464,7 +464,7 @@ class _ClassroomDashboardScreenState
             title: className,
             actions: [
               PopupMenuButton<String>(
-                icon: const Icon(Icons.more_vert, color: Colors.white70),
+                icon: const Icon(Icons.more_vert, color: Colors.white),
                 onSelected: (value) {
                   if (value == 'leave') {
                     _leaveClass(context);
@@ -705,7 +705,7 @@ class _ClassroomDashboardScreenState
                                     'noClassmatesEnrolled',
                                   ),
                                   style: AppTypography.h3.copyWith(
-                                    color: AppColors.textColor(context),
+                                    color: Colors.white,
                                   ),
                                 ),
                                 const SizedBox(height: AppSpacing.xs),
@@ -715,7 +715,7 @@ class _ClassroomDashboardScreenState
                                     'shareJoinCodeDesc',
                                   ),
                                   style: AppTypography.body.copyWith(
-                                    color: AppColors.subtitleColor(context),
+                                    color: AppColors.creamBorder,
                                   ),
                                   textAlign: TextAlign.center,
                                 ),

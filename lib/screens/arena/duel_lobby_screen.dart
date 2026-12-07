@@ -9,6 +9,7 @@ import 'package:go_router/go_router.dart';
 import '../../utils/constants.dart';
 import '../../providers/auth_provider.dart';
 import '../../providers/duel_provider.dart';
+import '../../providers/connectivity_provider.dart';
 import '../../models/duel_model.dart';
 import '../../models/route_args.dart';
 import '../../widgets/common/brand_card.dart';
@@ -72,7 +73,57 @@ class _DuelLobbyScreenState extends ConsumerState<DuelLobbyScreen> {
     }
   }
 
+  void _showOfflineModal() {
+    showDialog(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        backgroundColor: AppColors.forest800,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(AppRadius.modal),
+        ),
+        title: Row(
+          children: [
+            const Icon(
+              Icons.wifi_off_rounded,
+              color: AppColors.gold500,
+              size: 28,
+            ),
+            const SizedBox(width: 8),
+            Text(
+              'Offline Mode',
+              style: AppTypography.h3.copyWith(color: Colors.white),
+            ),
+          ],
+        ),
+        content: Text(
+          'Live PvP matchmaking and custom rooms require an active internet connection.\n\nWould you like to play against the AI Bot offline instead?',
+          style: AppTypography.body.copyWith(color: AppColors.creamBorder),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(dialogContext).pop(),
+            child: const Text('Cancel'),
+          ),
+          BrandButton(
+            text: 'Play vs AI Bot 🤖',
+            type: BrandButtonType.gold,
+            onPressed: () {
+              Navigator.of(dialogContext).pop();
+              _launchBotMatch();
+            },
+          ),
+        ],
+      ),
+    );
+  }
+
   Future<void> _startMatchmaking() async {
+    final isOffline = ref.read(isOfflineProvider);
+    if (isOffline) {
+      _showOfflineModal();
+      return;
+    }
+
     final langCode = ref.read(localizationProvider);
     final user = ref.read(authStateProvider).value;
     if (user == null) {
@@ -165,6 +216,12 @@ class _DuelLobbyScreenState extends ConsumerState<DuelLobbyScreen> {
   }
 
   void _showCreateRoomModal() async {
+    final isOffline = ref.read(isOfflineProvider);
+    if (isOffline) {
+      _showOfflineModal();
+      return;
+    }
+
     final langCode = ref.read(localizationProvider);
     final user = ref.read(authStateProvider).value;
     if (user == null) {
@@ -320,6 +377,12 @@ class _DuelLobbyScreenState extends ConsumerState<DuelLobbyScreen> {
   }
 
   void _showJoinRoomModal() {
+    final isOffline = ref.read(isOfflineProvider);
+    if (isOffline) {
+      _showOfflineModal();
+      return;
+    }
+
     final langCode = ref.read(localizationProvider);
     final user = ref.read(authStateProvider).value;
     if (user == null) {
@@ -668,7 +731,7 @@ class _DuelLobbyScreenState extends ConsumerState<DuelLobbyScreen> {
             child: Text(
               user.name,
               style: AppTypography.h3.copyWith(
-                color: AppColors.textColor(context),
+                color: Colors.white,
                 fontWeight: FontWeight.bold,
               ),
               overflow: TextOverflow.ellipsis,

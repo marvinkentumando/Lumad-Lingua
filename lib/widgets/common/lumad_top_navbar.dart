@@ -119,13 +119,13 @@ class LumadTopNavbar extends ConsumerWidget implements PreferredSizeWidget {
                             duration: 800.ms,
                           ),
                 ),
-                const SizedBox(width: 8),
+                const SizedBox(width: 5),
               ],
               StreakIndicator(
                 streakDays: user?.streakDays ?? 0,
                 onTap: () => context.push('/streak'),
               ),
-              const SizedBox(width: 8),
+              const SizedBox(width: 5),
               GestureDetector(
                 onTap: () {
                   showDialog(
@@ -148,7 +148,7 @@ class LumadTopNavbar extends ConsumerWidget implements PreferredSizeWidget {
                 },
                 child: Container(
                   padding: const EdgeInsets.symmetric(
-                    horizontal: 10,
+                    horizontal: 8,
                     vertical: 5,
                   ),
                   decoration: BoxDecoration(
@@ -190,12 +190,12 @@ class LumadTopNavbar extends ConsumerWidget implements PreferredSizeWidget {
                   ),
                 ),
               ),
-              const SizedBox(width: 8),
+              const SizedBox(width: 5),
               GestureDetector(
                 onTap: () => context.push('/shop'),
                 child: Container(
                   padding: const EdgeInsets.symmetric(
-                    horizontal: 10,
+                    horizontal: 8,
                     vertical: 5,
                   ),
                   decoration: BoxDecoration(
@@ -237,7 +237,7 @@ class LumadTopNavbar extends ConsumerWidget implements PreferredSizeWidget {
                   ),
                 ),
               ),
-              const SizedBox(width: 8),
+              const SizedBox(width: 2),
               Stack(
                 children: [
                   IconButton(

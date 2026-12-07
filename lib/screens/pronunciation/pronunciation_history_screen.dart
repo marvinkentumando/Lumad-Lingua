@@ -40,7 +40,7 @@ class PronunciationHistoryScreen extends ConsumerWidget {
                       const Icon(
                         Icons.history,
                         size: 64,
-                        color: AppColors.creamText3,
+                        color: AppColors.gold400,
                       ),
                       const SizedBox(height: AppSpacing.md),
                       Text(

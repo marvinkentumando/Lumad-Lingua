@@ -295,7 +295,7 @@ class _DictionaryScreenState extends ConsumerState<DictionaryScreen> {
                                   color:
                                       Theme.of(context).brightness ==
                                           Brightness.dark
-                                      ? AppColors.creamText3
+                                      ? AppColors.gold400
                                       : AppColors.forest500.withValues(
                                           alpha: 0.7,
                                         ),
@@ -446,7 +446,7 @@ class _DictionaryScreenState extends ConsumerState<DictionaryScreen> {
                   ? Icons.bookmark_border
                   : Icons.search_off,
               size: 64,
-              color: AppColors.creamText3,
+              color: AppColors.gold400,
             ),
             const SizedBox(height: AppSpacing.md),
             Text(
@@ -550,7 +550,7 @@ class _DictionaryScreenState extends ConsumerState<DictionaryScreen> {
                                         : Icons.bookmark_border,
                                     color: isBookmarked
                                         ? AppColors.gold500
-                                        : AppColors.creamText3,
+                                        : AppColors.creamBorder,
                                     size: 22,
                                   )
                                   .animate(
@@ -567,7 +567,7 @@ class _DictionaryScreenState extends ConsumerState<DictionaryScreen> {
                       const SizedBox(width: 2),
                       const Icon(
                         Icons.chevron_right,
-                        color: AppColors.creamText3,
+                        color: AppColors.creamBorder,
                         size: 20,
                       ),
                     ],

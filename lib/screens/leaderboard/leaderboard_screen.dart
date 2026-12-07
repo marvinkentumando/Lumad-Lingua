@@ -724,7 +724,7 @@ class _LeaderboardScreenState extends ConsumerState<LeaderboardScreen> {
                                             ),
                                             const Icon(
                                               Icons.chevron_right_rounded,
-                                              color: AppColors.creamText3,
+                                              color: AppColors.creamBorder,
                                             ),
                                           ],
                                         ),

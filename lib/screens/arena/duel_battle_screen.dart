@@ -515,7 +515,7 @@ class _DuelBattleScreenState extends ConsumerState<DuelBattleScreen> {
                               Text(
                                 '${RegionalStrings.get(langCode, 'roundOf')} ${currentRound + 1} of ${session.questions.length}',
                                 style: AppTypography.labelBold.copyWith(
-                                  color: AppColors.textColor(context),
+                                  color: Colors.white,
                                 ),
                               ),
                               Container(
