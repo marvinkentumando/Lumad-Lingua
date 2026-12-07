@@ -741,15 +741,14 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
 
                   if (confirm != true) return;
 
-                  final messenger = ScaffoldMessenger.of(context);
                   if (!kIsWeb) {
                     await DatabaseService().clear();
                   }
                   ref.invalidate(dictionaryPaginationProvider);
                   ref.invalidate(partsOfSpeechProvider);
-                  if (context.mounted) {
-                    messenger.clearSnackBars();
-                    messenger.showSnackBar(
+                  if (mounted) {
+                    ScaffoldMessenger.of(context).clearSnackBars();
+                    ScaffoldMessenger.of(context).showSnackBar(
                       const SnackBar(
                         content: Text(
                           'Dictionary data refreshed! Latest words will be synced.',

@@ -23,7 +23,6 @@ import '../../widgets/classroom/classroom_header_card.dart';
 import '../../widgets/classroom/classroom_team_scorecard.dart';
 import '../../widgets/classroom/classroom_podium.dart';
 import '../../widgets/classroom/classroom_roster_list.dart';
-import '../../widgets/classroom/classroom_announcement_ribbon.dart';
 import '../../widgets/classroom/classroom_learning_journey_card.dart';
 import '../../widgets/classroom/classroom_milestone_chest_modal.dart';
 
@@ -374,9 +373,6 @@ class _ClassroomDashboardScreenState
       final schoolYear = (rawSy != null && rawSy.isNotEmpty) ? rawSy : null;
       final joinCode = classData['joinCode'] ?? 'CODE';
       final studentIds = List<String>.from(classData['studentIds'] ?? []);
-      final announcement =
-          classData['announcement'] as String? ??
-          'Welcome to class! Complete daily lessons and practice pronunciation to boost our class XP goal.';
       final progressAsync = ref.watch(userProgressProvider);
 
       return Scaffold(
@@ -430,8 +426,6 @@ class _ClassroomDashboardScreenState
                       schoolYear: schoolYear,
                       joinCode: joinCode,
                     ),
-                    const SizedBox(height: AppSpacing.md),
-                    ClassroomAnnouncementRibbon(announcement: announcement),
                     const SizedBox(height: AppSpacing.lg),
                     Text(
                       RegionalStrings.get(langCode, 'myLearningJourney'),
