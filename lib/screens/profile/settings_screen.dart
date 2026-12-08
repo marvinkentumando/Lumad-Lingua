@@ -100,6 +100,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
       ),
       body: LumadBackground(
         child: ListView(
+          key: const PageStorageKey('settings_list_view'),
           padding: const EdgeInsets.all(AppSpacing.md),
           children: [
             Text(
@@ -298,54 +299,6 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                       );
                     },
                   ),
-                  const Divider(color: AppColors.forest700),
-                  SwitchListTile(
-                    title: Text(
-                      'Daily Practice Reminder',
-                      style: AppTypography.bodyLarge.copyWith(
-                        color: Colors.white,
-                        fontWeight: FontWeight.bold,
-                      ),
-                    ),
-                    subtitle: Text(
-                      _dailyReminder
-                          ? 'Scheduled for ${_formatReminderTime(_reminderHour, _reminderMinute)}'
-                          : 'Receive daily notifications to maintain your learning streak',
-                      style: AppTypography.caption.copyWith(
-                        color: AppColors.creamBorder,
-                      ),
-                    ),
-                    value: _dailyReminder,
-                    activeThumbColor: AppColors.gold500,
-                    onChanged: (val) async {
-                      setState(() => _dailyReminder = val);
-                      await NotificationService().setDailyReminderEnabled(val);
-                      if (val) {
-                        await NotificationService().scheduleDailyReminder(
-                          hour: _reminderHour,
-                          minute: _reminderMinute,
-                        );
-                      } else {
-                        await NotificationService().cancelDailyReminder();
-                      }
-                    },
-                  ),
-                  if (_dailyReminder) ...[
-                    Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
-                      child: Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                        children: [
-                          Text('Reminder Time:', style: AppTypography.caption.copyWith(color: AppColors.creamBorder)),
-                          OutlinedButton.icon(
-                            icon: const Icon(Icons.access_time, size: 16, color: AppColors.gold500),
-                            label: Text(_formatReminderTime(_reminderHour, _reminderMinute), style: const TextStyle(color: Colors.white, fontSize: 12)),
-                            onPressed: _selectReminderTime,
-                          ),
-                        ],
-                      ),
-                    ),
-                  ],
                 ],
               ),
             ),
@@ -498,6 +451,15 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
               child: Column(
                 children: [
                   ListTile(
+                    leading: Container(
+                      width: 32,
+                      height: 32,
+                      decoration: const BoxDecoration(
+                        color: AppColors.forest500,
+                        shape: BoxShape.circle,
+                      ),
+                      child: const Icon(Icons.palette, color: AppColors.gold500, size: 16),
+                    ),
                     title: Text(
                       'Ancestral Forest Green',
                       style: AppTypography.bodyLarge.copyWith(
@@ -532,6 +494,15 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                   ),
                   const Divider(color: AppColors.forest700),
                   ListTile(
+                    leading: Container(
+                      width: 32,
+                      height: 32,
+                      decoration: const BoxDecoration(
+                        color: Color(0xFFA91D3A),
+                        shape: BoxShape.circle,
+                      ),
+                      child: const Icon(Icons.palette, color: AppColors.gold500, size: 16),
+                    ),
                     title: Text(
                       'Earthy Abaca Weave',
                       style: AppTypography.bodyLarge.copyWith(
@@ -564,6 +535,15 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                   ),
                   const Divider(color: AppColors.forest700),
                   ListTile(
+                    leading: Container(
+                      width: 32,
+                      height: 32,
+                      decoration: const BoxDecoration(
+                        color: Color(0xFF0F4C81),
+                        shape: BoxShape.circle,
+                      ),
+                      child: const Icon(Icons.palette, color: AppColors.gold500, size: 16),
+                    ),
                     title: Text(
                       'Indigo Geometric Weave',
                       style: AppTypography.bodyLarge.copyWith(
@@ -598,6 +578,15 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                   ),
                   const Divider(color: AppColors.forest700),
                   ListTile(
+                    leading: Container(
+                      width: 32,
+                      height: 32,
+                      decoration: const BoxDecoration(
+                        color: Color(0xFF800020),
+                        shape: BoxShape.circle,
+                      ),
+                      child: const Icon(Icons.palette, color: AppColors.gold500, size: 16),
+                    ),
                     title: Text(
                       'Royal Crimson & Gold',
                       style: AppTypography.bodyLarge.copyWith(
@@ -630,6 +619,15 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                   ),
                   const Divider(color: AppColors.forest700),
                   ListTile(
+                    leading: Container(
+                      width: 32,
+                      height: 32,
+                      decoration: const BoxDecoration(
+                        color: Color(0xFF0F3A1A),
+                        shape: BoxShape.circle,
+                      ),
+                      child: const Icon(Icons.palette, color: AppColors.gold500, size: 16),
+                    ),
                     title: Text(
                       'Solid Forest Gradient',
                       style: AppTypography.bodyLarge.copyWith(

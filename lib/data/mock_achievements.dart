@@ -8,9 +8,8 @@ final List<AchievementModel> mockAchievementsList = [
     iconName: '🎯',
     targetValue: 1,
     criteriaType: 'lesson',
-    isUnlocked: true,
-    unlockedAt: DateTime.now().subtract(const Duration(days: 2)),
-    progressRatio: 1.0,
+    isUnlocked: false,
+    progressRatio: 0.0,
   ),
   AchievementModel(
     id: 'ach_streak_3',
@@ -19,9 +18,8 @@ final List<AchievementModel> mockAchievementsList = [
     iconName: '🔥',
     targetValue: 3,
     criteriaType: 'streak',
-    isUnlocked: true,
-    unlockedAt: DateTime.now().subtract(const Duration(hours: 12)),
-    progressRatio: 1.0,
+    isUnlocked: false,
+    progressRatio: 0.0,
   ),
   AchievementModel(
     id: 'ach_xp_500',
@@ -31,7 +29,7 @@ final List<AchievementModel> mockAchievementsList = [
     targetValue: 500,
     criteriaType: 'xp',
     isUnlocked: false,
-    progressRatio: 0.5,
+    progressRatio: 0.0,
   ),
   AchievementModel(
     id: 'ach_unit_1',
@@ -41,7 +39,7 @@ final List<AchievementModel> mockAchievementsList = [
     targetValue: 3,
     criteriaType: 'lesson',
     isUnlocked: false,
-    progressRatio: 0.33,
+    progressRatio: 0.0,
   ),
   AchievementModel(
     id: 'ach_pronunciation',
@@ -51,7 +49,7 @@ final List<AchievementModel> mockAchievementsList = [
     targetValue: 5,
     criteriaType: 'pronunciation',
     isUnlocked: false,
-    progressRatio: 0.2,
+    progressRatio: 0.0,
   ),
   AchievementModel(
     id: 'ach_ancestors_voice',
@@ -61,7 +59,7 @@ final List<AchievementModel> mockAchievementsList = [
     targetValue: 10,
     criteriaType: 'pronunciation',
     isUnlocked: false,
-    progressRatio: 0.1,
+    progressRatio: 0.0,
   ),
   AchievementModel(
     id: 'ach_lexicon_legend',
@@ -71,7 +69,7 @@ final List<AchievementModel> mockAchievementsList = [
     targetValue: 25,
     criteriaType: 'dictionary',
     isUnlocked: false,
-    progressRatio: 0.4,
+    progressRatio: 0.0,
   ),
   AchievementModel(
     id: 'ach_streak_7',
@@ -81,7 +79,7 @@ final List<AchievementModel> mockAchievementsList = [
     targetValue: 7,
     criteriaType: 'streak',
     isUnlocked: false,
-    progressRatio: 0.43,
+    progressRatio: 0.0,
   ),
   AchievementModel(
     id: 'ach_crystal_collector',
@@ -91,7 +89,7 @@ final List<AchievementModel> mockAchievementsList = [
     targetValue: 100,
     criteriaType: 'crystal',
     isUnlocked: false,
-    progressRatio: 0.6,
+    progressRatio: 0.0,
   ),
   AchievementModel(
     id: 'ach_classroom_scholar',
@@ -120,9 +118,8 @@ final List<AchievementModel> mockAchievementsList = [
     iconName: '🌙',
     targetValue: 1,
     criteriaType: 'night',
-    isUnlocked: true,
-    unlockedAt: DateTime.now().subtract(const Duration(days: 1)),
-    progressRatio: 1.0,
+    isUnlocked: false,
+    progressRatio: 0.0,
   ),
   AchievementModel(
     id: 'ach_elders_wisdom',

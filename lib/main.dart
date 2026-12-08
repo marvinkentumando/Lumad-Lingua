@@ -16,6 +16,7 @@ import 'providers/daily_quests_provider.dart';
 import 'providers/progress_provider.dart';
 import 'services/notification_service.dart';
 import 'services/offline_sync_service.dart';
+import 'utils/audio_cache_manager.dart';
 import 'widgets/gamification/level_up_dialog.dart';
 import 'widgets/gamification/streak_milestone_dialog.dart';
 import 'widgets/gamification/achievement_unlock_dialog.dart';
@@ -57,6 +58,11 @@ Future<void> _initBackgroundServicesAsync() async {
     OfflineSyncService().initializeAutoSync();
   } catch (e) {
     debugPrint('OfflineSyncService initialization warning: $e');
+  }
+  try {
+    await AudioCacheManager.cleanupOldCache();
+  } catch (e) {
+    debugPrint('AudioCacheManager cleanup warning: $e');
   }
 }
 

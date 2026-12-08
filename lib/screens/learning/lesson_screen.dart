@@ -17,9 +17,9 @@ import '../../widgets/common/loading_widget.dart';
 import '../../widgets/common/lumad_skeleton.dart';
 import '../../widgets/common/error_widget.dart';
 import '../../widgets/common/app_button.dart';
-import '../../widgets/common/brand_button.dart';
 import '../../widgets/common/heart_refill_modal.dart';
 import '../../widgets/learning/lesson_progress_bar.dart';
+import '../../widgets/learning/lesson_out_of_hearts_dialog.dart';
 import '../../widgets/learning/answer_option.dart';
 import '../../widgets/audio/audio_player_widget.dart';
 import '../../widgets/audio/recording_button.dart';
@@ -204,16 +204,6 @@ class _LessonScreenState extends ConsumerState<LessonScreen> {
       ),
       builder: (bottomSheetContext) => HeartRefillModalDialog(
         currentHearts: currentHearts,
-        onRefillPractice: () {
-          Navigator.of(bottomSheetContext).pop();
-          ref.read(lessonSessionProvider.notifier).refillHearts();
-          _isOutOfHeartsDialogShown = false;
-          ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(
-              content: Text('Practice completed! +1 Heart restored. 💖'),
-            ),
-          );
-        },
       ),
     );
   }
@@ -295,52 +285,37 @@ class _LessonScreenState extends ConsumerState<LessonScreen> {
                   showDialog(
                     context: context,
                     barrierDismissible: false,
-                    builder: (dialogContext) => AlertDialog(
-                      title: Text('Out of Hearts! 💔', style: AppTypography.h3),
-                      content: Text(
-                        'You have lost all 5 hearts due to mistakes. Refill your hearts with $refillCost crystals${streak >= 7 ? " (⚡ 50% 7-Day Streak Discount!)" : ""} or exit the lesson.',
-                        style: AppTypography.body,
-                      ),
-                      actions: [
-                        TextButton(
-                          onPressed: () {
-                            Navigator.of(dialogContext).pop();
-                            if (context.mounted) context.pop();
-                          },
-                          child: const Text('Exit Lesson'),
-                        ),
-                        const SizedBox(height: 8),
-                        BrandButton(
-                          text: 'Refill Hearts (-$refillCost Crystals)',
-                          type: BrandButtonType.gold,
-                          onPressed: () {
-                            final currentUser = ref
-                                .read(authStateProvider)
-                                .value;
-                            if (currentUser != null &&
-                                currentUser.crystals >= refillCost) {
-                              ref
-                                  .read(authStateProvider.notifier)
-                                  .updateCrystals(
-                                    currentUser.crystals - refillCost,
-                                  );
-                              ref
-                                  .read(lessonSessionProvider.notifier)
-                                  .refillHearts();
-                              _isOutOfHeartsDialogShown = false;
-                              Navigator.of(dialogContext).pop();
-                            } else {
-                              ScaffoldMessenger.of(context).showSnackBar(
-                                const SnackBar(
-                                  content: Text(
-                                    'Not enough crystals for heart refill!',
-                                  ),
-                                ),
+                    builder: (dialogContext) => LessonOutOfHeartsDialog(
+                      refillCost: refillCost,
+                      hasStreakDiscount: streak >= 7,
+                      onExit: () {
+                        Navigator.of(dialogContext).pop();
+                        if (context.mounted) context.pop();
+                      },
+                      onRefillCrystals: () {
+                        final currentUser = ref.read(authStateProvider).value;
+                        if (currentUser != null &&
+                            currentUser.crystals >= refillCost) {
+                          ref
+                              .read(authStateProvider.notifier)
+                              .updateCrystals(
+                                currentUser.crystals - refillCost,
                               );
-                            }
-                          },
-                        ),
-                      ],
+                          ref
+                              .read(lessonSessionProvider.notifier)
+                              .refillHearts();
+                          _isOutOfHeartsDialogShown = false;
+                          Navigator.of(dialogContext).pop();
+                        } else {
+                          ScaffoldMessenger.of(context).showSnackBar(
+                            const SnackBar(
+                              content: Text(
+                                'Not enough crystals for heart refill!',
+                              ),
+                            ),
+                          );
+                        }
+                      },
                     ),
                   );
                 });

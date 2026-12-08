@@ -7,12 +7,10 @@ import 'brand_button.dart';
 
 class HeartRefillModalDialog extends StatefulWidget {
   final int currentHearts;
-  final VoidCallback onRefillPractice;
 
   const HeartRefillModalDialog({
     super.key,
     required this.currentHearts,
-    required this.onRefillPractice,
   });
 
   @override
@@ -158,31 +156,13 @@ class _HeartRefillModalDialogState extends State<HeartRefillModalDialog> {
             ),
           ),
           const SizedBox(height: AppSpacing.lg),
-          Row(
-            children: [
-              Expanded(
-                child: TextButton(
-                  onPressed: () => Navigator.of(context).pop(),
-                  child: Text(
-                    'Close',
-                    style: AppTypography.bodyLarge.copyWith(
-                      color: AppColors.subtitleColor(context),
-                    ),
-                  ),
-                ),
-              ),
-              if (!isFull) ...[
-                const SizedBox(width: AppSpacing.md),
-                Expanded(
-                  flex: 2,
-                  child: BrandButton(
-                    text: 'Practice to Earn Heart',
-                    type: BrandButtonType.primary,
-                    onPressed: widget.onRefillPractice,
-                  ),
-                ),
-              ],
-            ],
+          SizedBox(
+            width: double.infinity,
+            child: BrandButton(
+              text: 'Got it',
+              type: BrandButtonType.primary,
+              onPressed: () => Navigator.of(context).pop(),
+            ),
           ),
           const SizedBox(height: AppSpacing.sm),
         ],

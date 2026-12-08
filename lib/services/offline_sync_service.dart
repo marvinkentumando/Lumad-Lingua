@@ -462,7 +462,9 @@ class OfflineSyncService {
       final firestoreService = FirestoreService();
 
       List<int> syncedIds = [];
+      int batchCounter = 0;
       for (var action in actions) {
+        batchCounter++;
         final id = action['id'] as int;
         final actionType = action['action_type'] as String;
         final payloadRaw = action['payload'];
@@ -539,6 +541,14 @@ class OfflineSyncService {
           debugPrint(
             '[SYNC] Successfully synced and removed offline action ID: $id',
           );
+
+          // Batch throttling: pause for 250ms every 5 actions to prevent Firestore rate limits
+          if (batchCounter % 5 == 0) {
+            debugPrint(
+              '[SYNC] Throttling offline queue batch sync (processed $batchCounter actions)...',
+            );
+            await Future.delayed(const Duration(milliseconds: 250));
+          }
         } catch (e) {
           debugPrint('[WARN] Failed to sync action ID $id ($actionType): $e');
           break;

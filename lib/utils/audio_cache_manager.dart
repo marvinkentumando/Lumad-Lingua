@@ -106,4 +106,36 @@ class AudioCacheManager {
       debugPrint('Error clearing audio cache: $e');
     }
   }
+
+  /// Automatically purges cached audio files older than [maxAge] (defaults to 7 days).
+  static Future<void> cleanupOldCache({
+    Duration maxAge = const Duration(days: 7),
+  }) async {
+    if (kIsWeb) return;
+    try {
+      final cacheDir = await _getCacheDirectory();
+      if (!await cacheDir.exists()) return;
+
+      final now = DateTime.now();
+      final entities = cacheDir.listSync();
+      int purgedCount = 0;
+
+      for (final entity in entities) {
+        if (entity is File) {
+          final stat = await entity.stat();
+          if (now.difference(stat.modified) > maxAge) {
+            await entity.delete();
+            purgedCount++;
+          }
+        }
+      }
+      if (purgedCount > 0) {
+        debugPrint(
+          '[AUDIO] AudioCacheManager: Purged $purgedCount cached audio files older than ${maxAge.inDays} days.',
+        );
+      }
+    } catch (e) {
+      debugPrint('[AUDIO] AudioCacheManager: Error during cache cleanup: $e');
+    }
+  }
 }

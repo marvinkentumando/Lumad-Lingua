@@ -215,7 +215,11 @@ class _FlashcardWarmupScreenState extends ConsumerState<FlashcardWarmupScreen> {
                           AudioHelper.sfxClick,
                           enabled: ref.read(soundEffectsProvider),
                         );
-                        setState(() => _isFlipped = !_isFlipped);
+                        final nextFlipped = !_isFlipped;
+                        setState(() => _isFlipped = nextFlipped);
+                        if (nextFlipped) {
+                          _playAudio(currentCard.audioPath);
+                        }
                       },
                       child: TweenAnimationBuilder<double>(
                         tween: Tween<double>(

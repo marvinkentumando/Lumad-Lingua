@@ -25,15 +25,24 @@ class LessonOutOfHeartsDialog extends StatelessWidget {
         style: AppTypography.body,
       ),
       actions: [
-        TextButton(
-          onPressed: onExit,
-          child: const Text('Exit Lesson'),
-        ),
-        const SizedBox(height: 8),
-        BrandButton(
-          text: 'Refill Hearts (-$refillCost Crystals)',
-          type: BrandButtonType.gold,
-          onPressed: onRefillCrystals,
+        Row(
+          children: [
+            Expanded(
+              child: BrandButton(
+                text: 'Exit Lesson',
+                type: BrandButtonType.secondary,
+                onPressed: onExit,
+              ),
+            ),
+            const SizedBox(width: AppSpacing.sm),
+            Expanded(
+              child: BrandButton(
+                text: 'Refill (-$refillCost 💎)',
+                type: BrandButtonType.gold,
+                onPressed: onRefillCrystals,
+              ),
+            ),
+          ],
         ),
       ],
     );

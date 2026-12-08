@@ -226,6 +226,9 @@ class _PronunciationScreenState extends ConsumerState<PronunciationScreen> {
         setState(() {
           _recordingSeconds++;
         });
+        if (_recordingSeconds >= 20) {
+          _toggleRecording();
+        }
       }
     });
   }

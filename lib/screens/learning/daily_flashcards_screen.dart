@@ -111,7 +111,14 @@ class _DailyFlashcardsScreenState extends ConsumerState<DailyFlashcardsScreen>
       });
     } else {
       _flipController.forward().then((_) {
-        if (mounted) setState(() => _isFlipped = true);
+        if (mounted) {
+          setState(() => _isFlipped = true);
+          final currentWord = _dailyWords[_currentIndex];
+          final audioUrl = currentWord.audioUrl;
+          if (audioUrl != null && audioUrl.isNotEmpty) {
+            AudioHelper.playAudio(audioUrl);
+          }
+        }
       });
     }
   }

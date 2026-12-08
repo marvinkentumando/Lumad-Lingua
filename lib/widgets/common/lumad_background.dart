@@ -83,9 +83,10 @@ class LumadBackground extends ConsumerWidget {
             end: Alignment.bottomCenter,
           ),
         ),
-        child: painter != null
-            ? CustomPaint(painter: painter, child: innerChild)
-            : innerChild,
+        child: CustomPaint(
+          painter: painter,
+          child: innerChild,
+        ),
       ),
     );
   }

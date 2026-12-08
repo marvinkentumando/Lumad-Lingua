@@ -154,6 +154,41 @@ class _PitchContourWidgetState extends State<PitchContourWidget> {
             ),
             textAlign: TextAlign.center,
           ),
+          if (actualScore != null) ...[
+            const SizedBox(height: 8),
+            // Child-Friendly Badge Indicators (Tune, Speed, Clarity)
+            Wrap(
+              alignment: WrapAlignment.center,
+              spacing: 6,
+              runSpacing: 6,
+              children: [
+                _buildKidBadge(
+                  context,
+                  icon: '🎶',
+                  label: 'Tune',
+                  rating: actualScore >= 80
+                      ? '⭐⭐⭐'
+                      : (actualScore >= 60 ? '⭐⭐' : '⭐'),
+                ),
+                _buildKidBadge(
+                  context,
+                  icon: '⏱️',
+                  label: 'Speed',
+                  rating: actualScore >= 75
+                      ? '⭐⭐⭐'
+                      : (actualScore >= 55 ? '⭐⭐' : '⭐'),
+                ),
+                _buildKidBadge(
+                  context,
+                  icon: '🗣️',
+                  label: 'Clarity',
+                  rating: actualScore >= 85
+                      ? '⭐⭐⭐'
+                      : (actualScore >= 65 ? '⭐⭐' : '⭐'),
+                ),
+              ],
+            ),
+          ],
           const SizedBox(height: 8),
 
           // Subtle Wave Graph Toggle
@@ -277,6 +312,40 @@ class _PitchContourWidgetState extends State<PitchContourWidget> {
               ],
             ),
           ],
+        ],
+      ),
+    );
+  }
+
+  Widget _buildKidBadge(
+    BuildContext context, {
+    required String icon,
+    required String label,
+    required String rating,
+  }) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+      decoration: BoxDecoration(
+        color: AppColors.forest800,
+        borderRadius: BorderRadius.circular(AppRadius.button),
+        border: Border.all(
+          color: AppColors.gold500.withValues(alpha: 0.4),
+          width: 1,
+        ),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Text(icon, style: const TextStyle(fontSize: 12)),
+          const SizedBox(width: 4),
+          Text(
+            '$label $rating',
+            style: AppTypography.caption.copyWith(
+              color: AppColors.gold400,
+              fontWeight: FontWeight.bold,
+              fontSize: 11,
+            ),
+          ),
         ],
       ),
     );

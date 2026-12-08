@@ -117,7 +117,10 @@ final achievementsProvider = FutureProvider<List<AchievementModel>>((
         currentValue = userProgress?.totalDuelsWon ?? 0;
         break;
       case 'night':
-        currentValue = ach.isUnlocked ? 1 : 0;
+        currentValue =
+            user.inventory.contains('night_owl_unlocked') || ach.isUnlocked
+                ? 1
+                : 0;
         break;
       case 'xp':
       default:

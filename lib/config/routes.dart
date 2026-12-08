@@ -42,6 +42,20 @@ final GlobalKey<NavigatorState> _rootNavigatorKey = GlobalKey<NavigatorState>();
 final appRouter = GoRouter(
   navigatorKey: _rootNavigatorKey,
   initialLocation: '/splash',
+  redirect: (context, state) {
+    final user = FirebaseAuth.instance.currentUser;
+    final protectedRoutes = [
+      '/settings',
+      '/change-password',
+      '/notifications',
+      '/classroom/dashboard',
+      '/arena/battle',
+    ];
+    if (protectedRoutes.contains(state.matchedLocation) && user == null) {
+      return '/login';
+    }
+    return null;
+  },
   routes: [
     GoRoute(path: '/splash', builder: (context, state) => const SplashScreen()),
     GoRoute(
@@ -59,6 +73,10 @@ final appRouter = GoRouter(
     ),
     GoRoute(
       path: '/settings',
+      redirect: (context, state) {
+        if (FirebaseAuth.instance.currentUser == null) return '/login';
+        return null;
+      },
       builder: (context, state) => const SettingsScreen(),
     ),
     GoRoute(
@@ -157,6 +175,10 @@ final appRouter = GoRouter(
     ),
     GoRoute(
       path: '/classroom/dashboard',
+      redirect: (context, state) {
+        if (FirebaseAuth.instance.currentUser == null) return '/login';
+        return null;
+      },
       builder: (context, state) {
         final args = state.extra is ClassroomDashboardArgs
             ? state.extra as ClassroomDashboardArgs

@@ -1,5 +1,6 @@
 import 'dart:io';
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -26,11 +27,21 @@ import '../../widgets/common/lumad_detail_navbar.dart';
 
 ImageProvider? getAvatarImage(String? url) {
   if (url == null || url.isEmpty) return null;
-  if (url.startsWith('http://') || url.startsWith('https://')) {
+  if (url.startsWith('http://') ||
+      url.startsWith('https://') ||
+      url.startsWith('blob:')) {
     return NetworkImage(url);
   }
   if (url.startsWith('assets/')) return AssetImage(url);
-  return FileImage(File(url));
+  if (!kIsWeb) {
+    try {
+      final file = File(url);
+      if (file.existsSync()) {
+        return FileImage(file);
+      }
+    } catch (_) {}
+  }
+  return null;
 }
 
 class LeaderboardScreen extends ConsumerStatefulWidget {
