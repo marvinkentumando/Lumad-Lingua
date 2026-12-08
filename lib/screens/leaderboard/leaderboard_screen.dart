@@ -423,6 +423,38 @@ class _LeaderboardScreenState extends ConsumerState<LeaderboardScreen> {
                                           }).toList(),
                                         ),
                                       ),
+                                      if (_selectedPeriod == 'Weekly') ...[
+                                        const SizedBox(height: AppSpacing.sm),
+                                        Container(
+                                          padding: const EdgeInsets.symmetric(
+                                            horizontal: 12,
+                                            vertical: 6,
+                                          ),
+                                          decoration: BoxDecoration(
+                                            color: AppColors.gold500.withValues(alpha: 0.15),
+                                            borderRadius: BorderRadius.circular(AppRadius.chip),
+                                            border: Border.all(color: AppColors.gold500.withValues(alpha: 0.4)),
+                                          ),
+                                          child: Row(
+                                            mainAxisSize: MainAxisSize.min,
+                                            children: [
+                                              const Icon(
+                                                Icons.timer_outlined,
+                                                color: AppColors.gold500,
+                                                size: 16,
+                                              ),
+                                              const SizedBox(width: 6),
+                                              Text(
+                                                'Weekly League Reset in 2d 14h',
+                                                style: AppTypography.caption.copyWith(
+                                                  color: AppColors.gold400,
+                                                  fontWeight: FontWeight.bold,
+                                                ),
+                                              ),
+                                            ],
+                                          ),
+                                        ),
+                                      ],
                                       const SizedBox(height: AppSpacing.md),
 
                                       // Top 3 Podium Card (3D Tactile Styling & Step Elevations)
@@ -570,7 +602,7 @@ class _LeaderboardScreenState extends ConsumerState<LeaderboardScreen> {
                                           'leaderboard_badge_customizer',
                                         );
 
-                                    return Padding(
+                                    final itemCard = Padding(
                                       padding: const EdgeInsets.only(
                                         bottom: 8.0,
                                       ),
@@ -730,6 +762,121 @@ class _LeaderboardScreenState extends ConsumerState<LeaderboardScreen> {
                                         ),
                                       ),
                                     );
+
+                                    if (_selectedPeriod == 'Weekly') {
+                                      if (rank == 4) {
+                                        return Column(
+                                          crossAxisAlignment:
+                                              CrossAxisAlignment.start,
+                                          children: [
+                                            Container(
+                                              margin: const EdgeInsets.only(
+                                                bottom: 8,
+                                                top: 4,
+                                              ),
+                                              padding:
+                                                  const EdgeInsets.symmetric(
+                                                    horizontal: 10,
+                                                    vertical: 4,
+                                                  ),
+                                              decoration: BoxDecoration(
+                                                color: AppColors.semanticGreen
+                                                    .withValues(alpha: 0.2),
+                                                borderRadius:
+                                                    BorderRadius.circular(
+                                                      AppRadius.chip,
+                                                    ),
+                                                border: Border.all(
+                                                  color:
+                                                      AppColors.semanticGreen,
+                                                  width: 1,
+                                                ),
+                                              ),
+                                              child: Row(
+                                                mainAxisSize: MainAxisSize.min,
+                                                children: [
+                                                  const Icon(
+                                                    Icons.arrow_upward,
+                                                    color:
+                                                        AppColors.semanticGreen,
+                                                    size: 14,
+                                                  ),
+                                                  const SizedBox(width: 4),
+                                                  Text(
+                                                    'PROMOTION ZONE (Top 3 Promoted)',
+                                                    style: AppTypography.caption
+                                                        .copyWith(
+                                                          color: AppColors
+                                                              .semanticGreen,
+                                                          fontWeight:
+                                                              FontWeight.bold,
+                                                          fontSize: 10,
+                                                        ),
+                                                  ),
+                                                ],
+                                              ),
+                                            ),
+                                            itemCard,
+                                          ],
+                                        );
+                                      } else if (rank == 8) {
+                                        return Column(
+                                          crossAxisAlignment:
+                                              CrossAxisAlignment.start,
+                                          children: [
+                                            Container(
+                                              margin: const EdgeInsets.only(
+                                                bottom: 8,
+                                                top: 12,
+                                              ),
+                                              padding:
+                                                  const EdgeInsets.symmetric(
+                                                    horizontal: 10,
+                                                    vertical: 4,
+                                                  ),
+                                              decoration: BoxDecoration(
+                                                color: AppColors.semanticRed
+                                                    .withValues(alpha: 0.2),
+                                                borderRadius:
+                                                    BorderRadius.circular(
+                                                      AppRadius.chip,
+                                                    ),
+                                                border: Border.all(
+                                                  color: AppColors.semanticRed,
+                                                  width: 1,
+                                                ),
+                                              ),
+                                              child: Row(
+                                                mainAxisSize: MainAxisSize.min,
+                                                children: [
+                                                  const Icon(
+                                                    Icons.arrow_downward,
+                                                    color:
+                                                        AppColors.semanticRed,
+                                                    size: 14,
+                                                  ),
+                                                  const SizedBox(width: 4),
+                                                  Text(
+                                                    'DEMOTION ZONE (Bottom Ranks Demoted)',
+                                                    style: AppTypography.caption
+                                                        .copyWith(
+                                                          color:
+                                                              AppColors
+                                                                  .semanticRed,
+                                                          fontWeight:
+                                                              FontWeight.bold,
+                                                          fontSize: 10,
+                                                        ),
+                                                  ),
+                                                ],
+                                              ),
+                                            ),
+                                            itemCard,
+                                          ],
+                                        );
+                                      }
+                                    }
+                                    return itemCard;
                                   }, childCount: rest.length),
                                 ),
                               ),

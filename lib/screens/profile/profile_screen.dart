@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:image_picker/image_picker.dart';
+import 'package:path_provider/path_provider.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../../utils/constants.dart';
@@ -30,7 +31,11 @@ ImageProvider? getAvatarImage(String? url) {
     return NetworkImage(url);
   }
   if (url.startsWith('assets/')) return AssetImage(url);
-  return FileImage(File(url));
+  final file = File(url);
+  if (file.existsSync()) {
+    return FileImage(file);
+  }
+  return null;
 }
 
 class ProfileScreen extends ConsumerStatefulWidget {
@@ -452,6 +457,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
       'assets/images/lumad_character (4).png',
       'assets/images/lumad_character (5).png',
     ];
+    bool isSaving = false;
 
     showDialog(
       context: context,
@@ -486,11 +492,13 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                       final assetPath = characterAssets[index];
                       final isSelected = avatarController.text == assetPath;
                       return GestureDetector(
-                        onTap: () {
-                          setDialogState(() {
-                            avatarController.text = assetPath;
-                          });
-                        },
+                        onTap: isSaving
+                            ? null
+                            : () {
+                                setDialogState(() {
+                                  avatarController.text = assetPath;
+                                });
+                              },
                         child: Container(
                           decoration: BoxDecoration(
                             border: Border.all(
@@ -519,17 +527,33 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                 SizedBox(
                   width: double.infinity,
                   child: OutlinedButton.icon(
-                    onPressed: () async {
-                      final picker = ImagePicker();
-                      final image = await picker.pickImage(
-                        source: ImageSource.gallery,
-                      );
-                      if (image != null) {
-                        setDialogState(() {
-                          avatarController.text = image.path;
-                        });
-                      }
-                    },
+                    onPressed: isSaving
+                        ? null
+                        : () async {
+                            try {
+                              final picker = ImagePicker();
+                              final image = await picker.pickImage(
+                                source: ImageSource.gallery,
+                                maxWidth: 1024,
+                                maxHeight: 1024,
+                                imageQuality: 85,
+                              );
+                              if (image != null) {
+                                setDialogState(() {
+                                  avatarController.text = image.path;
+                                });
+                              }
+                            } catch (e) {
+                              if (dialogContext.mounted) {
+                                ScaffoldMessenger.of(dialogContext).showSnackBar(
+                                  SnackBar(
+                                    content: Text('Failed to select photo: $e'),
+                                    backgroundColor: AppColors.error,
+                                  ),
+                                );
+                              }
+                            }
+                          },
                     icon: const Icon(
                       Icons.photo_library,
                       color: AppColors.gold500,
@@ -556,58 +580,107 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
           ),
           actions: [
             TextButton(
-              onPressed: () => Navigator.of(dialogContext).pop(),
+              onPressed: isSaving ? null : () => Navigator.of(dialogContext).pop(),
               child: const Text('Cancel'),
             ),
             BrandButton(
-              text: 'Save Photo',
+              text: isSaving ? 'Saving...' : 'Save Photo',
               type: BrandButtonType.primary,
-              onPressed: () async {
-                String newUrl = avatarController.text.trim();
-                final user = ref.read(authStateProvider).value;
+              onPressed: isSaving
+                  ? null
+                  : () async {
+                      setDialogState(() {
+                        isSaving = true;
+                      });
 
-                if (user != null &&
-                    newUrl.isNotEmpty &&
-                    !newUrl.startsWith('assets/') &&
-                    !newUrl.startsWith('http')) {
-                  try {
-                    final client = Supabase.instance.client;
-                    final file = File(newUrl);
-                    if (await file.exists()) {
-                      final fileName =
-                          '${user.id}_avatar_${DateTime.now().millisecondsSinceEpoch}.jpg';
-                      const bucketName = 'images';
-                      await client.storage
-                          .from(bucketName)
-                          .upload(
-                            fileName,
-                            file,
-                            fileOptions: const FileOptions(upsert: true),
+                      String newUrl = avatarController.text.trim();
+                      final user = ref.read(authStateProvider).value;
+                      bool isCloudUploaded = false;
+
+                      if (user != null &&
+                          newUrl.isNotEmpty &&
+                          !newUrl.startsWith('assets/') &&
+                          !newUrl.startsWith('http')) {
+                        try {
+                          final file = File(newUrl);
+                          if (await file.exists()) {
+                            // Copy to permanent application documents directory
+                            final appDocDir =
+                                await getApplicationDocumentsDirectory();
+                            final avatarsDir =
+                                Directory('${appDocDir.path}/avatars');
+                            if (!await avatarsDir.exists()) {
+                              await avatarsDir.create(recursive: true);
+                            }
+                            final ext = newUrl.contains('.')
+                                ? newUrl.split('.').last
+                                : 'jpg';
+                            final permanentPath =
+                                '${avatarsDir.path}/${user.id}_avatar.$ext';
+                            final permanentFile =
+                                await file.copy(permanentPath);
+                            newUrl = permanentFile.path;
+
+                            // Safely upload to Supabase if client is initialized
+                            SupabaseClient? client;
+                            try {
+                              client = Supabase.instance.client;
+                            } catch (_) {}
+
+                            if (client != null) {
+                              final fileName =
+                                  '${user.id}_avatar_${DateTime.now().millisecondsSinceEpoch}.$ext';
+                              const bucketName = 'images';
+                              await client.storage
+                                  .from(bucketName)
+                                  .upload(
+                                    fileName,
+                                    permanentFile,
+                                    fileOptions:
+                                        const FileOptions(upsert: true),
+                                  );
+                              final publicUrl = client.storage
+                                  .from(bucketName)
+                                  .getPublicUrl(fileName);
+                              if (publicUrl.isNotEmpty) {
+                                newUrl = publicUrl;
+                                isCloudUploaded = true;
+                              }
+                            }
+                          }
+                        } catch (e) {
+                          debugPrint(
+                            'Avatar storage notice (saved to permanent local storage): $e',
                           );
-                      final publicUrl = client.storage
-                          .from(bucketName)
-                          .getPublicUrl(fileName);
-                      if (publicUrl.isNotEmpty) {
-                        newUrl = publicUrl;
+                        }
                       }
-                    }
-                  } catch (e) {
-                    debugPrint(
-                      'Supabase avatar upload error (using local path): $e',
-                    );
-                  }
-                }
 
-                if (user != null) {
-                  final updated = user.copyWith(
-                    avatarUrl: newUrl.isNotEmpty ? newUrl : null,
-                  );
-                  await ref
-                      .read(authStateProvider.notifier)
-                      .updateUser(updated);
-                }
-                if (dialogContext.mounted) Navigator.of(dialogContext).pop();
-              },
+                      if (user != null) {
+                        final updated = user.copyWith(
+                          avatarUrl: newUrl.isNotEmpty ? newUrl : null,
+                        );
+                        await ref
+                            .read(authStateProvider.notifier)
+                            .updateUser(updated);
+                      }
+
+                      if (dialogContext.mounted) {
+                        Navigator.of(dialogContext).pop();
+                      }
+
+                      if (mounted) {
+                        ScaffoldMessenger.of(context).showSnackBar(
+                          SnackBar(
+                            content: Text(
+                              isCloudUploaded
+                                  ? 'Profile photo uploaded and updated successfully!'
+                                  : 'Profile photo saved successfully!',
+                            ),
+                            backgroundColor: AppColors.semanticGreen,
+                          ),
+                        );
+                      }
+                    },
             ),
           ],
         ),
@@ -679,6 +752,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
     final achievementsAsync = ref.watch(achievementsProvider);
     final classroomsAsync = ref.watch(myClassroomsStreamProvider);
     final langCode = ref.watch(localizationProvider);
+    final frameGradient = AppColors.getFrameGradient(user.equippedFrame);
 
     return Scaffold(
       appBar: const LumadTopNavbar(),
@@ -695,66 +769,94 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                   child: Column(
                     children: [
                       Center(
-                        child: Container(
-                          padding: (user.equippedFrame != null)
-                              ? const EdgeInsets.all(5)
-                              : EdgeInsets.zero,
-                          decoration: BoxDecoration(
-                            shape: BoxShape.circle,
-                            gradient: AppColors.getFrameGradient(
-                              user.equippedFrame,
-                            ),
-                            border:
-                                user.equippedFrame != null &&
-                                    AppColors.getFrameGradient(
-                                          user.equippedFrame,
-                                        ) ==
-                                        null
-                                ? Border.all(
+                        child: GestureDetector(
+                          onTap: () {
+                            _showEditProfileOptionsModal(
+                              context,
+                              user.name,
+                              user.avatarUrl,
+                            );
+                          },
+                          child: Stack(
+                            children: [
+                              Container(
+                                padding: (user.equippedFrame != null)
+                                    ? const EdgeInsets.all(5)
+                                    : EdgeInsets.zero,
+                                decoration: BoxDecoration(
+                                  shape: BoxShape.circle,
+                                  gradient: frameGradient,
+                                  border: (user.equippedFrame != null &&
+                                          frameGradient == null)
+                                      ? Border.all(
+                                          color: AppColors.gold500,
+                                          width: 5.0,
+                                        )
+                                      : null,
+                                  boxShadow: [
+                                    BoxShadow(
+                                      color: AppColors.getFrameShadowColor(
+                                        user.equippedFrame,
+                                      ).withValues(alpha: 0.6),
+                                      offset: const Offset(0, 4),
+                                      blurRadius: (user.equippedFrame != null)
+                                          ? 10
+                                          : 0,
+                                    ),
+                                  ],
+                                ),
+                                child: Container(
+                                  padding: user.equippedFrame != null
+                                      ? const EdgeInsets.all(3)
+                                      : EdgeInsets.zero,
+                                  decoration: const BoxDecoration(
+                                    shape: BoxShape.circle,
+                                    color: AppColors.creamSurface,
+                                  ),
+                                  child: CircleAvatar(
+                                    radius: 72,
+                                    backgroundColor: AppColors.forest500,
+                                    backgroundImage:
+                                        getAvatarImage(user.avatarUrl),
+                                    child: (user.avatarUrl == null ||
+                                            user.avatarUrl!.isEmpty)
+                                        ? Text(
+                                            user.name.isNotEmpty
+                                                ? user.name
+                                                      .substring(0, 1)
+                                                      .toUpperCase()
+                                                : 'L',
+                                            style: AppTypography.displayBold
+                                                .copyWith(
+                                                  color: Colors.white,
+                                                  fontSize: 52,
+                                                ),
+                                          )
+                                        : null,
+                                  ),
+                                ),
+                              ),
+                              Positioned(
+                                bottom: 4,
+                                right: 4,
+                                child: Container(
+                                  padding: const EdgeInsets.all(8),
+                                  decoration: BoxDecoration(
                                     color: AppColors.gold500,
-                                    width: 5.0,
-                                  )
-                                : null,
-                            boxShadow: [
-                              BoxShadow(
-                                color: AppColors.getFrameShadowColor(
-                                  user.equippedFrame,
-                                ).withValues(alpha: 0.6),
-                                offset: const Offset(0, 4),
-                                blurRadius: (user.equippedFrame != null)
-                                    ? 10
-                                    : 0,
+                                    shape: BoxShape.circle,
+                                    border: Border.all(
+                                      color: AppColors.forest900,
+                                      width: 2,
+                                    ),
+                                  ),
+                                  child: const Icon(
+                                    Icons.camera_alt,
+                                    size: 18,
+                                    color: AppColors.forest900,
+                                  ),
+                                ),
                               ),
                             ],
-                          ),
-                          child: Container(
-                            padding: user.equippedFrame != null
-                                ? const EdgeInsets.all(3)
-                                : EdgeInsets.zero,
-                            decoration: const BoxDecoration(
-                              shape: BoxShape.circle,
-                              color: AppColors.creamSurface,
-                            ),
-                            child: CircleAvatar(
-                              radius: 72,
-                              backgroundColor: AppColors.forest500,
-                              backgroundImage: getAvatarImage(user.avatarUrl),
-                              child:
-                                  (user.avatarUrl == null ||
-                                      user.avatarUrl!.isEmpty)
-                                  ? Text(
-                                      user.name.isNotEmpty
-                                          ? user.name
-                                                .substring(0, 1)
-                                                .toUpperCase()
-                                          : 'L',
-                                      style: AppTypography.displayBold.copyWith(
-                                        color: Colors.white,
-                                        fontSize: 52,
-                                      ),
-                                    )
-                                  : null,
-                            ),
                           ),
                         ),
                       ),

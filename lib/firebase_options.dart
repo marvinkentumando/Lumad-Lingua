@@ -17,7 +17,7 @@ import 'package:flutter/foundation.dart'
 class DefaultFirebaseOptions {
   static const String _firebaseApiKey = String.fromEnvironment(
     'FIREBASE_API_KEY',
-    defaultValue: '',
+    defaultValue: 'AIzaSyB5h2-F6KCKrT4MUmQroIS7MdqJNimY_MU',
   );
 
   static FirebaseOptions get currentPlatform {

@@ -1,10 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/foundation.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../utils/constants.dart';
 import '../../utils/audio_helper.dart';
+import '../../utils/audio_cache_manager.dart';
 import '../../utils/app_localizations.dart';
 import '../../providers/theme_provider.dart';
 import '../../providers/auth_provider.dart';
@@ -36,6 +38,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
   }
 
   Future<void> _selectReminderTime() async {
+    final messenger = ScaffoldMessenger.of(context);
     final picked = await showTimePicker(
       context: context,
       initialTime: TimeOfDay(hour: _reminderHour, minute: _reminderMinute),
@@ -55,6 +58,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
     );
 
     if (picked != null) {
+      if (!mounted) return;
       setState(() {
         _reminderHour = picked.hour;
         _reminderMinute = picked.minute;
@@ -63,16 +67,15 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
         hour: picked.hour,
         minute: picked.minute,
       );
-      if (mounted) {
-        ScaffoldMessenger.of(context).clearSnackBars();
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text(
-              'Daily practice reminder set for ${_formatReminderTime(picked.hour, picked.minute)}!',
-            ),
+      if (!mounted) return;
+      messenger.clearSnackBars();
+      messenger.showSnackBar(
+        SnackBar(
+          content: Text(
+            'Daily practice reminder set for ${_formatReminderTime(picked.hour, picked.minute)}!',
           ),
-        );
-      }
+        ),
+      );
     }
   }
 
@@ -143,12 +146,35 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
               child: Column(
                 children: [
                   SwitchListTile(
-                    title: Text(
-                      RegionalStrings.get(currentLang, 'soundEffects'),
-                      style: AppTypography.bodyLarge.copyWith(
-                        color: Colors.white,
-                        fontWeight: FontWeight.bold,
-                      ),
+                    title: Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        Text(
+                          RegionalStrings.get(currentLang, 'soundEffects'),
+                          style: AppTypography.bodyLarge.copyWith(
+                            color: Colors.white,
+                            fontWeight: FontWeight.bold,
+                          ),
+                        ),
+                        if (soundEffects)
+                          GestureDetector(
+                            onTap: () {
+                              AudioHelper.playSfx(AudioHelper.sfxClick, enabled: true);
+                            },
+                            child: Container(
+                              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+                              decoration: BoxDecoration(
+                                color: AppColors.gold500.withValues(alpha: 0.2),
+                                borderRadius: BorderRadius.circular(10),
+                                border: Border.all(color: AppColors.gold500, width: 1),
+                              ),
+                              child: Text(
+                                'TEST 🔊',
+                                style: AppTypography.caption.copyWith(color: AppColors.gold400, fontWeight: FontWeight.bold, fontSize: 10),
+                              ),
+                            ),
+                          ),
+                      ],
                     ),
                     subtitle: Text(
                       RegionalStrings.get(currentLang, 'soundEffectsDesc'),
@@ -185,6 +211,42 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                     onChanged: (val) =>
                         ref.read(hapticFeedbackProvider.notifier).toggle(val),
                   ),
+                  if (hapticFeedback) ...[
+                    Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
+                      child: Row(
+                        children: [
+                          Text('Intensity: ', style: AppTypography.caption.copyWith(color: AppColors.creamBorder)),
+                          const SizedBox(width: 8),
+                          ...HapticIntensity.values.where((e) => e != HapticIntensity.off).map((level) {
+                            final isSelected = ref.watch(hapticIntensityProvider) == level;
+                            return Padding(
+                              padding: const EdgeInsets.only(right: 6),
+                              child: ChoiceChip(
+                                label: Text(
+                                  level.name.toUpperCase(),
+                                  style: AppTypography.caption.copyWith(
+                                    color: isSelected ? AppColors.forest900 : Colors.white,
+                                    fontWeight: FontWeight.bold,
+                                    fontSize: 10,
+                                  ),
+                                ),
+                                selected: isSelected,
+                                selectedColor: AppColors.gold500,
+                                backgroundColor: AppColors.forest900,
+                                onSelected: (sel) {
+                                  if (sel) {
+                                    ref.read(hapticIntensityProvider.notifier).setIntensity(level);
+                                    HapticFeedback.lightImpact();
+                                  }
+                                },
+                              ),
+                            );
+                          }),
+                        ],
+                      ),
+                    ),
+                  ],
                   const Divider(color: AppColors.forest700),
                   SwitchListTile(
                     title: Text(
@@ -236,6 +298,54 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                       );
                     },
                   ),
+                  const Divider(color: AppColors.forest700),
+                  SwitchListTile(
+                    title: Text(
+                      'Daily Practice Reminder',
+                      style: AppTypography.bodyLarge.copyWith(
+                        color: Colors.white,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                    subtitle: Text(
+                      _dailyReminder
+                          ? 'Scheduled for ${_formatReminderTime(_reminderHour, _reminderMinute)}'
+                          : 'Receive daily notifications to maintain your learning streak',
+                      style: AppTypography.caption.copyWith(
+                        color: AppColors.creamBorder,
+                      ),
+                    ),
+                    value: _dailyReminder,
+                    activeThumbColor: AppColors.gold500,
+                    onChanged: (val) async {
+                      setState(() => _dailyReminder = val);
+                      await NotificationService().setDailyReminderEnabled(val);
+                      if (val) {
+                        await NotificationService().scheduleDailyReminder(
+                          hour: _reminderHour,
+                          minute: _reminderMinute,
+                        );
+                      } else {
+                        await NotificationService().cancelDailyReminder();
+                      }
+                    },
+                  ),
+                  if (_dailyReminder) ...[
+                    Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
+                      child: Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        children: [
+                          Text('Reminder Time:', style: AppTypography.caption.copyWith(color: AppColors.creamBorder)),
+                          OutlinedButton.icon(
+                            icon: const Icon(Icons.access_time, size: 16, color: AppColors.gold500),
+                            label: Text(_formatReminderTime(_reminderHour, _reminderMinute), style: const TextStyle(color: Colors.white, fontSize: 12)),
+                            onPressed: _selectReminderTime,
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
                 ],
               ),
             ),
@@ -681,82 +791,114 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
             ),
             const SizedBox(height: AppSpacing.xs),
             AppCard(
-              child: ListTile(
-                title: Text(
-                  RegionalStrings.get(currentLang, 'refreshDictionaryDownloads'),
-                  style: AppTypography.bodyLarge.copyWith(
-                    color: Colors.white,
-                    fontWeight: FontWeight.bold,
-                  ),
-                ),
-                subtitle: Text(
-                  RegionalStrings.get(currentLang, 'refreshDictionaryDesc'),
-                  style: AppTypography.caption.copyWith(
-                    color: AppColors.creamBorder,
-                  ),
-                ),
-                onTap: () async {
-                  final confirm = await showDialog<bool>(
-                    context: context,
-                    builder: (dialogContext) => AlertDialog(
-                      backgroundColor: AppColors.cardColor(dialogContext),
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(AppRadius.modal),
+              child: Column(
+                children: [
+                  ListTile(
+                    title: Text(
+                      RegionalStrings.get(currentLang, 'refreshDictionaryDownloads'),
+                      style: AppTypography.bodyLarge.copyWith(
+                        color: Colors.white,
+                        fontWeight: FontWeight.bold,
                       ),
-                      title: Text(
-                        'Refresh Dictionary Downloads?',
-                        style: AppTypography.h3.copyWith(
-                          color: AppColors.textColor(dialogContext),
-                        ),
-                      ),
-                      content: Text(
-                        'This will clear local dictionary caches and re-download the latest vocabulary data.',
-                        style: AppTypography.body.copyWith(
-                          color: AppColors.textColor(dialogContext),
-                        ),
-                      ),
-                      actions: [
-                        TextButton(
-                          onPressed: () => Navigator.of(dialogContext).pop(false),
-                          child: Text(
-                            'Cancel',
-                            style: AppTypography.body.copyWith(
-                              color: AppColors.subtitleColor(dialogContext),
-                            ),
-                          ),
-                        ),
-                        TextButton(
-                          onPressed: () => Navigator.of(dialogContext).pop(true),
-                          child: const Text(
-                            'Refresh',
-                            style: TextStyle(
-                              color: AppColors.gold500,
-                              fontWeight: FontWeight.bold,
-                            ),
-                          ),
-                        ),
-                      ],
                     ),
-                  );
-
-                  if (confirm != true) return;
-
-                  if (!kIsWeb) {
-                    await DatabaseService().clear();
-                  }
-                  ref.invalidate(dictionaryPaginationProvider);
-                  ref.invalidate(partsOfSpeechProvider);
-                  if (mounted) {
-                    ScaffoldMessenger.of(context).clearSnackBars();
-                    ScaffoldMessenger.of(context).showSnackBar(
-                      const SnackBar(
-                        content: Text(
-                          'Dictionary data refreshed! Latest words will be synced.',
-                        ),
+                    subtitle: Text(
+                      RegionalStrings.get(currentLang, 'refreshDictionaryDesc'),
+                      style: AppTypography.caption.copyWith(
+                        color: AppColors.creamBorder,
                       ),
-                    );
-                  }
-                },
+                    ),
+                    onTap: () async {
+                      final confirm = await showDialog<bool>(
+                        context: context,
+                        builder: (dialogContext) => AlertDialog(
+                          backgroundColor: AppColors.cardColor(dialogContext),
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(AppRadius.modal),
+                          ),
+                          title: Text(
+                            'Refresh Dictionary Downloads?',
+                            style: AppTypography.h3.copyWith(
+                              color: AppColors.textColor(dialogContext),
+                            ),
+                          ),
+                          content: Text(
+                            'This will clear local dictionary caches and re-download the latest vocabulary data.',
+                            style: AppTypography.body.copyWith(
+                              color: AppColors.textColor(dialogContext),
+                            ),
+                          ),
+                          actions: [
+                            TextButton(
+                              onPressed: () => Navigator.of(dialogContext).pop(false),
+                              child: Text(
+                                'Cancel',
+                                style: AppTypography.body.copyWith(
+                                  color: AppColors.subtitleColor(dialogContext),
+                                ),
+                              ),
+                            ),
+                            TextButton(
+                              onPressed: () => Navigator.of(dialogContext).pop(true),
+                              child: const Text(
+                                'Refresh',
+                                style: TextStyle(
+                                  color: AppColors.gold500,
+                                  fontWeight: FontWeight.bold,
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                      );
+
+                      if (confirm != true) return;
+
+                      if (!kIsWeb) {
+                        await DatabaseService().clear();
+                      }
+                      ref.invalidate(dictionaryPaginationProvider);
+                      ref.invalidate(partsOfSpeechProvider);
+                      if (context.mounted) {
+                        ScaffoldMessenger.of(context).clearSnackBars();
+                        ScaffoldMessenger.of(context).showSnackBar(
+                          const SnackBar(
+                            content: Text(
+                              'Dictionary data refreshed! Latest words will be synced.',
+                            ),
+                          ),
+                        );
+                      }
+                    },
+                  ),
+                  const Divider(color: AppColors.forest700),
+                  ListTile(
+                    title: Text(
+                      'Clear Local Audio Cache',
+                      style: AppTypography.bodyLarge.copyWith(
+                        color: Colors.white,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                    subtitle: Text(
+                      'Frees up temporary audio storage and recorded audio files',
+                      style: AppTypography.caption.copyWith(
+                        color: AppColors.creamBorder,
+                      ),
+                    ),
+                    onTap: () async {
+                      final messenger = ScaffoldMessenger.of(context);
+                      await AudioCacheManager.clearCache();
+                      messenger.clearSnackBars();
+                      messenger.showSnackBar(
+                        const SnackBar(
+                          content: Text(
+                            'Local audio cache cleared successfully!',
+                          ),
+                        ),
+                      );
+                    },
+                  ),
+                ],
               ),
             ),
 
@@ -798,6 +940,23 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                     ),
                     subtitle: Text(
                       RegionalStrings.get(currentLang, 'builtForHeritage'),
+                      style: AppTypography.caption.copyWith(
+                        color: AppColors.creamBorder,
+                      ),
+                    ),
+                  ),
+                  const Divider(color: AppColors.forest700),
+                  ListTile(
+                    title: Text(
+                      'Lumad Lingua v1.0.0 (Build 2026)',
+                      style: AppTypography.bodyLarge.copyWith(
+                        color: Colors.white,
+                        fontWeight: FontWeight.bold,
+                        fontSize: 13,
+                      ),
+                    ),
+                    subtitle: Text(
+                      'Dedicated to indigenous cultural preservation & education',
                       style: AppTypography.caption.copyWith(
                         color: AppColors.creamBorder,
                       ),

@@ -112,6 +112,27 @@ final soundEffectsProvider = NotifierProvider<SoundEffectsNotifier, bool>(() {
   return SoundEffectsNotifier();
 });
 
+enum HapticIntensity { off, light, medium, heavy }
+
+class HapticIntensityNotifier extends Notifier<HapticIntensity> {
+  @override
+  HapticIntensity build() => HapticIntensity.light;
+
+  void setIntensity(HapticIntensity level) {
+    state = level;
+    if (level == HapticIntensity.off) {
+      ref.read(hapticFeedbackProvider.notifier).toggle(false);
+    } else {
+      ref.read(hapticFeedbackProvider.notifier).toggle(true);
+    }
+  }
+}
+
+final hapticIntensityProvider =
+    NotifierProvider<HapticIntensityNotifier, HapticIntensity>(() {
+  return HapticIntensityNotifier();
+});
+
 final hapticFeedbackProvider = NotifierProvider<HapticFeedbackNotifier, bool>(
   () {
     return HapticFeedbackNotifier();

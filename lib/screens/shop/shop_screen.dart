@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -28,7 +30,32 @@ class ShopScreen extends ConsumerStatefulWidget {
 
 class _ShopScreenState extends ConsumerState<ShopScreen> {
   String _selectedCategory = 'All';
+  String? _previewFrameId;
   late ConfettiController _confettiController;
+
+  ImageProvider? _getAvatarImage(String? url) {
+    if (url == null || url.isEmpty) return null;
+    if (url.startsWith('http://') || url.startsWith('https://')) {
+      return NetworkImage(url);
+    }
+    if (url.startsWith('assets/')) return AssetImage(url);
+    return FileImage(File(url));
+  }
+
+  String _getFrameName(String? frameId) {
+    if (frameId == null) return 'Default Border';
+    final match = _items.firstWhere(
+      (item) => item.id == frameId,
+      orElse: () => ShopItemModel(
+        id: frameId,
+        name: 'Equipped Frame',
+        description: '',
+        priceCrystals: 0,
+        type: ShopItemType.avatarFrame,
+      ),
+    );
+    return match.name;
+  }
 
   @override
   void initState() {
@@ -727,7 +754,7 @@ class _ShopScreenState extends ConsumerState<ShopScreen> {
                           ),
                           const SizedBox(height: AppSpacing.md),
 
-                          // Daily Crystal Claim Banner
+                          // Daily Crystal Chest Banner
                           Container(
                             padding: const EdgeInsets.all(AppSpacing.md),
                             decoration: BoxDecoration(
@@ -822,6 +849,88 @@ class _ShopScreenState extends ConsumerState<ShopScreen> {
                           ),
                           const SizedBox(height: AppSpacing.md),
 
+                          // Live Avatar Frame Preview Header Card
+                          Container(
+                            padding: const EdgeInsets.all(AppSpacing.md),
+                            decoration: BoxDecoration(
+                              color: AppColors.cardColor(context),
+                              borderRadius: BorderRadius.circular(AppRadius.card),
+                              border: Border.all(color: AppColors.gold500, width: 1.5),
+                            ),
+                            child: Row(
+                              children: [
+                                Container(
+                                  width: 60,
+                                  height: 60,
+                                  padding: const EdgeInsets.all(4),
+                                  decoration: BoxDecoration(
+                                    shape: BoxShape.circle,
+                                    gradient: AppColors.getFrameGradient(
+                                      _previewFrameId ?? equippedFrame,
+                                    ),
+                                    boxShadow: [
+                                      BoxShadow(
+                                        color: AppColors.getFrameShadowColor(
+                                          _previewFrameId ?? equippedFrame,
+                                        ),
+                                        blurRadius: 8,
+                                      ),
+                                    ],
+                                  ),
+                                  child: CircleAvatar(
+                                    backgroundImage: _getAvatarImage(user?.avatarUrl),
+                                    child: (user?.avatarUrl?.isEmpty ?? true)
+                                        ? Text(
+                                            user?.name.isNotEmpty == true ? user!.name[0] : 'U',
+                                            style: AppTypography.h3.copyWith(
+                                              color: AppColors.forest900,
+                                            ),
+                                          )
+                                        : null,
+                                  ),
+                                ),
+                                const SizedBox(width: AppSpacing.md),
+                                Expanded(
+                                  child: Column(
+                                    crossAxisAlignment: CrossAxisAlignment.start,
+                                    children: [
+                                      Text(
+                                        _previewFrameId != null
+                                            ? 'Previewing Frame'
+                                            : 'Equipped Avatar Frame',
+                                        style: AppTypography.caption.copyWith(
+                                          color: AppColors.gold400,
+                                        ),
+                                      ),
+                                      const SizedBox(height: 2),
+                                      Text(
+                                        _getFrameName(_previewFrameId ?? equippedFrame),
+                                        style: AppTypography.labelBold.copyWith(
+                                          color: AppColors.textColor(context),
+                                          fontSize: 13,
+                                        ),
+                                        maxLines: 1,
+                                        overflow: TextOverflow.ellipsis,
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                                if (_previewFrameId != null)
+                                  TextButton(
+                                    onPressed: () => setState(() => _previewFrameId = null),
+                                    child: Text(
+                                      'Reset',
+                                      style: AppTypography.caption.copyWith(
+                                        color: AppColors.semanticRed,
+                                        fontWeight: FontWeight.bold,
+                                      ),
+                                    ),
+                                  ),
+                              ],
+                            ),
+                          ),
+                          const SizedBox(height: AppSpacing.md),
+
                           // Category Filter Pills
                           SingleChildScrollView(
                             scrollDirection: Axis.horizontal,
@@ -872,13 +981,18 @@ class _ShopScreenState extends ConsumerState<ShopScreen> {
 
                         return BrandCard(
                           padding: const EdgeInsets.all(AppSpacing.sm),
-                          onTap: () => _showItemDetailsModal(
-                            item,
-                            isOwned,
-                            isEquipped,
-                            canAfford,
-                            crystals,
-                          ),
+                          onTap: () {
+                            if (item.type == ShopItemType.avatarFrame) {
+                              setState(() => _previewFrameId = item.id);
+                            }
+                            _showItemDetailsModal(
+                              item,
+                              isOwned,
+                              isEquipped,
+                              canAfford,
+                              crystals,
+                            );
+                          },
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
