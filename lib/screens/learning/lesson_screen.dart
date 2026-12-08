@@ -43,7 +43,6 @@ class _LessonScreenState extends ConsumerState<LessonScreen> {
   bool _isRecording = false;
   bool _hasAttemptedPronunciation = false;
   bool _isOutOfHeartsDialogShown = false;
-  int _comboStreak = 0;
   bool _shouldShakeHearts = false;
   final Set<int> _disabledOptionIndices = {};
 
@@ -170,10 +169,8 @@ class _LessonScreenState extends ConsumerState<LessonScreen> {
       _isAnswerChecked = true;
       _isCorrect = correct;
       if (correct) {
-        _comboStreak++;
         _shouldShakeHearts = false;
       } else {
-        _comboStreak = 0;
         _shouldShakeHearts = true;
         _showHeartLossOverlay = true;
       }
@@ -187,8 +184,7 @@ class _LessonScreenState extends ConsumerState<LessonScreen> {
   }
 
   void _nextActivity(ActivityModel activity) {
-    final multiplier = (1.0 + (_comboStreak * 0.1).clamp(0.0, 1.0));
-    final bonusXp = (activity.xpReward * multiplier).round();
+    final bonusXp = activity.xpReward;
     ref
         .read(lessonSessionProvider.notifier)
         .answerCurrentActivity(_isCorrect, bonusXp);
@@ -196,12 +192,20 @@ class _LessonScreenState extends ConsumerState<LessonScreen> {
   }
 
   void _showHeartInfoModal(int currentHearts) {
-    showDialog(
+    showModalBottomSheet(
       context: context,
-      builder: (dialogContext) => HeartRefillModalDialog(
+      isScrollControlled: true,
+      useRootNavigator: true,
+      backgroundColor: AppColors.cardColor(context),
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(
+          top: Radius.circular(AppRadius.modal),
+        ),
+      ),
+      builder: (bottomSheetContext) => HeartRefillModalDialog(
         currentHearts: currentHearts,
         onRefillPractice: () {
-          Navigator.of(dialogContext).pop();
+          Navigator.of(bottomSheetContext).pop();
           ref.read(lessonSessionProvider.notifier).refillHearts();
           _isOutOfHeartsDialogShown = false;
           ScaffoldMessenger.of(context).showSnackBar(
@@ -304,24 +308,6 @@ class _LessonScreenState extends ConsumerState<LessonScreen> {
                             if (context.mounted) context.pop();
                           },
                           child: const Text('Exit Lesson'),
-                        ),
-                        BrandButton(
-                          text: 'Practice Drills',
-                          type: BrandButtonType.primary,
-                          onPressed: () {
-                            ref
-                                .read(lessonSessionProvider.notifier)
-                                .refillHearts();
-                            _isOutOfHeartsDialogShown = false;
-                            Navigator.of(dialogContext).pop();
-                            ScaffoldMessenger.of(context).showSnackBar(
-                              const SnackBar(
-                                content: Text(
-                                  'Quick practice completed! Hearts restored. 💖',
-                                ),
-                              ),
-                            );
-                          },
                         ),
                         const SizedBox(height: 8),
                         BrandButton(
@@ -485,56 +471,7 @@ class _LessonScreenState extends ConsumerState<LessonScreen> {
                               child: Column(
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
-                                  if (_comboStreak >= 2) ...[
-                                    Container(
-                                      margin: const EdgeInsets.only(bottom: 12),
-                                      padding: const EdgeInsets.symmetric(
-                                        horizontal: 12,
-                                        vertical: 6,
-                                      ),
-                                      decoration: BoxDecoration(
-                                        gradient: const LinearGradient(
-                                          colors: [
-                                            Color(0xFFFF8F00),
-                                            Color(0xFFFF6F00),
-                                            Color(0xFFD84315),
-                                          ],
-                                        ),
-                                        borderRadius: BorderRadius.circular(16),
-                                        boxShadow: [
-                                          BoxShadow(
-                                            color: const Color(0xFFFF6F00)
-                                                .withValues(alpha: 0.4),
-                                            blurRadius: 8,
-                                            offset: const Offset(0, 2),
-                                          ),
-                                        ],
-                                      ),
-                                      child: Row(
-                                        mainAxisSize: MainAxisSize.min,
-                                        children: [
-                                          const Icon(
-                                            Icons.local_fire_department,
-                                            color: AppColors.gold400,
-                                            size: 18,
-                                          ),
-                                          const SizedBox(width: 6),
-                                          Text(
-                                            '$_comboStreak IN A ROW! 🔥 ${(1.0 + (_comboStreak * 0.1).clamp(0.0, 1.0)).toStringAsFixed(1)}x XP Multiplier',
-                                            style: AppTypography.labelBold
-                                                .copyWith(
-                                                  color: Colors.white,
-                                                  fontSize: 12,
-                                                  letterSpacing: 0.8,
-                                                ),
-                                          ),
-                                        ],
-                                      ),
-                                    ).animate().scale(
-                                      duration: 300.ms,
-                                      curve: Curves.elasticOut,
-                                    ),
-                                  ],
+
                                   Row(
                                         crossAxisAlignment:
                                             CrossAxisAlignment.start,

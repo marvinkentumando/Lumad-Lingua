@@ -1,30 +1,84 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:go_router/go_router.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 
 import '../../utils/constants.dart';
 import '../../utils/level_helper.dart';
 import '../../utils/audio_helper.dart';
 import '../../providers/auth_provider.dart';
+import '../../providers/theme_provider.dart';
 import '../../widgets/common/brand_card.dart';
 import '../../widgets/common/brand_button.dart';
 import '../../widgets/common/lumad_background.dart';
-import '../../widgets/common/lumad_top_navbar.dart';
-import '../../widgets/common/screen_header.dart';
 import '../../widgets/gamification/xp_badge.dart';
 
 class XpDashboardScreen extends ConsumerWidget {
-  const XpDashboardScreen({super.key});
+  final ScrollController? scrollController;
+
+  const XpDashboardScreen({super.key, this.scrollController});
+
+  static void show(BuildContext context) {
+    showModalBottomSheet(
+      context: context,
+      isScrollControlled: true,
+      useRootNavigator: true,
+      backgroundColor: AppColors.cardColor(context),
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(
+          top: Radius.circular(AppRadius.modal),
+        ),
+      ),
+      builder: (context) => DraggableScrollableSheet(
+        initialChildSize: 0.65,
+        minChildSize: 0.4,
+        maxChildSize: 0.92,
+        expand: false,
+        builder: (context, scrollController) => ClipRRect(
+          borderRadius: const BorderRadius.vertical(
+            top: Radius.circular(AppRadius.modal),
+          ),
+          child: XpDashboardScreen(scrollController: scrollController),
+        ),
+      ),
+    );
+  }
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final user = ref.watch(authStateProvider).value;
 
     final xp = user?.totalXp ?? 0;
-    final crystals = user?.crystals ?? 0;
     final inventory = user?.inventory ?? [];
+
+    final hasThemePass =
+        user != null && user.inventory.contains('custom_theme_pass');
+    final isCustomActive = hasThemePass && ref.watch(customThemeAccentProvider);
+
+    final cardGradient = LinearGradient(
+      colors: isCustomActive
+          ? [
+              const Color(0xFF7A1429),
+              const Color(0xFFA91D3A),
+              const Color(0xFF380912),
+            ]
+          : [
+              const Color(0xFF2E5A36),
+              AppColors.forest500,
+              const Color(0xFF142917),
+            ],
+      begin: Alignment.topLeft,
+      end: Alignment.bottomRight,
+    );
+    final cardBorder = Border.all(
+      color: isCustomActive ? const Color(0xFF5C0E1E) : AppColors.forest700,
+      width: 1.0,
+    );
+    final cardShadow = BoxShadow(
+      color: isCustomActive ? const Color(0xFF1E0308) : const Color(0xFF0A140B),
+      offset: const Offset(0, 5),
+      blurRadius: 0,
+    );
 
     // Progressive level calculation using LevelHelper
     final levelProgress = LevelHelper.getLevelProgress(xp);
@@ -72,43 +126,35 @@ class XpDashboardScreen extends ConsumerWidget {
         'desc': 'Unlocks PvP Trivia Battles and multiplayer practice.',
       },
       {
-        'target': 8,
-        'title': 'Fluent Achiever',
+        'target': 10,
+        'title': 'Mansaka Scholar',
         'icon': '🌟',
         'crystals': 250,
         'desc': 'Unlocks golden profile emblem and advanced vocabulary.',
       },
       {
-        'target': 11,
-        'title': 'Mansaka Regalia',
-        'icon': '👑',
-        'crystals': 500,
-        'desc': 'Unlocks ancestral scholar crown and exclusive lore.',
-      },
-      {
-        'target': 15,
-        'title': 'Lumad Master',
-        'icon': '🔥',
-        'crystals': 1000,
-        'desc': 'Ultimate mastery of Lumad lingua and heritage.',
-      },
-      {
         'target': 20,
         'title': 'Bangkaw Warrior',
         'icon': '🛡️',
-        'crystals': 1500,
+        'crystals': 500,
         'desc': 'Unlocks sacred warrior shield avatar frame & battle insignia.',
       },
       {
-        'target': 25,
+        'target': 30,
         'title': 'Agong Guardian',
         'icon': '🛎️',
-        'crystals': 2000,
-        'desc':
-            'Unlocks ancestral bronze ceremonial gong sound effects & frame.',
+        'crystals': 1000,
+        'desc': 'Unlocks ancestral bronze ceremonial gong sound effects & frame.',
       },
       {
-        'target': 30,
+        'target': 40,
+        'title': 'Lumad Master',
+        'icon': '🔥',
+        'crystals': 1500,
+        'desc': 'Ultimate mastery of Lumad lingua and heritage.',
+      },
+      {
+        'target': 50,
         'title': 'Lumad Elder',
         'icon': '☀️',
         'crystals': 3000,
@@ -117,16 +163,25 @@ class XpDashboardScreen extends ConsumerWidget {
     ];
 
     return Scaffold(
-      appBar: const LumadTopNavbar(),
       body: LumadBackground(
         child: SafeArea(
           child: SingleChildScrollView(
+            controller: scrollController,
             padding: const EdgeInsets.all(AppSpacing.md),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const ScreenHeader(title: 'XP & Level'),
-                const SizedBox(height: AppSpacing.xs),
+                Center(
+                  child: Container(
+                    width: 40,
+                    height: 4,
+                    decoration: BoxDecoration(
+                      color: AppColors.subtitleColor(context).withValues(alpha: 0.3),
+                      borderRadius: BorderRadius.circular(2),
+                    ),
+                  ),
+                ),
+                const SizedBox(height: AppSpacing.md),
 
                 // XP & Level Hero Card
                 BrandCard(
@@ -208,90 +263,7 @@ class XpDashboardScreen extends ConsumerWidget {
                       ),
                     ],
                   ),
-                ).animate().fadeIn(duration: 400.ms).slideY(begin: 0.1, end: 0),
-                const SizedBox(height: AppSpacing.md),
-
-                // Crystal Currency & XP Boosters Side-by-Side Row
-                Row(
-                  children: [
-                    Expanded(
-                      child: BrandCard(
-                        backgroundColor: AppColors.gold500,
-                        border: Border.all(
-                          color: AppColors.gold700,
-                          width: 1.5,
-                        ),
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Row(
-                              children: [
-                                const Icon(
-                                  Icons.diamond,
-                                  color: AppColors.forest900,
-                                  size: 26,
-                                ),
-                                const SizedBox(width: 6),
-                                Text(
-                                  '$crystals Crystals',
-                                  style: AppTypography.h3.copyWith(
-                                    color: AppColors.forest900,
-                                    fontSize: 15,
-                                  ),
-                                ),
-                              ],
-                            ),
-                            const SizedBox(height: 10),
-                            SizedBox(
-                              width: double.infinity,
-                              child: BrandButton(
-                                text: 'Shop',
-                                type: BrandButtonType.primary,
-                                onPressed: () => context.push('/shop'),
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                    ),
-                    const SizedBox(width: AppSpacing.sm),
-                    Expanded(
-                      child: BrandCard(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Row(
-                              children: [
-                                const Icon(
-                                  Icons.bolt,
-                                  color: AppColors.gold500,
-                                  size: 26,
-                                ),
-                                const SizedBox(width: 6),
-                                Text(
-                                  '2x XP Boost',
-                                  style: AppTypography.h3.copyWith(
-                                    color: Colors.white,
-                                    fontSize: 15,
-                                  ),
-                                ),
-                              ],
-                            ),
-                            const SizedBox(height: 10),
-                            SizedBox(
-                              width: double.infinity,
-                              child: BrandButton(
-                                text: 'Boost',
-                                type: BrandButtonType.gold,
-                                onPressed: () => context.push('/shop'),
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                    ),
-                  ],
-                ).animate().fadeIn(duration: 500.ms, delay: 100.ms),
+                ),
                 const SizedBox(height: AppSpacing.md),
 
                 // Level Milestone Skill Tree Roadmap (No background BrandCard)
@@ -327,15 +299,15 @@ class XpDashboardScreen extends ConsumerWidget {
                               child: Row(
                                 crossAxisAlignment: CrossAxisAlignment.stretch,
                                 children: [
-                                  // Connected Visual Node Path Line (segment below circle gradient green if unlocked)
+                                  // Left Column: Connected Visual Node Path Line
                                   SizedBox(
-                                    width: 44,
+                                    width: 50,
                                     child: Stack(
                                       alignment: Alignment.topCenter,
                                       children: [
                                         if (!isLast)
                                           Positioned(
-                                            top: 22,
+                                            top: 24,
                                             bottom: 0,
                                             child: Container(
                                               width: 3,
@@ -350,95 +322,81 @@ class XpDashboardScreen extends ConsumerWidget {
                                             ),
                                           ),
                                         GestureDetector(
-                                          onTap: () {
-                                            HapticFeedback.lightImpact();
-                                            _showMilestoneDetails(
-                                              context,
-                                              targetLevel,
-                                              title,
-                                              crystals,
-                                              desc,
-                                              isUnlocked,
-                                            );
-                                          },
-                                          child:
-                                              Container(
-                                                    width: 42,
-                                                    height: 42,
-                                                    decoration: BoxDecoration(
-                                                      gradient: isUnlocked
-                                                          ? AppColors
-                                                                .greenGradient
-                                                          : null,
-                                                      color: isUnlocked
-                                                          ? null
-                                                          : const Color(
-                                                              0xFF263238,
-                                                            ),
-                                                      shape: BoxShape.circle,
-                                                      border: Border.all(
-                                                        color: isClaimed
-                                                            ? AppColors
-                                                                  .semanticGreen
-                                                            : (isUnlocked
-                                                                  ? AppColors
-                                                                        .forest200
-                                                                  : const Color(
-                                                                      0xFF37474F,
-                                                                    )),
-                                                        width: 2,
-                                                      ),
-                                                      boxShadow: [
-                                                        if (isUnlocked)
-                                                          BoxShadow(
-                                                            color: AppColors
-                                                                .forest200
-                                                                .withValues(
-                                                                  alpha: 0.4,
-                                                                ),
-                                                            blurRadius: 8,
-                                                            spreadRadius: 1,
-                                                          ),
-                                                      ],
-                                                    ),
-                                                    child: Center(
-                                                      child: Text(
-                                                        isUnlocked
-                                                            ? icon
-                                                            : '$targetLevel',
-                                                        style: AppTypography
-                                                            .labelBold
-                                                            .copyWith(
-                                                              color: Colors
-                                                                  .white70,
-                                                              fontSize: 14,
-                                                            ),
-                                                      ),
-                                                    ),
-                                                  )
-                                                  .animate(
-                                                    onPlay: (c) => isUnlocked
-                                                        ? c.repeat(
-                                                            reverse: true,
-                                                          )
-                                                        : c,
-                                                  )
-                                                  .scale(
-                                                    begin: const Offset(
-                                                      0.96,
-                                                      0.96,
-                                                    ),
-                                                    end: const Offset(
-                                                      1.04,
-                                                      1.04,
-                                                    ),
-                                                    duration: 1200.ms,
+                                              onTap: () {
+                                                HapticFeedback.lightImpact();
+                                                _showMilestoneDetails(
+                                                  context,
+                                                  ref,
+                                                  targetLevel,
+                                                  title,
+                                                  crystals,
+                                                  desc,
+                                                  icon,
+                                                  isUnlocked,
+                                                  inventory,
+                                                );
+                                              },
+                                              child: Container(
+                                                width: 48,
+                                                height: 48,
+                                                decoration: BoxDecoration(
+                                                  gradient: isUnlocked
+                                                      ? AppColors.greenGradient
+                                                      : null,
+                                                  color: isUnlocked
+                                                      ? null
+                                                      : const Color(
+                                                          0xFF263238,
+                                                        ),
+                                                  shape: BoxShape.circle,
+                                                  border: Border.all(
+                                                    color: isClaimed
+                                                        ? AppColors
+                                                              .semanticGreen
+                                                        : (isUnlocked
+                                                              ? AppColors
+                                                                    .forest200
+                                                              : const Color(
+                                                                  0xFF37474F,
+                                                                )),
+                                                    width: 2.5,
                                                   ),
-                                        ),
+                                                  boxShadow: [
+                                                    if (isUnlocked)
+                                                      BoxShadow(
+                                                        color: AppColors
+                                                            .forest200
+                                                            .withValues(
+                                                              alpha: 0.4,
+                                                            ),
+                                                        blurRadius: 8,
+                                                        spreadRadius: 1,
+                                                      ),
+                                                  ],
+                                                ),
+                                                child: Center(
+                                                  child: Text(
+                                                    icon,
+                                                    style: TextStyle(
+                                                      fontSize: isUnlocked
+                                                          ? 24
+                                                          : 20,
+                                                    ),
+                                                  ),
+                                                ),
+                                              ),
+                                            )
+                                            .animate(
+                                              target: isUnlocked ? 1 : 0,
+                                            )
+                                            .shimmer(
+                                              duration: 1800.ms,
+                                              color: Colors.white70,
+                                            ),
                                       ],
                                     ),
                                   ),
-                                  const SizedBox(width: AppSpacing.sm),
+                                  const SizedBox(width: AppSpacing.md),
                                   Expanded(
                                     child: Padding(
                                       padding: const EdgeInsets.only(
@@ -449,88 +407,99 @@ class XpDashboardScreen extends ConsumerWidget {
                                           HapticFeedback.lightImpact();
                                           _showMilestoneDetails(
                                             context,
+                                            ref,
                                             targetLevel,
                                             title,
                                             crystals,
                                             desc,
+                                            icon,
                                             isUnlocked,
+                                            inventory,
                                           );
                                         },
                                         child: Container(
-                                          padding: const EdgeInsets.all(12),
+                                          padding: const EdgeInsets.symmetric(
+                                            horizontal: 14,
+                                            vertical: 12,
+                                          ),
                                           decoration: BoxDecoration(
-                                            gradient: isUnlocked
-                                                ? AppColors.greenGradient
-                                                : null,
-                                            color: isUnlocked
-                                                ? null
-                                                : const Color(0xFF1E2923),
+                                            gradient: cardGradient,
                                             borderRadius: BorderRadius.circular(
                                               AppRadius.card,
                                             ),
-                                            border: Border.all(
-                                              color: isUnlocked
-                                                  ? AppColors.forest200
-                                                        .withValues(alpha: 0.6)
-                                                  : const Color(0xFF334139),
-                                            ),
+                                            border: cardBorder,
+                                            boxShadow: [cardShadow],
                                           ),
-                                          child: Column(
-                                            crossAxisAlignment:
-                                                CrossAxisAlignment.start,
+                                          child: Row(
+                                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
                                             children: [
-                                              Row(
-                                                mainAxisAlignment:
-                                                    MainAxisAlignment
-                                                        .spaceBetween,
-                                                children: [
-                                                  Expanded(
-                                                    child: Text(
+                                              Expanded(
+                                                child: Column(
+                                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                                  children: [
+                                                    Text(
                                                       'Level $targetLevel: $title',
-                                                      style: AppTypography
-                                                          .labelBold
-                                                          .copyWith(
-                                                            color: isUnlocked
-                                                                ? Colors.white
-                                                                : AppColors
-                                                                      .creamText3,
-                                                            fontSize: 13,
-                                                          ),
-                                                      maxLines: 1,
-                                                      overflow:
-                                                          TextOverflow.ellipsis,
+                                                      style: AppTypography.labelBold.copyWith(
+                                                        color: Colors.white,
+                                                        fontSize: 14,
+                                                      ),
                                                     ),
+                                                    const SizedBox(height: 2),
+                                                    Text(
+                                                      isClaimed
+                                                          ? 'Claimed Reward'
+                                                          : '+$crystals Crystals Bonus 💎',
+                                                      style: AppTypography.caption.copyWith(
+                                                        color: isClaimed
+                                                            ? AppColors.semanticGreen
+                                                            : AppColors.gold400,
+                                                        fontSize: 11,
+                                                        fontWeight: FontWeight.bold,
+                                                      ),
+                                                    ),
+                                                  ],
+                                                ),
+                                              ),
+                                              Container(
+                                                padding: const EdgeInsets.symmetric(
+                                                  horizontal: 8,
+                                                  vertical: 4,
+                                                ),
+                                                decoration: BoxDecoration(
+                                                  color:
+                                                      (isClaimed
+                                                              ? AppColors.semanticGreen
+                                                              : (isUnlocked
+                                                                    ? AppColors.gold500
+                                                                    : AppColors.forest700))
+                                                          .withValues(alpha: 0.3),
+                                                  borderRadius: BorderRadius.circular(
+                                                    AppRadius.chip,
                                                   ),
-                                                  const SizedBox(width: 8),
-                                                  Container(
-                                                    padding:
-                                                        const EdgeInsets.symmetric(
-                                                          horizontal: 8,
-                                                          vertical: 2,
-                                                        ),
-                                                    decoration: BoxDecoration(
-                                                      color: AppColors.gold500
-                                                          .withValues(
-                                                            alpha: 0.2,
-                                                          ),
-                                                      borderRadius:
-                                                          BorderRadius.circular(
-                                                            10,
-                                                          ),
-                                                    ),
-                                                    child: Text(
-                                                      '+$crystals 💎',
-                                                      style: AppTypography
-                                                          .caption
-                                                          .copyWith(
-                                                            color: AppColors
-                                                                .gold400,
-                                                            fontWeight:
-                                                                FontWeight.bold,
-                                                          ),
-                                                    ),
+                                                  border: Border.all(
+                                                    color: isClaimed
+                                                        ? AppColors.semanticGreen
+                                                        : (isUnlocked
+                                                              ? AppColors.gold500
+                                                              : AppColors.forest500),
+                                                    width: 1,
                                                   ),
-                                                ],
+                                                ),
+                                                child: Text(
+                                                  isClaimed
+                                                      ? 'CLAIMED'
+                                                      : (isUnlocked
+                                                            ? 'CLAIM 💎'
+                                                            : 'Level $targetLevel'),
+                                                  style: AppTypography.labelBold.copyWith(
+                                                    color: isClaimed
+                                                        ? AppColors.semanticGreen
+                                                        : (isUnlocked
+                                                              ? AppColors.gold400
+                                                              : AppColors.creamText3),
+                                                    fontSize: 9,
+                                                  ),
+                                                ),
                                               ),
                                             ],
                                           ),
@@ -540,10 +509,7 @@ class XpDashboardScreen extends ConsumerWidget {
                                   ),
                                 ],
                               ),
-                            )
-                            .animate()
-                            .fadeIn(duration: 400.ms, delay: (80 * index).ms)
-                            .slideX(begin: 0.08, end: 0);
+                            );
                       },
                     ),
                   ],
@@ -558,12 +524,18 @@ class XpDashboardScreen extends ConsumerWidget {
 
   void _showMilestoneDetails(
     BuildContext context,
+    WidgetRef ref,
     int level,
     String title,
     int crystals,
     String desc,
+    String icon,
     bool isUnlocked,
+    List<String> inventory,
   ) {
+    final isClaimed = inventory.contains('level_milestone_claimed_$level');
+    final user = ref.read(authStateProvider).value;
+
     showDialog(
       context: context,
       builder: (ctx) => AlertDialog(
@@ -571,9 +543,17 @@ class XpDashboardScreen extends ConsumerWidget {
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(AppRadius.card),
         ),
-        title: Text(
-          'Level $level Milestone',
-          style: AppTypography.h3.copyWith(color: Colors.white),
+        title: Row(
+          children: [
+            Text(icon, style: const TextStyle(fontSize: 28)),
+            const SizedBox(width: 8),
+            Expanded(
+              child: Text(
+                'Level $level Milestone',
+                style: AppTypography.h3.copyWith(color: Colors.white),
+              ),
+            ),
+          ],
         ),
         content: Column(
           mainAxisSize: MainAxisSize.min,
@@ -592,20 +572,39 @@ class XpDashboardScreen extends ConsumerWidget {
               style: AppTypography.body.copyWith(color: AppColors.creamBorder),
             ),
             const SizedBox(height: 12),
-            Text(
-              'Reward: +$crystals Crystals 💎',
-              style: AppTypography.labelBold.copyWith(color: AppColors.gold500),
-            ),
-            const SizedBox(height: 8),
-            Text(
-              isUnlocked
-                  ? 'Status: Unlocked! ✨'
-                  : 'Status: Locked. Reach Level $level to unlock.',
-              style: AppTypography.caption.copyWith(
-                color: isUnlocked
-                    ? AppColors.semanticGreen
-                    : AppColors.creamText3,
-                fontWeight: FontWeight.bold,
+            Container(
+              padding: const EdgeInsets.all(10),
+              decoration: BoxDecoration(
+                color: isClaimed
+                    ? AppColors.semanticGreen.withValues(alpha: 0.2)
+                    : AppColors.gold500.withValues(alpha: 0.15),
+                borderRadius: BorderRadius.circular(AppRadius.chip),
+                border: Border.all(
+                  color: isClaimed
+                      ? AppColors.semanticGreen
+                      : AppColors.gold500,
+                ),
+              ),
+              child: Row(
+                children: [
+                  Icon(
+                    isClaimed ? Icons.check_circle : Icons.card_giftcard,
+                    color: isClaimed
+                        ? AppColors.semanticGreen
+                        : AppColors.gold400,
+                  ),
+                  const SizedBox(width: 8),
+                  Text(
+                    isClaimed
+                        ? 'Reward Claimed'
+                        : 'Reward: +$crystals Crystals 💎',
+                    style: AppTypography.labelBold.copyWith(
+                      color: isClaimed
+                          ? AppColors.semanticGreen
+                          : AppColors.gold400,
+                    ),
+                  ),
+                ],
               ),
             ),
           ],
@@ -615,9 +614,42 @@ class XpDashboardScreen extends ConsumerWidget {
             onPressed: () => Navigator.of(ctx).pop(),
             child: const Text(
               'Close',
-              style: TextStyle(color: AppColors.gold400),
+              style: TextStyle(color: Colors.white70),
             ),
           ),
+          if (isUnlocked && !isClaimed)
+            BrandButton(
+              text: 'Claim +$crystals Crystals 💎',
+              type: BrandButtonType.gold,
+              onPressed: () async {
+                Navigator.of(ctx).pop();
+                if (user != null) {
+                  final updatedInventory = List<String>.from(user.inventory)
+                    ..add('level_milestone_claimed_$level');
+                  final updatedUser = user.copyWith(
+                    crystals: user.crystals + crystals,
+                    inventory: updatedInventory,
+                  );
+                  await ref
+                      .read(authStateProvider.notifier)
+                      .updateUser(updatedUser);
+                  AudioHelper.playSfx(
+                    AudioHelper.sfxSuccess,
+                    enabled: ref.read(soundEffectsProvider),
+                  );
+                  if (context.mounted) {
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      SnackBar(
+                        content: Text(
+                          '🎉 Claimed +$crystals Crystals for Level $level!',
+                        ),
+                        backgroundColor: AppColors.semanticGreen,
+                      ),
+                    );
+                  }
+                }
+              },
+            ),
         ],
       ),
     );

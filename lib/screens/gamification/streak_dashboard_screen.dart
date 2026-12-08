@@ -15,15 +15,41 @@ import '../../widgets/common/brand_card.dart';
 import '../../widgets/common/brand_button.dart';
 import '../../widgets/common/brand_filter_chip.dart';
 import '../../widgets/common/lumad_background.dart';
-import '../../widgets/common/lumad_top_navbar.dart';
-import '../../widgets/common/screen_header.dart';
 import '../../widgets/gamification/day_7_mystery_chest_dialog.dart';
 import '../../widgets/gamification/lottie_streak_flame_widget.dart';
 import '../../providers/localization_provider.dart';
 import '../../utils/app_localizations.dart';
 
 class StreakDashboardScreen extends ConsumerStatefulWidget {
-  const StreakDashboardScreen({super.key});
+  final ScrollController? scrollController;
+
+  const StreakDashboardScreen({super.key, this.scrollController});
+
+  static void show(BuildContext context) {
+    showModalBottomSheet(
+      context: context,
+      isScrollControlled: true,
+      useRootNavigator: true,
+      backgroundColor: AppColors.cardColor(context),
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(
+          top: Radius.circular(AppRadius.modal),
+        ),
+      ),
+      builder: (context) => DraggableScrollableSheet(
+        initialChildSize: 0.65,
+        minChildSize: 0.4,
+        maxChildSize: 0.92,
+        expand: false,
+        builder: (context, scrollController) => ClipRRect(
+          borderRadius: const BorderRadius.vertical(
+            top: Radius.circular(AppRadius.modal),
+          ),
+          child: StreakDashboardScreen(scrollController: scrollController),
+        ),
+      ),
+    );
+  }
 
   @override
   ConsumerState<StreakDashboardScreen> createState() =>
@@ -104,20 +130,27 @@ class _StreakDashboardScreenState extends ConsumerState<StreakDashboardScreen>
     ];
 
     return Scaffold(
-      appBar: const LumadTopNavbar(),
       body: Stack(
         children: [
           LumadBackground(
             child: SafeArea(
               child: SingleChildScrollView(
+                controller: widget.scrollController,
                 padding: const EdgeInsets.all(AppSpacing.md),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    ScreenHeader(
-                      title: RegionalStrings.get(langCode, 'streakDashboard'),
+                    Center(
+                      child: Container(
+                        width: 40,
+                        height: 4,
+                        decoration: BoxDecoration(
+                          color: AppColors.subtitleColor(context).withValues(alpha: 0.3),
+                          borderRadius: BorderRadius.circular(2),
+                        ),
+                      ),
                     ),
-                    const SizedBox(height: AppSpacing.xs),
+                    const SizedBox(height: AppSpacing.md),
 
                     // 1. Interactive Flame Dial Hero Card
                     Container(
@@ -683,6 +716,7 @@ class _StreakDashboardScreenState extends ConsumerState<StreakDashboardScreen>
                   streakFreezesCount,
                 ),
                 child: Container(
+                  height: 112,
                   padding: const EdgeInsets.all(12),
                   decoration: BoxDecoration(
                     gradient: cardGradient,

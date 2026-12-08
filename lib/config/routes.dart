@@ -122,6 +122,14 @@ final appRouter = GoRouter(
     GoRoute(
       path: '/dictionary/details',
       builder: (context, state) {
+        if (state.extra is WordDetailsArgs) {
+          final args = state.extra as WordDetailsArgs;
+          return WordDetailsScreen(
+            vocabulary: args.vocabulary,
+            wordList: args.wordList,
+            initialIndex: args.initialIndex,
+          );
+        }
         final vocab = state.extra is VocabularyModel
             ? state.extra as VocabularyModel
             : null;

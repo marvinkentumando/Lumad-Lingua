@@ -176,7 +176,7 @@ class _SentimentScreenState extends ConsumerState<SentimentScreen> {
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Text(
-                              'Sentiment Quiz Challenge 🎯',
+                              'Sentiment Quiz',
                               style: AppTypography.h3.copyWith(
                                 color: AppColors.forest900,
                                 fontSize: 16,
@@ -184,7 +184,7 @@ class _SentimentScreenState extends ConsumerState<SentimentScreen> {
                             ),
                             const SizedBox(height: 2),
                             Text(
-                              'Test your ability to recognize emotion in Mansaka phrases & earn XP!',
+                              'Recognize emotion & earn XP',
                               style: AppTypography.caption.copyWith(
                                 color: AppColors.forest800,
                                 fontWeight: FontWeight.bold,
@@ -195,7 +195,7 @@ class _SentimentScreenState extends ConsumerState<SentimentScreen> {
                       ),
                       const SizedBox(width: 8),
                       BrandButton(
-                        text: 'Play 🎯',
+                        text: 'Play',
                         type: BrandButtonType.primary,
                         onPressed: () => context.push('/sentiment-quiz'),
                       ),

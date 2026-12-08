@@ -6,6 +6,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../utils/constants.dart';
 import '../../models/vocabulary_model.dart';
+import '../../models/route_args.dart';
 import '../../providers/dictionary_provider.dart';
 import '../../providers/bookmarks_provider.dart';
 import '../../providers/auth_provider.dart';
@@ -479,7 +480,9 @@ class _DictionaryScreenState extends ConsumerState<DictionaryScreen> {
 
     return Column(
       children: [
-        ...filteredWords.map((vocab) {
+        ...filteredWords.asMap().entries.map((entry) {
+          final index = entry.key;
+          final vocab = entry.value;
           final isBookmarked = ref
               .read(bookmarksProvider.notifier)
               .isBookmarked(vocab);
@@ -489,7 +492,14 @@ class _DictionaryScreenState extends ConsumerState<DictionaryScreen> {
             child: BrandCard(
               padding: const EdgeInsets.all(AppSpacing.md),
               onTap: () {
-                context.push('/dictionary/details', extra: vocab);
+                context.push(
+                  '/dictionary/details',
+                  extra: WordDetailsArgs(
+                    vocabulary: vocab,
+                    wordList: filteredWords,
+                    initialIndex: index,
+                  ),
+                );
               },
               child: Row(
                 crossAxisAlignment: CrossAxisAlignment.center,

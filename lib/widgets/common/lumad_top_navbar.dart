@@ -16,6 +16,7 @@ import '../../models/notification_item_model.dart';
 import 'lumad_logo_emblem.dart';
 import 'heart_refill_modal.dart';
 import '../gamification/streak_indicator.dart';
+import '../../screens/gamification/streak_dashboard_screen.dart';
 
 ImageProvider? getAvatarImage(String? url) {
   if (url == null || url.isEmpty) return null;
@@ -127,17 +128,25 @@ class LumadTopNavbar extends ConsumerWidget implements PreferredSizeWidget {
                   ],
                   StreakIndicator(
                     streakDays: user?.streakDays ?? 0,
-                    onTap: () => context.push('/streak'),
+                    onTap: () => StreakDashboardScreen.show(context),
                   ),
                   const SizedBox(width: 4),
                   GestureDetector(
                     onTap: () {
-                      showDialog(
+                      showModalBottomSheet(
                         context: context,
-                        builder: (dialogContext) => HeartRefillModalDialog(
+                        isScrollControlled: true,
+                        useRootNavigator: true,
+                        backgroundColor: AppColors.cardColor(context),
+                        shape: const RoundedRectangleBorder(
+                          borderRadius: BorderRadius.vertical(
+                            top: Radius.circular(AppRadius.modal),
+                          ),
+                        ),
+                        builder: (bottomSheetContext) => HeartRefillModalDialog(
                           currentHearts: heartsCount,
                           onRefillPractice: () {
-                            Navigator.of(dialogContext).pop();
+                            Navigator.of(bottomSheetContext).pop();
                             ref.read(heartsProvider.notifier).refillHearts();
                             ScaffoldMessenger.of(context).showSnackBar(
                               const SnackBar(

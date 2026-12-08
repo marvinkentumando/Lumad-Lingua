@@ -102,6 +102,7 @@ class _PronunciationScreenState extends ConsumerState<PronunciationScreen> {
     ),
   ];
   bool _isLoadingPhrases = true;
+  bool _micPermissionDenied = false;
 
   @override
   void initState() {
@@ -333,6 +334,9 @@ class _PronunciationScreenState extends ConsumerState<PronunciationScreen> {
 
       final permission = await Permission.microphone.request();
       if (permission.isGranted) {
+        setState(() {
+          _micPermissionDenied = false;
+        });
         if (await _audioRecorder.hasPermission()) {
           String recordPath = '';
           if (!kIsWeb) {
@@ -355,6 +359,9 @@ class _PronunciationScreenState extends ConsumerState<PronunciationScreen> {
         }
       } else {
         if (mounted) {
+          setState(() {
+            _micPermissionDenied = true;
+          });
           if (permission.isPermanentlyDenied) {
             showDialog(
               context: context,
@@ -647,6 +654,47 @@ class _PronunciationScreenState extends ConsumerState<PronunciationScreen> {
                           },
                         ),
                       ] else ...[
+                        if (_micPermissionDenied) ...[
+                          Container(
+                            padding: const EdgeInsets.all(AppSpacing.md),
+                            margin: const EdgeInsets.only(bottom: AppSpacing.md),
+                            decoration: BoxDecoration(
+                              color: AppColors.semanticRed.withValues(alpha: 0.1),
+                              borderRadius: BorderRadius.circular(AppRadius.card),
+                              border: Border.all(color: AppColors.semanticRed, width: 1.5),
+                            ),
+                            child: Column(
+                              children: [
+                                Row(
+                                  children: [
+                                    const Icon(Icons.mic_off, color: AppColors.semanticRed, size: 24),
+                                    const SizedBox(width: AppSpacing.sm),
+                                    Expanded(
+                                      child: Text(
+                                        'Microphone Access Required',
+                                        style: AppTypography.h3.copyWith(color: AppColors.semanticRed),
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                                const SizedBox(height: 8),
+                                Text(
+                                  'Please grant microphone permission to record and practice your pronunciation.',
+                                  style: AppTypography.body.copyWith(color: AppColors.textColor(context)),
+                                ),
+                                const SizedBox(height: AppSpacing.sm),
+                                Align(
+                                  alignment: Alignment.centerRight,
+                                  child: BrandButton(
+                                    text: 'Open Settings',
+                                    type: BrandButtonType.primary,
+                                    onPressed: () => openAppSettings(),
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ],
                         ValueListenableBuilder<List<double>>(
                           valueListenable: _amplitudesNotifier,
                           builder: (context, amplitudes, child) {

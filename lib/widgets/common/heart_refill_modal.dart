@@ -70,37 +70,58 @@ class _HeartRefillModalDialogState extends State<HeartRefillModalDialog> {
   @override
   Widget build(BuildContext context) {
     final isFull = widget.currentHearts >= 5;
+    final isDark = Theme.of(context).brightness == Brightness.dark;
 
-    return AlertDialog(
-      backgroundColor: AppColors.forest800,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(AppRadius.modal),
+    return Padding(
+      padding: EdgeInsets.only(
+        left: AppSpacing.md,
+        right: AppSpacing.md,
+        top: AppSpacing.md,
+        bottom: MediaQuery.of(context).viewInsets.bottom + AppSpacing.lg,
       ),
-      title: Row(
-        children: [
-          const Icon(Icons.favorite, color: AppColors.semanticRed, size: 28),
-          const SizedBox(width: 8),
-          Text(
-            'Heart Regeneration',
-            style: AppTypography.h3.copyWith(color: Colors.white),
-          ),
-        ],
-      ),
-      content: Column(
+      child: Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
+          Center(
+            child: Container(
+              width: 40,
+              height: 4,
+              decoration: BoxDecoration(
+                color: AppColors.subtitleColor(context).withValues(alpha: 0.3),
+                borderRadius: BorderRadius.circular(2),
+              ),
+            ),
+          ),
+          const SizedBox(height: AppSpacing.md),
+          Row(
+            children: [
+              const Icon(Icons.favorite, color: AppColors.semanticRed, size: 28),
+              const SizedBox(width: 8),
+              Text(
+                'Heart Regeneration',
+                style: AppTypography.h3.copyWith(
+                  color: AppColors.headerColor(context),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: AppSpacing.md),
           Text(
             'You have ${widget.currentHearts} / 5 hearts remaining.',
-            style: AppTypography.body.copyWith(color: Colors.white),
+            style: AppTypography.bodyLarge.copyWith(
+              color: AppColors.textColor(context),
+            ),
           ),
-          const SizedBox(height: 12),
+          const SizedBox(height: AppSpacing.md),
           Container(
-            padding: const EdgeInsets.all(12),
+            padding: const EdgeInsets.all(AppSpacing.md),
             decoration: BoxDecoration(
-              color: AppColors.forest900,
+              color: isDark ? AppColors.forest900 : AppColors.creamTint,
               borderRadius: BorderRadius.circular(AppRadius.card),
-              border: Border.all(color: AppColors.forest700),
+              border: Border.all(
+                color: isDark ? AppColors.forest700 : AppColors.creamBorder,
+              ),
             ),
             child: Row(
               children: [
@@ -117,7 +138,7 @@ class _HeartRefillModalDialogState extends State<HeartRefillModalDialog> {
                       Text(
                         'Next Heart Refill in',
                         style: AppTypography.caption.copyWith(
-                          color: AppColors.creamBorder,
+                          color: AppColors.subtitleColor(context),
                         ),
                       ),
                       const SizedBox(height: 2),
@@ -126,7 +147,7 @@ class _HeartRefillModalDialogState extends State<HeartRefillModalDialog> {
                             ? 'Full Hearts 💖'
                             : _formatMMSS(_remainingSeconds),
                         style: AppTypography.labelBold.copyWith(
-                          color: AppColors.gold400,
+                          color: AppColors.gold500,
                           fontSize: 16,
                         ),
                       ),
@@ -136,20 +157,36 @@ class _HeartRefillModalDialogState extends State<HeartRefillModalDialog> {
               ],
             ),
           ),
+          const SizedBox(height: AppSpacing.lg),
+          Row(
+            children: [
+              Expanded(
+                child: TextButton(
+                  onPressed: () => Navigator.of(context).pop(),
+                  child: Text(
+                    'Close',
+                    style: AppTypography.bodyLarge.copyWith(
+                      color: AppColors.subtitleColor(context),
+                    ),
+                  ),
+                ),
+              ),
+              if (!isFull) ...[
+                const SizedBox(width: AppSpacing.md),
+                Expanded(
+                  flex: 2,
+                  child: BrandButton(
+                    text: 'Practice to Earn Heart',
+                    type: BrandButtonType.primary,
+                    onPressed: widget.onRefillPractice,
+                  ),
+                ),
+              ],
+            ],
+          ),
+          const SizedBox(height: AppSpacing.sm),
         ],
       ),
-      actions: [
-        TextButton(
-          onPressed: () => Navigator.of(context).pop(),
-          child: const Text('Close'),
-        ),
-        if (!isFull)
-          BrandButton(
-            text: 'Practice to Earn Heart',
-            type: BrandButtonType.primary,
-            onPressed: widget.onRefillPractice,
-          ),
-      ],
     );
   }
 }

@@ -21,6 +21,8 @@ import '../../widgets/common/lumad_top_navbar.dart';
 import '../../widgets/common/lumad_background.dart';
 import '../../widgets/common/guest_lock_dialog.dart';
 import '../../widgets/common/lumad_skeleton.dart';
+import '../gamification/streak_dashboard_screen.dart';
+import '../gamification/xp_dashboard_screen.dart';
 
 ImageProvider? getAvatarImage(String? url) {
   if (url == null || url.isEmpty) return null;
@@ -795,7 +797,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                         children: [
                           Expanded(
                             child: GestureDetector(
-                              onTap: () => context.push('/streak'),
+                              onTap: () => StreakDashboardScreen.show(context),
                               child: Row(
                                 mainAxisAlignment: MainAxisAlignment.center,
                                 children: [
@@ -847,7 +849,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                           ),
                           Expanded(
                             child: GestureDetector(
-                              onTap: () => context.push('/xp'),
+                              onTap: () => XpDashboardScreen.show(context),
                               child: Row(
                                 mainAxisAlignment: MainAxisAlignment.center,
                                 children: [
