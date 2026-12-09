@@ -13,6 +13,8 @@ import '../../widgets/common/brand_button.dart';
 import '../../widgets/common/brand_card.dart';
 import '../../widgets/common/lumad_background.dart';
 import '../../widgets/common/lumad_detail_navbar.dart';
+import '../../widgets/common/guest_lock_dialog.dart';
+import '../../providers/auth_provider.dart';
 
 final sentimentRepositoryProvider = Provider<SentimentRepository>((ref) {
   return FirestoreSentimentRepository();
@@ -26,6 +28,23 @@ class SentimentScreen extends ConsumerStatefulWidget {
 }
 
 class _SentimentScreenState extends ConsumerState<SentimentScreen> {
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      final user = ref.read(authStateProvider).value;
+      final isGuest = user == null || user.id == 'guest';
+      if (isGuest && mounted) {
+        showGuestLockDialog(
+          context,
+          title: 'Feature Locked for Guests',
+          message: 'Sentiment Lab is reserved for registered learners. Sign in or register to analyze emotional tones and explore sentences!',
+        );
+        Navigator.of(context).pop();
+      }
+    });
+  }
+
   final _textController = TextEditingController(
     text: 'Madyaw na masurom sang tanan sakop sang banwa!',
   );

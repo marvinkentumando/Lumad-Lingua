@@ -22,7 +22,7 @@ class AchievementBadgeWidget extends ConsumerWidget {
     WidgetRef ref,
   ) {
     AudioHelper.playSfx(
-      isUnlocked ? AudioHelper.sfxSuccess : AudioHelper.sfxClick,
+      AudioHelper.sfxClick,
       enabled: ref.read(soundEffectsProvider),
     );
     showDialog(

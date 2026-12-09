@@ -723,7 +723,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final authState = ref.watch(authStateProvider);
     final user = authState.value;
-    final isGuest = user == null;
+    final isGuest = user == null || user.id == 'guest';
 
     if (isGuest) {
       return Scaffold(

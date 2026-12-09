@@ -133,7 +133,7 @@ class _SentimentQuizScreenState extends ConsumerState<SentimentQuizScreen> {
       if (isCorrect) {
         _score++;
         AudioHelper.playSfx(
-          AudioHelper.sfxSuccess,
+          AudioHelper.sfxCorrect,
           enabled: ref.read(soundEffectsProvider),
         );
       } else {

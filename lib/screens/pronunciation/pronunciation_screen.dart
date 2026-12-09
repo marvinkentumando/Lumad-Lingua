@@ -29,6 +29,7 @@ import '../../widgets/common/brand_card.dart';
 import '../../widgets/common/lumad_background.dart';
 import '../../widgets/common/lumad_detail_navbar.dart';
 import '../../widgets/common/loading_widget.dart';
+import '../../widgets/common/guest_lock_dialog.dart';
 import '../../widgets/audio/recording_button.dart';
 import '../../widgets/audio/audio_player_widget.dart';
 import '../../widgets/audio/audio_waveform_widget.dart';
@@ -107,6 +108,18 @@ class _PronunciationScreenState extends ConsumerState<PronunciationScreen> {
   @override
   void initState() {
     super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      final user = ref.read(authStateProvider).value;
+      final isGuest = user == null || user.id == 'guest';
+      if (isGuest && mounted) {
+        showGuestLockDialog(
+          context,
+          title: 'Feature Locked for Guests',
+          message: 'Pronunciation Lab is reserved for registered learners. Sign in or register to practice pronunciation, record audio, and earn XP!',
+        );
+        Navigator.of(context).pop();
+      }
+    });
     _audioPlayer = AudioPlayer();
     _loadPhrasesFromDatabase();
   }

@@ -17,7 +17,7 @@ const UserModel defaultGuestUser = UserModel(
   totalXp: 0,
   level: 1,
   streakDays: 0,
-  crystals: 500,
+  crystals: 0,
 );
 
 final authRepositoryProvider = Provider<AuthRepository>((ref) {
@@ -136,12 +136,31 @@ class AuthNotifier extends AsyncNotifier<UserModel?> {
     state = const AsyncValue.loading();
     try {
       final rawUser = await _repository.register(name, email, password);
+      await _repository.sendEmailVerification();
       final verifiedUser = _verifyAndProcessStreakProtection(rawUser);
       await _repository.saveUser(verifiedUser);
       state = AsyncValue.data(verifiedUser);
       return true;
     } catch (e, st) {
       state = AsyncValue.error(e, st);
+      return false;
+    }
+  }
+
+  Future<bool> sendEmailVerification() async {
+    try {
+      await _repository.sendEmailVerification();
+      return true;
+    } catch (_) {
+      return false;
+    }
+  }
+
+  Future<bool> checkEmailVerified() async {
+    try {
+      final isVerified = await _repository.checkEmailVerified();
+      return isVerified;
+    } catch (_) {
       return false;
     }
   }
@@ -172,6 +191,13 @@ class AuthNotifier extends AsyncNotifier<UserModel?> {
     final cacheService = LocalCacheService();
     await cacheService.cacheJson('current_user', {});
     state = const AsyncValue.data(null);
+  }
+
+  Future<void> loginAsGuest() async {
+    final cacheService = LocalCacheService();
+    await cacheService.init();
+    await cacheService.cacheJson('current_user', defaultGuestUser.toJson());
+    state = const AsyncValue.data(defaultGuestUser);
   }
 
   Future<void> updateUser(UserModel updatedUser) async {

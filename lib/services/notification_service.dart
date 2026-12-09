@@ -129,15 +129,26 @@ class NotificationService {
         iOS: iosDetails,
       );
 
-      // Schedule offline periodic daily reminder
-      await _notificationsPlugin.periodicallyShow(
-        101,
-        'Madyaw na allaw!',
-        'Time for your daily Mansaka language practice! Keep your streak alive!',
-        RepeatInterval.daily,
-        notificationDetails,
-        androidScheduleMode: AndroidScheduleMode.exactAllowWhileIdle,
-      );
+      // Schedule offline periodic daily reminder with exact/inexact fallback
+      try {
+        await _notificationsPlugin.periodicallyShow(
+          101,
+          'Madyaw na allaw!',
+          'Time for your daily Mansaka language practice! Keep your streak alive!',
+          RepeatInterval.daily,
+          notificationDetails,
+          androidScheduleMode: AndroidScheduleMode.exactAllowWhileIdle,
+        );
+      } catch (_) {
+        await _notificationsPlugin.periodicallyShow(
+          101,
+          'Madyaw na allaw!',
+          'Time for your daily Mansaka language practice! Keep your streak alive!',
+          RepeatInterval.daily,
+          notificationDetails,
+          androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle,
+        );
+      }
 
       if (showConfirmation) {
         final period = hour >= 12 ? 'PM' : 'AM';

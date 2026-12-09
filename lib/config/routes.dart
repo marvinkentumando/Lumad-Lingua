@@ -10,6 +10,7 @@ import '../screens/onboarding/onboarding_screen.dart';
 import '../screens/auth/login_screen.dart';
 import '../screens/auth/register_screen.dart';
 import '../screens/auth/forgot_password_screen.dart';
+import '../screens/auth/email_verification_screen.dart';
 import '../screens/home/home_screen.dart';
 import '../screens/learning/learning_path_screen.dart';
 import '../screens/learning/unit_details_screen.dart';
@@ -44,16 +45,18 @@ final appRouter = GoRouter(
   initialLocation: '/splash',
   redirect: (context, state) {
     final user = FirebaseAuth.instance.currentUser;
-    final protectedRoutes = [
-      '/settings',
-      '/change-password',
-      '/notifications',
-      '/classroom/dashboard',
-      '/arena/battle',
-    ];
-    if (protectedRoutes.contains(state.matchedLocation) && user == null) {
-      return '/login';
+    final location = state.matchedLocation;
+
+    if (user != null && !user.emailVerified) {
+      if (location != '/email-verification') {
+        return '/email-verification';
+      }
     }
+
+    if (location == '/email-verification' && (user == null || user.emailVerified)) {
+      return '/home';
+    }
+
     return null;
   },
   routes: [
@@ -70,6 +73,10 @@ final appRouter = GoRouter(
     GoRoute(
       path: '/forgot-password',
       builder: (context, state) => const ForgotPasswordScreen(),
+    ),
+    GoRoute(
+      path: '/email-verification',
+      builder: (context, state) => const EmailVerificationScreen(),
     ),
     GoRoute(
       path: '/settings',

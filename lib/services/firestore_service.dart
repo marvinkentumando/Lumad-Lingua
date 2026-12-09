@@ -149,14 +149,6 @@ class FirestoreService {
             .toList();
       }
 
-      // Ultimate fallback: if still empty, use all available lessons in collection
-      if (baseLessons.isEmpty) {
-        final allSnapshot = await _lessonsCol.get();
-        baseLessons = allSnapshot.docs
-            .map((d) => LessonModel.fromJson(d.data(), documentId: d.id))
-            .toList();
-      }
-
       if (baseLessons.isNotEmpty) {
         await LocalCacheService().cacheJsonList(
           'cached_lessons_$unitId',
@@ -185,9 +177,6 @@ class FirestoreService {
                       unitId.replaceAll('unit_', ''),
             )
             .toList();
-        if (baseLessons.isEmpty) {
-          baseLessons = List.from(mockLessons);
-        }
       }
     }
 

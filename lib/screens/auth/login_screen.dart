@@ -301,7 +301,12 @@ class _LoginScreenState extends ConsumerState<LoginScreen>
                       text: 'Continue as Guest Learner',
                       type: BrandButtonType.secondary,
                       icon: Icons.explore,
-                      onPressed: () => context.go('/home'),
+                      onPressed: () async {
+                        await ref.read(authStateProvider.notifier).loginAsGuest();
+                        if (context.mounted) {
+                          context.go('/home');
+                        }
+                      },
                     ),
                     const SizedBox(height: AppSpacing.xl),
 

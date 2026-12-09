@@ -56,6 +56,66 @@ class _LessonResultScreenState extends ConsumerState<LessonResultScreen> {
         authNotifier.clearPendingLevelUp();
         showLevelUpDialog(context, newLevel: newLevel);
       }
+
+      final user = ref.read(authStateProvider).value;
+      final isGuest = user == null || user.id == 'guest';
+      if (isGuest && widget.args.lessonId == 'lesson_1_1' && mounted) {
+        showDialog(
+          context: context,
+          barrierDismissible: false,
+          builder: (dialogContext) => AlertDialog(
+            backgroundColor: AppColors.cardColor(dialogContext),
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(AppRadius.modal),
+            ),
+            title: Row(
+              children: [
+                const Icon(Icons.celebration, color: AppColors.gold500, size: 28),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: Text(
+                    'Amazing Job, Guest Learner!',
+                    style: AppTypography.h3.copyWith(
+                      color: AppColors.textColor(dialogContext),
+                    ),
+                  ),
+                ),
+              ],
+            ),
+            content: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  'You successfully completed Lesson 1! Sign in or register now to unlock the full Lumad Lingua curriculum, save your progress, and join global leaderboards.',
+                  style: AppTypography.body.copyWith(
+                    color: AppColors.textColor(dialogContext),
+                  ),
+                ),
+              ],
+            ),
+            actions: [
+              TextButton(
+                onPressed: () => Navigator.of(dialogContext).pop(),
+                child: Text(
+                  'Continue Exploring',
+                  style: AppTypography.body.copyWith(
+                    color: AppColors.subtitleColor(dialogContext),
+                  ),
+                ),
+              ),
+              BrandButton(
+                text: 'Sign In / Register',
+                type: BrandButtonType.gold,
+                onPressed: () {
+                  Navigator.of(dialogContext).pop();
+                  context.push('/login');
+                },
+              ),
+            ],
+          ),
+        );
+      }
     });
   }
 

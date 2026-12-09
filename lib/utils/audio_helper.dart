@@ -77,8 +77,8 @@ class AudioHelper {
   /// Plays a sound effect asset or online CDN URL if enabled, with native system sound fallback.
   static Future<void> playSfx(String assetOrUrl, {bool enabled = true}) async {
     if (!enabled) return;
+    final sfxPlayer = AudioPlayer();
     try {
-      final sfxPlayer = AudioPlayer();
       final trimmed = assetOrUrl.trim();
 
       if (trimmed.startsWith('assets/')) {
@@ -92,6 +92,7 @@ class AudioHelper {
         }
       } else {
         // Fall back to system click for unspecified assets
+        sfxPlayer.dispose();
         await playSystemClick(enabled: enabled);
         return;
       }
@@ -103,6 +104,7 @@ class AudioHelper {
       });
       await sfxPlayer.play();
     } catch (_) {
+      sfxPlayer.dispose();
       // Fallback to system click if asset or network playback fails
       await playSystemClick(enabled: enabled);
     }

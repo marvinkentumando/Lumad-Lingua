@@ -133,4 +133,23 @@ class FirebaseAuthRepository implements AuthRepository {
     await user.reauthenticateWithCredential(credential);
     await user.updatePassword(newPassword);
   }
+
+  @override
+  Future<void> sendEmailVerification() async {
+    final user = _firebaseAuth.currentUser;
+    if (user == null) {
+      throw Exception('No authenticated user found');
+    }
+    await user.sendEmailVerification();
+  }
+
+  @override
+  Future<bool> checkEmailVerified() async {
+    final user = _firebaseAuth.currentUser;
+    if (user == null) {
+      return false;
+    }
+    await user.reload();
+    return _firebaseAuth.currentUser?.emailVerified ?? false;
+  }
 }
