@@ -70,77 +70,107 @@ class _PitchContourWidgetState extends State<PitchContourWidget> {
         : defaultLearner;
 
     final actualScore = widget.score;
-    String starString = '🔒 Locked';
+    int starCount = 0;
     String message =
-        '🎤 Tap microphone below and record speech to evaluate pronunciation.';
+        'Tap the microphone below and record your speech to evaluate your pronunciation.';
 
     if (actualScore != null) {
-      int stars = 1;
-      if (actualScore >= 90.0) {
-        stars = 5;
-      } else if (actualScore >= 80.0) {
-        stars = 4;
-      } else if (actualScore >= 70.0) {
-        stars = 3;
-      } else if (actualScore >= 55.0) {
-        stars = 2;
+      if (actualScore >= 80.0) {
+        starCount = 5;
+        message = 'Outstanding! Native-level pronunciation!';
+      } else if (actualScore >= 60.0) {
+        starCount = 4;
+        message = 'Great job! Very close to native pronunciation!';
+      } else if (actualScore >= 40.0) {
+        starCount = 3;
+        message = 'Good effort! Keep practicing to refine your tone.';
+      } else if (actualScore >= 20.0) {
+        starCount = 2;
+        message = 'Keep trying! Listen to the native speaker again.';
       } else {
-        stars = 1;
-      }
-
-      starString = '⭐' * stars;
-      if (stars == 5) {
-        message = '🌟 Outstanding! Native-level pronunciation!';
-      } else if (stars == 4) {
-        message = '🌟 Great job! Very close to native pronunciation!';
-      } else if (stars == 3) {
-        message = '👍 Good effort! Keep practicing to refine your tone.';
-      } else if (stars == 2) {
-        message = '💪 Keep trying! Listen to native speaker again.';
-      } else {
-        message = '🔄 Needs work. Try speaking louder and clearer.';
+        starCount = 1;
+        message = 'Needs work. Try speaking louder and clearer.';
       }
     }
 
     return Container(
       padding: const EdgeInsets.all(AppSpacing.md),
       decoration: BoxDecoration(
-        color: AppColors.forest900,
+        gradient: const LinearGradient(
+          colors: [
+            Color(0xFF1B5A2C),
+            Color(0xFF144722),
+            Color(0xFF0F3A1A),
+          ],
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
+        ),
         borderRadius: BorderRadius.circular(AppRadius.card),
         border: Border.all(
-          color: AppColors.gold500.withValues(alpha: 0.6),
-          width: 1.5,
+          color: AppColors.forest700,
+          width: 1.0,
         ),
         boxShadow: const [
-          BoxShadow(color: Colors.black26, blurRadius: 6, offset: Offset(0, 3)),
+          BoxShadow(
+            color: Color(0xFF0A140B),
+            offset: Offset(0, 4),
+            blurRadius: 0,
+            spreadRadius: 0,
+          ),
         ],
       ),
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          // Header Row: Star Icon + Title + Stars Badge
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              Row(
-                children: [
-                  const Icon(
-                    Icons.star_rounded,
-                    color: AppColors.gold400,
-                    size: 22,
+          // Header Row: Centered Vector Star Cluster / Ready State
+          Center(
+            child: actualScore == null
+                ? Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      const Icon(
+                        Icons.lock_outline_rounded,
+                        color: AppColors.gold500,
+                        size: 16,
+                      ),
+                      const SizedBox(width: 4),
+                      Text(
+                        'Ready',
+                        style: AppTypography.caption.copyWith(
+                          color: AppColors.gold400,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                    ],
+                  )
+                : Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: List.generate(5, (index) {
+                      final isEarned = index < starCount;
+                      return Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: 2.0),
+                        child: TweenAnimationBuilder<double>(
+                          tween: Tween<double>(begin: 0.0, end: 1.0),
+                          duration: Duration(milliseconds: 300 + (index * 100)),
+                          curve: Curves.elasticOut,
+                          builder: (context, scale, child) {
+                            return Transform.scale(
+                              scale: isEarned ? scale : 1.0,
+                              child: Icon(
+                                isEarned
+                                    ? Icons.star_rounded
+                                    : Icons.star_border_rounded,
+                                color: isEarned
+                                    ? AppColors.gold400
+                                    : Colors.white24,
+                                size: 26,
+                              ),
+                            );
+                          },
+                        ),
+                      );
+                    }),
                   ),
-                  const SizedBox(width: 6),
-                  Text(
-                    'Pronunciation Star',
-                    style: AppTypography.h3.copyWith(
-                      color: AppColors.gold400,
-                      fontSize: 16,
-                    ),
-                  ),
-                ],
-              ),
-              Text(starString, style: const TextStyle(fontSize: 16)),
-            ],
           ),
           const SizedBox(height: 8),
 
@@ -150,48 +180,42 @@ class _PitchContourWidgetState extends State<PitchContourWidget> {
             style: AppTypography.body.copyWith(
               color: Colors.white,
               fontWeight: FontWeight.bold,
-              fontSize: 13,
+              fontSize: 14,
             ),
             textAlign: TextAlign.center,
           ),
           if (actualScore != null) ...[
-            const SizedBox(height: 8),
-            // Child-Friendly Badge Indicators (Tune, Speed, Clarity)
+            const SizedBox(height: 12),
+            // Category Rating Indicators (Tune, Speed, Clarity)
             Wrap(
               alignment: WrapAlignment.center,
-              spacing: 6,
-              runSpacing: 6,
+              spacing: 8,
+              runSpacing: 8,
               children: [
-                _buildKidBadge(
+                _buildCategoryBadge(
                   context,
-                  icon: '🎶',
+                  iconData: Icons.music_note_rounded,
                   label: 'Tune',
-                  rating: actualScore >= 80
-                      ? '⭐⭐⭐'
-                      : (actualScore >= 60 ? '⭐⭐' : '⭐'),
+                  starsEarned: actualScore >= 80 ? 3 : (actualScore >= 50 ? 2 : 1),
                 ),
-                _buildKidBadge(
+                _buildCategoryBadge(
                   context,
-                  icon: '⏱️',
+                  iconData: Icons.timer_rounded,
                   label: 'Speed',
-                  rating: actualScore >= 75
-                      ? '⭐⭐⭐'
-                      : (actualScore >= 55 ? '⭐⭐' : '⭐'),
+                  starsEarned: actualScore >= 70 ? 3 : (actualScore >= 40 ? 2 : 1),
                 ),
-                _buildKidBadge(
+                _buildCategoryBadge(
                   context,
-                  icon: '🗣️',
+                  iconData: Icons.record_voice_over_rounded,
                   label: 'Clarity',
-                  rating: actualScore >= 85
-                      ? '⭐⭐⭐'
-                      : (actualScore >= 65 ? '⭐⭐' : '⭐'),
+                  starsEarned: actualScore >= 75 ? 3 : (actualScore >= 45 ? 2 : 1),
                 ),
               ],
             ),
           ],
           const SizedBox(height: 8),
 
-          // Subtle Wave Graph Toggle
+          // Wave Graph Toggle Button
           Align(
             alignment: Alignment.centerRight,
             child: TextButton.icon(
@@ -208,7 +232,7 @@ class _PitchContourWidgetState extends State<PitchContourWidget> {
                 color: AppColors.gold400,
               ),
               label: Text(
-                _showAdvancedGraph ? 'Hide Graph' : 'View Graph',
+                _showAdvancedGraph ? 'Hide Contour' : 'View Contour',
                 style: const TextStyle(
                   color: AppColors.gold400,
                   fontSize: 11,
@@ -317,14 +341,14 @@ class _PitchContourWidgetState extends State<PitchContourWidget> {
     );
   }
 
-  Widget _buildKidBadge(
+  Widget _buildCategoryBadge(
     BuildContext context, {
-    required String icon,
+    required IconData iconData,
     required String label,
-    required String rating,
+    required int starsEarned,
   }) {
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
       decoration: BoxDecoration(
         color: AppColors.forest800,
         borderRadius: BorderRadius.circular(AppRadius.button),
@@ -336,15 +360,27 @@ class _PitchContourWidgetState extends State<PitchContourWidget> {
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Text(icon, style: const TextStyle(fontSize: 12)),
-          const SizedBox(width: 4),
+          Icon(iconData, color: AppColors.gold400, size: 14),
+          const SizedBox(width: 6),
           Text(
-            '$label $rating',
+            label,
             style: AppTypography.caption.copyWith(
-              color: AppColors.gold400,
+              color: Colors.white,
               fontWeight: FontWeight.bold,
               fontSize: 11,
             ),
+          ),
+          const SizedBox(width: 6),
+          Row(
+            mainAxisSize: MainAxisSize.min,
+            children: List.generate(3, (index) {
+              final active = index < starsEarned;
+              return Icon(
+                active ? Icons.star_rounded : Icons.star_border_rounded,
+                color: active ? AppColors.gold400 : Colors.white24,
+                size: 13,
+              );
+            }),
           ),
         ],
       ),

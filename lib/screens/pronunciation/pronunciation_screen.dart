@@ -358,7 +358,7 @@ class _PronunciationScreenState extends ConsumerState<PronunciationScreen> {
           if (!kIsWeb) {
             final directory = await getTemporaryDirectory();
             recordPath =
-                '${directory.path}/mock_recording_${DateTime.now().millisecondsSinceEpoch}.m4a';
+                '${directory.path}/mock_recording_${DateTime.now().millisecondsSinceEpoch}.wav';
             _recordedTempFilePaths.add(recordPath);
           }
           _amplitudesNotifier.value = List.generate(24, (_) => 12.0);
@@ -367,7 +367,7 @@ class _PronunciationScreenState extends ConsumerState<PronunciationScreen> {
           });
           notifier.startRecording();
           await _audioRecorder.start(
-            const RecordConfig(encoder: AudioEncoder.aacLc),
+            const RecordConfig(encoder: AudioEncoder.wav),
             path: recordPath,
           );
           _startAmplitudePolling();
@@ -467,22 +467,23 @@ class _PronunciationScreenState extends ConsumerState<PronunciationScreen> {
           state.audioPath,
           algoMode,
           phrase: phraseObj.mansaka,
+          referenceAudioPath: phraseObj.audioPath,
         );
 
     notifier.addAttempt(phraseObj.mansaka, finalScore, state.audioPath);
 
     int earnedXp = 10;
     int earnedCrystals = 2;
-    if (finalScore >= 90) {
+    if (finalScore >= 80) {
       earnedXp = 50;
       earnedCrystals = 15;
-    } else if (finalScore >= 80) {
+    } else if (finalScore >= 60) {
       earnedXp = 40;
       earnedCrystals = 12;
-    } else if (finalScore >= 70) {
+    } else if (finalScore >= 40) {
       earnedXp = 30;
       earnedCrystals = 8;
-    } else if (finalScore >= 55) {
+    } else if (finalScore >= 20) {
       earnedXp = 20;
       earnedCrystals = 5;
     } else {
@@ -491,7 +492,7 @@ class _PronunciationScreenState extends ConsumerState<PronunciationScreen> {
     }
 
     final user = ref.read(authStateProvider).value;
-    if (user != null && finalScore >= 50) {
+    if (user != null && finalScore >= 20) {
       ref.read(authStateProvider.notifier).addXp(earnedXp);
       ref
           .read(authStateProvider.notifier)

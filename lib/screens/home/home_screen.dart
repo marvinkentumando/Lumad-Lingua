@@ -17,7 +17,7 @@ import '../../widgets/gamification/daily_quests_widget.dart';
 import '../../widgets/dictionary/word_of_the_day_card.dart';
 import '../../widgets/common/guest_lock_dialog.dart';
 import '../../widgets/gamification/streak_rescue_dialog.dart';
-import '../../widgets/common/home_walkthrough_dialog.dart';
+import '../../widgets/common/home_feature_spotlight_overlay.dart';
 
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -50,7 +50,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
           showDialog(
             context: context,
             barrierDismissible: false,
-            builder: (ctx) => HomeWalkthroughDialog(
+            builder: (ctx) => HomeFeatureSpotlightOverlay(
               onFinished: () async {
                 Navigator.of(ctx).pop();
                 await prefs.setBool('has_seen_core_features_walkthrough', true);

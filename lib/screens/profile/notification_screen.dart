@@ -44,10 +44,10 @@ class _NotificationScreenState extends ConsumerState<NotificationScreen> {
       case 'reward':
         return AppColors.gold500;
       case 'system':
-        return AppColors.forest500;
+        return AppColors.gold400;
       case 'reminder':
       default:
-        return AppColors.forest700;
+        return AppColors.gold500;
     }
   }
 

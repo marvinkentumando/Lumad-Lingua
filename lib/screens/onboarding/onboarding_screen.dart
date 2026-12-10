@@ -7,9 +7,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../../utils/constants.dart';
 import '../../utils/app_localizations.dart';
 import '../../providers/localization_provider.dart';
-import '../../utils/audio_helper.dart';
 import '../../widgets/common/app_button.dart';
-import '../../widgets/common/brand_card.dart';
 import '../../widgets/common/lumad_background.dart';
 
 class OnboardingScreen extends ConsumerStatefulWidget {
@@ -22,39 +20,14 @@ class OnboardingScreen extends ConsumerStatefulWidget {
 class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
   final PageController _pageController = PageController();
   int _currentPage = 0;
-  bool _isPlayingAudio = false;
 
   Future<void> _completeOnboarding() async {
     HapticFeedback.mediumImpact();
     final prefs = await SharedPreferences.getInstance();
     await prefs.setBool('has_completed_onboarding', true);
+    await prefs.setBool('has_seen_core_features_walkthrough', true);
     if (mounted) {
-      context.go('/home');
-    }
-  }
-
-  Future<void> _playFlashcardAudio(String? audioPath, String langCode) async {
-    HapticFeedback.lightImpact();
-    setState(() => _isPlayingAudio = true);
-
-    if (audioPath != null) {
-      await AudioHelper.playAudio(audioPath);
-    } else {
-      await AudioHelper.playAudio('greetings/madyaw_na_masurom.mp3');
-    }
-
-    await Future.delayed(const Duration(milliseconds: 1500));
-    if (mounted) {
-      setState(() => _isPlayingAudio = false);
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(
-            '${RegionalStrings.get(langCode, 'playingReferenceAudio')}: "Madyaw na masurom"',
-          ),
-          duration: const Duration(seconds: 2),
-          backgroundColor: AppColors.forestGreen,
-        ),
-      );
+      context.go('/login');
     }
   }
 
@@ -73,29 +46,21 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
         'title': RegionalStrings.get(langCode, 'onboardingTitle1'),
         'description': RegionalStrings.get(langCode, 'onboardingDesc1'),
         'icon': 'school',
-        'isFlashcard': false,
       },
       {
         'title': RegionalStrings.get(langCode, 'onboardingTitle2'),
         'description': RegionalStrings.get(langCode, 'onboardingDesc2'),
         'icon': 'record_voice_over',
-        'isFlashcard': false,
       },
       {
         'title': RegionalStrings.get(langCode, 'onboardingTitle3'),
         'description': RegionalStrings.get(langCode, 'onboardingDesc3'),
         'icon': 'translate',
-        'isFlashcard': true,
-        'mansaka': 'Madyaw na masurom',
-        'pronunciation': 'Mad-yaw na ma-su-rom',
-        'translation': 'Good morning',
-        'audioUrl': 'greetings/madyaw_na_masurom.mp3',
       },
       {
         'title': RegionalStrings.get(langCode, 'onboardingTitle4'),
         'description': RegionalStrings.get(langCode, 'onboardingDesc4'),
         'icon': 'emoji_events',
-        'isFlashcard': false,
       },
     ];
 
@@ -200,53 +165,6 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
                             ),
                             textAlign: TextAlign.center,
                           ),
-                          if (page['isFlashcard'] == true) ...[
-                            const SizedBox(height: AppSpacing.xl),
-                            BrandCard(
-                              child: Column(
-                                children: [
-                                  Text(
-                                    page['mansaka'],
-                                    style: AppTypography.h3.copyWith(
-                                      color: AppColors.forest900,
-                                      fontWeight: FontWeight.bold,
-                                    ),
-                                  ),
-                                  const SizedBox(height: AppSpacing.xs),
-                                  Text(
-                                    page['pronunciation'],
-                                    style: AppTypography.body.copyWith(
-                                      color: AppColors.forest700,
-                                      fontStyle: FontStyle.italic,
-                                    ),
-                                  ),
-                                  const SizedBox(height: AppSpacing.xs),
-                                  Text(
-                                    page['translation'],
-                                    style: AppTypography.bodyLarge.copyWith(
-                                      color: AppColors.gold700,
-                                    ),
-                                  ),
-                                  const SizedBox(height: AppSpacing.md),
-                                  IconButton(
-                                    onPressed: _isPlayingAudio
-                                        ? null
-                                        : () => _playFlashcardAudio(
-                                            page['audioUrl'],
-                                            langCode,
-                                          ),
-                                    icon: Icon(
-                                      _isPlayingAudio
-                                          ? Icons.volume_up
-                                          : Icons.volume_up_outlined,
-                                      color: AppColors.forestGreen,
-                                      size: 32,
-                                    ),
-                                  ),
-                                ],
-                              ),
-                            ),
-                          ],
                         ],
                       );
                     },

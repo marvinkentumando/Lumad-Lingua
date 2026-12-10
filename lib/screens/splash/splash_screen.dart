@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:go_router/go_router.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:firebase_auth/firebase_auth.dart';
 
 import '../../utils/constants.dart';
 import '../../widgets/common/lumad_logo_emblem.dart';
@@ -44,7 +45,12 @@ class _SplashScreenState extends State<SplashScreen>
         final hasCompletedOnboarding =
             prefs.getBool('has_completed_onboarding') ?? false;
         if (hasCompletedOnboarding) {
-          context.go('/home');
+          final user = FirebaseAuth.instance.currentUser;
+          if (user != null) {
+            context.go('/home');
+          } else {
+            context.go('/login');
+          }
         } else {
           context.go('/onboarding');
         }

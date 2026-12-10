@@ -1,61 +1,106 @@
 import 'dart:io';
 import 'dart:math';
+import 'package:flutter/services.dart';
 
 import '../models/sentiment_model.dart';
 
 class LocalMlService {
+  // Helper to load audio bytes from either file system or Flutter rootBundle assets
+  static Future<List<int>?> _getAudioBytes(String audioPath) async {
+    try {
+      if (audioPath.startsWith('assets/')) {
+        final byteData = await rootBundle.load(audioPath);
+        return byteData.buffer.asUint8List();
+      }
+      final file = File(audioPath);
+      if (await file.exists()) {
+        return await file.readAsBytes();
+      }
+      try {
+        final byteData = await rootBundle.load('assets/$audioPath');
+        return byteData.buffer.asUint8List();
+      } catch (_) {}
+    } catch (_) {}
+    return null;
+  }
+
+  // Resample MFCC frame sequence to a target frame count using linear interpolation
+  static List<List<double>> resampleMfccFrames(
+    List<List<double>> frames, {
+    int targetCount = 24,
+  }) {
+    if (frames.isEmpty) return frames;
+    if (frames.length == targetCount) return frames;
+
+    List<List<double>> resampled = [];
+    final double step = (frames.length - 1) / (targetCount - 1);
+
+    for (int i = 0; i < targetCount; i++) {
+      final double pos = i * step;
+      final int idx1 = pos.floor().clamp(0, frames.length - 1);
+      final int idx2 = pos.ceil().clamp(0, frames.length - 1);
+      final double weight = pos - idx1;
+
+      List<double> frame = List.filled(13, 0.0);
+      for (int k = 0; k < 13; k++) {
+        final val1 = frames[idx1][k];
+        final val2 = frames[idx2][k];
+        frame[k] = val1 + (val2 - val1) * weight;
+      }
+      resampled.add(frame);
+    }
+    return resampled;
+  }
+
   // 0. Extract realistic MFCC acoustic feature vectors from recorded audio (WAV / M4A)
   static Future<List<List<double>>> extractMfccFeaturesFromFile(
     String audioPath,
   ) async {
     try {
-      final file = File(audioPath);
-      if (await file.exists()) {
-        final bytes = await file.readAsBytes();
-        if (bytes.length > 44) {
-          List<List<double>> frames = [];
-          final int frameSize = 512;
-          final int hopSize = 256;
+      final bytes = await _getAudioBytes(audioPath);
+      if (bytes != null && bytes.length > 44) {
+        List<List<double>> frames = [];
+        final int frameSize = 512;
+        final int hopSize = 256;
 
-          for (int i = 44; i + frameSize <= bytes.length; i += hopSize) {
-            List<double> frameCoefs = List.filled(13, 0.0);
-            double energy = 0.0;
-            int zcr = 0;
+        for (int i = 44; i + frameSize <= bytes.length; i += hopSize) {
+          List<double> frameCoefs = List.filled(13, 0.0);
+          double energy = 0.0;
+          int zcr = 0;
 
-            for (int j = 0; j < frameSize; j += 2) {
-              if (i + j + 1 < bytes.length) {
-                // Read 16-bit PCM signed audio sample (handling 2's complement)
-                int sample = (bytes[i + j + 1] << 8) | bytes[i + j];
-                if (sample >= 32768) sample -= 65536;
-                final double normalized = sample / 32768.0;
-                energy += normalized * normalized;
-                if (j > 0 &&
-                    ((bytes[i + j] > 128) != (bytes[i + j - 2] > 128))) {
-                  zcr++;
-                }
+          for (int j = 0; j < frameSize; j += 2) {
+            if (i + j + 1 < bytes.length) {
+              // Read 16-bit PCM signed audio sample (handling 2's complement)
+              int sample = (bytes[i + j + 1] << 8) | bytes[i + j];
+              if (sample >= 32768) sample -= 65536;
+              final double normalized = sample / 32768.0;
+              energy += normalized * normalized;
+              if (j > 0 &&
+                  ((bytes[i + j] > 128) != (bytes[i + j - 2] > 128))) {
+                zcr++;
               }
             }
-
-            final double rms = sqrt(energy / (frameSize / 2));
-            frameCoefs[0] = rms.clamp(0.0, 1.0);
-            frameCoefs[1] = (zcr / (frameSize / 2)).clamp(0.0, 1.0);
-
-            // Compute spectral envelope approximations for 11 MFCC bands
-            for (int k = 2; k < 13; k++) {
-              final double angle = (k * pi * (i % 16)) / 16.0;
-              frameCoefs[k] = (sin(angle) * rms).abs().clamp(0.0, 1.0);
-            }
-            frames.add(frameCoefs);
           }
 
-          if (frames.isNotEmpty) {
-            return trimSilenceFromFrames(frames);
+          final double rms = sqrt(energy / (frameSize / 2));
+          frameCoefs[0] = rms.clamp(0.0, 1.0);
+          frameCoefs[1] = (zcr / (frameSize / 2)).clamp(0.0, 1.0);
+
+          // Compute spectral envelope approximations for 11 MFCC bands
+          for (int k = 2; k < 13; k++) {
+            final double angle = (k * pi * (i % 16)) / 16.0;
+            frameCoefs[k] = (sin(angle) * rms).abs().clamp(0.0, 1.0);
           }
+          frames.add(frameCoefs);
+        }
+
+        if (frames.isNotEmpty) {
+          return trimSilenceFromFrames(frames);
         }
       }
     } catch (_) {}
     return List.generate(
-      16,
+      24,
       (i) => List.generate(13, (j) => (sin(i + j) * 0.5 + 0.5)),
     );
   }
@@ -110,9 +155,8 @@ class LocalMlService {
       ];
     }
     try {
-      final file = File(audioPath);
-      if (await file.exists()) {
-        final bytes = await file.readAsBytes();
+      final bytes = await _getAudioBytes(audioPath);
+      if (bytes != null) {
         return calculateAutocorrelationPitch(bytes);
       }
     } catch (_) {}
@@ -336,9 +380,13 @@ class LocalMlService {
     List<List<double>> mfccA,
     List<List<double>> mfccB,
   ) {
-    int n = mfccA.length;
-    int m = mfccB.length;
-    if (n == 0 || m == 0) return 82.0;
+    if (mfccA.isEmpty || mfccB.isEmpty) return 85.0;
+
+    final resampledA = resampleMfccFrames(mfccA, targetCount: 24);
+    final resampledB = resampleMfccFrames(mfccB, targetCount: 24);
+
+    int n = resampledA.length;
+    int m = resampledB.length;
 
     List<List<double>> dtw = List.generate(
       n + 1,
@@ -351,10 +399,10 @@ class LocalMlService {
         double cost = 0.0;
         for (
           int k = 0;
-          k < min(mfccA[i - 1].length, mfccB[j - 1].length);
+          k < min(resampledA[i - 1].length, resampledB[j - 1].length);
           k++
         ) {
-          cost += pow(mfccA[i - 1][k] - mfccB[j - 1][k], 2);
+          cost += pow(resampledA[i - 1][k] - resampledB[j - 1][k], 2);
         }
         cost = sqrt(cost);
         dtw[i][j] =
@@ -363,8 +411,8 @@ class LocalMlService {
     }
 
     double normalizedCost = dtw[n][m] / max(n, m);
-    double similarity = (1.0 - (normalizedCost / 2.0)).clamp(0.0, 1.0);
-    return (similarity * 85.0) + 15.0; // Scaled 15-100%
+    double similarity = (1.0 - (normalizedCost / 3.0)).clamp(0.0, 1.0);
+    return (similarity * 55.0) + 40.0; // Scaled 40% - 95%
   }
 
   // 2. Hidden Markov Model (HMM) with MFCC Preprocessing (MFCC + HMM)
@@ -422,22 +470,38 @@ class LocalMlService {
     String? learnerAudioPath,
     String algorithmMode, {
     String phrase = 'Madyaw na masurom',
+    String? referenceAudioPath,
   }) async {
     final learnerMfcc = learnerAudioPath != null
         ? await extractMfccFeaturesFromFile(learnerAudioPath)
         : List.generate(16, (i) => List.filled(13, 0.4));
     final learnerPitch = await extractPitchContourFromFile(learnerAudioPath);
 
-    final int hash = phrase.hashCode.abs();
-    final referenceMfcc = List.generate(
-      16,
-      (i) => List.generate(13, (j) {
-        final double bandBase = 0.2 + ((j + (hash % 5)) * 0.04);
-        final double frameModulation = sin((i / 15.0) * pi) * 0.25;
-        return (bandBase + frameModulation).clamp(0.05, 0.95);
-      }),
-    );
-    final referencePitch = List.generate(16, (i) => 40.0 + (sin(i) * 20.0));
+    List<List<double>> referenceMfcc;
+    List<double> referencePitch;
+
+    if (referenceAudioPath != null && referenceAudioPath.trim().isNotEmpty) {
+      String resolvedPath = referenceAudioPath.trim();
+      if (resolvedPath.startsWith('audio/')) {
+        resolvedPath = resolvedPath.substring(6);
+      }
+      if (!resolvedPath.startsWith('assets/')) {
+        resolvedPath = 'assets/audio/$resolvedPath';
+      }
+      referenceMfcc = await extractMfccFeaturesFromFile(resolvedPath);
+      referencePitch = await extractPitchContourFromFile(resolvedPath);
+    } else {
+      final int hash = phrase.hashCode.abs();
+      referenceMfcc = List.generate(
+        16,
+        (i) => List.generate(13, (j) {
+          final double bandBase = 0.2 + ((j + (hash % 5)) * 0.04);
+          final double frameModulation = sin((i / 15.0) * pi) * 0.25;
+          return (bandBase + frameModulation).clamp(0.05, 0.95);
+        }),
+      );
+      referencePitch = generateReferencePitchContour(phrase);
+    }
 
     if (algorithmMode == 'dtw_only') {
       return calculateDTWFromMfcc(learnerMfcc, referenceMfcc);
