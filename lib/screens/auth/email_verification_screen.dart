@@ -101,13 +101,13 @@ class _EmailVerificationScreenState
                     const Icon(
                       Icons.mark_email_unread_outlined,
                       size: 64,
-                      color: AppColors.forest600,
+                      color: AppColors.gold500,
                     ),
                     const SizedBox(height: AppSpacing.lg),
                     Text(
                       'Verify Your Email',
                       style: AppTypography.h1ExtraBold.copyWith(
-                        color: AppColors.textColor(context),
+                        color: Colors.white,
                         fontSize: 24,
                       ),
                       textAlign: TextAlign.center,
@@ -116,7 +116,7 @@ class _EmailVerificationScreenState
                     Text(
                       'We have sent a verification link to:\n$userEmail\n\nPlease verify your email address to access Lumad Lingua.',
                       style: AppTypography.body.copyWith(
-                        color: AppColors.subtitleColor(context),
+                        color: AppColors.creamBorder,
                       ),
                       textAlign: TextAlign.center,
                     ),
@@ -139,7 +139,7 @@ class _EmailVerificationScreenState
                         'Sign Out / Use Different Account',
                         style: AppTypography.body.copyWith(
                           fontWeight: FontWeight.bold,
-                          color: AppColors.subtitleColor(context),
+                          color: AppColors.gold500,
                         ),
                       ),
                     ),

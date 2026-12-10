@@ -52,6 +52,10 @@ class RegionalStrings {
       'guestExploring': 'Exploring as Guest',
       'guestLeaderboardPrompt':
           'Sign in to compete for top ranks on Global Leaderboards',
+      'guestLockTitle': 'Feature Locked for Guests',
+      'guestLesson1CompleteTitle': 'Amazing Job, Guest Learner!',
+      'guestLesson1CompleteMessage':
+          'You successfully completed Lesson 1! Sign in or register now to unlock the full Lumad Lingua curriculum, save your progress, and join global leaderboards.',
       'close': 'Close',
       'joinApp': 'Join Lumad Lingua',
       'registerSubtitle':
@@ -444,6 +448,10 @@ class RegionalStrings {
       'rankings': 'Mga Ranggo',
       'guestExploring': 'Nagsuroy isip Bisita',
       'guestLeaderboardPrompt': 'Pag-login aron makig-indigay sa taas nga ranggo sa Global Leaderboards',
+      'guestLockTitle': 'Nakatrangka para sa mga Bisita',
+      'guestLesson1CompleteTitle': 'Maayong Pagkahimo, Bisita!',
+      'guestLesson1CompleteMessage':
+          'Nakatapos ka na sa Leksyon 1! Pag-login o magparehistro karon aron maablihan ang tibuok nga kurikulum sa Lumad Lingua.',
       'close': 'Isira',
       'joinApp': 'Apil sa Lumad Lingua',
       'registerSubtitle': 'Sugdi ang imong panaw sa pagpreserbar sa pinulongan ug kabilin sa Mansaka',
@@ -824,6 +832,10 @@ class RegionalStrings {
       'guestExploring': 'Nag-e-explore bilang Bisita',
       'guestLeaderboardPrompt':
           'Mag-sign in upang makipag-kumpetensya sa Pandaigdigang Leaderboard',
+      'guestLockTitle': 'Naka-lock para sa Bisita',
+      'guestLesson1CompleteTitle': 'Magaling, Bisitang Mag-aaral!',
+      'guestLesson1CompleteMessage':
+          'Matagumpay mong natapos ang Aralin 1! Mag-sign in o magparehistro ngayon upang mabuksan ang buong kurikulum ng Lumad Lingua.',
       'close': 'Isara',
       'joinApp': 'Sumali sa Lumad Lingua',
       'registerSubtitle': 'Simulan ang iyong paglalakbay sa pagpapanatili ng wika at pamana ng Mansaka',

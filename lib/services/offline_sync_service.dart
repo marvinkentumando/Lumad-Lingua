@@ -161,6 +161,13 @@ class OfflineSyncService {
     Map<String, dynamic> payload,
   ) async {
     try {
+      if (actionType.trim().isEmpty || payload.isEmpty) {
+        debugPrint(
+          '[WARNING] Refusing to queue offline action: empty actionType or payload.',
+        );
+        return;
+      }
+
       if (payload.containsKey('userId') &&
           (payload['userId'] == null ||
               (payload['userId'] as String).isEmpty)) {
@@ -178,6 +185,9 @@ class OfflineSyncService {
           'payload': jsonEncode(payload),
           'timestamp': DateTime.now().millisecondsSinceEpoch,
         });
+        if (list.length > 50) {
+          list.removeRange(0, list.length - 50);
+        }
         await LocalCacheService().cacheJsonList('web_offline_actions', list);
         debugPrint(
           '[QUEUE] Queued offline action [$actionType] on Web successfully.',
@@ -192,6 +202,16 @@ class OfflineSyncService {
           'payload': jsonEncode(payload),
           'timestamp': DateTime.now().millisecondsSinceEpoch,
         });
+        final countResult = await txn.rawQuery(
+          'SELECT COUNT(*) as count FROM offline_actions',
+        );
+        final count = Sqflite.firstIntValue(countResult) ?? 0;
+        if (count > 50) {
+          await txn.rawDelete(
+            'DELETE FROM offline_actions WHERE id IN (SELECT id FROM offline_actions ORDER BY timestamp ASC LIMIT ?)',
+            [count - 50],
+          );
+        }
       });
       debugPrint('[QUEUE] Queued offline action [$actionType] successfully.');
     } catch (e) {

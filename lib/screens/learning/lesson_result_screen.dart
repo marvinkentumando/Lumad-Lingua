@@ -11,6 +11,8 @@ import '../../models/daily_quest_model.dart';
 import '../../models/route_args.dart';
 import '../../providers/daily_quests_provider.dart';
 import '../../providers/auth_provider.dart';
+import '../../providers/localization_provider.dart';
+import '../../utils/app_localizations.dart';
 import '../../widgets/common/brand_button.dart';
 import '../../widgets/common/brand_card.dart';
 import '../../widgets/common/lumad_background.dart';
@@ -59,6 +61,7 @@ class _LessonResultScreenState extends ConsumerState<LessonResultScreen> {
 
       final user = ref.read(authStateProvider).value;
       final isGuest = user == null || user.id == 'guest';
+      final langCode = ref.read(localizationProvider);
       if (isGuest && widget.args.lessonId == 'lesson_1_1' && mounted) {
         showDialog(
           context: context,
@@ -74,7 +77,7 @@ class _LessonResultScreenState extends ConsumerState<LessonResultScreen> {
                 const SizedBox(width: 8),
                 Expanded(
                   child: Text(
-                    'Amazing Job, Guest Learner!',
+                    RegionalStrings.get(langCode, 'guestLesson1CompleteTitle'),
                     style: AppTypography.h3.copyWith(
                       color: AppColors.textColor(dialogContext),
                     ),
@@ -87,7 +90,7 @@ class _LessonResultScreenState extends ConsumerState<LessonResultScreen> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  'You successfully completed Lesson 1! Sign in or register now to unlock the full Lumad Lingua curriculum, save your progress, and join global leaderboards.',
+                  RegionalStrings.get(langCode, 'guestLesson1CompleteMessage'),
                   style: AppTypography.body.copyWith(
                     color: AppColors.textColor(dialogContext),
                   ),
