@@ -13,6 +13,7 @@ import '../../utils/audio_helper.dart';
 import '../../providers/auth_provider.dart';
 import '../../providers/theme_provider.dart';
 import '../../providers/localization_provider.dart';
+import '../../widgets/common/celebratory_confetti_widget.dart';
 import '../../utils/app_localizations.dart';
 import '../../models/shop_item_model.dart';
 import '../../widgets/common/brand_card.dart';
@@ -31,7 +32,6 @@ class ShopScreen extends ConsumerStatefulWidget {
 
 class _ShopScreenState extends ConsumerState<ShopScreen> {
   String _selectedCategory = 'All';
-  String? _previewFrameId;
   late ConfettiController _confettiController;
 
   ImageProvider? _getAvatarImage(String? url) {
@@ -51,21 +51,6 @@ class _ShopScreenState extends ConsumerState<ShopScreen> {
       } catch (_) {}
     }
     return null;
-  }
-
-  String _getFrameName(String? frameId) {
-    if (frameId == null) return 'Default Border';
-    final match = _items.firstWhere(
-      (item) => item.id == frameId,
-      orElse: () => ShopItemModel(
-        id: frameId,
-        name: 'Equipped Frame',
-        description: '',
-        priceCrystals: 0,
-        type: ShopItemType.avatarFrame,
-      ),
-    );
-    return match.name;
   }
 
   @override
@@ -506,6 +491,7 @@ class _ShopScreenState extends ConsumerState<ShopScreen> {
     bool canAfford,
     int crystals,
   ) {
+    final user = ref.read(authStateProvider).value;
     showDialog(
       context: context,
       builder: (context) => AlertDialog(
@@ -540,41 +526,92 @@ class _ShopScreenState extends ConsumerState<ShopScreen> {
             ),
           ],
         ),
-        content: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Container(
-              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-              decoration: BoxDecoration(
-                color: AppColors.gold100,
-                borderRadius: BorderRadius.circular(AppRadius.chip),
-              ),
-              child: Text(
-                item.badgeText ?? 'ITEM',
-                style: AppTypography.labelBold.copyWith(
-                  color: AppColors.gold800,
-                  fontSize: 10,
+        content: SingleChildScrollView(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              if (item.type == ShopItemType.avatarFrame) ...[
+                Container(
+                  width: double.infinity,
+                  alignment: Alignment.center,
+                  padding: const EdgeInsets.all(12),
+                  decoration: BoxDecoration(
+                    color: AppColors.forest900,
+                    borderRadius: BorderRadius.circular(AppRadius.card),
+                    border: Border.all(color: AppColors.gold500.withValues(alpha: 0.5)),
+                  ),
+                  child: Column(
+                    children: [
+                      Container(
+                        width: 72,
+                        height: 72,
+                        padding: const EdgeInsets.all(4),
+                        decoration: BoxDecoration(
+                          shape: BoxShape.circle,
+                          gradient: AppColors.getFrameGradient(item.id),
+                          boxShadow: [
+                            BoxShadow(
+                              color: AppColors.getFrameShadowColor(item.id),
+                              blurRadius: 10,
+                            ),
+                          ],
+                        ),
+                        child: CircleAvatar(
+                          backgroundImage: _getAvatarImage(user?.avatarUrl),
+                          child: (user?.avatarUrl?.isEmpty ?? true)
+                              ? Text(
+                                  user?.name.isNotEmpty == true ? user!.name[0] : 'U',
+                                  style: AppTypography.h2.copyWith(color: AppColors.forest900),
+                                )
+                              : null,
+                        ),
+                      ),
+                      const SizedBox(height: 6),
+                      Text(
+                        'Live Avatar Preview',
+                        style: AppTypography.caption.copyWith(
+                          color: AppColors.gold400,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
+                    ],
+                  ),
                 ),
-              ),
-            ),
-            const SizedBox(height: 12),
-            Text(
-              item.description,
-              style: AppTypography.body.copyWith(color: Colors.white70),
-            ),
-            const SizedBox(height: 16),
-            Row(
-              children: [
-                const Icon(Icons.diamond, color: AppColors.gold500, size: 20),
-                const SizedBox(width: 6),
-                Text(
-                  '${item.priceCrystals} Crystals',
-                  style: AppTypography.h3.copyWith(color: AppColors.gold400),
-                ),
+                const SizedBox(height: 12),
               ],
-            ),
-          ],
+              Container(
+                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                decoration: BoxDecoration(
+                  color: AppColors.gold100,
+                  borderRadius: BorderRadius.circular(AppRadius.chip),
+                ),
+                child: Text(
+                  item.badgeText ?? 'ITEM',
+                  style: AppTypography.labelBold.copyWith(
+                    color: AppColors.gold800,
+                    fontSize: 10,
+                  ),
+                ),
+              ),
+              const SizedBox(height: 12),
+              Text(
+                item.description,
+                style: AppTypography.body.copyWith(color: Colors.white70),
+              ),
+              const SizedBox(height: 16),
+              Row(
+                children: [
+                  const Icon(Icons.diamond, color: AppColors.gold500, size: 20),
+                  const SizedBox(width: 6),
+                  Text(
+                    '${item.priceCrystals} Crystals',
+                    style: AppTypography.h3.copyWith(color: AppColors.gold400),
+                  ),
+                ],
+              ),
+            ],
+          ),
         ),
         actions: [
           TextButton(
@@ -790,7 +827,7 @@ class _ShopScreenState extends ConsumerState<ShopScreen> {
                                         CrossAxisAlignment.start,
                                     children: [
                                       Text(
-                                        'Daily Crystal Chest 🎁',
+                                        'Daily Crystal Chest',
                                         style: AppTypography.labelBold.copyWith(
                                           color: Colors.white,
                                         ),
@@ -860,88 +897,6 @@ class _ShopScreenState extends ConsumerState<ShopScreen> {
                           ),
                           const SizedBox(height: AppSpacing.md),
 
-                          // Live Avatar Frame Preview Header Card
-                          Container(
-                            padding: const EdgeInsets.all(AppSpacing.md),
-                            decoration: BoxDecoration(
-                              color: AppColors.cardColor(context),
-                              borderRadius: BorderRadius.circular(AppRadius.card),
-                              border: Border.all(color: AppColors.gold500, width: 1.5),
-                            ),
-                            child: Row(
-                              children: [
-                                Container(
-                                  width: 60,
-                                  height: 60,
-                                  padding: const EdgeInsets.all(4),
-                                  decoration: BoxDecoration(
-                                    shape: BoxShape.circle,
-                                    gradient: AppColors.getFrameGradient(
-                                      _previewFrameId ?? equippedFrame,
-                                    ),
-                                    boxShadow: [
-                                      BoxShadow(
-                                        color: AppColors.getFrameShadowColor(
-                                          _previewFrameId ?? equippedFrame,
-                                        ),
-                                        blurRadius: 8,
-                                      ),
-                                    ],
-                                  ),
-                                  child: CircleAvatar(
-                                    backgroundImage: _getAvatarImage(user?.avatarUrl),
-                                    child: (user?.avatarUrl?.isEmpty ?? true)
-                                        ? Text(
-                                            user?.name.isNotEmpty == true ? user!.name[0] : 'U',
-                                            style: AppTypography.h3.copyWith(
-                                              color: AppColors.forest900,
-                                            ),
-                                          )
-                                        : null,
-                                  ),
-                                ),
-                                const SizedBox(width: AppSpacing.md),
-                                Expanded(
-                                  child: Column(
-                                    crossAxisAlignment: CrossAxisAlignment.start,
-                                    children: [
-                                      Text(
-                                        _previewFrameId != null
-                                            ? 'Previewing Frame'
-                                            : 'Equipped Avatar Frame',
-                                        style: AppTypography.caption.copyWith(
-                                          color: AppColors.gold400,
-                                        ),
-                                      ),
-                                      const SizedBox(height: 2),
-                                      Text(
-                                        _getFrameName(_previewFrameId ?? equippedFrame),
-                                        style: AppTypography.labelBold.copyWith(
-                                          color: AppColors.textColor(context),
-                                          fontSize: 13,
-                                        ),
-                                        maxLines: 1,
-                                        overflow: TextOverflow.ellipsis,
-                                      ),
-                                    ],
-                                  ),
-                                ),
-                                if (_previewFrameId != null)
-                                  TextButton(
-                                    onPressed: () => setState(() => _previewFrameId = null),
-                                    child: Text(
-                                      'Reset',
-                                      style: AppTypography.caption.copyWith(
-                                        color: AppColors.semanticRed,
-                                        fontWeight: FontWeight.bold,
-                                      ),
-                                    ),
-                                  ),
-                              ],
-                            ),
-                          ),
-                          const SizedBox(height: AppSpacing.md),
-
                           // Category Filter Pills
                           SingleChildScrollView(
                             scrollDirection: Axis.horizontal,
@@ -993,9 +948,6 @@ class _ShopScreenState extends ConsumerState<ShopScreen> {
                         return BrandCard(
                           padding: const EdgeInsets.all(AppSpacing.sm),
                           onTap: () {
-                            if (item.type == ShopItemType.avatarFrame) {
-                              setState(() => _previewFrameId = item.id);
-                            }
                             _showItemDetailsModal(
                               item,
                               isOwned,
@@ -1232,16 +1184,9 @@ class _ShopScreenState extends ConsumerState<ShopScreen> {
               ),
             ),
           ),
-          ConfettiWidget(
+          CelebratoryConfettiWidget(
             confettiController: _confettiController,
-            blastDirectionality: BlastDirectionality.explosive,
-            shouldLoop: false,
-            colors: const [
-              AppColors.gold500,
-              AppColors.forest500,
-              Colors.white,
-              AppColors.semanticGreen,
-            ],
+            preset: ConfettiPreset.emeraldGold,
           ),
         ],
       ),

@@ -5,6 +5,7 @@ import 'package:flutter_animate/flutter_animate.dart';
 import '../../utils/constants.dart';
 import '../../utils/audio_helper.dart';
 import '../common/brand_button.dart';
+import '../common/celebratory_confetti_widget.dart';
 
 void showStreakRescueDialog(BuildContext context, {required int rescuedDays}) {
   showDialog(
@@ -153,16 +154,9 @@ class _StreakRescueDialogContentState extends State<_StreakRescueDialogContent>
             ),
           ],
         ).animate().scale(duration: 350.ms, curve: Curves.easeOutBack),
-        ConfettiWidget(
+        CelebratoryConfettiWidget(
           confettiController: _confettiController,
-          blastDirectionality: BlastDirectionality.explosive,
-          shouldLoop: false,
-          colors: const [
-            AppColors.gold500,
-            AppColors.forestGreen,
-            Colors.amber,
-            Colors.orange,
-          ],
+          preset: ConfettiPreset.fireAndGold,
         ),
       ],
     );

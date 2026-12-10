@@ -11,6 +11,7 @@ import '../../models/duel_model.dart';
 import '../../models/daily_quest_model.dart';
 import '../../models/route_args.dart';
 import '../../providers/daily_quests_provider.dart';
+import '../../providers/notification_history_provider.dart';
 import '../../providers/progress_provider.dart';
 import '../../providers/auth_provider.dart';
 import '../../providers/duel_provider.dart';
@@ -229,6 +230,13 @@ class _DuelBattleScreenState extends ConsumerState<DuelBattleScreen> {
     }
 
     ref.read(dailyQuestsProvider.notifier).incrementProgress(QuestType.duel);
+
+    ref.read(notificationHistoryProvider.notifier).addDuelNotification(
+      title: isWinner ? 'Duel Victory! ⚔️' : 'Duel Completed! ⚔️',
+      message: isWinner
+          ? 'You won the PvP vocabulary duel! Earned +150 XP & +25 Crystals.'
+          : 'You completed a vocabulary duel. Keep practicing to take the win next time!',
+    );
 
     if (mounted) {
       HapticFeedback.heavyImpact();

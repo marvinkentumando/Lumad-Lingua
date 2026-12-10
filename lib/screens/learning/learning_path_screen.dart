@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 
 import '../../utils/constants.dart';
+import '../../utils/audio_cache_manager.dart';
 import '../../models/learning_unit_model.dart';
 import '../../models/lesson_model.dart';
 import '../../providers/lesson_provider.dart';
@@ -29,6 +30,10 @@ class LearningPathScreen extends ConsumerWidget {
     final langCode = ref.watch(localizationProvider);
 
     Widget buildContent(List<LearningUnitModel> units) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        _preCacheAllCurriculumAudio(ref, units);
+      });
+
       return units.isEmpty
           ? Center(
               child: Padding(
@@ -95,6 +100,30 @@ class LearningPathScreen extends ConsumerWidget {
         ),
       ),
     );
+  }
+
+  void _preCacheAllCurriculumAudio(
+    WidgetRef ref,
+    List<LearningUnitModel> units,
+  ) async {
+    final Set<String> audioPaths = {};
+    for (final unit in units) {
+      try {
+        final lessons = ref.read(unitLessonsProvider(unit.id)).value ?? [];
+        for (final lesson in lessons) {
+          for (final flashcard in lesson.flashcards) {
+            if (flashcard.audioPath != null &&
+                flashcard.audioPath!.trim().isNotEmpty) {
+              audioPaths.add(flashcard.audioPath!);
+            }
+          }
+        }
+      } catch (_) {}
+    }
+
+    if (audioPaths.isNotEmpty) {
+      AudioCacheManager.preCacheAudioList(audioPaths.toList());
+    }
   }
 }
 

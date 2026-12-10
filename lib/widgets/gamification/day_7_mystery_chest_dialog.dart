@@ -6,6 +6,7 @@ import 'package:flutter_animate/flutter_animate.dart';
 import '../../utils/constants.dart';
 import '../../providers/auth_provider.dart';
 import '../common/brand_button.dart';
+import '../common/celebratory_confetti_widget.dart';
 
 void showDay7MysteryChestDialog(BuildContext context, WidgetRef ref) {
   showDialog(
@@ -283,17 +284,9 @@ class _MysteryChestDialogContentState
             ),
           ],
         ).animate().scale(duration: 350.ms, curve: Curves.easeOutBack),
-        ConfettiWidget(
+        CelebratoryConfettiWidget(
           confettiController: _confettiController,
-          blastDirectionality: BlastDirectionality.explosive,
-          shouldLoop: false,
-          colors: const [
-            AppColors.gold500,
-            AppColors.forestGreen,
-            Colors.amber,
-            Colors.orange,
-            Colors.greenAccent,
-          ],
+          preset: ConfettiPreset.emeraldGold,
         ),
       ],
     );

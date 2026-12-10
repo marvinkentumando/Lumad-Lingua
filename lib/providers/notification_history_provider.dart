@@ -1,7 +1,6 @@
+import 'dart:convert';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-
-import 'dart:convert';
 
 import '../models/notification_item_model.dart';
 
@@ -18,6 +17,7 @@ class NotificationHistoryNotifier extends Notifier<List<AppNotification>> {
         message: 'Keep up your daily Mansaka practice to maintain your learning streak.',
         timestamp: DateTime.now().subtract(const Duration(hours: 2)),
         type: 'system',
+        route: '/learn',
       ),
     ];
   }
@@ -52,17 +52,78 @@ class NotificationHistoryNotifier extends Notifier<List<AppNotification>> {
     required String title,
     required String message,
     String type = 'reminder',
+    String? route,
   }) async {
+    // Avoid duplicate identical notifications within the last 1 minute
+    final now = DateTime.now();
+    final isDuplicate = state.any(
+      (n) =>
+          n.title == title &&
+          n.message == message &&
+          now.difference(n.timestamp).inMinutes < 1,
+    );
+    if (isDuplicate) return;
+
     final newNotif = AppNotification(
-      id: 'notif_${DateTime.now().millisecondsSinceEpoch}',
+      id: 'notif_${now.millisecondsSinceEpoch}',
       title: title,
       message: message,
-      timestamp: DateTime.now(),
+      timestamp: now,
       type: type,
+      route: route,
     );
     final updated = [newNotif, ...state];
     state = updated;
     await _saveNotifications(updated);
+  }
+
+  Future<void> addStreakNotification({
+    required String title,
+    required String message,
+  }) async {
+    await addNotification(
+      title: title,
+      message: message,
+      type: 'streak',
+      route: '/streak',
+    );
+  }
+
+  Future<void> addRewardNotification({
+    required String title,
+    required String message,
+  }) async {
+    await addNotification(
+      title: title,
+      message: message,
+      type: 'reward',
+      route: '/achievements',
+    );
+  }
+
+  Future<void> addDuelNotification({
+    required String title,
+    required String message,
+  }) async {
+    await addNotification(
+      title: title,
+      message: message,
+      type: 'duel',
+      route: '/arena',
+    );
+  }
+
+  Future<void> addSystemNotification({
+    required String title,
+    required String message,
+    String? route,
+  }) async {
+    await addNotification(
+      title: title,
+      message: message,
+      type: 'system',
+      route: route,
+    );
   }
 
   Future<void> markAsRead(String id) async {

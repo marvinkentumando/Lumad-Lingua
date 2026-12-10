@@ -6,6 +6,7 @@ import '../../utils/constants.dart';
 import '../../utils/level_helper.dart';
 import '../../utils/audio_helper.dart';
 import '../common/brand_button.dart';
+import '../common/celebratory_confetti_widget.dart';
 
 void showLevelUpDialog(BuildContext context, {required int newLevel}) {
   showDialog(
@@ -210,17 +211,9 @@ class _LevelUpDialogContentState extends State<_LevelUpDialogContent>
             ),
           ],
         ).animate().scale(duration: 350.ms, curve: Curves.easeOutBack),
-        ConfettiWidget(
+        CelebratoryConfettiWidget(
           confettiController: _confettiController,
-          blastDirectionality: BlastDirectionality.explosive,
-          shouldLoop: false,
-          colors: const [
-            AppColors.gold500,
-            AppColors.forestGreen,
-            Colors.amber,
-            Colors.orange,
-            Colors.greenAccent,
-          ],
+          preset: ConfettiPreset.rainbow,
         ),
       ],
     );

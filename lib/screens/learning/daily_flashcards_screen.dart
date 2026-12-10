@@ -13,6 +13,7 @@ import '../../models/vocabulary_model.dart';
 import '../../data/mock_vocabulary.dart';
 import '../../providers/auth_provider.dart';
 import '../../providers/dictionary_provider.dart';
+import '../../widgets/common/celebratory_confetti_widget.dart';
 import '../../providers/daily_quests_provider.dart';
 import '../../providers/theme_provider.dart';
 import '../../models/daily_quest_model.dart';
@@ -379,15 +380,9 @@ class _DailyFlashcardsScreenState extends ConsumerState<DailyFlashcardsScreen>
                   ),
                 ),
               ),
-              ConfettiWidget(
+              CelebratoryConfettiWidget(
                 confettiController: _confettiController,
-                blastDirectionality: BlastDirectionality.explosive,
-                shouldLoop: false,
-                colors: const [
-                  AppColors.gold500,
-                  AppColors.forestGreen,
-                  Colors.amber,
-                ],
+                preset: ConfettiPreset.goldAndForest,
               ),
             ],
           ),

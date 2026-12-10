@@ -436,7 +436,9 @@ class _ClassroomDashboardScreenState
                     const SizedBox(height: AppSpacing.lg),
                     Text(
                       RegionalStrings.get(langCode, 'myLearningJourney'),
-                      style: AppTypography.h3,
+                      style: AppTypography.h3.copyWith(
+                        color: AppColors.textColor(context),
+                      ),
                     ),
                     const SizedBox(height: AppSpacing.sm),
                     progressAsync.when(
@@ -459,17 +461,27 @@ class _ClassroomDashboardScreenState
                             langCode,
                             'classmatesAndLeaders',
                           ),
-                          style: AppTypography.h3,
+                          style: AppTypography.h3.copyWith(
+                            color: AppColors.textColor(context),
+                          ),
                         ),
                         Chip(
                           label: Text(
                             '${studentIds.length} ${RegionalStrings.get(langCode, 'enrolled')}',
                             style: AppTypography.labelBold.copyWith(
-                              color: AppColors.gold800,
+                              color: Theme.of(context).brightness == Brightness.dark
+                                  ? AppColors.gold400
+                                  : AppColors.gold800,
                             ),
                           ),
-                          backgroundColor: AppColors.gold100,
-                          side: const BorderSide(color: AppColors.gold300),
+                          backgroundColor: Theme.of(context).brightness == Brightness.dark
+                              ? AppColors.forest800
+                              : AppColors.gold100,
+                          side: BorderSide(
+                            color: Theme.of(context).brightness == Brightness.dark
+                                ? AppColors.forest700
+                                : AppColors.gold300,
+                          ),
                         ),
                       ],
                     ),

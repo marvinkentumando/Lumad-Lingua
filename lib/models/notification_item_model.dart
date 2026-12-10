@@ -4,7 +4,8 @@ class AppNotification {
   final String message;
   final DateTime timestamp;
   final bool isRead;
-  final String type; // 'reminder', 'streak', 'system', 'reward'
+  final String type; // 'reminder', 'streak', 'system', 'reward', 'duel'
+  final String? route; // Optional deep-link path (e.g., '/learn', '/arena', '/achievements')
 
   const AppNotification({
     required this.id,
@@ -13,6 +14,7 @@ class AppNotification {
     required this.timestamp,
     this.isRead = false,
     this.type = 'reminder',
+    this.route,
   });
 
   factory AppNotification.fromJson(Map<String, dynamic> json) {
@@ -23,6 +25,7 @@ class AppNotification {
       timestamp: DateTime.parse(json['timestamp'] as String),
       isRead: json['isRead'] as bool? ?? false,
       type: json['type'] as String? ?? 'reminder',
+      route: json['route'] as String?,
     );
   }
 
@@ -34,6 +37,7 @@ class AppNotification {
       'timestamp': timestamp.toIso8601String(),
       'isRead': isRead,
       'type': type,
+      'route': route,
     };
   }
 
@@ -44,6 +48,7 @@ class AppNotification {
     DateTime? timestamp,
     bool? isRead,
     String? type,
+    String? route,
   }) {
     return AppNotification(
       id: id ?? this.id,
@@ -52,6 +57,7 @@ class AppNotification {
       timestamp: timestamp ?? this.timestamp,
       isRead: isRead ?? this.isRead,
       type: type ?? this.type,
+      route: route ?? this.route,
     );
   }
 }

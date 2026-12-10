@@ -1,6 +1,7 @@
 import 'package:flutter/foundation.dart';
 
 import '../models/vocabulary_model.dart';
+import '../data/mock_vocabulary.dart';
 import '../services/firestore_service.dart';
 import '../services/database_service.dart';
 import 'dictionary_repository.dart';
@@ -22,11 +23,12 @@ class FirestoreDictionaryRepository implements DictionaryRepository {
     if (kIsWeb) {
       if (_webCache == null || _webCache!.isEmpty || forceRefresh) {
         try {
-          _webCache = await _firestoreService.getVocabulary(
+          final remote = await _firestoreService.getVocabulary(
             forceRefresh: forceRefresh,
           );
+          _webCache = remote.isNotEmpty ? remote : mockVocabularyList;
         } catch (_) {
-          _webCache = [];
+          _webCache = mockVocabularyList;
         }
       }
       return;
@@ -38,11 +40,18 @@ class FirestoreDictionaryRepository implements DictionaryRepository {
         final remoteWords = await _firestoreService.getVocabulary(
           forceRefresh: forceRefresh,
         );
-        if (remoteWords.isNotEmpty) {
-          await _databaseService.insertVocabularyBatch(remoteWords);
-        }
+        final wordsToInsert =
+            remoteWords.isNotEmpty ? remoteWords : mockVocabularyList;
+        await _databaseService.insertVocabularyBatch(wordsToInsert);
       }
-    } catch (_) {}
+    } catch (_) {
+      try {
+        final count = await _databaseService.getVocabularyCount();
+        if (count == 0) {
+          await _databaseService.insertVocabularyBatch(mockVocabularyList);
+        }
+      } catch (_) {}
+    }
   }
 
   @override

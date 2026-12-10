@@ -14,6 +14,7 @@ import '../../models/route_args.dart';
 import '../../providers/auth_provider.dart';
 import '../../providers/progress_provider.dart';
 import '../../providers/classroom_provider.dart';
+import '../../providers/notification_history_provider.dart';
 import '../../providers/localization_provider.dart';
 import '../../utils/app_localizations.dart';
 import '../../widgets/common/app_card.dart';
@@ -153,6 +154,14 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                     try {
                       final service = ref.read(classroomServiceProvider);
                       final result = await service.joinClassroomByCode(code);
+                      ref
+                          .read(notificationHistoryProvider.notifier)
+                          .addSystemNotification(
+                            title: 'Joined Classroom! 🏫',
+                            message:
+                                'Welcome to "${result['name'] ?? 'Classroom'}"! Track class activities and leaderboard rank.',
+                            route: '/classroom/dashboard',
+                          );
                       if (bottomSheetContext.mounted && context.mounted) {
                         Navigator.of(bottomSheetContext).pop();
                         ScaffoldMessenger.of(context).showSnackBar(

@@ -1,3 +1,4 @@
+import 'dart:math';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -15,13 +16,32 @@ class NotificationService {
       FlutterLocalNotificationsPlugin();
 
   bool _isDailyReminderEnabled = true;
-  int _reminderHour = 20; // 8:00 PM
+  int _reminderHour = 20; // 8:00 PM default
   int _reminderMinute = 0;
   bool _isInitialized = false;
 
   bool get isDailyReminderEnabled => _isDailyReminderEnabled;
   int get reminderHour => _reminderHour;
   int get reminderMinute => _reminderMinute;
+
+  static const List<Map<String, String>> _reminderMessages = [
+    {
+      'title': 'Madyaw na allaw!',
+      'body': 'Time for your daily Mansaka language practice! Keep your streak alive!',
+    },
+    {
+      'title': 'Lumad Lingua Practice Time',
+      'body': 'Spend 2 minutes today to master new indigenous vocabulary!',
+    },
+    {
+      'title': 'Keep Your Streak Active!',
+      'body': 'Log in now and complete your daily flashcards and drills!',
+    },
+    {
+      'title': 'Preserve Cultural Heritage',
+      'body': 'Discover new indigenous words and strengthen your Mansaka fluency today!',
+    },
+  ];
 
   Future<void> initialize() async {
     try {
@@ -82,6 +102,24 @@ class NotificationService {
     }
   }
 
+  Future<void> setDailyReminderTime(int hour, int minute) async {
+    _reminderHour = hour;
+    _reminderMinute = minute;
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.setInt(_prefDailyReminderHour, hour);
+      await prefs.setInt(_prefDailyReminderMinute, minute);
+    } catch (_) {}
+
+    if (_isDailyReminderEnabled) {
+      await scheduleDailyReminder(
+        hour: hour,
+        minute: minute,
+        showConfirmation: true,
+      );
+    }
+  }
+
   Future<void> scheduleDailyReminder({
     required int hour,
     required int minute,
@@ -101,7 +139,6 @@ class NotificationService {
     }
 
     try {
-      // Request notification permissions for Android 13+ / iOS
       await _notificationsPlugin
           .resolvePlatformSpecificImplementation<
             AndroidFlutterLocalNotificationsPlugin
@@ -129,12 +166,13 @@ class NotificationService {
         iOS: iosDetails,
       );
 
-      // Schedule offline periodic daily reminder with exact/inexact fallback
+      final msg = _reminderMessages[Random().nextInt(_reminderMessages.length)];
+
       try {
         await _notificationsPlugin.periodicallyShow(
           101,
-          'Madyaw na allaw!',
-          'Time for your daily Mansaka language practice! Keep your streak alive!',
+          msg['title']!,
+          msg['body']!,
           RepeatInterval.daily,
           notificationDetails,
           androidScheduleMode: AndroidScheduleMode.exactAllowWhileIdle,
@@ -142,8 +180,8 @@ class NotificationService {
       } catch (_) {
         await _notificationsPlugin.periodicallyShow(
           101,
-          'Madyaw na allaw!',
-          'Time for your daily Mansaka language practice! Keep your streak alive!',
+          msg['title']!,
+          msg['body']!,
           RepeatInterval.daily,
           notificationDetails,
           androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle,

@@ -13,6 +13,7 @@ import '../../providers/auth_provider.dart';
 import '../../providers/theme_provider.dart';
 import '../../widgets/common/brand_card.dart';
 import '../../widgets/common/brand_button.dart';
+import '../../widgets/common/celebratory_confetti_widget.dart';
 import '../../widgets/common/brand_filter_chip.dart';
 import '../../widgets/common/lumad_background.dart';
 import '../../widgets/gamification/day_7_mystery_chest_dialog.dart';
@@ -347,20 +348,9 @@ class _StreakDashboardScreenState extends ConsumerState<StreakDashboardScreen>
           ),
 
           // Particle Layer
-          Align(
-            alignment: Alignment.topCenter,
-            child: ConfettiWidget(
-              confettiController: _flameConfettiController,
-              blastDirectionality: BlastDirectionality.explosive,
-              shouldLoop: false,
-              colors: const [
-                AppColors.gold500,
-                AppColors.terracotta,
-                Colors.orange,
-                Colors.amber,
-                Colors.redAccent,
-              ],
-            ),
+          CelebratoryConfettiWidget(
+            confettiController: _flameConfettiController,
+            preset: ConfettiPreset.fireAndGold,
           ),
         ],
       ),

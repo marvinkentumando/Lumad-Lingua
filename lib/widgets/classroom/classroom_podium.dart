@@ -24,6 +24,7 @@ class ClassroomPodium extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final langCode = ref.watch(localizationProvider);
     final topTitle = RegionalStrings.get(langCode, 'topClassmates');
+    final isDark = Theme.of(context).brightness == Brightness.dark;
 
     return Container(
       padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 8),
@@ -37,7 +38,7 @@ class ClassroomPodium extends ConsumerWidget {
               Text(
                 topTitle,
                 style: AppTypography.labelBold.copyWith(
-                  color: AppColors.gold400,
+                  color: isDark ? AppColors.gold400 : AppColors.gold800,
                   letterSpacing: 1.4,
                   fontSize: 13,
                 ),
@@ -70,6 +71,7 @@ class ClassroomPodium extends ConsumerWidget {
     int rank,
     Color badgeColor,
   ) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     final name = (student['name'] as String?)?.isNotEmpty == true
         ? student['name'] as String
         : 'Learner';
@@ -99,12 +101,16 @@ class ClassroomPodium extends ConsumerWidget {
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
                 border: rank == 1
-                    ? Border.all(color: AppColors.gold400, width: 2)
+                    ? Border.all(
+                        color: isDark ? AppColors.gold400 : AppColors.gold700,
+                        width: 2,
+                      )
                     : null,
                 boxShadow: rank == 1
                     ? [
                         BoxShadow(
-                          color: AppColors.gold500.withValues(alpha: 0.3),
+                          color: (isDark ? AppColors.gold500 : AppColors.gold700)
+                              .withValues(alpha: 0.3),
                           blurRadius: 8,
                           spreadRadius: 2,
                         ),
@@ -129,7 +135,7 @@ class ClassroomPodium extends ConsumerWidget {
               child: Text(
                 name,
                 style: AppTypography.lessonTitle.copyWith(
-                  color: Colors.white,
+                  color: AppColors.textColor(context),
                   fontSize: 13,
                   fontWeight: rank == 1 ? FontWeight.w900 : FontWeight.bold,
                 ),
@@ -141,7 +147,9 @@ class ClassroomPodium extends ConsumerWidget {
             const SizedBox(height: 2),
             Text(
               '$xp XP',
-              style: AppTypography.xpValue.copyWith(color: AppColors.gold400),
+              style: AppTypography.xpValue.copyWith(
+                color: isDark ? AppColors.gold400 : AppColors.gold800,
+              ),
             ),
           ],
         ),

@@ -5,6 +5,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../models/daily_quest_model.dart';
 import 'auth_provider.dart';
+import 'notification_history_provider.dart';
 
 String _todayDateKey(String userId) {
   final now = DateTime.now();
@@ -204,6 +205,12 @@ class DailyQuestsNotifier extends Notifier<List<DailyQuestModel>> {
     final updated = List<DailyQuestModel>.from(state);
     updated[index] = quest.copyWith(isClaimed: true);
     state = updated;
+
+    ref.read(notificationHistoryProvider.notifier).addRewardNotification(
+      title: 'Quest Reward Claimed! 🏆',
+      message:
+          'Claimed "${quest.title}"! Reward: +${quest.xpReward} XP & +${quest.crystalReward} Crystals.',
+    );
 
     await _saveState();
     return true;

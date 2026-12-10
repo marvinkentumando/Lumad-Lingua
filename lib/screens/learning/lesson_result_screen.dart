@@ -10,9 +10,11 @@ import '../../utils/constants.dart';
 import '../../models/daily_quest_model.dart';
 import '../../models/route_args.dart';
 import '../../providers/daily_quests_provider.dart';
+import '../../providers/notification_history_provider.dart';
 import '../../providers/auth_provider.dart';
 import '../../providers/localization_provider.dart';
 import '../../utils/app_localizations.dart';
+import '../../widgets/common/celebratory_confetti_widget.dart';
 import '../../widgets/common/brand_button.dart';
 import '../../widgets/common/brand_card.dart';
 import '../../widgets/common/lumad_background.dart';
@@ -52,10 +54,20 @@ class _LessonResultScreenState extends ConsumerState<LessonResultScreen> {
           .read(dailyQuestsProvider.notifier)
           .incrementProgress(QuestType.lesson);
 
+      ref.read(notificationHistoryProvider.notifier).addStreakNotification(
+        title: 'Lesson Completed! 🎉',
+        message:
+            'Awesome job completing your Mansaka practice! Earned +${widget.args.earnedXp} XP.',
+      );
+
       final authNotifier = ref.read(authStateProvider.notifier);
       final newLevel = authNotifier.pendingLevelUp;
       if (newLevel != null && mounted) {
         authNotifier.clearPendingLevelUp();
+        ref.read(notificationHistoryProvider.notifier).addRewardNotification(
+          title: 'Level Up! 🌟',
+          message: 'Congratulations! You reached Level $newLevel in Lumad Lingua!',
+        );
         showLevelUpDialog(context, newLevel: newLevel);
       }
 
@@ -309,17 +321,9 @@ class _LessonResultScreenState extends ConsumerState<LessonResultScreen> {
                 ),
               ),
             ),
-            ConfettiWidget(
+            CelebratoryConfettiWidget(
               confettiController: _confettiController,
-              blastDirectionality: BlastDirectionality.explosive,
-              shouldLoop: false,
-              colors: const [
-                AppColors.gold500,
-                AppColors.forestGreen,
-                Colors.amber,
-                Colors.orange,
-                Colors.greenAccent,
-              ],
+              preset: ConfettiPreset.goldAndForest,
             ),
           ],
         ),

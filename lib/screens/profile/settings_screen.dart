@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/foundation.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
@@ -152,35 +151,12 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
               child: Column(
                 children: [
                   SwitchListTile(
-                    title: Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      children: [
-                        Text(
-                          RegionalStrings.get(currentLang, 'soundEffects'),
-                          style: AppTypography.bodyLarge.copyWith(
-                            color: Colors.white,
-                            fontWeight: FontWeight.bold,
-                          ),
-                        ),
-                        if (soundEffects)
-                          GestureDetector(
-                            onTap: () {
-                              AudioHelper.playSfx(AudioHelper.sfxClick, enabled: true);
-                            },
-                            child: Container(
-                              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
-                              decoration: BoxDecoration(
-                                color: AppColors.gold500.withValues(alpha: 0.2),
-                                borderRadius: BorderRadius.circular(10),
-                                border: Border.all(color: AppColors.gold500, width: 1),
-                              ),
-                              child: Text(
-                                'TEST 🔊',
-                                style: AppTypography.caption.copyWith(color: AppColors.gold400, fontWeight: FontWeight.bold, fontSize: 10),
-                              ),
-                            ),
-                          ),
-                      ],
+                    title: Text(
+                      RegionalStrings.get(currentLang, 'soundEffects'),
+                      style: AppTypography.bodyLarge.copyWith(
+                        color: Colors.white,
+                        fontWeight: FontWeight.bold,
+                      ),
                     ),
                     subtitle: Text(
                       RegionalStrings.get(currentLang, 'soundEffectsDesc'),
@@ -344,42 +320,6 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                     onChanged: (val) =>
                         ref.read(hapticFeedbackProvider.notifier).toggle(val),
                   ),
-                  if (hapticFeedback) ...[
-                    Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
-                      child: Row(
-                        children: [
-                          Text('Intensity: ', style: AppTypography.caption.copyWith(color: AppColors.creamBorder)),
-                          const SizedBox(width: 8),
-                          ...HapticIntensity.values.where((e) => e != HapticIntensity.off).map((level) {
-                            final isSelected = ref.watch(hapticIntensityProvider) == level;
-                            return Padding(
-                              padding: const EdgeInsets.only(right: 6),
-                              child: ChoiceChip(
-                                label: Text(
-                                  level.name.toUpperCase(),
-                                  style: AppTypography.caption.copyWith(
-                                    color: isSelected ? AppColors.forest900 : Colors.white,
-                                    fontWeight: FontWeight.bold,
-                                    fontSize: 10,
-                                  ),
-                                ),
-                                selected: isSelected,
-                                selectedColor: AppColors.gold500,
-                                backgroundColor: AppColors.forest900,
-                                onSelected: (sel) {
-                                  if (sel) {
-                                    ref.read(hapticIntensityProvider.notifier).setIntensity(level);
-                                    HapticFeedback.lightImpact();
-                                  }
-                                },
-                              ),
-                            );
-                          }),
-                        ],
-                      ),
-                    ),
-                  ],
                   const Divider(color: AppColors.forest700),
                   SwitchListTile(
                     title: Text(
