@@ -16,6 +16,7 @@ import 'providers/daily_quests_provider.dart';
 import 'providers/progress_provider.dart';
 import 'services/notification_service.dart';
 import 'services/offline_sync_service.dart';
+import 'services/background_music_service.dart';
 import 'utils/audio_cache_manager.dart';
 import 'widgets/gamification/level_up_dialog.dart';
 import 'widgets/gamification/streak_milestone_dialog.dart';
@@ -49,6 +50,11 @@ void main() async {
 }
 
 Future<void> _initBackgroundServicesAsync() async {
+  try {
+    await BackgroundMusicService.instance.initialize();
+  } catch (e) {
+    debugPrint('BackgroundMusicService initialization warning: $e');
+  }
   try {
     await NotificationService().initialize();
   } catch (e) {
@@ -102,11 +108,29 @@ class GlobalLevelUpListener extends ConsumerStatefulWidget {
       _GlobalLevelUpListenerState();
 }
 
-class _GlobalLevelUpListenerState extends ConsumerState<GlobalLevelUpListener> {
+class _GlobalLevelUpListenerState extends ConsumerState<GlobalLevelUpListener>
+    with WidgetsBindingObserver {
   int? _lastSeenLevel;
   int? _lastSeenStreak;
   bool _allQuestsNotifiedToday = false;
   final Set<String> _unlockedAchievementIds = {};
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addObserver(this);
+  }
+
+  @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    super.dispose();
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    BackgroundMusicService.instance.handleAppLifecycleState(state);
+  }
 
   @override
   Widget build(BuildContext context) {

@@ -139,36 +139,43 @@ class _DailyQuestsWidgetState extends ConsumerState<DailyQuestsWidget> {
                                               : AppColors.creamText,
                                           fontSize: 14,
                                         ),
+                                        maxLines: 1,
+                                        overflow: TextOverflow.ellipsis,
                                       ),
                                     ),
-                                    Row(
-                                      children: [
-                                        const Icon(
-                                          Icons.bolt,
-                                          size: 14,
-                                          color: AppColors.gold500,
-                                        ),
-                                        Text(
-                                          '+${quest.xpReward} XP',
-                                          style: AppTypography.xpValue.copyWith(
-                                            fontSize: 12,
-                                            color: AppColors.gold400,
+                                    const SizedBox(width: 6),
+                                    FittedBox(
+                                      fit: BoxFit.scaleDown,
+                                      child: Row(
+                                        mainAxisSize: MainAxisSize.min,
+                                        children: [
+                                          const Icon(
+                                            Icons.bolt,
+                                            size: 14,
+                                            color: AppColors.gold500,
                                           ),
-                                        ),
-                                        const SizedBox(width: 6),
-                                        const Icon(
-                                          Icons.diamond,
-                                          size: 14,
-                                          color: AppColors.gold500,
-                                        ),
-                                        Text(
-                                          '+${quest.crystalReward}',
-                                          style: AppTypography.xpValue.copyWith(
-                                            fontSize: 12,
-                                            color: AppColors.gold400,
+                                          Text(
+                                            '+${quest.xpReward} XP',
+                                            style: AppTypography.xpValue.copyWith(
+                                              fontSize: 12,
+                                              color: AppColors.gold400,
+                                            ),
                                           ),
-                                        ),
-                                      ],
+                                          const SizedBox(width: 6),
+                                          const Icon(
+                                            Icons.diamond,
+                                            size: 14,
+                                            color: AppColors.gold500,
+                                          ),
+                                          Text(
+                                            '+${quest.crystalReward}',
+                                            style: AppTypography.xpValue.copyWith(
+                                              fontSize: 12,
+                                              color: AppColors.gold400,
+                                            ),
+                                          ),
+                                        ],
+                                      ),
                                     ),
                                   ],
                                 ),
@@ -180,6 +187,8 @@ class _DailyQuestsWidgetState extends ConsumerState<DailyQuestsWidget> {
                                         ? Colors.white70
                                         : AppColors.creamText2,
                                   ),
+                                  maxLines: 2,
+                                  overflow: TextOverflow.ellipsis,
                                 ),
                                 const SizedBox(height: 8),
                                 Row(

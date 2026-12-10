@@ -24,6 +24,7 @@ import '../../providers/localization_provider.dart';
 import '../../utils/app_localizations.dart';
 import '../../services/local_ml_service.dart';
 import '../../services/admin_config_service.dart';
+import '../../services/background_music_service.dart';
 import '../../widgets/common/brand_button.dart';
 import '../../widgets/common/brand_card.dart';
 import '../../widgets/common/lumad_background.dart';
@@ -108,6 +109,7 @@ class _PronunciationScreenState extends ConsumerState<PronunciationScreen> {
   @override
   void initState() {
     super.initState();
+    BackgroundMusicService.instance.pauseForScreen();
     WidgetsBinding.instance.addPostFrameCallback((_) {
       final user = ref.read(authStateProvider).value;
       final isGuest = user == null || user.id == 'guest';
@@ -207,6 +209,7 @@ class _PronunciationScreenState extends ConsumerState<PronunciationScreen> {
 
   @override
   void dispose() {
+    BackgroundMusicService.instance.resumeForScreen();
     _stopAmplitudePolling();
     _stopRecordingTimer();
     _audioRecorder.stop();
@@ -292,6 +295,7 @@ class _PronunciationScreenState extends ConsumerState<PronunciationScreen> {
       _stopAmplitudePolling();
       _stopRecordingTimer();
       final path = await _audioRecorder.stop();
+      BackgroundMusicService.instance.resumeForAudioPlayback();
       if (path != null) {
         notifier.stopRecording(path, Duration(seconds: _recordingSeconds));
       }
@@ -366,6 +370,7 @@ class _PronunciationScreenState extends ConsumerState<PronunciationScreen> {
             _lastScore = null;
           });
           notifier.startRecording();
+          BackgroundMusicService.instance.pauseForAudioPlayback();
           await _audioRecorder.start(
             const RecordConfig(encoder: AudioEncoder.wav),
             path: recordPath,
@@ -432,6 +437,7 @@ class _PronunciationScreenState extends ConsumerState<PronunciationScreen> {
     if (state.audioPath != null && state.audioPath!.isNotEmpty) {
       try {
         setState(() => _isPlayingRecorded = true);
+        BackgroundMusicService.instance.pauseForAudioPlayback();
         await _audioPlayer.setFilePath(state.audioPath!);
         await _audioPlayer.play();
       } catch (e) {
@@ -440,6 +446,7 @@ class _PronunciationScreenState extends ConsumerState<PronunciationScreen> {
               .showSnackBar(SnackBar(content: Text('Playback error: $e')));
         }
       } finally {
+        BackgroundMusicService.instance.resumeForAudioPlayback();
         if (mounted) {
           setState(() => _isPlayingRecorded = false);
         }
@@ -607,12 +614,17 @@ class _PronunciationScreenState extends ConsumerState<PronunciationScreen> {
                           fontSize: 32,
                         ),
                         textAlign: TextAlign.center,
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
                       ),
                       Text(
                         'Meaning: "${phraseObj.meaning}"',
                         style: AppTypography.bodyLarge.copyWith(
                           color: AppColors.subtitleColor(context),
                         ),
+                        textAlign: TextAlign.center,
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
                       ),
                       const SizedBox(height: AppSpacing.lg),
 

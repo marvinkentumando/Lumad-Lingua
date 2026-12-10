@@ -11,6 +11,8 @@ import '../../utils/app_localizations.dart';
 import '../../providers/theme_provider.dart';
 import '../../providers/auth_provider.dart';
 import '../../providers/localization_provider.dart';
+import '../../providers/background_music_provider.dart';
+import '../../services/background_music_service.dart';
 import '../../services/notification_service.dart';
 import '../../services/database_service.dart';
 import '../../providers/dictionary_provider.dart';
@@ -87,6 +89,9 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
     final currentLang = ref.watch(localizationProvider);
     final culturalSkin = ref.watch(culturalThemeProvider);
     final soundEffects = ref.watch(soundEffectsProvider);
+    final bgMusicEnabled = ref.watch(backgroundMusicEnabledProvider);
+    final bgMusicTrack = ref.watch(backgroundMusicTrackProvider);
+    final bgMusicVolume = ref.watch(backgroundMusicVolumeProvider);
     final hapticFeedback = ref.watch(hapticFeedbackProvider);
     final offlineDictionary = ref.watch(offlineDictionaryProvider);
     final user = ref.watch(authStateProvider).value;
@@ -192,6 +197,133 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                       }
                     },
                   ),
+                  const Divider(color: AppColors.forest700),
+                  SwitchListTile(
+                    title: Text(
+                      'Background Music',
+                      style: AppTypography.bodyLarge.copyWith(
+                        color: Colors.white,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                    subtitle: Text(
+                      'Ambient soundtrack on menus & dashboards (auto-pauses during pronunciation & drills)',
+                      style: AppTypography.caption.copyWith(
+                        color: AppColors.creamBorder,
+                      ),
+                      maxLines: 3,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                    value: bgMusicEnabled,
+                    activeThumbColor: AppColors.gold500,
+                    onChanged: (val) {
+                      ref.read(backgroundMusicEnabledProvider.notifier).toggle(val);
+                    },
+                  ),
+                  if (bgMusicEnabled) ...[
+                    Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            'Track Theme:',
+                            style: AppTypography.caption.copyWith(
+                              color: AppColors.creamBorder,
+                              fontWeight: FontWeight.bold,
+                            ),
+                          ),
+                          const SizedBox(height: 6),
+                          Wrap(
+                            spacing: 8,
+                            children: [
+                              ChoiceChip(
+                                label: Text(
+                                  'Lumad Ethnic',
+                                  style: AppTypography.caption.copyWith(
+                                    color: bgMusicTrack == BackgroundMusicService.trackEthnic
+                                        ? AppColors.forest900
+                                        : Colors.white,
+                                    fontWeight: FontWeight.bold,
+                                  ),
+                                ),
+                                selected: bgMusicTrack == BackgroundMusicService.trackEthnic,
+                                selectedColor: AppColors.gold500,
+                                backgroundColor: AppColors.forest900,
+                                onSelected: (sel) {
+                                  if (sel) {
+                                    ref.read(backgroundMusicTrackProvider.notifier).setTrack(BackgroundMusicService.trackEthnic);
+                                  }
+                                },
+                              ),
+                              ChoiceChip(
+                                label: Text(
+                                  'Ancestral Forest',
+                                  style: AppTypography.caption.copyWith(
+                                    color: bgMusicTrack == BackgroundMusicService.trackForest
+                                        ? AppColors.forest900
+                                        : Colors.white,
+                                    fontWeight: FontWeight.bold,
+                                  ),
+                                ),
+                                selected: bgMusicTrack == BackgroundMusicService.trackForest,
+                                selectedColor: AppColors.gold500,
+                                backgroundColor: AppColors.forest900,
+                                onSelected: (sel) {
+                                  if (sel) {
+                                    ref.read(backgroundMusicTrackProvider.notifier).setTrack(BackgroundMusicService.trackForest);
+                                  }
+                                },
+                              ),
+                              ChoiceChip(
+                                label: Text(
+                                  'Playful Rhythm',
+                                  style: AppTypography.caption.copyWith(
+                                    color: bgMusicTrack == BackgroundMusicService.trackFun
+                                        ? AppColors.forest900
+                                        : Colors.white,
+                                    fontWeight: FontWeight.bold,
+                                  ),
+                                ),
+                                selected: bgMusicTrack == BackgroundMusicService.trackFun,
+                                selectedColor: AppColors.gold500,
+                                backgroundColor: AppColors.forest900,
+                                onSelected: (sel) {
+                                  if (sel) {
+                                    ref.read(backgroundMusicTrackProvider.notifier).setTrack(BackgroundMusicService.trackFun);
+                                  }
+                                },
+                              ),
+                            ],
+                          ),
+                          const SizedBox(height: 8),
+                          Row(
+                            children: [
+                              Text(
+                                'Volume: ${(bgMusicVolume * 100).toInt()}%',
+                                style: AppTypography.caption.copyWith(
+                                  color: AppColors.creamBorder,
+                                ),
+                              ),
+                              Expanded(
+                                child: Slider(
+                                  value: bgMusicVolume,
+                                  min: 0.05,
+                                  max: 1.0,
+                                  divisions: 19,
+                                  activeColor: AppColors.gold500,
+                                  inactiveColor: AppColors.forest700,
+                                  onChanged: (val) {
+                                    ref.read(backgroundMusicVolumeProvider.notifier).setVolume(val);
+                                  },
+                                ),
+                              ),
+                            ],
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
                   const Divider(color: AppColors.forest700),
                   SwitchListTile(
                     title: Text(

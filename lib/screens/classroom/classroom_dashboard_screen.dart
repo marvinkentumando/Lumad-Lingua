@@ -190,85 +190,92 @@ class _ClassroomDashboardScreenState
             ),
           ],
         ),
-        content: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Container(
-              padding: const EdgeInsets.all(12),
-              decoration: BoxDecoration(
-                color: AppColors.forest900,
-                borderRadius: BorderRadius.circular(AppRadius.card),
-                border: Border.all(color: AppColors.forest700),
+        content: SingleChildScrollView(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Container(
+                padding: const EdgeInsets.all(12),
+                decoration: BoxDecoration(
+                  color: AppColors.forest900,
+                  borderRadius: BorderRadius.circular(AppRadius.card),
+                  border: Border.all(color: AppColors.forest700),
+                ),
+                child: Column(
+                  children: [
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        Text(
+                          RegionalStrings.get(langCode, 'titleAndRank'),
+                          style: AppTypography.caption.copyWith(
+                            color: AppColors.creamBorder,
+                          ),
+                        ),
+                        const SizedBox(width: 8),
+                        Flexible(
+                          child: Text(
+                            rankTitle,
+                            style: AppTypography.labelBold.copyWith(
+                              color: AppColors.gold400,
+                              fontSize: 12,
+                            ),
+                            overflow: TextOverflow.ellipsis,
+                            maxLines: 1,
+                          ),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 8),
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        Text(
+                          'Level',
+                          style: AppTypography.caption.copyWith(
+                            color: AppColors.creamBorder,
+                          ),
+                        ),
+                        Text(
+                          'Level $level',
+                          style: AppTypography.labelBold.copyWith(
+                            color: Colors.white,
+                          ),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 8),
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        Text(
+                          RegionalStrings.get(langCode, 'xp'),
+                          style: AppTypography.caption.copyWith(
+                            color: AppColors.creamBorder,
+                          ),
+                        ),
+                        XPBadge(xp: xp),
+                      ],
+                    ),
+                    const SizedBox(height: 8),
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        Text(
+                          RegionalStrings.get(langCode, 'streak'),
+                          style: AppTypography.caption.copyWith(
+                            color: AppColors.creamBorder,
+                          ),
+                        ),
+                        StreakIndicator(streakDays: streak),
+                      ],
+                    ),
+                  ],
+                ),
               ),
-              child: Column(
-                children: [
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      Text(
-                        RegionalStrings.get(langCode, 'titleAndRank'),
-                        style: AppTypography.caption.copyWith(
-                          color: AppColors.creamBorder,
-                        ),
-                      ),
-                      Text(
-                        rankTitle,
-                        style: AppTypography.labelBold.copyWith(
-                          color: AppColors.gold400,
-                          fontSize: 12,
-                        ),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 8),
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      Text(
-                        'Level',
-                        style: AppTypography.caption.copyWith(
-                          color: AppColors.creamBorder,
-                        ),
-                      ),
-                      Text(
-                        'Level $level',
-                        style: AppTypography.labelBold.copyWith(
-                          color: Colors.white,
-                        ),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 8),
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      Text(
-                        RegionalStrings.get(langCode, 'xp'),
-                        style: AppTypography.caption.copyWith(
-                          color: AppColors.creamBorder,
-                        ),
-                      ),
-                      XPBadge(xp: xp),
-                    ],
-                  ),
-                  const SizedBox(height: 8),
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      Text(
-                        RegionalStrings.get(langCode, 'streak'),
-                        style: AppTypography.caption.copyWith(
-                          color: AppColors.creamBorder,
-                        ),
-                      ),
-                      StreakIndicator(streakDays: streak),
-                    ],
-                  ),
-                ],
-              ),
-            ),
-          ],
+            ],
+          ),
         ),
         actions: [
           BrandButton(

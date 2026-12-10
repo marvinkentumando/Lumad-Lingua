@@ -142,61 +142,70 @@ class _UnitPathSection extends ConsumerWidget {
           children: [
             const Icon(Icons.auto_awesome, color: AppColors.gold500, size: 28),
             const SizedBox(width: 8),
-            Text(
-              'Unit ${unit.unitNumber} Reward Chest',
-              style: AppTypography.h3,
+            Expanded(
+              child: Text(
+                'Unit ${unit.unitNumber} Reward Chest',
+                style: AppTypography.h3,
+                overflow: TextOverflow.ellipsis,
+              ),
             ),
           ],
         ),
-        content: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(
-              isClaimed
-                  ? 'You have already claimed the reward chest for "${unit.title}". Great job!'
-                  : (allCompleted
-                        ? 'Congratulations! You have completed all lessons in "${unit.title}". Claim your Ancestral Treasure Chest containing +100 Bonus XP and +50 Crystals!'
-                        : 'Complete all lessons in "${unit.title}" to unlock and claim the Ancestral Treasure Chest!'),
-              style: AppTypography.body,
-            ),
-            const SizedBox(height: AppSpacing.md),
-            Container(
-              padding: const EdgeInsets.all(12),
-              decoration: BoxDecoration(
-                color: AppColors.gold100,
-                borderRadius: BorderRadius.circular(AppRadius.card),
-                border: Border.all(color: AppColors.gold500),
+        content: SingleChildScrollView(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                isClaimed
+                    ? 'You have already claimed the reward chest for "${unit.title}". Great job!'
+                    : (allCompleted
+                          ? 'Congratulations! You have completed all lessons in "${unit.title}". Claim your Ancestral Treasure Chest containing +100 Bonus XP and +50 Crystals!'
+                          : 'Complete all lessons in "${unit.title}" to unlock and claim the Ancestral Treasure Chest!'),
+                style: AppTypography.body,
               ),
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.spaceAround,
-                children: [
-                  Row(
+              const SizedBox(height: AppSpacing.md),
+              Container(
+                padding: const EdgeInsets.all(12),
+                decoration: BoxDecoration(
+                  color: AppColors.gold100,
+                  borderRadius: BorderRadius.circular(AppRadius.card),
+                  border: Border.all(color: AppColors.gold500),
+                ),
+                child: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceAround,
                     children: [
-                      const Icon(
-                        Icons.bolt,
-                        color: AppColors.gold800,
-                        size: 20,
+                      Row(
+                        children: [
+                          const Icon(
+                            Icons.bolt,
+                            color: AppColors.gold800,
+                            size: 20,
+                          ),
+                          const SizedBox(width: 4),
+                          Text('+100 XP', style: AppTypography.xpValue),
+                        ],
                       ),
-                      const SizedBox(width: 4),
-                      Text('+100 XP', style: AppTypography.xpValue),
+                      const SizedBox(width: 16),
+                      Row(
+                        children: [
+                          const Icon(
+                            Icons.diamond,
+                            color: AppColors.gold800,
+                            size: 20,
+                          ),
+                          const SizedBox(width: 4),
+                          Text('+50 Crystals', style: AppTypography.xpValue),
+                        ],
+                      ),
                     ],
                   ),
-                  Row(
-                    children: [
-                      const Icon(
-                        Icons.diamond,
-                        color: AppColors.gold800,
-                        size: 20,
-                      ),
-                      const SizedBox(width: 4),
-                      Text('+50 Crystals', style: AppTypography.xpValue),
-                    ],
-                  ),
-                ],
+                ),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
         actions: [
           BrandButton(

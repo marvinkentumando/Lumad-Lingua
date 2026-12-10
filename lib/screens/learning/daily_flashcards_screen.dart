@@ -17,6 +17,7 @@ import '../../providers/daily_quests_provider.dart';
 import '../../providers/theme_provider.dart';
 import '../../models/daily_quest_model.dart';
 import '../../utils/audio_helper.dart';
+import '../../services/background_music_service.dart';
 import '../../widgets/common/brand_button.dart';
 import '../../widgets/common/brand_card.dart';
 import '../../widgets/common/lumad_background.dart';
@@ -45,6 +46,7 @@ class _DailyFlashcardsScreenState extends ConsumerState<DailyFlashcardsScreen>
   @override
   void initState() {
     super.initState();
+    BackgroundMusicService.instance.pauseForScreen();
     _confettiController = ConfettiController(
       duration: const Duration(seconds: 3),
     );
@@ -93,6 +95,7 @@ class _DailyFlashcardsScreenState extends ConsumerState<DailyFlashcardsScreen>
 
   @override
   void dispose() {
+    BackgroundMusicService.instance.resumeForScreen();
     _confettiController.dispose();
     _flipController.dispose();
     super.dispose();

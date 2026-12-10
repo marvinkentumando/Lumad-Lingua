@@ -130,6 +130,8 @@ class WordOfTheDayCard extends ConsumerWidget {
                             color: AppColors.forest900,
                             fontSize: 30,
                           ),
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
                         ),
                         if (word.pronunciation != null &&
                             word.pronunciation!.isNotEmpty) ...[
@@ -140,6 +142,8 @@ class WordOfTheDayCard extends ConsumerWidget {
                               color: AppColors.gold900,
                               fontSize: 14,
                             ),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
                           ),
                         ],
                         const SizedBox(height: 6),
@@ -148,6 +152,8 @@ class WordOfTheDayCard extends ConsumerWidget {
                           style: AppTypography.h3.copyWith(
                             color: AppColors.forest900,
                           ),
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
                         ),
                         const SizedBox(height: AppSpacing.md),
                         BrandButton(

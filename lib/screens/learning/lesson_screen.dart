@@ -13,6 +13,7 @@ import '../../providers/activity_provider.dart';
 import '../../providers/auth_provider.dart';
 import '../../providers/theme_provider.dart';
 import '../../utils/audio_helper.dart';
+import '../../services/background_music_service.dart';
 import '../../widgets/common/loading_widget.dart';
 import '../../widgets/common/lumad_skeleton.dart';
 import '../../widgets/common/error_widget.dart';
@@ -65,9 +66,16 @@ class _LessonScreenState extends ConsumerState<LessonScreen> {
   @override
   void initState() {
     super.initState();
+    BackgroundMusicService.instance.pauseForScreen();
     Future.microtask(() {
       ref.read(lessonSessionProvider.notifier).startLesson(widget.lessonId);
     });
+  }
+
+  @override
+  void dispose() {
+    BackgroundMusicService.instance.resumeForScreen();
+    super.dispose();
   }
 
   void _resetSelection() {

@@ -515,6 +515,8 @@ class _DictionaryScreenState extends ConsumerState<DictionaryScreen> {
                             color: Colors.white,
                             fontSize: 18,
                           ),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
                         ),
                         const SizedBox(height: 4),
                         Text(
@@ -522,6 +524,8 @@ class _DictionaryScreenState extends ConsumerState<DictionaryScreen> {
                           style: AppTypography.bodyLarge.copyWith(
                             color: AppColors.creamBorder,
                           ),
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
                         ),
                       ],
                     ),

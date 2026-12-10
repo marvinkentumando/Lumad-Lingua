@@ -7,6 +7,7 @@ import 'package:connectivity_plus/connectivity_plus.dart';
 import '../../utils/constants.dart';
 import '../../utils/audio_helper.dart';
 import '../../utils/audio_cache_manager.dart';
+import '../../services/background_music_service.dart';
 import '../common/brand_card.dart';
 
 class AudioPlayerWidget extends StatefulWidget {
@@ -133,6 +134,7 @@ class _AudioPlayerWidgetState extends State<AudioPlayerWidget> {
       await _player.setSpeed(_playbackSpeed);
       if (mounted) setState(() => _isPlaying = true);
       await _player.seek(Duration.zero);
+      BackgroundMusicService.instance.pauseForAudioPlayback();
       await _player.play();
     } catch (e) {
       if (mounted) {
@@ -140,6 +142,7 @@ class _AudioPlayerWidgetState extends State<AudioPlayerWidget> {
             .showSnackBar(SnackBar(content: Text('Audio playback note: $e')));
       }
     } finally {
+      BackgroundMusicService.instance.resumeForAudioPlayback();
       if (mounted) {
         setState(() => _isPlaying = false);
       }
