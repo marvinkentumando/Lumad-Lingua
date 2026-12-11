@@ -1,5 +1,3 @@
-import 'dart:math';
-
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -395,6 +393,7 @@ class _StreakDashboardScreenState extends ConsumerState<StreakDashboardScreen>
     required List<String> inventory,
     required int streakFreezesCount,
   }) {
+    final langCode = ref.watch(localizationProvider);
     final user = ref.watch(authStateProvider).value;
     final hasThemePass =
         user != null && user.inventory.contains('custom_theme_pass');
@@ -577,12 +576,16 @@ class _StreakDashboardScreenState extends ConsumerState<StreakDashboardScreen>
                     shape: BoxShape.circle,
                     border: Border.all(color: Colors.redAccent, width: 2),
                   ),
-                  child: const Text('🚨', style: TextStyle(fontSize: 24)),
+                  child: const Icon(
+                    Icons.shield_outlined,
+                    color: Colors.white,
+                    size: 24,
+                  ),
                 ),
                 const SizedBox(width: AppSpacing.md),
                 Expanded(
                   child: Text(
-                    'Streak Rescue Mission!',
+                    RegionalStrings.get(langCode, 'streakRescueMission'),
                     style: AppTypography.h3.copyWith(
                       color: Colors.white,
                       fontSize: 15,
@@ -591,9 +594,9 @@ class _StreakDashboardScreenState extends ConsumerState<StreakDashboardScreen>
                 ),
                 const SizedBox(width: 8),
                 BrandButton(
-                  text: 'Resurrect',
+                  text: RegionalStrings.get(langCode, 'resurrect'),
                   type: BrandButtonType.gold,
-                  onPressed: () => _showRevivalQuizDialog(context, ref),
+                  onPressed: () => context.push('/streak-boss-revival'),
                 ),
               ],
             ),
@@ -1683,220 +1686,7 @@ class _StreakDashboardScreenState extends ConsumerState<StreakDashboardScreen>
     );
   }
 
-  void _showRevivalQuizDialog(BuildContext context, WidgetRef ref) {
-    HapticFeedback.mediumImpact();
 
-    final quizQuestions = [
-      {
-        'question': 'What is the traditional Lumad Higaonon/Manobo greeting for "Good day"?',
-        'options': ['Madyaw na allaw', 'Salamat gid', 'Magandang umaga'],
-        'correctIndex': 0,
-      },
-      {
-        'question':
-            'In Mansaka & Lumad vocabulary, what does the word "Kaan" mean?',
-        'options': ['Dance', 'Eat', 'Water'],
-        'correctIndex': 1,
-      },
-      {
-        'question': 'Which Lumad term represents a sacred peace pact or tribal agreement?',
-        'options': ['Tampuda / Pakang', 'Singkil', 'Agung'],
-        'correctIndex': 0,
-      },
-      {
-        'question': 'What title is traditionally given to a respected Lumad community elder?',
-        'options': ['Datu / Bae', 'Sultan', 'Rajah'],
-        'correctIndex': 0,
-      },
-    ];
-
-    final randomQuestion =
-        quizQuestions[Random().nextInt(quizQuestions.length)];
-    int selectedOption = -1;
-    bool answeredCorrectly = false;
-
-    showDialog(
-      context: context,
-      builder: (dialogContext) {
-        return StatefulBuilder(
-          builder: (context, setStateModal) {
-            return AlertDialog(
-              backgroundColor: AppColors.forest800,
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(AppRadius.card),
-              ),
-              title: Row(
-                children: [
-                  const Text('⚡', style: TextStyle(fontSize: 28)),
-                  const SizedBox(width: 8),
-                  Expanded(
-                    child: Text(
-                      'Streak Revival Boss Quiz',
-                      style: AppTypography.h3.copyWith(color: Colors.white),
-                    ),
-                  ),
-                ],
-              ),
-              content: Column(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    'Answer correctly to resurrect your streak and reclaim your progress!',
-                    style: AppTypography.body.copyWith(
-                      color: AppColors.creamBorder,
-                    ),
-                  ),
-                  const SizedBox(height: AppSpacing.md),
-                  Container(
-                    padding: const EdgeInsets.all(AppSpacing.sm),
-                    decoration: BoxDecoration(
-                      color: AppColors.forest900,
-                      borderRadius: BorderRadius.circular(8),
-                      border: Border.all(color: AppColors.gold500, width: 1),
-                    ),
-                    child: Text(
-                      'Q: ${randomQuestion['question']}',
-                      style: AppTypography.labelBold.copyWith(
-                        color: AppColors.gold400,
-                      ),
-                    ),
-                  ),
-                  const SizedBox(height: AppSpacing.md),
-                  ...(randomQuestion['options'] as List<String>)
-                      .asMap()
-                      .entries
-                      .map((entry) {
-                        final index = entry.key;
-                        final text = entry.value;
-                        final isSelected = selectedOption == index;
-                        final isCorrect =
-                            index == randomQuestion['correctIndex'];
-
-                        return Padding(
-                          padding: const EdgeInsets.only(bottom: 8.0),
-                          child: InkWell(
-                            onTap: () {
-                              HapticFeedback.selectionClick();
-                              setStateModal(() {
-                                selectedOption = index;
-                                answeredCorrectly = isCorrect;
-                              });
-                            },
-                            child: Container(
-                              padding: const EdgeInsets.all(12),
-                              decoration: BoxDecoration(
-                                color: isSelected
-                                    ? (answeredCorrectly
-                                          ? AppColors.semanticGreen.withValues(
-                                              alpha: 0.3,
-                                            )
-                                          : Colors.red.withValues(alpha: 0.3))
-                                    : AppColors.forest700,
-                                borderRadius: BorderRadius.circular(8),
-                                border: Border.all(
-                                  color: isSelected
-                                      ? (answeredCorrectly
-                                            ? AppColors.semanticGreen
-                                            : Colors.red)
-                                      : AppColors.forest500,
-                                  width: 2,
-                                ),
-                              ),
-                              child: Row(
-                                children: [
-                                  Icon(
-                                    isSelected
-                                        ? (answeredCorrectly
-                                              ? Icons.check_circle
-                                              : Icons.cancel)
-                                        : Icons.circle_outlined,
-                                    color: isSelected
-                                        ? (answeredCorrectly
-                                              ? AppColors.semanticGreen
-                                              : Colors.red)
-                                        : AppColors.creamBorder,
-                                    size: 20,
-                                  ),
-                                  const SizedBox(width: 10),
-                                  Text(
-                                    text,
-                                    style: AppTypography.body.copyWith(
-                                      color: Colors.white,
-                                    ),
-                                  ),
-                                ],
-                              ),
-                            ),
-                          ),
-                        );
-                      }),
-                ],
-              ),
-              actions: [
-                TextButton(
-                  onPressed: () => Navigator.of(dialogContext).pop(),
-                  child: Text(
-                    'Cancel',
-                    style: TextStyle(color: AppColors.creamBorder),
-                  ),
-                ),
-                BrandButton(
-                  text: 'Submit Answer',
-                  type: BrandButtonType.gold,
-                  onPressed: selectedOption == -1
-                      ? null
-                      : () {
-                          Navigator.of(dialogContext).pop();
-                          if (answeredCorrectly) {
-                            HapticFeedback.heavyImpact();
-                            _flameConfettiController.play();
-
-                            final authNotifier = ref.read(
-                              authStateProvider.notifier,
-                            );
-                            final currentUser = ref
-                                .read(authStateProvider)
-                                .value;
-                            if (currentUser != null) {
-                              final restoredStreak =
-                                  currentUser.longestStreak > 0
-                                  ? currentUser.longestStreak
-                                  : 7;
-                              authNotifier.updateUser(
-                                currentUser.copyWith(
-                                  streakDays: restoredStreak,
-                                ),
-                              );
-                              ScaffoldMessenger.of(context).showSnackBar(
-                                SnackBar(
-                                  content: Text(
-                                    'Streak Resurrected to $restoredStreak Days! Fire is burning again! 🔥',
-                                  ),
-                                  backgroundColor: AppColors.semanticGreen,
-                                ),
-                              );
-                            }
-                          } else {
-                            HapticFeedback.vibrate();
-                            ScaffoldMessenger.of(context).showSnackBar(
-                              const SnackBar(
-                                content: Text(
-                                  'Incorrect! Complete a lesson to reignite your streak.',
-                                ),
-                                backgroundColor: Colors.red,
-                              ),
-                            );
-                          }
-                        },
-                ),
-              ],
-            );
-          },
-        );
-      },
-    );
-  }
 
   void _showDayInspectorDialog(
     BuildContext context,

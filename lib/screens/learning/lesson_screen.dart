@@ -27,6 +27,8 @@ import '../../widgets/audio/recording_button.dart';
 import '../../widgets/audio/pitch_contour_widget.dart';
 import '../../services/local_ml_service.dart';
 import '../../widgets/common/lumad_background.dart';
+import '../../providers/localization_provider.dart';
+import '../../utils/app_localizations.dart';
 
 class LessonScreen extends ConsumerStatefulWidget {
   final String lessonId;
@@ -219,6 +221,7 @@ class _LessonScreenState extends ConsumerState<LessonScreen> {
   @override
   Widget build(BuildContext context) {
     final sessionAsync = ref.watch(lessonSessionProvider);
+    final langCode = ref.watch(localizationProvider);
 
     return Scaffold(
       appBar: AppBar(
@@ -269,9 +272,9 @@ class _LessonScreenState extends ConsumerState<LessonScreen> {
             tooltip: 'Report Question',
             onPressed: () {
               ScaffoldMessenger.of(context).showSnackBar(
-                const SnackBar(
+                SnackBar(
                   content: Text(
-                    'Question reported to instructors. Thank you! 🚩',
+                    RegionalStrings.get(langCode, 'questionReported'),
                   ),
                 ),
               );
@@ -344,7 +347,9 @@ class _LessonScreenState extends ConsumerState<LessonScreen> {
                   ),
                 );
               });
-              return const LoadingWidget(message: 'Calculating rewards...');
+              return LoadingWidget(
+                message: RegionalStrings.get(langCode, 'calculatingRewards'),
+              );
             }
 
             final activity = session.currentActivity;
@@ -409,7 +414,10 @@ class _LessonScreenState extends ConsumerState<LessonScreen> {
                                   const SizedBox(width: 8),
                                   Expanded(
                                     child: Text(
-                                      'Review Mistakes Round! 🔁 Retry missed questions to complete the lesson!',
+                                      RegionalStrings.get(
+                                        langCode,
+                                        'reviewMistakesRound',
+                                      ),
                                       style: AppTypography.caption.copyWith(
                                         color: AppColors.gold400,
                                         fontWeight: FontWeight.bold,

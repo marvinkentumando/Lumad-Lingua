@@ -67,6 +67,7 @@ Future<void> _initBackgroundServicesAsync() async {
   }
   try {
     await AudioCacheManager.cleanupOldCache();
+    await AudioCacheManager.cleanupTempRecordings();
   } catch (e) {
     debugPrint('AudioCacheManager cleanup warning: $e');
   }

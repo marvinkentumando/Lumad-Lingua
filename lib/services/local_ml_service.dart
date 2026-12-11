@@ -3,6 +3,9 @@ import 'dart:math';
 import 'package:flutter/services.dart';
 
 import '../models/sentiment_model.dart';
+import '../algorithms/pronunciation/dtw_algorithm.dart';
+import '../algorithms/pronunciation/hmm_algorithm.dart';
+import '../algorithms/pronunciation/pitch_contour_algorithm.dart';
 
 class LocalMlService {
   // Helper to load audio bytes from either file system or Flutter rootBundle assets
@@ -381,38 +384,9 @@ class LocalMlService {
     List<List<double>> mfccB,
   ) {
     if (mfccA.isEmpty || mfccB.isEmpty) return 85.0;
-
     final resampledA = resampleMfccFrames(mfccA, targetCount: 24);
     final resampledB = resampleMfccFrames(mfccB, targetCount: 24);
-
-    int n = resampledA.length;
-    int m = resampledB.length;
-
-    List<List<double>> dtw = List.generate(
-      n + 1,
-      (_) => List.filled(m + 1, double.infinity),
-    );
-    dtw[0][0] = 0.0;
-
-    for (int i = 1; i <= n; i++) {
-      for (int j = 1; j <= m; j++) {
-        double cost = 0.0;
-        for (
-          int k = 0;
-          k < min(resampledA[i - 1].length, resampledB[j - 1].length);
-          k++
-        ) {
-          cost += pow(resampledA[i - 1][k] - resampledB[j - 1][k], 2);
-        }
-        cost = sqrt(cost);
-        dtw[i][j] =
-            cost + min(min(dtw[i - 1][j], dtw[i][j - 1]), dtw[i - 1][j - 1]);
-      }
-    }
-
-    double normalizedCost = dtw[n][m] / max(n, m);
-    double similarity = (1.0 - (normalizedCost / 3.0)).clamp(0.0, 1.0);
-    return (similarity * 55.0) + 40.0; // Scaled 40% - 95%
+    return DtwAlgorithm.calculate(resampledA, resampledB);
   }
 
   // 2. Hidden Markov Model (HMM) with MFCC Preprocessing (MFCC + HMM)
@@ -421,22 +395,7 @@ class LocalMlService {
     List<List<double>> mfccB,
   ) {
     if (mfccA.isEmpty || mfccB.isEmpty) return 85.0;
-    double totalLogLikelihood = 0.0;
-    int minFrames = min(mfccA.length, mfccB.length);
-    if (minFrames == 0) return 85.0;
-
-    for (int i = 0; i < minFrames; i++) {
-      double frameDiff = 0.0;
-      for (int k = 0; k < min(mfccA[i].length, mfccB[i].length); k++) {
-        frameDiff += (mfccA[i][k] - mfccB[i][k]).abs();
-      }
-      double emissionProb = exp(-(frameDiff / 3.0));
-      totalLogLikelihood += log(emissionProb.clamp(0.001, 1.0));
-    }
-
-    double avgLogLikelihood = totalLogLikelihood / minFrames;
-    double score = 60.0 + (avgLogLikelihood * 22.0);
-    return score.clamp(15.0, 99.0);
+    return HmmAlgorithm.calculate(mfccA, mfccB);
   }
 
   // Helper tokenization for Sentiment Classifiers
@@ -455,14 +414,7 @@ class LocalMlService {
     List<double> referencePitch,
   ) {
     if (learnerPitch.isEmpty || referencePitch.isEmpty) return 80.0;
-    int minLen = min(learnerPitch.length, referencePitch.length);
-    double diffSum = 0.0;
-    for (int i = 0; i < minLen; i++) {
-      diffSum += (learnerPitch[i] - referencePitch[i]).abs();
-    }
-    double avgDiff = diffSum / minLen;
-    double score = 100.0 - (avgDiff * 1.5);
-    return score.clamp(15.0, 99.0);
+    return PitchContourAlgorithm.calculate(learnerPitch, referencePitch);
   }
 
   // Dynamic Pronunciation Evaluation from audio file path based on Admin Config and Target Phrase

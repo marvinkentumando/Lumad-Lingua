@@ -60,6 +60,7 @@ service cloud.firestore {
         && (
           resource.data.teacherId == request.auth.uid
           || request.auth.uid in resource.data.studentIds
+          || resource.data.joinCode != null
         );
       allow create, delete: if false;
 

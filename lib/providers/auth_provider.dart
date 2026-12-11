@@ -368,6 +368,24 @@ class AuthNotifier extends AsyncNotifier<UserModel?> {
     return true;
   }
 
+  Future<bool> resurrectStreak() async {
+    final user = state.value;
+    if (user == null) return false;
+
+    final now = DateTime.now();
+    final today = DateTime(now.year, now.month, now.day);
+    final restoredStreak = user.longestStreak > 0 ? user.longestStreak : 7;
+
+    final updated = user.copyWith(
+      streakDays: restoredStreak,
+      lastActiveDate: today,
+    );
+
+    await updateUser(updated);
+    _pendingStreakRescueCount = 0;
+    return true;
+  }
+
   Future<bool> claimDailyCrystals() async {
     final user = state.value;
     if (user == null) return false;

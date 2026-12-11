@@ -37,8 +37,18 @@ import '../screens/leaderboard/leaderboard_screen.dart';
 import '../screens/arena/duel_lobby_screen.dart';
 import '../screens/arena/duel_battle_screen.dart';
 import '../widgets/common/app_bottom_navigation.dart';
+import '../services/local_cache_service.dart';
 
 final GlobalKey<NavigatorState> _rootNavigatorKey = GlobalKey<NavigatorState>();
+
+bool _isUserLoggedIn() {
+  if (FirebaseAuth.instance.currentUser != null) return true;
+  final cachedUser = LocalCacheService().getCachedJson('current_user');
+  return cachedUser != null &&
+      cachedUser.isNotEmpty &&
+      cachedUser['id'] != null &&
+      (cachedUser['id'] as String).isNotEmpty;
+}
 
 final appRouter = GoRouter(
   navigatorKey: _rootNavigatorKey,
@@ -81,7 +91,7 @@ final appRouter = GoRouter(
     GoRoute(
       path: '/settings',
       redirect: (context, state) {
-        if (FirebaseAuth.instance.currentUser == null) return '/login';
+        if (!_isUserLoggedIn()) return '/login';
         return null;
       },
       builder: (context, state) => const SettingsScreen(),
@@ -89,7 +99,7 @@ final appRouter = GoRouter(
     GoRoute(
       path: '/change-password',
       redirect: (context, state) {
-        if (FirebaseAuth.instance.currentUser == null) return '/login';
+        if (!_isUserLoggedIn()) return '/login';
         return null;
       },
       builder: (context, state) => const ChangePasswordScreen(),
@@ -97,7 +107,7 @@ final appRouter = GoRouter(
     GoRoute(
       path: '/notifications',
       redirect: (context, state) {
-        if (FirebaseAuth.instance.currentUser == null) return '/login';
+        if (!_isUserLoggedIn()) return '/login';
         return null;
       },
       builder: (context, state) => const NotificationScreen(),
@@ -109,13 +119,36 @@ final appRouter = GoRouter(
     ),
     GoRoute(
       path: '/lesson/:id',
+      redirect: (context, state) {
+        final lessonId = state.pathParameters['id'] ?? '';
+        final cachedUser = LocalCacheService().getCachedJson('current_user');
+        final isGuest = cachedUser != null && cachedUser['id'] == 'guest';
+        if (isGuest && lessonId != 'lesson_1_1' && lessonId != 'boss_streak_revival') {
+          return '/home';
+        }
+        return null;
+      },
       builder: (context, state) =>
           LessonStudyScreen(lessonId: state.pathParameters['id'] ?? ''),
     ),
     GoRoute(
       path: '/lesson/:id/drills',
+      redirect: (context, state) {
+        final lessonId = state.pathParameters['id'] ?? '';
+        final cachedUser = LocalCacheService().getCachedJson('current_user');
+        final isGuest = cachedUser != null && cachedUser['id'] == 'guest';
+        if (isGuest && lessonId != 'lesson_1_1' && lessonId != 'boss_streak_revival') {
+          return '/home';
+        }
+        return null;
+      },
       builder: (context, state) =>
           LessonScreen(lessonId: state.pathParameters['id'] ?? ''),
+    ),
+    GoRoute(
+      path: '/streak-boss-revival',
+      builder: (context, state) =>
+          const LessonScreen(lessonId: 'boss_streak_revival'),
     ),
     GoRoute(
       path: '/lesson-warmup',
@@ -183,7 +216,7 @@ final appRouter = GoRouter(
     GoRoute(
       path: '/classroom/dashboard',
       redirect: (context, state) {
-        if (FirebaseAuth.instance.currentUser == null) return '/login';
+        if (!_isUserLoggedIn()) return '/login';
         return null;
       },
       builder: (context, state) {
@@ -221,7 +254,7 @@ final appRouter = GoRouter(
     GoRoute(
       path: '/arena/battle',
       redirect: (context, state) {
-        if (FirebaseAuth.instance.currentUser == null) return '/login';
+        if (!_isUserLoggedIn()) return '/login';
         return null;
       },
       builder: (context, state) {

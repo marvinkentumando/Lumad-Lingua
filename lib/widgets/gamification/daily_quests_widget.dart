@@ -8,7 +8,6 @@ import '../../utils/audio_helper.dart';
 import '../../providers/theme_provider.dart';
 import '../../providers/daily_quests_provider.dart';
 import '../../providers/auth_provider.dart';
-import '../../providers/connectivity_provider.dart';
 import '../common/brand_button.dart';
 import '../common/guest_lock_dialog.dart';
 
@@ -395,49 +394,23 @@ class _DailyQuestsWidgetState extends ConsumerState<DailyQuestsWidget> {
                           fontSize: 18,
                         ),
                       ),
-                      Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          if (ref.watch(isOfflineProvider)) ...[
-                            Container(
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: 6,
-                                vertical: 2,
-                              ),
-                              decoration: BoxDecoration(
-                                color: AppColors.semanticWarning.withValues(alpha: 0.25),
-                                borderRadius: BorderRadius.circular(AppRadius.chip),
-                                border: Border.all(color: AppColors.semanticWarning),
-                              ),
-                              child: Text(
-                                'Saved Offline',
-                                style: AppTypography.labelBold.copyWith(
-                                  color: AppColors.semanticWarning,
-                                  fontSize: 9,
-                                ),
-                              ),
-                            ),
-                            const SizedBox(width: 4),
-                          ],
-                          Container(
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 6,
-                              vertical: 2,
-                            ),
-                            decoration: BoxDecoration(
-                              color: AppColors.gold500.withValues(alpha: 0.2),
-                              borderRadius: BorderRadius.circular(AppRadius.chip),
-                              border: Border.all(color: AppColors.gold500),
-                            ),
-                            child: Text(
-                              'Daily Reset',
-                              style: AppTypography.labelBold.copyWith(
-                                color: AppColors.gold400,
-                                fontSize: 9,
-                              ),
-                            ),
+                      Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 6,
+                          vertical: 2,
+                        ),
+                        decoration: BoxDecoration(
+                          color: AppColors.gold500.withValues(alpha: 0.2),
+                          borderRadius: BorderRadius.circular(AppRadius.chip),
+                          border: Border.all(color: AppColors.gold500),
+                        ),
+                        child: Text(
+                          'Daily Reset',
+                          style: AppTypography.labelBold.copyWith(
+                            color: AppColors.gold400,
+                            fontSize: 9,
                           ),
-                        ],
+                        ),
                       ),
                     ],
                   ),

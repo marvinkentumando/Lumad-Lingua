@@ -138,4 +138,38 @@ class AudioCacheManager {
       debugPrint('[AUDIO] AudioCacheManager: Error during cache cleanup: $e');
     }
   }
+
+  /// Cleans up orphaned temporary WAV recording files in temporary directory older than [maxAge].
+  static Future<void> cleanupTempRecordings({
+    Duration maxAge = const Duration(hours: 24),
+  }) async {
+    if (kIsWeb) return;
+    try {
+      final tempDir = await getTemporaryDirectory();
+      if (!await tempDir.exists()) return;
+
+      final now = DateTime.now();
+      final entities = tempDir.listSync();
+      int purgedCount = 0;
+
+      for (final entity in entities) {
+        if (entity is File &&
+            (entity.path.endsWith('.wav') ||
+                entity.path.contains('mock_recording_'))) {
+          final stat = await entity.stat();
+          if (now.difference(stat.modified) > maxAge) {
+            await entity.delete();
+            purgedCount++;
+          }
+        }
+      }
+      if (purgedCount > 0) {
+        debugPrint(
+          '[AUDIO] AudioCacheManager: Purged $purgedCount orphaned temp recording files.',
+        );
+      }
+    } catch (e) {
+      debugPrint('[AUDIO] AudioCacheManager: Error during temp recording cleanup: $e');
+    }
+  }
 }

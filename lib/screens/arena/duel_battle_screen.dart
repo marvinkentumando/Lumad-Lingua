@@ -560,7 +560,7 @@ class _DuelBattleScreenState extends ConsumerState<DuelBattleScreen> {
                                 ),
                                 const SizedBox(width: 4),
                                 Text(
-                                  'AI Rival is thinking...',
+                                  RegionalStrings.get(langCode, 'aiBotThinking'),
                                   style: AppTypography.caption.copyWith(
                                     color: AppColors.gold500,
                                     fontStyle: FontStyle.italic,

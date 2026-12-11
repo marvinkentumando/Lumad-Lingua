@@ -246,6 +246,22 @@ class FirestoreService {
 
   Future<List<ActivityModel>> getActivitiesForLesson(String lessonId) async {
     List<ActivityModel> activities = [];
+    if (lessonId == 'boss_streak_revival') {
+      try {
+        final snapshot = await _activitiesCol.limit(10).get();
+        activities = snapshot.docs
+            .map((d) => ActivityModel.fromJson(d.data(), documentId: d.id))
+            .toList();
+      } catch (e) {
+        debugPrint('Error fetching boss revival activities: $e');
+      }
+      if (activities.isEmpty) {
+        activities = List.from(mockLesson1Activities);
+      }
+      activities.shuffle();
+      return activities.take(3).toList();
+    }
+
     try {
       final snapshot = await _activitiesCol
           .where('lessonId', isEqualTo: lessonId)

@@ -2,6 +2,9 @@ class RegionalStrings {
   static const Map<String, Map<String, String>> translations = {
     'en': {
       'classroomDashboard': 'Classroom Dashboard',
+      'reviewMistakesRound':
+          'Review Mistakes Round! 🔁 Retry missed questions to complete the lesson!',
+      'aiBotThinking': 'AI Rival is thinking...',
       'phrase': 'Phrase',
       'welcome': 'Welcome Back!',
       'greeting': 'Madyaw na allaw,',
@@ -231,8 +234,14 @@ class RegionalStrings {
       'thisWeeksPractice': 'This Week Practice',
       'missedPractice': 'missed practice.',
       'upcomingPractice': 'upcoming practice.',
-      'streakRescueMission': 'Streak Rescue Mission!',
+      'streakRescueMission': 'Streak Rescue Mission',
       'resurrect': 'Resurrect',
+      'streakRevivalBossQuiz': 'Streak Revival Boss Challenge',
+      'streakRevivalSubtitle':
+          'Complete this challenge to resurrect your streak and reignite your learning momentum.',
+      'streakRevivalSuccess': 'Streak Resurrected! Fire is burning again.',
+      'streakRevivalFailure':
+          'Challenge incomplete. Practice on the Learning Path to rebuild your streak.',
       'day7Chest': 'Day 7 Chest',
       'claimed': 'Claimed',
       'open': 'Open!',
@@ -630,8 +639,14 @@ class RegionalStrings {
       'thisWeeksPractice': 'Praktis Kining Semanaha',
       'missedPractice': 'nasipyat sa praktis.',
       'upcomingPractice': 'umaabot nga praktis.',
-      'streakRescueMission': 'Misyon sa Pagtubos sa Streak!',
+      'streakRescueMission': 'Misyon sa Pagtubos sa Streak',
       'resurrect': 'Banawia',
+      'streakRevivalBossQuiz': 'Hagit sa Pagtubos sa Streak',
+      'streakRevivalSubtitle':
+          'Kompletoha kini nga hagit aron mabawi ang imong streak ug magpadayon sa pagkat-on.',
+      'streakRevivalSuccess': 'Nabawi na ang Streak! Nagdilaab na usab ang kalayo.',
+      'streakRevivalFailure':
+          'Wala nakompleto ang hagit. Praktis sa Landas sa Pagkat-on aron matukod pag-usab ang imong streak.',
       'day7Chest': 'Kahon sa Adlaw 7',
       'claimed': 'Nakuha Na',
       'open': 'Ablihi!',
@@ -824,6 +839,14 @@ class RegionalStrings {
       'searchHint': 'Maghanap ng salitang Mansaka o Ingles...',
       'saveBookmarks': 'Mga Naka-save na Salita',
       'streak': 'Sunod-sunod na Araw',
+      'streakRescueMission': 'Misyon sa Pagtubos sa Streak',
+      'resurrect': 'Buhayin Ulit',
+      'streakRevivalBossQuiz': 'Subok sa Pagtubos sa Streak',
+      'streakRevivalSubtitle':
+          'Kumpletuhin ang subok na ito upang mabuhay ulit ang iyong streak at magpatuloy sa pag-aaral.',
+      'streakRevivalSuccess': 'Muling Nabuhay ang Streak! Nag-aalab na muli ang apoy.',
+      'streakRevivalFailure':
+          'Hindi nakumpleto ang subok. Magsanay sa Landas ng Pagkatuto upang muling mabuo ang iyong streak.',
       'crystals': 'Kristal',
       'xp': 'Kabuuang XP',
       'units': 'Mga Yunit ng Pagkatuto',

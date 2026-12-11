@@ -54,6 +54,11 @@ class _LessonResultScreenState extends ConsumerState<LessonResultScreen> {
           .read(dailyQuestsProvider.notifier)
           .incrementProgress(QuestType.lesson);
 
+      if (widget.args.lessonId == 'boss_streak_revival') {
+        ref.read(authStateProvider.notifier).resurrectStreak();
+        ref.invalidate(authStateProvider);
+      }
+
       ref.read(notificationHistoryProvider.notifier).addStreakNotification(
         title: 'Lesson Completed! 🎉',
         message:
