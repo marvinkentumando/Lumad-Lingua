@@ -67,7 +67,7 @@ class _ShopScreenState extends ConsumerState<ShopScreen> {
     super.dispose();
   }
 
-  final List<String> _categories = [
+  static const List<String> _categories = [
     'All',
     'Streak Protection',
     'Avatar Frames',
@@ -76,7 +76,7 @@ class _ShopScreenState extends ConsumerState<ShopScreen> {
     'Power-ups',
   ];
 
-  final List<ShopItemModel> _items = const [
+  static const List<ShopItemModel> _items = [
     ShopItemModel(
       id: 'streak_freeze',
       name: 'Streak Freeze 🧊',

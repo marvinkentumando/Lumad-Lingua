@@ -34,7 +34,7 @@ class OfflineSyncService {
 
     return await openDatabase(
       path,
-      version: 4,
+      version: 5,
       onCreate: (db, version) async {
         await db.execute('''
           CREATE TABLE offline_actions (
@@ -44,6 +44,10 @@ class OfflineSyncService {
             timestamp INTEGER NOT NULL
           )
         ''');
+
+        await db.execute(
+          'CREATE INDEX IF NOT EXISTS idx_offline_actions_type_time ON offline_actions(action_type, timestamp);',
+        );
 
         await db.execute('''
           CREATE TABLE cached_vocabulary (
@@ -126,6 +130,11 @@ class OfflineSyncService {
               audio_path TEXT
             )
           ''');
+        }
+        if (oldVersion < 5) {
+          await db.execute(
+            'CREATE INDEX IF NOT EXISTS idx_offline_actions_type_time ON offline_actions(action_type, timestamp);',
+          );
         }
       },
     );

@@ -1,11 +1,19 @@
 import '../models/learning_unit_model.dart';
 import '../models/lesson_model.dart';
 import '../models/activity_model.dart';
+import '../models/progress_model.dart';
 import '../data/mock_lessons.dart';
 
 abstract class LessonRepository {
-  Future<List<LearningUnitModel>> getUnits({String? userId});
-  Future<List<LessonModel>> getLessonsForUnit(String unitId, {String? userId});
+  Future<List<LearningUnitModel>> getUnits({
+    String? userId,
+    UserProgressModel? userProgress,
+  });
+  Future<List<LessonModel>> getLessonsForUnit(
+    String unitId, {
+    String? userId,
+    UserProgressModel? userProgress,
+  });
   Future<List<ActivityModel>> getActivitiesForLesson(String lessonId);
   Future<void> updateLessonProgress(
     String lessonId,
@@ -14,10 +22,14 @@ abstract class LessonRepository {
     String? userId,
   });
 
-  Stream<List<LearningUnitModel>> watchUnits({String? userId});
+  Stream<List<LearningUnitModel>> watchUnits({
+    String? userId,
+    UserProgressModel? userProgress,
+  });
   Stream<List<LessonModel>> watchLessonsForUnit(
     String unitId, {
     String? userId,
+    UserProgressModel? userProgress,
   });
   Stream<List<ActivityModel>> watchActivitiesForLesson(String lessonId);
 }
@@ -26,7 +38,10 @@ class MockLessonRepository implements LessonRepository {
   final List<LessonModel> _lessons = List.from(mockLessons);
 
   @override
-  Future<List<LearningUnitModel>> getUnits({String? userId}) async {
+  Future<List<LearningUnitModel>> getUnits({
+    String? userId,
+    UserProgressModel? userProgress,
+  }) async {
     await Future.delayed(const Duration(milliseconds: 200));
     return mockUnits;
   }
@@ -35,6 +50,7 @@ class MockLessonRepository implements LessonRepository {
   Future<List<LessonModel>> getLessonsForUnit(
     String unitId, {
     String? userId,
+    UserProgressModel? userProgress,
   }) async {
     await Future.delayed(const Duration(milliseconds: 200));
     return _lessons.where((l) => l.unitId == unitId).toList();
@@ -71,7 +87,10 @@ class MockLessonRepository implements LessonRepository {
   }
 
   @override
-  Stream<List<LearningUnitModel>> watchUnits({String? userId}) {
+  Stream<List<LearningUnitModel>> watchUnits({
+    String? userId,
+    UserProgressModel? userProgress,
+  }) {
     return Stream.value(
       mockUnits..sort((a, b) => a.unitNumber.compareTo(b.unitNumber)),
     );
@@ -81,6 +100,7 @@ class MockLessonRepository implements LessonRepository {
   Stream<List<LessonModel>> watchLessonsForUnit(
     String unitId, {
     String? userId,
+    UserProgressModel? userProgress,
   }) {
     return Stream.value(
       _lessons.where((l) => l.unitId == unitId).toList()

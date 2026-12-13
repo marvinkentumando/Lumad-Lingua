@@ -11,6 +11,8 @@ final progressRepositoryProvider = Provider<ProgressRepository>((ref) {
 });
 
 final userProgressProvider = FutureProvider<UserProgressModel>((ref) async {
+  final notifierVal = ref.watch(userProgressNotifierProvider).value;
+  if (notifierVal != null) return notifierVal;
   final repo = ref.watch(progressRepositoryProvider);
   final user = ref.watch(authStateProvider).value;
   final userId = user?.id ?? 'guest';
@@ -26,6 +28,26 @@ class ProgressNotifier extends AsyncNotifier<UserProgressModel> {
     final user = ref.watch(authStateProvider).value;
     final userId = user?.id ?? 'guest';
     return _repository.getUserProgress(userId);
+  }
+
+  void completeLessonOptimistic(String lessonId, int starsEarned) {
+    final current = state.value ?? UserProgressModel(userId: ref.read(authStateProvider).value?.id ?? 'guest');
+    final completed = List<String>.from(current.completedLessonIds);
+    if (!completed.contains(lessonId)) {
+      completed.add(lessonId);
+    }
+    final stars = Map<String, int>.from(current.lessonStars);
+    final existing = stars[lessonId] ?? 0;
+    if (starsEarned > existing) {
+      stars[lessonId] = starsEarned;
+    }
+    final updated = current.copyWith(
+      completedLessonIds: completed,
+      lessonStars: stars,
+      totalLessonsCompleted: completed.length,
+    );
+    state = AsyncValue.data(updated);
+    ref.invalidate(achievementsProvider);
   }
 
   Future<void> incrementDictionarySearch() async {

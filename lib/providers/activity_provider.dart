@@ -5,6 +5,7 @@ import '../repositories/lesson_repository.dart';
 import 'lesson_provider.dart';
 import 'auth_provider.dart';
 import 'hearts_provider.dart';
+import 'progress_provider.dart';
 
 class LessonSessionState {
   final String lessonId;
@@ -168,6 +169,11 @@ class LessonSessionNotifier extends AsyncNotifier<LessonSessionState> {
 
       final earnedXp = newScore * 10 + 30;
       final user = ref.read(authStateProvider).value;
+
+      // Optimistically update local progress state immediately for instant UI feedback
+      ref
+          .read(userProgressNotifierProvider.notifier)
+          .completeLessonOptimistic(session.lessonId, stars);
 
       // Update lesson progress and total XP in Firestore transaction (M3 fix)
       await _repository.updateLessonProgress(

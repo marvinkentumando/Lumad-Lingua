@@ -16,7 +16,8 @@ class HmmAlgorithm {
     for (int i = 0; i < minFrames; i++) {
       double frameDiff = 0.0;
       for (int k = 0; k < min(mfccA[i].length, mfccB[i].length); k++) {
-        frameDiff += pow(mfccA[i][k] - mfccB[i][k], 2);
+        double diff = mfccA[i][k] - mfccB[i][k];
+        frameDiff += diff * diff;
       }
       frameDiff = sqrt(frameDiff);
 

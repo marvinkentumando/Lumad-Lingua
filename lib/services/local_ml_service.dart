@@ -1,5 +1,6 @@
 import 'dart:io';
 import 'dart:math';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 
 import '../models/sentiment_model.dart';
@@ -260,6 +261,12 @@ class LocalMlService {
 
       List<double> window = samples.sublist(start, end);
 
+      // Precompute window normalizer energy once per frame window
+      double normalizer = 0.0;
+      for (int j = 0; j < window.length; j++) {
+        normalizer += window[j] * window[j];
+      }
+
       // Autocorrelation calculation for fundamental frequency (F0)
       double bestR = -1.0;
       int bestLag = 0;
@@ -271,15 +278,13 @@ class LocalMlService {
         lag++
       ) {
         double r = 0.0;
-        double normalizer = 0.0;
         for (int j = 0; j < window.length - lag; j++) {
           r += window[j] * window[j + lag];
-          normalizer += window[j] * window[j];
         }
         if (normalizer > 0) {
-          r /= normalizer;
-          if (r > bestR) {
-            bestR = r;
+          double normalizedR = r / normalizer;
+          if (normalizedR > bestR) {
+            bestR = normalizedR;
             bestLag = lag;
           }
         }
@@ -417,6 +422,27 @@ class LocalMlService {
     return PitchContourAlgorithm.calculate(learnerPitch, referencePitch);
   }
 
+  static double _computeEnsembleEvaluationScore(Map<String, dynamic> params) {
+    final learnerMfcc = (params['learnerMfcc'] as List).map((e) => (e as List).cast<double>()).toList();
+    final referenceMfcc = (params['referenceMfcc'] as List).map((e) => (e as List).cast<double>()).toList();
+    final learnerPitch = (params['learnerPitch'] as List).cast<double>();
+    final referencePitch = (params['referencePitch'] as List).cast<double>();
+    final algorithmMode = params['algorithmMode'] as String;
+
+    if (algorithmMode == 'dtw_only') {
+      return calculateDTWFromMfcc(learnerMfcc, referenceMfcc);
+    } else if (algorithmMode == 'hmm_only') {
+      return calculateHMMFromMfcc(learnerMfcc, referenceMfcc);
+    } else if (algorithmMode == 'pitch_contour') {
+      return calculatePitchContourScore(learnerPitch, referencePitch);
+    } else {
+      final dtw = calculateDTWFromMfcc(learnerMfcc, referenceMfcc);
+      final hmm = calculateHMMFromMfcc(learnerMfcc, referenceMfcc);
+      final pitch = calculatePitchContourScore(learnerPitch, referencePitch);
+      return (dtw + hmm + pitch) / 3.0;
+    }
+  }
+
   // Dynamic Pronunciation Evaluation from audio file path based on Admin Config and Target Phrase
   static Future<double> evaluatePronunciationFromFileWithConfig(
     String? learnerAudioPath,
@@ -455,18 +481,22 @@ class LocalMlService {
       referencePitch = generateReferencePitchContour(phrase);
     }
 
-    if (algorithmMode == 'dtw_only') {
-      return calculateDTWFromMfcc(learnerMfcc, referenceMfcc);
-    } else if (algorithmMode == 'hmm_only') {
-      return calculateHMMFromMfcc(learnerMfcc, referenceMfcc);
-    } else if (algorithmMode == 'pitch_contour') {
-      return calculatePitchContourScore(learnerPitch, referencePitch);
-    } else {
-      // Ensemble (DTW + HMM + Pitch Contour)
-      final dtw = calculateDTWFromMfcc(learnerMfcc, referenceMfcc);
-      final hmm = calculateHMMFromMfcc(learnerMfcc, referenceMfcc);
-      final pitch = calculatePitchContourScore(learnerPitch, referencePitch);
-      return (dtw + hmm + pitch) / 3.0;
+    try {
+      return await compute(_computeEnsembleEvaluationScore, {
+        'learnerMfcc': learnerMfcc,
+        'referenceMfcc': referenceMfcc,
+        'learnerPitch': learnerPitch,
+        'referencePitch': referencePitch,
+        'algorithmMode': algorithmMode,
+      });
+    } catch (_) {
+      return _computeEnsembleEvaluationScore({
+        'learnerMfcc': learnerMfcc,
+        'referenceMfcc': referenceMfcc,
+        'learnerPitch': learnerPitch,
+        'referencePitch': referencePitch,
+        'algorithmMode': algorithmMode,
+      });
     }
   }
 

@@ -101,11 +101,12 @@ class _LessonScreenState extends ConsumerState<LessonScreen> {
 
   void _checkMatch(List<MatchingPair> pairs) {
     if (_selectedMansakaWord != null && _selectedEnglishWord != null) {
-      final isValidPair = pairs.any(
+      final pairIndex = pairs.indexWhere(
         (p) =>
             p.mansaka == _selectedMansakaWord &&
             p.english == _selectedEnglishWord,
       );
+      final isValidPair = pairIndex >= 0;
 
       final soundEffectsEnabled = ref.read(soundEffectsProvider);
       if (isValidPair) {
@@ -114,15 +115,7 @@ class _LessonScreenState extends ConsumerState<LessonScreen> {
           AudioHelper.sfxCorrect,
           enabled: soundEffectsEnabled,
         );
-        final pairIndex = pairs.indexWhere(
-          (p) =>
-              p.mansaka == _selectedMansakaWord &&
-              p.english == _selectedEnglishWord,
-        );
-        final color =
-            _pairColors[pairIndex >= 0
-                ? (pairIndex % _pairColors.length)
-                : (_matchedWords.length ~/ 2) % _pairColors.length];
+        final color = _pairColors[pairIndex % _pairColors.length];
         setState(() {
           _matchedWords.add(_selectedMansakaWord!);
           _matchedWords.add(_selectedEnglishWord!);
@@ -225,48 +218,45 @@ class _LessonScreenState extends ConsumerState<LessonScreen> {
 
     return Scaffold(
       appBar: AppBar(
-        title: sessionAsync.when(
-          data: (session) => Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              const Text('Interactive Lesson'),
-              const Spacer(),
-              GestureDetector(
-                onTap: () => _showHeartInfoModal(session.hearts),
-                child:
-                    Row(
-                          children: [
-                            ...List.generate(
-                              5,
-                              (index) => Icon(
-                                index < session.hearts
-                                    ? Icons.favorite
-                                    : Icons.favorite_border,
-                                color: AppColors.semanticRed,
-                                size: 18,
-                              ),
-                            ),
-                            const SizedBox(width: 4),
-                            const Icon(
-                              Icons.timer,
-                              color: AppColors.gold500,
-                              size: 14,
-                            ),
-                          ],
-                        )
-                        .animate(target: _shouldShakeHearts ? 1 : 0)
-                        .shake(hz: 5, offset: const Offset(6, 0)),
-              ),
-            ],
-          ),
-          loading: () => const Text('Interactive Lesson'),
-          error: (err, stack) => const Text('Interactive Lesson'),
-        ),
         leading: IconButton(
           icon: const Icon(Icons.close),
           onPressed: () => context.pop(),
         ),
         actions: [
+          sessionAsync.maybeWhen(
+            data: (session) => Padding(
+              padding: const EdgeInsets.only(right: AppSpacing.sm),
+              child: Center(
+                child: GestureDetector(
+                  onTap: () => _showHeartInfoModal(session.hearts),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      ...List.generate(
+                        5,
+                        (index) => Icon(
+                          index < session.hearts
+                              ? Icons.favorite
+                              : Icons.favorite_border,
+                          color: AppColors.semanticRed,
+                          size: 18,
+                        ),
+                      ),
+                      const SizedBox(width: 4),
+                      const Icon(
+                        Icons.timer,
+                        color: AppColors.gold500,
+                        size: 14,
+                      ),
+                    ],
+                  )
+                  .animate(target: _shouldShakeHearts ? 1 : 0)
+                  .shake(hz: 5, offset: const Offset(6, 0)),
+                ),
+              ),
+            ),
+            orElse: () => const SizedBox.shrink(),
+          ),
           IconButton(
             icon: const Icon(Icons.flag_outlined, color: Colors.white),
             tooltip: 'Report Question',

@@ -53,17 +53,19 @@ class LeaderboardScreen extends ConsumerStatefulWidget {
 
 class _LeaderboardScreenState extends ConsumerState<LeaderboardScreen> {
   String _selectedPeriod = 'All-Time';
-  final List<String> _periods = ['Weekly', 'Monthly', 'All-Time'];
+  final List<String> _periods = const ['Weekly', 'Monthly', 'All-Time'];
 
-  int _getPeriodXp(UserModel user) {
-    if (_selectedPeriod == 'All-Time') {
+  static int _calculatePeriodXp(UserModel user, String selectedPeriod) {
+    if (selectedPeriod == 'All-Time') {
       return user.totalXp;
-    } else if (_selectedPeriod == 'Monthly') {
+    } else if (selectedPeriod == 'Monthly') {
       return (user.weeklyXp * 4).clamp(0, user.totalXp > 0 ? user.totalXp : 1);
     } else {
       return user.weeklyXp > 0 ? user.weeklyXp : (user.totalXp * 0.25).toInt();
     }
   }
+
+  int _getPeriodXp(UserModel user) => _calculatePeriodXp(user, _selectedPeriod);
 
   Widget _buildUserAvatar({
     required UserModel user,
@@ -274,7 +276,7 @@ class _LeaderboardScreenState extends ConsumerState<LeaderboardScreen> {
         ),
         actions: [
           BrandButton(
-            text: RegionalStrings.get(ref.watch(localizationProvider), 'close'),
+            text: RegionalStrings.get(ref.read(localizationProvider), 'close'),
             type: BrandButtonType.primary,
             onPressed: () => Navigator.of(context).pop(),
           ),
@@ -348,7 +350,8 @@ class _LeaderboardScreenState extends ConsumerState<LeaderboardScreen> {
                     }
 
                     learners.sort(
-                      (a, b) => _getPeriodXp(b).compareTo(_getPeriodXp(a)),
+                      (a, b) => _calculatePeriodXp(b, _selectedPeriod)
+                          .compareTo(_calculatePeriodXp(a, _selectedPeriod)),
                     );
 
                     if (learners.isEmpty) {

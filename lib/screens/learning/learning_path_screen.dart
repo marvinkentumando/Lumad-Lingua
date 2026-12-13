@@ -107,10 +107,12 @@ class LearningPathScreen extends ConsumerWidget {
     List<LearningUnitModel> units,
   ) async {
     final Set<String> audioPaths = {};
-    for (final unit in units) {
+    for (final unit in units.where((u) => u.isUnlocked)) {
       try {
         final lessons = ref.read(unitLessonsProvider(unit.id)).value ?? [];
-        for (final lesson in lessons) {
+        for (final lesson in lessons.where(
+          (l) => l.status != LessonStatus.locked,
+        )) {
           for (final flashcard in lesson.flashcards) {
             if (flashcard.audioPath != null &&
                 flashcard.audioPath!.trim().isNotEmpty) {

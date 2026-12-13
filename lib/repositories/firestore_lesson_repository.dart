@@ -3,6 +3,7 @@ import 'package:firebase_auth/firebase_auth.dart';
 import '../models/learning_unit_model.dart';
 import '../models/lesson_model.dart';
 import '../models/activity_model.dart';
+import '../models/progress_model.dart';
 import '../services/firestore_service.dart';
 import 'lesson_repository.dart';
 
@@ -13,16 +14,27 @@ class FirestoreLessonRepository implements LessonRepository {
     : _firestoreService = firestoreService ?? FirestoreService();
 
   @override
-  Future<List<LearningUnitModel>> getUnits({String? userId}) async {
-    return await _firestoreService.getUnits(userId: userId);
+  Future<List<LearningUnitModel>> getUnits({
+    String? userId,
+    UserProgressModel? userProgress,
+  }) async {
+    return await _firestoreService.getUnits(
+      userId: userId,
+      userProgress: userProgress,
+    );
   }
 
   @override
   Future<List<LessonModel>> getLessonsForUnit(
     String unitId, {
     String? userId,
+    UserProgressModel? userProgress,
   }) async {
-    return await _firestoreService.getLessonsForUnit(unitId, userId: userId);
+    return await _firestoreService.getLessonsForUnit(
+      unitId,
+      userId: userId,
+      userProgress: userProgress,
+    );
   }
 
   @override
@@ -55,16 +67,27 @@ class FirestoreLessonRepository implements LessonRepository {
   }
 
   @override
-  Stream<List<LearningUnitModel>> watchUnits({String? userId}) {
-    return _firestoreService.watchUnits(userId: userId);
+  Stream<List<LearningUnitModel>> watchUnits({
+    String? userId,
+    UserProgressModel? userProgress,
+  }) {
+    return _firestoreService.watchUnits(
+      userId: userId,
+      userProgress: userProgress,
+    );
   }
 
   @override
   Stream<List<LessonModel>> watchLessonsForUnit(
     String unitId, {
     String? userId,
+    UserProgressModel? userProgress,
   }) {
-    return _firestoreService.watchLessonsForUnit(unitId, userId: userId);
+    return _firestoreService.watchLessonsForUnit(
+      unitId,
+      userId: userId,
+      userProgress: userProgress,
+    );
   }
 
   @override
