@@ -47,7 +47,9 @@ class ProgressNotifier extends AsyncNotifier<UserProgressModel> {
       totalLessonsCompleted: completed.length,
     );
     state = AsyncValue.data(updated);
-    ref.invalidate(achievementsProvider);
+    Future.microtask(() {
+      ref.invalidate(achievementsProvider);
+    });
   }
 
   Future<void> incrementDictionarySearch() async {
@@ -60,8 +62,10 @@ class ProgressNotifier extends AsyncNotifier<UserProgressModel> {
     final user = ref.read(authStateProvider).value;
     if (user != null) {
       await _repository.updateUserProgress(user.id, updated);
-      ref.invalidate(achievementsProvider);
-      ref.invalidate(userProgressProvider);
+      Future.microtask(() {
+        ref.invalidate(achievementsProvider);
+        ref.invalidate(userProgressProvider);
+      });
     }
   }
 
@@ -75,8 +79,10 @@ class ProgressNotifier extends AsyncNotifier<UserProgressModel> {
     final user = ref.read(authStateProvider).value;
     if (user != null) {
       await _repository.updateUserProgress(user.id, updated);
-      ref.invalidate(achievementsProvider);
-      ref.invalidate(userProgressProvider);
+      Future.microtask(() {
+        ref.invalidate(achievementsProvider);
+        ref.invalidate(userProgressProvider);
+      });
     }
   }
 
@@ -88,8 +94,10 @@ class ProgressNotifier extends AsyncNotifier<UserProgressModel> {
     final user = ref.read(authStateProvider).value;
     if (user != null) {
       await _repository.updateUserProgress(user.id, updated);
-      ref.invalidate(achievementsProvider);
-      ref.invalidate(userProgressProvider);
+      Future.microtask(() {
+        ref.invalidate(achievementsProvider);
+        ref.invalidate(userProgressProvider);
+      });
     }
   }
 }

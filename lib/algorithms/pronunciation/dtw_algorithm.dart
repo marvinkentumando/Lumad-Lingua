@@ -29,8 +29,7 @@ class DtwAlgorithm {
           double weight = k == 0
               ? 1.5
               : (k < 4 ? 1.2 : 1.0); // Weight lower MFCC coefficients more
-          double diff = mfccA[i - 1][k] - mfccB[j - 1][k];
-          cost += weight * (diff * diff);
+          cost += weight * pow(mfccA[i - 1][k] - mfccB[j - 1][k], 2);
         }
         cost = sqrt(cost);
         dtw[i][j] =

@@ -186,12 +186,14 @@ class _LessonScreenState extends ConsumerState<LessonScreen> {
     }
   }
 
-  void _nextActivity(ActivityModel activity) {
+  Future<void> _nextActivity(ActivityModel activity) async {
     final bonusXp = activity.xpReward;
-    ref
+    await ref
         .read(lessonSessionProvider.notifier)
         .answerCurrentActivity(_isCorrect, bonusXp);
-    _resetSelection();
+    if (mounted) {
+      _resetSelection();
+    }
   }
 
   void _showHeartInfoModal(int currentHearts) {
@@ -326,16 +328,18 @@ class _LessonScreenState extends ConsumerState<LessonScreen> {
 
             if (session.isFinished) {
               WidgetsBinding.instance.addPostFrameCallback((_) {
-                context.go(
-                  '/lesson-result',
-                  extra: LessonResultArgs(
-                    lessonId: session.lessonId,
-                    earnedXp: session.earnedXp,
-                    stars: session.stars,
-                    score: session.score,
-                    total: session.activities.length,
-                  ),
-                );
+                if (context.mounted) {
+                  context.go(
+                    '/lesson-result',
+                    extra: LessonResultArgs(
+                      lessonId: session.lessonId,
+                      earnedXp: session.earnedXp,
+                      stars: session.stars,
+                      score: session.score,
+                      total: session.activities.length,
+                    ),
+                  );
+                }
               });
               return LoadingWidget(
                 message: RegionalStrings.get(langCode, 'calculatingRewards'),

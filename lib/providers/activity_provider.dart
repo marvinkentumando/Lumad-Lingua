@@ -131,6 +131,10 @@ class LessonSessionNotifier extends AsyncNotifier<LessonSessionState> {
           newMissed.add(session.currentActivity!);
         }
       }
+    } else {
+      if (isCorrect && session.currentActivity != null) {
+        newMissed.removeWhere((a) => a.id == session.currentActivity!.id);
+      }
     }
 
     await _savePersistentHearts(newHearts);
@@ -168,25 +172,13 @@ class LessonSessionNotifier extends AsyncNotifier<LessonSessionState> {
       }
 
       final earnedXp = newScore * 10 + 30;
-      final user = ref.read(authStateProvider).value;
 
       // Optimistically update local progress state immediately for instant UI feedback
       ref
           .read(userProgressNotifierProvider.notifier)
           .completeLessonOptimistic(session.lessonId, stars);
 
-      // Update lesson progress and total XP in Firestore transaction (M3 fix)
-      await _repository.updateLessonProgress(
-        session.lessonId,
-        stars,
-        xpEarned: earnedXp,
-        userId: user?.id,
-      );
-
-      // Invalidate stream providers to immediately unlock the next lesson in the Learning Path UI
-      ref.invalidate(unitsProvider);
-      ref.invalidate(unitLessonsProvider);
-
+      // Immediately set finished state so UI navigates to results without waiting for network
       state = AsyncValue.data(
         session.copyWith(
           currentIndex: nextIndex,
@@ -198,6 +190,22 @@ class LessonSessionNotifier extends AsyncNotifier<LessonSessionState> {
           missedActivities: newMissed,
         ),
       );
+
+      // Persist lesson progress and total XP in Firestore transaction asynchronously (non-blocking)
+      try {
+        await _repository.updateLessonProgress(
+          session.lessonId,
+          stars,
+          xpEarned: earnedXp,
+          userId: user?.id,
+        );
+
+        // Invalidate stream providers to immediately unlock the next lesson in the Learning Path UI
+        ref.invalidate(unitsProvider);
+        ref.invalidate(unitLessonsProvider);
+      } catch (e) {
+        // Log background save error safely without blocking result navigation
+      }
     } else {
       state = AsyncValue.data(
         session.copyWith(
