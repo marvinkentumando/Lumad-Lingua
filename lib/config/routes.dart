@@ -47,7 +47,8 @@ bool _isUserLoggedIn() {
   return cachedUser != null &&
       cachedUser.isNotEmpty &&
       cachedUser['id'] != null &&
-      (cachedUser['id'] as String).isNotEmpty;
+      (cachedUser['id'] as String).isNotEmpty &&
+      cachedUser['id'] != 'guest';
 }
 
 final appRouter = GoRouter(

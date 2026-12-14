@@ -72,6 +72,7 @@ class LocalMlService {
           double energy = 0.0;
           int zcr = 0;
 
+          int prevSample = 0;
           for (int j = 0; j < frameSize; j += 2) {
             if (i + j + 1 < bytes.length) {
               // Read 16-bit PCM signed audio sample (handling 2's complement)
@@ -79,10 +80,10 @@ class LocalMlService {
               if (sample >= 32768) sample -= 65536;
               final double normalized = sample / 32768.0;
               energy += normalized * normalized;
-              if (j > 0 &&
-                  ((bytes[i + j] > 128) != (bytes[i + j - 2] > 128))) {
+              if (j > 0 && ((sample >= 0) != (prevSample >= 0))) {
                 zcr++;
               }
+              prevSample = sample;
             }
           }
 

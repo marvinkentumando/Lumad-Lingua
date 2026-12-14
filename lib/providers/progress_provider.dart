@@ -30,8 +30,10 @@ class ProgressNotifier extends AsyncNotifier<UserProgressModel> {
     return _repository.getUserProgress(userId);
   }
 
-  void completeLessonOptimistic(String lessonId, int starsEarned) {
-    final current = state.value ?? UserProgressModel(userId: ref.read(authStateProvider).value?.id ?? 'guest');
+  Future<void> completeLessonOptimistic(String lessonId, int starsEarned) async {
+    final user = ref.read(authStateProvider).value;
+    final userId = user?.id ?? 'guest';
+    final current = state.value ?? UserProgressModel(userId: userId);
     final completed = List<String>.from(current.completedLessonIds);
     if (!completed.contains(lessonId)) {
       completed.add(lessonId);
@@ -42,13 +44,16 @@ class ProgressNotifier extends AsyncNotifier<UserProgressModel> {
       stars[lessonId] = starsEarned;
     }
     final updated = current.copyWith(
+      userId: userId,
       completedLessonIds: completed,
       lessonStars: stars,
       totalLessonsCompleted: completed.length,
     );
     state = AsyncValue.data(updated);
+    await _repository.updateUserProgress(userId, updated);
     Future.microtask(() {
       ref.invalidate(achievementsProvider);
+      ref.invalidate(userProgressProvider);
     });
   }
 

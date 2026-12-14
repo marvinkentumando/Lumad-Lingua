@@ -135,9 +135,30 @@ class _LessonScreenState extends ConsumerState<LessonScreen> {
     }
   }
 
+  bool _isAnswerSelected(ActivityModel activity) {
+    switch (activity.type) {
+      case ActivityType.multipleChoice:
+      case ActivityType.listeningExercise:
+        return _selectedOptionIndex != null;
+      case ActivityType.wordArrangement:
+        return _selectedWordIndices.isNotEmpty;
+      case ActivityType.wordMatching:
+        final totalPairs = activity.matchingPairs?.length ?? 0;
+        return totalPairs > 0
+            ? _matchedWords.length == totalPairs * 2
+            : _matchedWords.isNotEmpty;
+      case ActivityType.pronunciationPractice:
+        return _hasAttemptedPronunciation;
+      case ActivityType.flashcard:
+        return true;
+    }
+  }
+
   bool _showHeartLossOverlay = false;
 
   void _checkAnswer(ActivityModel activity) {
+    if (!_isAnswerSelected(activity)) return;
+
     bool correct = false;
 
     if (activity.type == ActivityType.multipleChoice ||
@@ -1161,7 +1182,9 @@ class _LessonScreenState extends ConsumerState<LessonScreen> {
                                   : 'Check Answer',
                               onPressed: _isAnswerChecked == true
                                   ? () => _nextActivity(activity)
-                                  : () => _checkAnswer(activity),
+                                  : (_isAnswerSelected(activity)
+                                        ? () => _checkAnswer(activity)
+                                        : null),
                             ),
                           ],
                         ),

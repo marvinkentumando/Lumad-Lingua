@@ -5,6 +5,8 @@ import '../models/lesson_model.dart';
 import '../models/activity_model.dart';
 import '../models/progress_model.dart';
 import '../services/firestore_service.dart';
+import '../services/local_cache_service.dart';
+import '../services/offline_sync_service.dart';
 import 'lesson_repository.dart';
 
 class FirestoreLessonRepository implements LessonRepository {
@@ -53,13 +55,37 @@ class FirestoreLessonRepository implements LessonRepository {
         ? userId
         : FirebaseAuth.instance.currentUser?.uid;
 
-    if (uid == 'guest' || uid == null || uid.isEmpty) {
-      // Guest users cannot write progress to Firestore; handle locally/gracefully
+    final targetUserId = (uid != null && uid.isNotEmpty) ? uid : 'guest';
+
+    if (targetUserId == 'guest') {
+      // Guest users cannot write progress to Firestore, but must save locally to cache!
+      final cacheService = LocalCacheService();
+      final cachedJson = cacheService.getCachedJson('progress_guest');
+      final currentProgress = cachedJson != null
+          ? UserProgressModel.fromJson(cachedJson)
+          : UserProgressModel(userId: 'guest');
+      final updatedCompletedIds = List<String>.from(currentProgress.completedLessonIds);
+      if (!updatedCompletedIds.contains(lessonId)) {
+        updatedCompletedIds.add(lessonId);
+      }
+      final updatedStars = Map<String, int>.from(currentProgress.lessonStars);
+      final existingStars = updatedStars[lessonId] ?? 0;
+      if (starsEarned > existingStars) {
+        updatedStars[lessonId] = starsEarned;
+      }
+      final updatedProgress = currentProgress.copyWith(
+        userId: 'guest',
+        completedLessonIds: updatedCompletedIds,
+        lessonStars: updatedStars,
+        totalLessonsCompleted: updatedCompletedIds.length,
+      );
+      await cacheService.cacheJson('progress_guest', updatedProgress.toJson());
+      await OfflineSyncService().cacheLessonProgress(lessonId, starsEarned);
       return;
     }
 
     await _firestoreService.updateLessonProgress(
-      uid,
+      targetUserId,
       lessonId,
       starsEarned,
       xpEarned: xpEarned,

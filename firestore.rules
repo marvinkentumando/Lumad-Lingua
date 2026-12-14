@@ -12,9 +12,9 @@ service cloud.firestore {
       return isAuthenticated() && request.auth.uid == userId;
     }
 
-    // Users collection
+    // Users collection (private to owner)
     match /users/{userId} {
-      allow read: if isAuthenticated();
+      allow read: if isOwner(userId);
       allow write: if isOwner(userId);
 
       // User achievements subcollection (private to owner)
@@ -66,15 +66,18 @@ service cloud.firestore {
 
       allow update: if isAuthenticated()
         && (
-          request.resource.data.diff(resource.data).affectedKeys().hasOnly(['studentIds'])
-          && (
-            // Joining: new list == old list + [auth.uid]
-            (request.resource.data.studentIds.hasAll(resource.data.studentIds)
-              && request.resource.data.studentIds.removeAll(resource.data.studentIds) == [request.auth.uid])
-            ||
-            // Leaving: old list == new list + [auth.uid]
-            (resource.data.studentIds.hasAll(request.resource.data.studentIds)
-              && resource.data.studentIds.removeAll(request.resource.data.studentIds) == [request.auth.uid])
+          resource.data.teacherId == request.auth.uid
+          || (
+            request.resource.data.diff(resource.data).affectedKeys().hasOnly(['studentIds'])
+            && (
+              // Joining: new list == old list + [auth.uid]
+              (request.resource.data.studentIds.hasAll(resource.data.studentIds)
+                && request.resource.data.studentIds.removeAll(resource.data.studentIds) == [request.auth.uid])
+              ||
+              // Leaving: old list == new list + [auth.uid]
+              (resource.data.studentIds.hasAll(request.resource.data.studentIds)
+                && resource.data.studentIds.removeAll(request.resource.data.studentIds) == [request.auth.uid])
+            )
           )
         );
     }
@@ -94,7 +97,9 @@ service cloud.firestore {
           resource.data.player1Id == request.auth.uid
           || resource.data.player2Id == request.auth.uid
           || (resource.data.status == 'waiting' && request.resource.data.player2Id == request.auth.uid)
-        );
+        )
+        && request.resource.data.player1Score >= resource.data.player1Score
+        && request.resource.data.player2Score >= resource.data.player2Score;
       allow delete: if isAuthenticated()
         && (
           resource.data.player1Id == request.auth.uid

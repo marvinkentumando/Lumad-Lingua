@@ -29,7 +29,8 @@ class DtwAlgorithm {
           double weight = k == 0
               ? 1.5
               : (k < 4 ? 1.2 : 1.0); // Weight lower MFCC coefficients more
-          cost += weight * pow(mfccA[i - 1][k] - mfccB[j - 1][k], 2);
+          double diff = mfccA[i - 1][k] - mfccB[j - 1][k];
+          cost += weight * (diff * diff);
         }
         cost = sqrt(cost);
         dtw[i][j] =
@@ -37,9 +38,13 @@ class DtwAlgorithm {
       }
     }
 
-    double finalCost = dtw[n][m].isFinite
-        ? dtw[n][m]
-        : dtw[n].reduce((a, b) => a < b ? a : b);
+    double finalCost = dtw[n][m].isFinite ? dtw[n][m] : 0.0;
+    if (!dtw[n][m].isFinite) {
+      final validCosts = dtw[n].where((c) => c.isFinite);
+      finalCost = validCosts.isNotEmpty
+          ? validCosts.reduce((a, b) => a < b ? a : b)
+          : (n * 1.5);
+    }
     double normalizedCost = finalCost / max(n, m);
     double similarity = (1.0 - (normalizedCost / 2.5)).clamp(0.0, 1.0);
     return (similarity * 100.0).clamp(0.0, 100.0);

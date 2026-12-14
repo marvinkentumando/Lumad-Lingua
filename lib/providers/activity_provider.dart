@@ -174,7 +174,7 @@ class LessonSessionNotifier extends AsyncNotifier<LessonSessionState> {
       final earnedXp = newScore * 10 + 30;
 
       // Optimistically update local progress state immediately for instant UI feedback
-      ref
+      await ref
           .read(userProgressNotifierProvider.notifier)
           .completeLessonOptimistic(session.lessonId, stars);
 
@@ -201,6 +201,7 @@ class LessonSessionNotifier extends AsyncNotifier<LessonSessionState> {
         );
 
         // Invalidate stream providers to immediately unlock the next lesson in the Learning Path UI
+        ref.invalidate(userProgressProvider);
         ref.invalidate(unitsProvider);
         ref.invalidate(unitLessonsProvider);
       } catch (e) {

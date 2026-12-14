@@ -106,7 +106,7 @@ class _DuelLobbyScreenState extends ConsumerState<DuelLobbyScreen> {
             child: const Text('Cancel'),
           ),
           BrandButton(
-            text: 'Play vs AI Bot 🤖',
+            text: 'Play vs AI Bot',
             type: BrandButtonType.gold,
             onPressed: () {
               Navigator.of(dialogContext).pop();
@@ -770,7 +770,7 @@ class _DuelLobbyScreenState extends ConsumerState<DuelLobbyScreen> {
               ),
               const SizedBox(width: 8),
               Text(
-                'RANKED 1V1 MATCH',
+                RegionalStrings.get(langCode, 'battleArena').toUpperCase(),
                 style: AppTypography.h3.copyWith(
                   color: AppColors.forest900,
                   fontWeight: FontWeight.bold,
@@ -781,7 +781,7 @@ class _DuelLobbyScreenState extends ConsumerState<DuelLobbyScreen> {
           ),
           const SizedBox(height: 4),
           Text(
-            'Real-time Mansaka vocabulary duels.',
+            RegionalStrings.get(langCode, 'arenaCardSubtitle'),
             style: AppTypography.body.copyWith(
               color: AppColors.forest900,
               fontWeight: FontWeight.w600,
@@ -789,7 +789,7 @@ class _DuelLobbyScreenState extends ConsumerState<DuelLobbyScreen> {
           ),
           const SizedBox(height: AppSpacing.md),
           BrandButton(
-            text: 'Find Match',
+            text: RegionalStrings.get(langCode, 'findOpponent'),
             type: BrandButtonType.primary,
             icon: Icons.sports_kabaddi,
             onPressed: _startMatchmaking,
@@ -813,7 +813,7 @@ class _DuelLobbyScreenState extends ConsumerState<DuelLobbyScreen> {
               ),
               const SizedBox(width: 8),
               Text(
-                'CUSTOM FRIEND ROOM',
+                RegionalStrings.get(langCode, 'privateFriendRoomCode').toUpperCase(),
                 style: AppTypography.h3.copyWith(
                   color: AppColors.gold400,
                   fontWeight: FontWeight.bold,
@@ -824,7 +824,7 @@ class _DuelLobbyScreenState extends ConsumerState<DuelLobbyScreen> {
           ),
           const SizedBox(height: 4),
           Text(
-            'Private duels via 6-character room code.',
+            RegionalStrings.get(langCode, 'shareJoinCodeDesc'),
             style: AppTypography.caption.copyWith(
               color: AppColors.creamBorder,
             ),
@@ -834,7 +834,7 @@ class _DuelLobbyScreenState extends ConsumerState<DuelLobbyScreen> {
             children: [
               Expanded(
                 child: BrandButton(
-                  text: 'Create',
+                  text: RegionalStrings.get(langCode, 'createRoomCode'),
                   type: BrandButtonType.secondary,
                   icon: Icons.qr_code,
                   onPressed: _showCreateRoomModal,
@@ -843,7 +843,7 @@ class _DuelLobbyScreenState extends ConsumerState<DuelLobbyScreen> {
               const SizedBox(width: AppSpacing.xs),
               Expanded(
                 child: BrandButton(
-                  text: 'Join',
+                  text: RegionalStrings.get(langCode, 'joinRoomCode'),
                   type: BrandButtonType.secondary,
                   icon: Icons.meeting_room,
                   onPressed: _showJoinRoomModal,
@@ -857,6 +857,7 @@ class _DuelLobbyScreenState extends ConsumerState<DuelLobbyScreen> {
   }
 
   Widget _buildAiPracticeCard(BuildContext context) {
+    final langCode = ref.read(localizationProvider);
     return BrandCard(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -870,7 +871,7 @@ class _DuelLobbyScreenState extends ConsumerState<DuelLobbyScreen> {
               ),
               const SizedBox(width: 8),
               Text(
-                'SOLO PRACTICE VS AI',
+                RegionalStrings.get(langCode, 'playAgainstAiRival').toUpperCase(),
                 style: AppTypography.h3.copyWith(
                   color: AppColors.gold400,
                   fontWeight: FontWeight.bold,
@@ -881,14 +882,14 @@ class _DuelLobbyScreenState extends ConsumerState<DuelLobbyScreen> {
           ),
           const SizedBox(height: 4),
           Text(
-            'Offline practice against automated AI bot.',
+            RegionalStrings.get(langCode, 'playAiRivalPrompt'),
             style: AppTypography.caption.copyWith(
               color: AppColors.creamBorder,
             ),
           ),
           const SizedBox(height: AppSpacing.md),
           BrandButton(
-            text: 'Play with AI',
+            text: RegionalStrings.get(langCode, 'playAgainstAiRival'),
             icon: Icons.smart_toy,
             type: BrandButtonType.gold,
             onPressed: () => _launchBotMatch(),

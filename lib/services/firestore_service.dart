@@ -410,6 +410,37 @@ class FirestoreService {
     int totalLessonsCount = 12,
   }) async {
     final validStars = starsEarned.clamp(1, 3);
+
+    // Update local cache & offline db first for instant offline access & stream consistency
+    try {
+      final cacheService = LocalCacheService();
+      final cachedJson = cacheService.getCachedJson('progress_$userId');
+      final currentProgress = cachedJson != null
+          ? UserProgressModel.fromJson(cachedJson)
+          : UserProgressModel(userId: userId);
+      final updatedCompletedIds = List<String>.from(
+        currentProgress.completedLessonIds,
+      );
+      if (!updatedCompletedIds.contains(lessonId)) {
+        updatedCompletedIds.add(lessonId);
+      }
+      final updatedStars = Map<String, int>.from(currentProgress.lessonStars);
+      final existingStars = updatedStars[lessonId] ?? 0;
+      if (validStars > existingStars) {
+        updatedStars[lessonId] = validStars;
+      }
+      final updatedProgress = currentProgress.copyWith(
+        userId: userId,
+        completedLessonIds: updatedCompletedIds,
+        lessonStars: updatedStars,
+        totalLessonsCompleted: updatedCompletedIds.length,
+      );
+      await cacheService.cacheJson('progress_$userId', updatedProgress.toJson());
+      await OfflineSyncService().cacheLessonProgress(lessonId, validStars);
+    } catch (e) {
+      debugPrint('Error writing to local progress cache: $e');
+    }
+
     try {
       await _firestore.runTransaction((transaction) async {
         final progressDocRef = _progressCol.doc(userId);

@@ -394,7 +394,10 @@ class _DuelBattleScreenState extends ConsumerState<DuelBattleScreen> {
                             const SizedBox(width: 8),
                             Expanded(
                               child: BrandButton(
-                                text: 'Home',
+                                text: RegionalStrings.get(
+                                  langCode,
+                                  'backToHome',
+                                ),
                                 type: BrandButtonType.secondary,
                                 onPressed: () {
                                   Navigator.of(context).pop();

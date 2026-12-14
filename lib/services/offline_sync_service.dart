@@ -587,12 +587,9 @@ class OfflineSyncService {
       if (kIsWeb && syncedIds.isNotEmpty) {
         final rawList =
             LocalCacheService().getCachedJsonList('web_offline_actions') ?? [];
-        final remaining = <Map<String, dynamic>>[];
-        for (int i = 0; i < rawList.length; i++) {
-          if (!syncedIds.contains(i)) {
-            remaining.add(Map<String, dynamic>.from(rawList[i]));
-          }
-        }
+        final remaining = rawList.sublist(
+          syncedIds.length.clamp(0, rawList.length),
+        );
         await LocalCacheService().cacheJsonList(
           'web_offline_actions',
           remaining,
